@@ -46,6 +46,16 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   nada é gravado, salvo ou enviado, e o assistente de voz fica desligado enquanto a janela
   está escondida. Dá para ajustar a sensibilidade (baixa/média/alta) e ligar **Iniciar com
   o Windows** para ele já estar de prontidão quando o PC liga. Tudo começa desligado.
+- **O Jarvis enxerga pela webcam** (a partir da 0.14.0): clique no botão
+  **Câmera** no topo da janela (ou ligue na engrenagem › Geral › **Câmera**) e
+  ele passa a ver você, quem estiver com você e o que você mostrar para a
+  câmera. Pergunte "o que você está vendo?", "olha isso aqui" ou "quem está
+  aqui comigo?". A janela mostra uma prévia pequena do que ele está vendo,
+  com um pontinho vermelho de câmera ativa. A câmera começa **desligada** e
+  só liga quando você quer; as imagens vão só para a conversa com o Gemini,
+  igual à sua voz — **nada é gravado nem salvo** no computador. Escondido na
+  bandeja ou fechado, ela desliga sozinha. Sem câmera no computador, ele
+  avisa e continua só na voz.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -280,7 +290,7 @@ O botão de **engrenagem**, no canto superior direito, abre as configurações e
 
 | Aba | O que tem |
 |---|---|
-| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o Modo YouTube e seu canal, **Acordar com duas palmas** (com sensibilidade), **Iniciar com o Windows**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
+| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o Modo YouTube e seu canal, **Câmera** (o Jarvis enxerga pela webcam), **Acordar com duas palmas** (com sensibilidade), **Iniciar com o Windows**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
 | **Permissões** | O que o Jarvis pode fazer no seu computador. Tudo começa desligado. Veja [Permissões](#permissões). |
 | **Chave do Google** | Mostra só o final da chave salva (`…abcd`), botão para criar uma chave nova, campo para colar e **Testar**. |
 | **Voz personalizada (ElevenLabs)** | Liga uma voz do ElevenLabs (opcional e paga). Veja [Voz do ElevenLabs](#voz-do-elevenlabs-opcional-e-paga). |
@@ -323,6 +333,7 @@ Editor de Registro, executáveis, scripts e pastas de rede.
 |---|---|
 | Atalho **Jarvis** | Abre a janela e já começa a ouvir. Feche a janela para sair (com as duas palmas ligadas, fechar esconde na bandeja). |
 | Duas palmas | Com **Acordar com duas palmas** ligado, o Jarvis escondido na bandeja abre a janela já ouvindo. |
+| Botão **Câmera** | Liga/desliga a webcam: ligado, o Jarvis enxerga o que você mostra (com prévia na janela). |
 | `jarvis` | O mesmo que o atalho (caminho 2, com o ambiente ativado). |
 | `jarvis --modo voz` | Voz **só no terminal**, mostrando as falas e as ações. Ctrl+C para sair. |
 | `jarvis --modo texto` | Modo **texto** no terminal. Digite `sair` para encerrar. |

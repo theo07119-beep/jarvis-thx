@@ -158,6 +158,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
     """
     import threading
 
+    from jarvis.camera import GerenciadorCamera
     from jarvis.controlador import Controlador
     from jarvis.os_integration.windows import (
         acquire_single_instance,
@@ -179,14 +180,23 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
         return
     api = ApiJs(carregar_settings=_carregar_settings_orb)
     window = OrbWindow(settings, api=api, escondida=escondido)
-    controlador = Controlador(window, _carregar_settings_orb)
+    camera = GerenciadorCamera(
+        ao_previa=window.on_camera_previa,
+        ao_estado=window.on_camera_estado,
+    )
+    controlador = Controlador(window, _carregar_settings_orb, camera=camera)
     prontidao = Prontidao(
         janela=window,
         controlador=controlador,
         carregar_settings=_carregar_settings_orb,
         icone_caminho=ICON_FILE,
+        camera=camera,
     )
-    api._ligar(controlador=controlador, ao_mudar_prontidao=prontidao.config_mudou)
+    api._ligar(
+        controlador=controlador,
+        ao_mudar_prontidao=prontidao.config_mudou,
+        camera=camera,
+    )
     window.definir_ao_fechar(prontidao.ao_fechar_janela)
 
     def worker() -> None:

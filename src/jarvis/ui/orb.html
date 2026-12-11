@@ -319,6 +319,43 @@
   }
   #btn-config:hover { border-color: var(--primaria); color: var(--primaria); }
   #btn-config svg { width: 17px; height: 17px; }
+  /* ---------- camera (webcam): botao, indicador e previa ---------- */
+  #btn-camera { height: 32px; display: flex; align-items: center; gap: 7px; }
+  #btn-camera svg { width: 17px; height: 17px; }
+  #btn-camera .ponto-camera {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--texto2); opacity: 0.45;
+  }
+  #btn-camera.ligada { border-color: var(--primaria); color: var(--primaria); }
+  #btn-camera.ligada .ponto-camera {
+    background: var(--erro); opacity: 1; box-shadow: 0 0 8px var(--erro);
+    animation: camera-pulsa 1.6s ease-in-out infinite;
+  }
+  @keyframes camera-pulsa { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { #btn-camera.ligada .ponto-camera { animation: none; } }
+  #camera-previa-caixa {
+    position: absolute; right: 18px; bottom: 18px; z-index: 11; width: 224px;
+    padding: 8px; border: 1px solid var(--linha); border-radius: 14px;
+    background: var(--vidro-forte); box-shadow: var(--sombra, 0 18px 50px rgba(0, 0, 0, 0.55));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  #camera-previa { display: block; width: 100%; border-radius: 9px; background: #000; }
+  #camera-previa-legenda {
+    margin-top: 7px; font-size: 11px; line-height: 1.35; color: var(--texto2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  #camera-previa-legenda .ponto-camera {
+    width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--erro);
+    box-shadow: 0 0 7px var(--erro);
+  }
+  #camera-aviso {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 13;
+    max-width: min(620px, calc(100% - 32px)); padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--linha); background: var(--vidro-forte); color: var(--texto);
+    font-size: 13px; line-height: 1.35; text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  body.configurando #camera-previa-caixa, body.configurando #camera-aviso { display: none; }
   /* durante o assistente da primeira vez: so a marca no topo e nada de HUD */
   body.configurando #topo > :not(#marca) { display: none; }
   body.configurando .camada { visibility: hidden; }
@@ -591,11 +628,11 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  #btn-trocar, #btn-config, #btn-voltar {
+  #btn-trocar, #btn-config, #btn-voltar, #btn-camera {
     border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
   }
-  #btn-trocar:hover, #btn-config:hover, #btn-voltar:hover {
+  #btn-trocar:hover, #btn-config:hover, #btn-voltar:hover, #btn-camera:hover {
     box-shadow: 0 0 0 1px var(--brilho), 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px);
   }
   .painel {
@@ -773,6 +810,14 @@
     <span class="ponto" aria-hidden="true"></span>
     <span id="pilula-texto" class="rotulo">em espera</span>
   </span>
+  <button id="btn-camera" type="button" aria-pressed="false" aria-label="Ligar a câmera para o Jarvis enxergar" title="Câmera: o Jarvis enxerga o que você mostra">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+      <rect x="1.5" y="4.5" width="8.5" height="7" rx="1.2"></rect>
+      <path d="M10 7.2 14.5 4.8v6.4L10 8.8"></path>
+    </svg>
+    <span>Câmera</span>
+    <span class="ponto-camera" aria-hidden="true"></span>
+  </button>
   <button id="btn-config" type="button" aria-label="Abrir as configurações" title="Configurações">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
       <circle cx="8" cy="8" r="2.2"></circle>
@@ -879,6 +924,13 @@
   <div id="simples-status" role="status">em espera</div>
   <div id="simples-legenda" aria-live="polite"><span class="quem"></span><span class="txt"></span></div>
 </div>
+
+<!-- Previa da camera: o que o Jarvis esta vendo agora (nada fica gravado) -->
+<div id="camera-previa-caixa" hidden>
+  <img id="camera-previa" alt="Prévia da câmera: o que o Jarvis está vendo">
+  <div id="camera-previa-legenda"><span class="ponto-camera" aria-hidden="true"></span><span>O Jarvis está vendo isto. Nada fica gravado nem salvo.</span></div>
+</div>
+<div id="camera-aviso" role="status" aria-live="polite" hidden></div>
 
 <!-- Aviso: a chave do Google parou de funcionar -->
 <div id="aviso-chave" role="alert" hidden>
@@ -1038,6 +1090,10 @@
           <input id="cfg-canal-youtube" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="@seucanal">
           <p class="fraco pequeno">Com o canal salvo, peça "abre meu canal" e ele abre direto. Aceita @seucanal ou o link completo.</p>
         </div>
+        <h2>Câmera</h2>
+        <label class="check"><input id="cfg-camera" type="checkbox" role="switch"> Câmera ligada — o Jarvis enxerga</label>
+        <p class="fraco pequeno">Com a câmera ligada, o Jarvis vê você, quem estiver com você e o que você mostrar para a webcam. Pergunte "o que você está vendo?" ou "olha isso aqui". A janela mostra uma prévia pequena do que ele está vendo, e dá para ligar e desligar também pelo botão <b>Câmera</b> no topo da janela. Sem câmera no computador, ele avisa e continua só na voz.</p>
+        <p class="fraco pequeno">Privacidade: a câmera só liga quando você quer e começa desligada. As imagens vão só para a conversa com o Gemini, igual à sua voz — nada é gravado nem salvo no computador. Escondido na bandeja ou fechado, a câmera desliga.</p>
         <h2>Acordar com duas palmas</h2>
         <label class="check"><input id="cfg-palmas" type="checkbox" role="switch"> Acordar com duas palmas</label>
         <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Jarvis na bandeja do Windows, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
@@ -2380,6 +2436,8 @@
       palmas: b.palmas === true,
       palmas_sensibilidade: ["baixa", "media", "alta"].includes(b.palmas_sensibilidade) ? b.palmas_sensibilidade : "media",
       iniciar_com_windows: b.iniciar_com_windows === true,
+      camera: b.camera === true,
+      camera_ativa: b.camera_ativa === true,
       visual: typeof b.visual === "string" ? b.visual : null,
       fonte_voz: b.fonte_voz === "elevenlabs" || (b.fonte_voz !== "google" && e.ativo === true) ? "elevenlabs" : "google",
       elevenlabs: {
@@ -2887,6 +2945,7 @@
     nome: $("cfg-nome"), vozes: $("cfg-vozes"), fone: $("cfg-fone"), notaEleven: $("cfg-nota-eleven"),
     modoYoutube: $("cfg-modo-youtube"), canalYoutube: $("cfg-canal-youtube"),
     palmas: $("cfg-palmas"), palmasSensibilidade: $("cfg-palmas-sensibilidade"),
+    camera: $("cfg-camera"),
     iniciarComWindows: $("cfg-iniciar-com-windows"),
     visualNome: $("cfg-visual-nome"), escolherVisual: $("cfg-escolher-visual"),
     chaveFinal: $("cfg-chave-final"), chave: $("cfg-chave"), testar: $("cfg-testar"), chaveRes: $("cfg-chave-res"),
@@ -2962,6 +3021,7 @@
     cx.modoYoutube.checked = e.modo_youtube === true;
     cx.canalYoutube.value = e.canal_youtube || "";
     cx.atualizacaoAutomatica.checked = e.atualizacao_automatica !== false;
+    cx.camera.checked = e.camera === true;
     cx.palmas.checked = e.palmas === true;
     cx.palmasSensibilidade.value = e.palmas_sensibilidade || "media";
     cx.iniciarComWindows.checked = e.iniciar_com_windows === true;
@@ -3082,6 +3142,62 @@
   }
   cx.palmas.addEventListener("change", aplicarPalmasAgora);
   cx.palmasSensibilidade.addEventListener("change", () => { if (cx.palmas.checked) aplicarPalmasAgora(); else marcarSujo(); });
+
+  // Camera (webcam): botao no topo e interruptor da engrenagem valem NA HORA,
+  // sem o botao Salvar (igual as palmas). A previa e imagem local (data URI)
+  // que o Python manda; aqui so mostramos, sem rede nenhuma.
+  const btnCamera = $("btn-camera");
+  const cameraCaixa = $("camera-previa-caixa");
+  const cameraPrevia = $("camera-previa");
+  const cameraAviso = $("camera-aviso");
+  let cameraAtiva = cfgEstado.camera_ativa === true;
+  let cameraOcupada = false;
+  let timerCameraAviso = null;
+  function mostrarAvisoCamera(texto) {
+    if (!texto) { cameraAviso.hidden = true; return; }
+    cameraAviso.textContent = texto;
+    cameraAviso.hidden = false;
+    if (timerCameraAviso) clearTimeout(timerCameraAviso);
+    timerCameraAviso = setTimeout(() => { cameraAviso.hidden = true; }, 7000);
+  }
+  function refletirCamera(ativa) {
+    cameraAtiva = ativa === true;
+    btnCamera.classList.toggle("ligada", cameraAtiva);
+    btnCamera.setAttribute("aria-pressed", String(cameraAtiva));
+    btnCamera.setAttribute("aria-label", cameraAtiva
+      ? "Desligar a câmera" : "Ligar a câmera para o Jarvis enxergar");
+    cx.camera.checked = cfgEstado.camera === true;
+    if (!cameraAtiva) {
+      cameraCaixa.hidden = true;
+      cameraPrevia.removeAttribute("src");
+    }
+  }
+  async function aplicarCamera(ligado) {
+    if (cameraOcupada) return;
+    cameraOcupada = true;
+    btnCamera.disabled = true;
+    cx.camera.disabled = true;
+    mostrarAvisoCamera(ligado ? "Ligando a câmera…" : "Desligando a câmera…");
+    const r = await api("camera_alternar", ligado);
+    cameraOcupada = false;
+    btnCamera.disabled = false;
+    cx.camera.disabled = false;
+    if (r && typeof r === "object") {
+      cfgEstado.camera = r.camera === true;
+      cfgEstado.camera_ativa = r.camera_ativa === true;
+    }
+    refletirCamera(cfgEstado.camera_ativa === true);
+    mostrarAvisoCamera(mensagemDe(r, ligado
+      ? "Pronto! O Jarvis está vendo pela câmera."
+      : "Câmera desligada. Voltei a ser só voz."));
+    if (!el.config.hidden) {
+      mostrarResultado(cx.status, deuCerto(r) ? "ok" : "erro",
+        mensagemDe(r, ligado ? "Câmera ligada." : "Câmera desligada."));
+    }
+  }
+  btnCamera.addEventListener("click", () => { aplicarCamera(!cameraAtiva); });
+  cx.camera.addEventListener("change", () => { aplicarCamera(cx.camera.checked); });
+  refletirCamera(cameraAtiva);
 
   async function abrirConfiguracao(aba) {
     if (assistenteAberto()) return false;
@@ -3566,6 +3682,26 @@
         assist.ouviu = true;
         mostrarResultado(ax.micRes, "ok", "Estou ouvindo você.");
       }
+    },
+    // Previa da camera: imagem local (data URI JPEG) ou "" para esconder.
+    setCameraPreview(uri) {
+      if (typeof uri === "string" && uri.startsWith("data:image/jpeg;base64,")) {
+        cameraPrevia.src = uri;
+        cameraCaixa.hidden = false;
+      } else {
+        cameraCaixa.hidden = true;
+        cameraPrevia.removeAttribute("src");
+      }
+    },
+    // Camera ligou/desligou/parou sozinha: botao e interruptor acompanham.
+    setCameraState(ativa, mensagem) {
+      cfgEstado.camera_ativa = ativa === true;
+      if (ativa !== true && cfgEstado.camera === true && mensagem) {
+        // Parou sozinha (ex.: camera desconectada): a escolha salva continua,
+        // mas o botao mostra desligada ate a pessoa ligar de novo.
+      }
+      refletirCamera(ativa === true);
+      if (typeof mensagem === "string" && mensagem) mostrarAvisoCamera(mensagem);
     },
     // A chave do Google parou de funcionar: faixa no topo com "Atualizar chave".
     avisoChave(mensagem) {

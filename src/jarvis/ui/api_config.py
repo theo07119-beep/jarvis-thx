@@ -25,7 +25,16 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, atualizacao, memoria, palmas, verificacao, vozes
+from jarvis import (
+    __version__,
+    armazenamento,
+    atualizacao,
+    memoria,
+    palmas,
+    verificacao,
+    vozes,
+)
+from jarvis import camera as modulo_camera
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
@@ -57,6 +66,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "apagar_memoria",
     "aplicar_configuracao",
     "atualizar_agora",
+    "camera_alternar",
     "concluir_configuracao",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
@@ -95,6 +105,7 @@ MSG_ATUALIZACAO_AUTOMATICA = "Opção de atualização automática inválida."
 MSG_PALMAS = "Opção de acordar com duas palmas inválida."
 MSG_PALMAS_SENSIBILIDADE = "Escolha a sensibilidade das palmas: baixa, média ou alta."
 MSG_INICIAR_COM_WINDOWS = "Opção de iniciar com o Windows inválida."
+MSG_CAMERA = "Opção de câmera inválida."
 MSG_INICIAR_COM_WINDOWS_FALHOU = (
     "Não consegui mudar a inicialização com o Windows. Tente de novo; se continuar, veja o log."
 )
@@ -194,6 +205,8 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "palmas": settings.palmas,
         "palmas_sensibilidade": settings.palmas_sensibilidade,
         "iniciar_com_windows": settings.iniciar_com_windows,
+        "camera": settings.camera,
+        "camera_ativa": False,
         "visual": visual,
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
@@ -257,6 +270,7 @@ class ApiJs:
         | None = None,
         fechar_app: Callable[[], None] | None = None,
         definir_autostart_fn: Callable[[bool], bool] | None = None,
+        camera: Any = None,
     ) -> None:
         self._carregar = carregar_settings or _carregar_padrao
         self._controlador = controlador
@@ -272,6 +286,7 @@ class ApiJs:
         self._fechar_app = fechar_app
         self._definir_autostart = definir_autostart_fn or inicializacao.definir
         self._ao_mudar_prontidao: Callable[[], Any] | None = None
+        self._camera = camera
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -280,14 +295,17 @@ class ApiJs:
         controlador: Controlador | None = None,
         janela: _Janela | None = None,
         ao_mudar_prontidao: Callable[[], Any] | None = None,
+        camera: Any = None,
     ) -> None:
-        """Liga controlador, janela e prontidao depois de criados (o JS nao enxerga)."""
+        """Liga controlador, janela, prontidao e camera depois de criados."""
         if controlador is not None:
             self._controlador = controlador
         if janela is not None:
             self._janela = janela
         if ao_mudar_prontidao is not None:
             self._ao_mudar_prontidao = ao_mudar_prontidao
+        if camera is not None:
+            self._camera = camera
 
     def _nivel_microfone(self, nivel: float) -> None:
         janela = self._janela
@@ -295,8 +313,13 @@ class ApiJs:
             janela.on_mic_teste(nivel)
 
     def _encerrar(self) -> None:
-        """Para o teste do microfone (a janela chama ao fechar)."""
+        """Para o teste do microfone e a camera (a janela chama ao fechar)."""
         self._microfone.parar()
+        if self._camera is not None:
+            try:
+                self._camera.encerrar()
+            except Exception:  # noqa: BLE001 - fechar nunca quebra
+                logger.debug("falha ao encerrar a camera", exc_info=True)
 
     # ------------------------------------------------------------------ visual
     @_seguro(lambda: False)
@@ -308,7 +331,33 @@ class ApiJs:
     @_seguro(lambda: {})
     def estado_config(self) -> dict[str, Any]:
         """Configuracao atual (sem chaves). Veja ``estado_config()`` do modulo."""
-        return estado_config(self._carregar())
+        estado = estado_config(self._carregar())
+        if self._camera is not None:
+            try:
+                estado.update(self._camera.estado())
+            except Exception:  # noqa: BLE001 - estado da camera nunca quebra a tela
+                logger.debug("falha ao ler o estado da camera", exc_info=True)
+        return estado
+
+    # ------------------------------------------------------------------ camera
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "camera": False, "camera_ativa": False})
+    def camera_alternar(self, ligado: object) -> dict[str, Any]:
+        """Liga/desliga a webcam na hora (botao da janela e engrenagem > Geral).
+
+        Devolve ``{ok, mensagem, camera, camera_ativa}``. Sem camera no
+        computador, ``ok`` e False com a mensagem simples e a voz segue normal.
+        A escolha fica salva nas preferencias; escondido na bandeja, ela desliga.
+        """
+        if not isinstance(ligado, bool):
+            return {"ok": False, "mensagem": MSG_CAMERA, "camera": False, "camera_ativa": False}
+        if self._camera is None:
+            return {
+                "ok": False,
+                "mensagem": modulo_camera.MSG_SEM_CAMERA,
+                "camera": False,
+                "camera_ativa": False,
+            }
+        return self._camera.alternar(ligado)
 
     # ------------------------------------------------------------------ Google
     @_seguro(_falha)

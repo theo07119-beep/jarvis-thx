@@ -65,6 +65,16 @@ class Escuta(Protocol):
     def parar(self) -> bool: ...
 
 
+class Camera(Protocol):
+    """O que a prontidao precisa do gerenciador da camera."""
+
+    def suspender(self) -> None: ...
+
+    def retomar(self) -> None: ...
+
+    def encerrar(self) -> None: ...
+
+
 class IconeBandeja(Protocol):
     """O que a prontidao precisa do icone da bandeja."""
 
@@ -91,6 +101,7 @@ class Prontidao:
         fabrica_escuta: Callable[[Callable[[], None], str], Escuta] | None = None,
         fabrica_bandeja: Callable[..., IconeBandeja] | None = None,
         salvar_palmas: Callable[[bool], bool] | None = None,
+        camera: Camera | None = None,
     ) -> None:
         self._janela = janela
         self._controlador = controlador
@@ -105,6 +116,7 @@ class Prontidao:
         self._salvar_palmas = salvar_palmas or (
             lambda ligado: preferencias.atualizar({preferencias.CHAVE_PALMAS: ligado})
         )
+        self._camera = camera
         self._trava = threading.RLock()
         self._escuta: Escuta | None = None
         self._bandeja: IconeBandeja | None = None
@@ -155,6 +167,7 @@ class Prontidao:
                     logger.warning("sem bandeja: abrindo a janela em vez de esconder")
                     self._janela.mostrar()
                     self._controlador.iniciar()
+                    self._retomar_camera()
                     return
                 self._janela.esconder()
                 self._iniciar_escuta()
@@ -163,10 +176,12 @@ class Prontidao:
             if self.palmas_ligado():
                 self._garantir_bandeja()
             self._controlador.iniciar()
+            self._retomar_camera()
 
     def parar_tudo(self) -> None:
         """Encerra escuta e bandeja (a janela ja fechou ou vai fechar)."""
         with self._trava:
+            self._encerrar_camera()
             self._parar_escuta()
             if self._bandeja is not None:
                 self._bandeja.parar()
@@ -183,12 +198,15 @@ class Prontidao:
         with self._trava:
             if self._saindo or not self.palmas_ligado():
                 registrar_log("X apertado: palmas desligadas, fechando o programa")
+                self._encerrar_camera()
                 return True
             self._garantir_bandeja()
             if self._bandeja is None or not self._bandeja.ativa:
                 motivo = self._motivo_bandeja or "motivo desconhecido"
                 registrar_log(f"X apertado mas SEM bandeja ({motivo}): fechando o programa")
+                self._encerrar_camera()
                 return True
+            self._suspender_camera()  # escondido, nada de camera (nem voz) para o Google
             self._janela.esconder()
             self._controlador.parar()
             self._iniciar_escuta()
@@ -204,6 +222,7 @@ class Prontidao:
             self._parar_escuta()
             self._janela.mostrar()
             self._controlador.iniciar()
+            self._retomar_camera()
 
     def sair(self) -> None:
         """Sair de verdade: para tudo e fecha a janela (o programa encerra)."""
@@ -254,11 +273,34 @@ class Prontidao:
                 # Sem palmas nao faz sentido ficar escondido: volta para a tela.
                 self._janela.mostrar()
                 self._controlador.iniciar()
+                self._retomar_camera()
             if self._bandeja is not None:
                 self._bandeja.parar()
                 self._bandeja = None
         if self._bandeja is not None:
             self._bandeja.atualizar()
+
+    # ------------------------------------------------------------- camera
+    def _suspender_camera(self) -> None:
+        if self._camera is not None:
+            try:
+                self._camera.suspender()
+            except Exception:  # noqa: BLE001 - camera nunca trava a janela
+                logger.debug("falha ao suspender a camera", exc_info=True)
+
+    def _retomar_camera(self) -> None:
+        if self._camera is not None:
+            try:
+                self._camera.retomar()
+            except Exception:  # noqa: BLE001
+                logger.debug("falha ao retomar a camera", exc_info=True)
+
+    def _encerrar_camera(self) -> None:
+        if self._camera is not None:
+            try:
+                self._camera.encerrar()
+            except Exception:  # noqa: BLE001
+                logger.debug("falha ao encerrar a camera", exc_info=True)
 
     # ------------------------------------------------------------- pecas
     def _garantir_bandeja(self) -> None:

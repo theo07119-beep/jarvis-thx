@@ -8,6 +8,26 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.14.0] - 2026-12-11
+
+### Adicionado
+
+- **O Jarvis enxerga pela webcam**: botão **Câmera** no topo da janela (e
+  interruptor na engrenagem › Geral). Ligando, ele passa a ver você, quem
+  estiver com você e o que você mostrar para a câmera — pergunte "o que você
+  está vendo?" ou "olha isso aqui". A janela mostra uma **prévia pequena** do
+  que ele está vendo, com indicador de câmera ativa, para você sempre saber.
+  Os quadros vão para a conversa com o Gemini (~1 por segundo, pequenos),
+  igual à voz.
+- **Privacidade da câmera**: começa **desligada** e só liga quando você quer
+  (a escolha fica salva). Nada é gravado nem salvo no computador. Escondido
+  na bandeja ou fechado, a câmera desliga; ao voltar para a janela, religa
+  se a sua escolha era ligada. Sem câmera no computador, ele avisa
+  ("Não encontrei uma câmera neste computador") e continua só na voz.
+- Nova dependência gratuita só no Windows: `pygrabber` (webcam via
+  DirectShow, com `comtypes` e `numpy`) — bem mais leve que o OpenCV.
+  Diagnóstico em `logs\camera.log` (sem nenhum quadro salvo).
+
 ## [0.13.3] - 2026-12-11
 
 ### Corrigido

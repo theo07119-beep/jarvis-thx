@@ -186,6 +186,7 @@ class OrbWindow:
         self._commands: queue.Queue[str] = queue.Queue()  # estado, legendas e acoes, em ordem
         self._pending_level: str | None = None  # volume: so o mais recente importa
         self._pending_mic: str | None = None  # teste do microfone: so o mais recente importa
+        self._pending_previa: str | None = None  # previa da camera: so a mais recente importa
         self._api = api if api is not None else ApiJs()
         self._api._ligar(janela=self)
         self._oculta = escondida
@@ -329,6 +330,22 @@ class OrbWindow:
             self._pending_mic = f"window.jarvis.setMicTeste({value:.3f})"
         self._wake.set()
 
+    def on_camera_previa(self, data_uri: str) -> None:
+        """Previa da camera (data URI JPEG local) ou "" para esconder a previa."""
+        uri = data_uri if isinstance(data_uri, str) else ""
+        if uri and not uri.startswith("data:image/jpeg;base64,"):
+            return  # so imagem local gerada no Python entra na pagina
+        with self._lock:
+            self._pending_previa = f"window.jarvis.setCameraPreview({json.dumps(uri)})"
+        self._wake.set()
+
+    def on_camera_estado(self, ativa: bool, mensagem: str = "") -> None:
+        """Camera ligou/desligou/parou: atualiza o botao e avisa se houver mensagem."""
+        codigo = (
+            f"window.jarvis.setCameraState({json.dumps(bool(ativa))}, {json.dumps(str(mensagem))})"
+        )
+        self._enqueue(codigo)
+
     def on_aviso_chave(self, message: str) -> None:
         """A chave do Google parou de funcionar: a janela mostra o aviso "Atualizar chave"."""
         self._enqueue(f"window.jarvis.avisoChave({json.dumps(str(message))})")
@@ -359,10 +376,13 @@ class OrbWindow:
             with self._lock:
                 level, self._pending_level = self._pending_level, None
                 mic, self._pending_mic = self._pending_mic, None
+                previa, self._pending_previa = self._pending_previa, None
             if level is not None:
                 self._run_js(level)
             if mic is not None:
                 self._run_js(mic)
+            if previa is not None:
+                self._run_js(previa)
 
     def _run_js(self, code: str) -> None:
         """Executa JavaScript na janela; ignora erros (janela fechando, ainda carregando)."""

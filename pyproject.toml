@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-thx"
-version = "0.13.3"
+version = "0.14.0"
 description = "Jarvis: assistente de voz em português com Gemini Live e uma lista fechada de ações seguras no Windows."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -29,6 +29,7 @@ dependencies = [
     "pywebview>=5,<7; sys_platform == 'win32'",
     "pystray>=0.19,<1; sys_platform == 'win32'",
     "Pillow>=10,<13; sys_platform == 'win32'",
+    "pygrabber>=0.2,<1; sys_platform == 'win32'",  # webcam via DirectShow (traz comtypes+numpy)
     "pypdf>=6,<8",
     "python-docx>=1.1,<2",
     "openpyxl>=3.1,<4",

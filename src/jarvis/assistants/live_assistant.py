@@ -17,6 +17,7 @@ from google import genai
 from google.genai import types
 
 from jarvis import avisos, memoria
+from jarvis import camera as modulo_camera
 from jarvis.assistants.audio import MIC_MIME_TYPE, AudioIO
 from jarvis.assistants.elevenlabs_voice import ElevenLabsVoice
 from jarvis.assistants.observer import AssistantObserver, NullObserver, pcm_level
@@ -70,6 +71,14 @@ RECONNECT_NOTICE = (
     "(Aviso do sistema: a conexão caiu e voltou. Diga ao senhor em uma frase curta que "
     "teve um problema de conexão, mas já está de volta.)"
 )
+CAMERA_LIGADA_NOTICE = (
+    "(Aviso do sistema: a câmera foi ligada. Você agora recebe imagens dela e consegue "
+    "ver o senhor e o que ele mostrar. Não precisa anunciar, a não ser que ele pergunte.)"
+)
+CAMERA_DESLIGADA_NOTICE = (
+    "(Aviso do sistema: a câmera foi desligada. Você não recebe mais imagens e não "
+    "consegue ver nada agora.)"
+)
 
 
 class LiveAssistant:
@@ -116,6 +125,9 @@ class LiveAssistant:
             avisos.INTERVALO_INTERNET_S, lambda: self._clock()
         )
         self.avisos_dir: Path | None = None  # None = pasta do pacote (testes trocam)
+        # Fonte de quadros da camera (GerenciadorCamera, ligado pelo controlador
+        # no modo janela). None = sem camera (terminal): so voz, como sempre.
+        self._fonte_camera: Any = None
 
     # -------------------------------------------------------------- configuracao
     def _build_elevenlabs(self) -> ElevenLabsVoice | None:
@@ -153,6 +165,8 @@ class LiveAssistant:
             declaration.behavior = types.Behavior.NON_BLOCKING
         return types.LiveConnectConfig(
             response_modalities=[types.Modality.AUDIO],
+            # Quadros da camera em resolucao media: presenca sem gastar cota a toa.
+            media_resolution=types.MediaResolution.MEDIA_RESOLUTION_MEDIUM,
             system_instruction=system_prompt,
             tools=[types.Tool(function_declarations=declarations)],
             speech_config=types.SpeechConfig(
@@ -174,6 +188,14 @@ class LiveAssistant:
                 sliding_window=types.SlidingWindow()
             ),
         )
+
+    def definir_fonte_camera(self, fonte: Any) -> None:
+        """Liga a fonte de quadros da camera (``ativa`` + ``quadro_jpeg()``).
+
+        Quem chama e o controlador, no modo janela. A camera so envia quadros
+        enquanto estiver ativa (a pessoa ligou no botao); desligada, nada muda.
+        """
+        self._fonte_camera = fonte
 
     # ------------------------------------------------------------------ execucao
     async def run(self) -> None:
@@ -337,6 +359,7 @@ class LiveAssistant:
             tasks.create_task(self._speak())
             tasks.create_task(self.voice.run())
             tasks.create_task(self._watch_reply())
+            tasks.create_task(self._enviar_camera(session))
 
     # ------------------------------------------------------- tempo limite de resposta
     def _arm_reply_deadline(self) -> None:
@@ -372,6 +395,43 @@ class LiveAssistant:
                     self.settings.resposta_timeout_s,
                 )
                 raise SemRespostaError("o modelo nao respondeu a tempo")
+
+    async def _enviar_camera(self, session: Any) -> None:
+        """Envia os quadros da camera (~1/s) enquanto ela estiver ligada.
+
+        Sem camera ligada, so espera: a voz segue igual. Ligar/desligar no meio
+        da sessao avisa o modelo em silencio (sem disparar resposta), para ele
+        saber se consegue ver ou nao. Erro ao enviar um quadro nao derruba a
+        sessao: quem detecta a queda e o receber/ouvir.
+        """
+        camera_ativa = False
+        while True:
+            fonte = self._fonte_camera
+            ativa = bool(fonte is not None and getattr(fonte, "ativa", False))
+            if ativa != camera_ativa:
+                camera_ativa = ativa
+                aviso = CAMERA_LIGADA_NOTICE if ativa else CAMERA_DESLIGADA_NOTICE
+                try:
+                    await session.send_client_content(
+                        turns=types.Content(role="user", parts=[types.Part(text=aviso)]),
+                        turn_complete=False,
+                    )
+                    logger.info("camera %s na sessao", "ligada" if ativa else "desligada")
+                except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
+                    logger.debug("nao consegui avisar a camera ao modelo", exc_info=True)
+            if ativa and fonte is not None:
+                try:
+                    jpeg = fonte.quadro_jpeg()
+                except Exception:  # noqa: BLE001 - fonte com problema = sem quadro
+                    jpeg = None
+                if jpeg:
+                    try:
+                        await session.send_realtime_input(
+                            video=types.Blob(data=jpeg, mime_type="image/jpeg")
+                        )
+                    except Exception:  # noqa: BLE001 - quadro perdido nao derruba a voz
+                        logger.debug("nao consegui enviar quadro da camera", exc_info=True)
+            await asyncio.sleep(modulo_camera.INTERVALO_QUADRO_S)
 
     # --------------------------------------------------------------------- tarefas
     async def _listen(self, session: Any) -> None:

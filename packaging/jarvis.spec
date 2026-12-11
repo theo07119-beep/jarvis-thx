@@ -57,7 +57,10 @@ for pacote in (
     "docx",
     "openpyxl",
     "pystray",  # bandeja do Windows (acordar com duas palmas)
-    "PIL",  # Pillow: imagem do icone da bandeja
+    "PIL",  # Pillow: imagem do icone da bandeja e JPEG da camera
+    "pygrabber",  # webcam via DirectShow (o Jarvis enxerga)
+    "comtypes",  # COM do DirectShow usado pelo pygrabber
+    "numpy",  # exigencia do pygrabber (quadros da camera)
 ):
     try:
         d, b, h = collect_all(pacote)
@@ -76,6 +79,10 @@ hiddenimports += [
     "pystray._util.win32",
     "six",
     "PIL.IcoImagePlugin",
+    "PIL.JpegImagePlugin",  # JPEG dos quadros da camera
+    "pygrabber.dshow_graph",
+    "comtypes.client",
+    "comtypes.gen",  # wrappers COM gerados do DirectShow (qedit/quartz)
     "dotenv",
     "httpx",
     "websockets",

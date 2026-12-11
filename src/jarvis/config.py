@@ -230,6 +230,9 @@ class Settings:
     palmas_sensibilidade: str = "media"  # "baixa" | "media" | "alta"
     # Abrir escondido na bandeja quando o Windows liga (chave Run do usuario).
     iniciar_com_windows: bool = False
+    # Camera (webcam): o Jarvis enxerga pela camera durante a sessao de voz.
+    # Padrao DESLIGADO: a pessoa liga no botao da janela ou na engrenagem.
+    camera: bool = False
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.
     visual: str = ""
     tool_timeout_s: float = 20.0
@@ -325,6 +328,7 @@ class Settings:
                 else cls.palmas_sensibilidade
             ),
             iniciar_com_windows=prefs.get(preferencias.CHAVE_INICIAR_COM_WINDOWS) is True,
+            camera=prefs.get(preferencias.CHAVE_CAMERA) is True,
             elevenlabs_pausado=prefs.get(preferencias.CHAVE_FONTE_VOZ) == "google",
             visual=fontes.valor("JARVIS_VISUAL").lower().replace(" ", ""),
             resposta_timeout_s=fontes.decimal(

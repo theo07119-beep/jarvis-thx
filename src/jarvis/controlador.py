@@ -70,6 +70,7 @@ class Controlador:
         observer: Any,
         carregar_settings: Callable[[], Settings],
         fabrica: FabricaAssistente | None = None,
+        camera: Any = None,
     ) -> None:
         """Cria o controlador.
 
@@ -79,7 +80,10 @@ class Controlador:
             carregar_settings: le as configuracoes atuais (chamado a cada inicio, para pegar
                 a chave/voz que acabaram de ser salvas).
             fabrica: cria o assistente a partir das configuracoes (testes passam um falso).
+            camera: gerenciador da camera (webcam), entregue ao assistente para ele
+                enviar os quadros na sessao; None = so voz.
         """
+        self._camera = camera
         self._observer = observer
         self._carregar = carregar_settings
         self._fabrica = fabrica or _fabrica_padrao
@@ -185,6 +189,9 @@ class Controlador:
         try:
             asyncio.set_event_loop(loop)
             assistente = self._fabrica(settings, self._observer)
+            definir_camera = getattr(assistente, "definir_fonte_camera", None)
+            if self._camera is not None and callable(definir_camera):
+                definir_camera(self._camera)
             tarefa = loop.create_task(assistente.run())
             with self._estado:
                 execucao.loop, execucao.tarefa = loop, tarefa

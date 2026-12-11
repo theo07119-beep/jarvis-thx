@@ -1,0 +1,568 @@
+"""Camera (webcam): o Jarvis enxerga o que a pessoa mostra, estilo Homem de Ferro.
+
+Como funciona: com a camera LIGADA pela pessoa (botao na janela ou engrenagem >
+Geral > "Camera"), quadros JPEG pequenos (~1 por segundo, no maximo 640 px no
+maior lado) vao para a sessao Gemini Live como entrada de video em tempo real,
+igual a voz. A janela mostra uma previa pequena do que esta sendo enviado, com
+indicador de camera ativa: a pessoa sempre sabe o que o Jarvis esta vendo.
+
+Privacidade e regra:
+- a camera comeca DESLIGADA e so liga com acao da pessoa (a preferencia salva
+  lembra a escolha; escondido na bandeja ou fechado, ela desliga);
+- quadro nenhum e gravado nem salvo em disco: cada quadro existe so na memoria,
+  e enviado para a conversa e esquecido;
+- sem camera no computador (ou sem a biblioteca de captura), nada quebra: a voz
+  continua normal e a tela avisa "Nao encontrei uma camera neste computador".
+
+Captura no Windows: DirectShow via ``pygrabber`` (+ ``comtypes``), bibliotecas
+gratuitas e leves. O OpenCV faria o mesmo, mas a roda dele tem ~48 MB contra
+~13 MB de pygrabber+comtypes+numpy (o numpy e exigencia do pygrabber). A
+conversao para JPEG usa o Pillow, que ja vem no Jarvis (icone da bandeja).
+Tudo e importado tarde e protegido: sem essas bibliotecas, so a camera falta.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import logging
+import threading
+import time
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Protocol
+
+logger = logging.getLogger(__name__)
+
+LOG_NOME = "camera.log"
+_LOG_MAX_BYTES = 512 * 1024
+
+INTERVALO_QUADRO_S = 1.0  # ~1 quadro/segundo: presenca sem estourar cota/banda
+LADO_MAX = 640  # maior lado do quadro enviado ao Gemini
+PREVIA_LADO_MAX = 320  # maior lado da previa mostrada na janela
+QUALIDADE_JPEG = 70
+PREVIA_QUALIDADE_JPEG = 60
+ESPERA_INICIO_S = 8.0  # tempo maximo para a camera responder ao ligar
+ESPERA_QUADRO_S = 2.0  # tempo maximo esperando cada quadro
+FALHAS_SEGUIDAS_MAX = 3  # quadros que nao chegam seguidos = camera sumiu/parou
+QUADRO_FRESCO_S = 3.0  # quadro mais velho que isso nao e enviado de novo
+
+MSG_SEM_CAMERA = "Não encontrei uma câmera neste computador."
+MSG_CAMERA_FALHOU = "Não consegui ligar a câmera. A voz continua normal, senhor."
+MSG_CAMERA_PAROU = "A câmera parou de responder e foi desligada. A voz continua normal."
+MSG_CAMERA_LIGADA = "Pronto! O Jarvis está vendo pela câmera. Pergunte: o que você está vendo?"
+MSG_CAMERA_DESLIGADA = "Câmera desligada. Voltei a ser só voz."
+
+
+def caminho_log() -> Path:
+    """``camera.log`` na pasta de logs (``%APPDATA%\\Jarvis\\logs`` no instalado)."""
+    from jarvis.config import pasta_logs
+
+    return pasta_logs() / LOG_NOME
+
+
+def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
+    """Anota um evento da camera em ``camera.log`` (diagnostico, sem quadros).
+
+    Nunca levanta excecao e o arquivo e limitado (passou do teto, recomeca).
+    Nenhum quadro, imagem ou dado da camera entra aqui: so eventos e erros.
+    """
+    try:
+        arquivo = caminho or caminho_log()
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        if arquivo.exists() and arquivo.stat().st_size > _LOG_MAX_BYTES:
+            arquivo.write_text("", encoding="utf-8")
+        linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
+        with arquivo.open("a", encoding="utf-8") as saida:
+            saida.write(linha)
+    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+        logger.debug("nao consegui gravar o camera.log", exc_info=True)
+
+
+# --------------------------------------------------------------------- quadros
+def codificar_quadro(quadro: Any) -> tuple[bytes, str]:
+    """Quadro cru da camera -> (JPEG para o Gemini, previa data URI para a janela).
+
+    Args:
+        quadro: array (altura, largura, 3) em ordem BGR, como o DirectShow
+            entrega (o pygrabber ja vira a imagem de cabeca para cima). So
+            precisa de ``shape`` e ``tobytes()``.
+
+    Returns:
+        ``(jpeg, previa)``: JPEG de no maximo ``LADO_MAX`` px e a previa menor
+        como ``data:image/jpeg;base64,...`` (imagem local, sem rede na pagina).
+
+    Raises:
+        ValueError: quadro com formato/tamanho inesperado.
+        ImportError: sem Pillow (a camera fica indisponivel, a voz nao).
+    """
+    from PIL import Image
+
+    forma = getattr(quadro, "shape", None)
+    if not isinstance(forma, tuple) or len(forma) != 3 or forma[2] != 3:
+        raise ValueError(f"quadro com formato inesperado: {forma!r}")
+    altura, largura = int(forma[0]), int(forma[1])
+    if not (0 < largura <= 4096 and 0 < altura <= 4096):
+        raise ValueError(f"quadro com tamanho inesperado: {largura}x{altura}")
+    bruto = quadro.tobytes()
+    if len(bruto) != largura * altura * 3:
+        raise ValueError("quadro com bytes a menos que o esperado")
+    imagem = Image.frombytes("RGB", (largura, altura), bruto)
+    # DirectShow entrega BGR: troca os canais das pontas para virar RGB de verdade.
+    azul, verde, vermelho = imagem.split()
+    imagem = Image.merge("RGB", (vermelho, verde, azul))
+    imagem.thumbnail((LADO_MAX, LADO_MAX))
+    jpeg = _para_jpeg(imagem, QUALIDADE_JPEG)
+    previa = imagem.copy()
+    previa.thumbnail((PREVIA_LADO_MAX, PREVIA_LADO_MAX))
+    previa_uri = "data:image/jpeg;base64," + base64.b64encode(
+        _para_jpeg(previa, PREVIA_QUALIDADE_JPEG)
+    ).decode("ascii")
+    return jpeg, previa_uri
+
+
+def _para_jpeg(imagem: Any, qualidade: int) -> bytes:
+    buffer = io.BytesIO()
+    imagem.save(buffer, format="JPEG", quality=qualidade)
+    return buffer.getvalue()
+
+
+class GrafoCaptura(Protocol):
+    """O que a captura precisa do grafo DirectShow (pygrabber ``FilterGraph``)."""
+
+    def get_input_devices(self) -> list[str]: ...
+
+    def add_video_input_device(self, index: int) -> None: ...
+
+    def add_sample_grabber(self, callback: Callable[[Any], None]) -> None: ...
+
+    def add_null_render(self) -> None: ...
+
+    def prepare_preview_graph(self) -> None: ...
+
+    def run(self) -> None: ...
+
+    def stop(self) -> None: ...
+
+    def grab_frame(self) -> bool: ...
+
+
+def _fabrica_grafo_padrao() -> GrafoCaptura:
+    """Cria o grafo DirectShow de verdade (import tardio e protegido)."""
+    from pygrabber.dshow_graph import FilterGraph
+
+    return FilterGraph()  # type: ignore[return-value]
+
+
+def _inicializar_com() -> Callable[[], None]:
+    """Inicializa o COM nesta thread (a captura roda numa thread propria).
+
+    Devolve a funcao de encerrar; sem comtypes/Windows, devolve um nada.
+    """
+    try:
+        import comtypes
+
+        comtypes.CoInitialize()
+    except Exception:  # noqa: BLE001 - fora do Windows nao ha COM para inicializar
+        return lambda: None
+
+    def encerrar() -> None:
+        try:
+            comtypes.CoUninitialize()
+        except Exception:  # noqa: BLE001
+            logger.debug("falha ao encerrar o COM da camera", exc_info=True)
+
+    return encerrar
+
+
+class CapturaCamera:
+    """Captura quadros da primeira camera, numa thread propria, sem gravar nada.
+
+    A thread dona do grafo DirectShow pede um quadro por vez (``grab_frame``),
+    codifica em JPEG, guarda so o mais recente e avisa a previa. Parar e so
+    sinalizar: a propria thread desliga o grafo (objeto COM nao troca de thread).
+    """
+
+    def __init__(
+        self,
+        *,
+        fabrica_grafo: Callable[[], GrafoCaptura] | None = None,
+        codificador: Callable[[Any], tuple[bytes, str]] | None = None,
+        intervalo_s: float = INTERVALO_QUADRO_S,
+        espera_inicio_s: float = ESPERA_INICIO_S,
+        ao_previa: Callable[[str], None] | None = None,
+        ao_falha: Callable[[str], None] | None = None,
+    ) -> None:
+        self._fabrica_grafo = fabrica_grafo or _fabrica_grafo_padrao
+        self._codificador = codificador or codificar_quadro
+        self._intervalo_s = max(0.05, intervalo_s)
+        self._espera_inicio_s = espera_inicio_s
+        self._ao_previa = ao_previa
+        self._ao_falha = ao_falha
+        self._trava = threading.Lock()
+        self._thread: threading.Thread | None = None
+        self._parar = threading.Event()
+        self._pronto = threading.Event()
+        self._quadro_chegou = threading.Event()
+        self._quadro_cru: Any = None
+        self._jpeg: bytes | None = None
+        self._jpeg_em = 0.0
+        self._previa = ""
+        self._ativa = False
+        self._erro = ""
+        self.nome = ""
+
+    @property
+    def ativa(self) -> bool:
+        """True enquanto a camera esta capturando de verdade."""
+        return self._ativa
+
+    @property
+    def erro(self) -> str:
+        """Mensagem simples do ultimo problema ("" se nenhum)."""
+        return self._erro
+
+    def quadro_jpeg(self) -> bytes | None:
+        """JPEG mais recente, se ainda fresco; None sem camera/quadro novo."""
+        with self._trava:
+            if not self._ativa or self._jpeg is None:
+                return None
+            if time.monotonic() - self._jpeg_em > QUADRO_FRESCO_S:
+                return None
+            return self._jpeg
+
+    def iniciar(self) -> tuple[bool, str]:
+        """Liga a camera e espera o primeiro sinal de vida (ou o erro).
+
+        Returns:
+            ``(True, "")`` capturando; ``(False, mensagem simples)`` sem camera,
+            sem biblioteca ou com a camera ocupada/quebrada. Nunca levanta.
+        """
+        with self._trava:
+            if self._thread is not None and self._thread.is_alive():
+                return (True, "") if self._ativa else (False, self._erro or MSG_CAMERA_FALHOU)
+            self._parar.clear()
+            self._pronto.clear()
+            self._quadro_chegou.clear()
+            self._erro = ""
+            self._thread = threading.Thread(target=self._rodar, name="jarvis-camera", daemon=True)
+            self._thread.start()
+        if not self._pronto.wait(self._espera_inicio_s):
+            self.parar()
+            registrar_log("camera nao respondeu a tempo ao ligar")
+            return False, MSG_CAMERA_FALHOU
+        if self._ativa:
+            return True, ""
+        return False, self._erro or MSG_CAMERA_FALHOU
+
+    def parar(self) -> bool:
+        """Desliga a camera (a thread encerra o grafo). True se parou."""
+        self._parar.set()
+        thread = self._thread
+        if thread is None or thread is threading.current_thread():
+            return True
+        thread.join(3.0)
+        parou = not thread.is_alive()
+        if parou:
+            with self._trava:
+                self._thread = None
+        else:
+            logger.warning("a thread da camera demorou para parar")
+        return parou
+
+    # ------------------------------------------------------------------ thread
+    def _rodar(self) -> None:
+        encerrar_com = _inicializar_com()
+        grafo: GrafoCaptura | None = None
+        try:
+            try:
+                grafo = self._fabrica_grafo()
+            except Exception:  # noqa: BLE001 - sem pygrabber/comtypes: so falta a camera
+                logger.warning("biblioteca de captura indisponivel", exc_info=True)
+                registrar_log("biblioteca de captura indisponivel (pygrabber/comtypes)")
+                self._erro = MSG_SEM_CAMERA
+                return
+            dispositivos = list(grafo.get_input_devices() or [])
+            if not dispositivos:
+                registrar_log("nenhuma camera encontrada neste computador")
+                self._erro = MSG_SEM_CAMERA
+                return
+            self.nome = str(dispositivos[0])
+            grafo.add_video_input_device(0)
+            self._escolher_formato(grafo)
+            grafo.add_sample_grabber(self._recebeu_quadro)
+            grafo.add_null_render()
+            grafo.prepare_preview_graph()
+            grafo.run()
+            self._ativa = True
+            self._pronto.set()
+            registrar_log(f"camera ligada: {self.nome}")
+            self._capturar(grafo)
+        except Exception:  # noqa: BLE001 - camera ocupada/quebrada nunca derruba o Jarvis
+            logger.warning("falha na captura da camera", exc_info=True)
+            registrar_log("falha na captura da camera (ocupada ou com problema)")
+            if not self._erro:
+                self._erro = MSG_CAMERA_FALHOU
+            if self._ativa and self._ao_falha is not None:
+                self._avisar_falha(MSG_CAMERA_PAROU)
+        finally:
+            self._ativa = False
+            self._pronto.set()
+            with self._trava:
+                self._jpeg = None
+                self._previa = ""
+            if grafo is not None:
+                try:
+                    grafo.stop()
+                except Exception:  # noqa: BLE001
+                    logger.debug("falha ao parar o grafo da camera", exc_info=True)
+            encerrar_com()
+            registrar_log("camera desligada")
+
+    def _capturar(self, grafo: GrafoCaptura) -> None:
+        falhas = 0
+        while not self._parar.is_set():
+            self._quadro_chegou.clear()
+            try:
+                grafo.grab_frame()
+            except Exception:  # noqa: BLE001 - vira falha contada abaixo
+                logger.debug("grab_frame falhou", exc_info=True)
+            if not self._quadro_chegou.wait(ESPERA_QUADRO_S):
+                if self._parar.is_set():
+                    return
+                falhas += 1
+                if falhas >= FALHAS_SEGUIDAS_MAX:
+                    registrar_log("quadros pararam de chegar; desligando a camera")
+                    self._erro = MSG_CAMERA_PAROU
+                    self._avisar_falha(MSG_CAMERA_PAROU)
+                    return
+                continue
+            falhas = 0
+            cru, self._quadro_cru = self._quadro_cru, None
+            if cru is None:
+                continue
+            try:
+                jpeg, previa = self._codificador(cru)
+            except Exception:  # noqa: BLE001 - um quadro ruim nao mata a captura
+                logger.debug("falha ao codificar quadro da camera", exc_info=True)
+                continue
+            with self._trava:
+                self._jpeg = jpeg
+                self._jpeg_em = time.monotonic()
+                self._previa = previa
+            if self._ao_previa is not None:
+                try:
+                    self._ao_previa(previa)
+                except Exception:  # noqa: BLE001 - a janela nunca derruba a captura
+                    logger.debug("falha ao mandar a previa da camera", exc_info=True)
+            self._parar.wait(self._intervalo_s)
+
+    def _recebeu_quadro(self, quadro: Any) -> None:
+        """Callback do DirectShow (outra thread): guarda o quadro e avisa."""
+        self._quadro_cru = quadro
+        self._quadro_chegou.set()
+
+    def _avisar_falha(self, mensagem: str) -> None:
+        if self._ao_falha is None:
+            return
+        try:
+            self._ao_falha(mensagem)
+        except Exception:  # noqa: BLE001
+            logger.debug("falha ao avisar problema da camera", exc_info=True)
+
+    @staticmethod
+    def _escolher_formato(grafo: GrafoCaptura) -> None:
+        """Pede um formato modesto (perto de 640x480) para gastar menos CPU.
+
+        Nem toda camera aceita trocar o formato: qualquer erro aqui e ignorado
+        e vale o formato padrao dela (o JPEG e reduzido depois, de qualquer jeito).
+        """
+        try:
+            entrada = grafo.get_input_device()  # type: ignore[attr-defined]
+            formatos = entrada.get_formats()
+            candidatos = [
+                f for f in formatos if isinstance(f, dict) and 320 <= int(f.get("width", 0)) <= 1280
+            ]
+            if not candidatos:
+                return
+            melhor = min(
+                candidatos,
+                key=lambda f: abs(int(f["width"]) - LADO_MAX) + abs(int(f["height"]) - 480),
+            )
+            entrada.set_format(int(melhor["index"]))
+        except Exception:  # noqa: BLE001 - formato padrao da camera serve
+            logger.debug("nao consegui escolher o formato da camera", exc_info=True)
+
+
+class GerenciadorCamera:
+    """Estado da camera para o resto do Jarvis: desejada (preferencia) x ativa.
+
+    - ``alternar(True/False)`` e o botao da janela/engrenagem: salva a
+      preferencia e liga/desliga na hora, com mensagem simples para a tela;
+    - ``suspender()`` desliga sem esquecer a escolha (janela escondida na
+      bandeja: nada de camera sem a janela aberta);
+    - ``retomar()`` religa ao voltar para a janela, se a escolha era ligada;
+    - ``quadro_jpeg()`` e o que a sessao Live envia (~1 quadro/segundo).
+    """
+
+    def __init__(
+        self,
+        *,
+        fabrica_captura: Callable[..., CapturaCamera] | None = None,
+        salvar_preferencia: Callable[[bool], bool] | None = None,
+        carregar_preferencia: Callable[[], bool] | None = None,
+        ao_previa: Callable[[str], None] | None = None,
+        ao_estado: Callable[[bool, str], None] | None = None,
+    ) -> None:
+        self._fabrica_captura = fabrica_captura or CapturaCamera
+        self._salvar = salvar_preferencia or _salvar_preferencia_padrao
+        self._ao_previa = ao_previa
+        self._ao_estado = ao_estado
+        self._trava = threading.Lock()
+        self._captura: CapturaCamera | None = None
+        try:
+            self._desejada = (
+                bool(carregar_preferencia())
+                if carregar_preferencia
+                else _carregar_preferencia_padrao()
+            )
+        except Exception:  # noqa: BLE001 - sem preferencia legivel, desligada
+            logger.debug("nao consegui ler a preferencia da camera", exc_info=True)
+            self._desejada = False
+
+    @property
+    def desejada(self) -> bool:
+        """A escolha salva da pessoa (True = quer a camera ligada com a janela)."""
+        return self._desejada
+
+    @property
+    def ativa(self) -> bool:
+        """True enquanto a camera esta capturando de verdade."""
+        captura = self._captura
+        return captura is not None and captura.ativa
+
+    def estado(self) -> dict[str, Any]:
+        """Resumo para a tela: escolha salva, capturando ou nao, nome da camera."""
+        captura = self._captura
+        return {
+            "camera": self._desejada,
+            "camera_ativa": self.ativa,
+            "camera_nome": captura.nome if captura is not None else "",
+        }
+
+    def quadro_jpeg(self) -> bytes | None:
+        """JPEG mais recente para a sessao Live; None com a camera desligada."""
+        captura = self._captura
+        return captura.quadro_jpeg() if captura is not None else None
+
+    def alternar(self, ligado: bool) -> dict[str, Any]:
+        """Botao da janela/engrenagem: liga/desliga na hora e salva a escolha."""
+        if ligado:
+            ok, mensagem = self._iniciar_captura()
+            self._desejada = ok  # sem camera, nao fica tentando sozinho depois
+            self._salvar_preferencia(ok)
+            if ok:
+                registrar_log("camera ligada pelo botao")
+                return {"ok": True, "mensagem": MSG_CAMERA_LIGADA, **self.estado()}
+            self._avisar_estado(False, mensagem)
+            return {"ok": False, "mensagem": mensagem, **self.estado()}
+        self._parar_captura()
+        self._desejada = False
+        self._salvar_preferencia(False)
+        registrar_log("camera desligada pelo botao")
+        self._avisar_estado(False, "")
+        return {"ok": True, "mensagem": MSG_CAMERA_DESLIGADA, **self.estado()}
+
+    def suspender(self) -> None:
+        """Desliga a captura sem esquecer a escolha (janela escondida/fechando)."""
+        if self.ativa:
+            registrar_log("camera suspensa (janela escondida ou fechando)")
+        self._parar_captura()
+        self._avisar_estado(False, "")
+
+    def encerrar(self) -> None:
+        """Sair de verdade: desliga tudo (a escolha salva continua para a proxima)."""
+        self.suspender()
+
+    def retomar(self) -> None:
+        """Janela visivel de novo: religa se a escolha salva era ligada.
+
+        Roda em segundo plano para nao atrasar a janela abrindo; se a camera
+        sumiu, avisa na tela e a voz segue normal.
+        """
+        if not self._desejada or self.ativa:
+            return
+        threading.Thread(
+            target=self._retomar_agora, name="jarvis-camera-retomar", daemon=True
+        ).start()
+
+    def _retomar_agora(self) -> None:
+        ok, mensagem = self._iniciar_captura()
+        if ok:
+            registrar_log("camera retomada (preferencia ligada)")
+            self._avisar_estado(True, "")
+        else:
+            registrar_log(f"nao consegui retomar a camera: {mensagem}")
+            self._avisar_estado(False, mensagem)
+
+    # ------------------------------------------------------------------ pecas
+    def _iniciar_captura(self) -> tuple[bool, str]:
+        with self._trava:
+            if self.ativa:
+                return True, ""
+            captura = self._fabrica_captura(
+                ao_previa=self._ao_previa, ao_falha=self._captura_falhou
+            )
+            ok, mensagem = captura.iniciar()
+            self._captura = captura if ok else None
+            return ok, mensagem
+
+    def _parar_captura(self) -> None:
+        with self._trava:
+            captura, self._captura = self._captura, None
+        if captura is not None:
+            captura.parar()
+        if self._ao_previa is not None:
+            try:
+                self._ao_previa("")
+            except Exception:  # noqa: BLE001
+                logger.debug("falha ao limpar a previa da camera", exc_info=True)
+
+    def _captura_falhou(self, mensagem: str) -> None:
+        """A camera parou sozinha no meio da sessao: avisa e limpa a previa."""
+        with self._trava:
+            self._captura = None
+        if self._ao_previa is not None:
+            try:
+                self._ao_previa("")
+            except Exception:  # noqa: BLE001
+                logger.debug("falha ao limpar a previa da camera", exc_info=True)
+        self._avisar_estado(False, mensagem)
+
+    def _salvar_preferencia(self, ligado: bool) -> None:
+        try:
+            if not self._salvar(ligado):
+                logger.warning("nao consegui salvar a preferencia da camera")
+        except Exception:  # noqa: BLE001 - salvar nunca derruba o botao
+            logger.warning("falha ao salvar a preferencia da camera", exc_info=True)
+
+    def _avisar_estado(self, ativa: bool, mensagem: str) -> None:
+        if self._ao_estado is None:
+            return
+        try:
+            self._ao_estado(ativa, mensagem)
+        except Exception:  # noqa: BLE001 - a janela nunca derruba a camera
+            logger.debug("falha ao avisar estado da camera", exc_info=True)
+
+
+def _salvar_preferencia_padrao(ligado: bool) -> bool:
+    from jarvis.ui import preferencias
+
+    return preferencias.atualizar({preferencias.CHAVE_CAMERA: ligado})
+
+
+def _carregar_preferencia_padrao() -> bool:
+    from jarvis.ui import preferencias
+
+    return preferencias.carregar().get(preferencias.CHAVE_CAMERA) is True
