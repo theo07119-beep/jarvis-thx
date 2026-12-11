@@ -43,7 +43,7 @@ jobs:
 
           Assistente de IA por voz, grátis e em português, com ferramentas de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana.
 
-          Criado por Theo Marques (Thx).
+          Criado por Theo Marcos Melo (Thx).
           "@
           gh release view "v$versao" *> $null
           if ($LASTEXITCODE -eq 0) {
