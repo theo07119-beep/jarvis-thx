@@ -55,7 +55,7 @@ def test_persona_exige_portugues_do_brasil(tmp_path) -> None:
 
 def test_persona_criador_e_o_theo_marcos_melo() -> None:
     texto = build_system_prompt(FOLDERS, ["calculadora"])
-    assert "Theo Marcos Melo" in texto
+    assert "Theo Marques Melo" in texto
     assert "Thx" in texto
     assert "Mateus" not in texto
     # Biografia simples do criador (ele confirmou que fica publica).

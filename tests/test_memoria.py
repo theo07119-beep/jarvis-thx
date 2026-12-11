@@ -132,7 +132,7 @@ def test_persona_inclui_fatos_salvos_e_instrucoes() -> None:
     assert "- O nome dele é Theo" in prompt
     assert "- Ele mora em Goiânia" in prompt
     assert "lembrar" in prompt and "esquecer" in prompt
-    assert "criado por Theo Marcos Melo" in prompt
+    assert "criado por Theo Marques Melo" in prompt
     sem = persona.build_system_prompt({}, [])
     assert "O que voce lembra sobre o senhor" not in sem
     assert "MEMORIA" in sem  # as instrucoes existem mesmo sem fatos

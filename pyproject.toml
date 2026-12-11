@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-thx"
-version = "0.13.1"
+version = "0.13.2"
 description = "Jarvis: assistente de voz em português com Gemini Live e uma lista fechada de ações seguras no Windows."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Theo Marcos Melo" }]
+authors = [{ name = "Theo Marques Melo" }]
 keywords = ["jarvis", "gemini", "assistente de voz", "ia"]
 classifiers = [
     "Programming Language :: Python :: 3",

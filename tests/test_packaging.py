@@ -429,7 +429,7 @@ def test_iss_atualizacao_silenciosa_nao_aborta_com_app_aberto() -> None:
     assert not re.search(r"^AppMutex=", setup, re.MULTILINE)
     assert re.search(r"^CloseApplications=yes\s*$", setup, re.MULTILINE)
     assert re.search(r"^RestartApplications=yes\s*$", setup, re.MULTILINE)
-    assert "AppPublisher=Theo Marcos Melo" in setup
+    assert "AppPublisher=Theo Marques Melo" in setup
     run = _secao(texto, "Run")
     assert "postinstall" in run
     assert not re.search(r"^Filename:.*skipifsilent", run, re.MULTILINE)

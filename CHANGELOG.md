@@ -8,6 +8,14 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.13.2] - 2026-12-11
+
+### Corrigido
+
+- **Nome do criador**: o nome completo correto é **Theo Marques Melo** (Thx). A
+  biografia na aba Sobre, o que o Jarvis sabe sobre o criador, o instalador e a
+  documentação foram corrigidos.
+
 ## [0.13.1] - 2026-12-11
 
 ### Corrigido
@@ -55,7 +63,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ### Adicionado
 
-- **Biografia do criador**: a aba Sobre mostra quem criou o Jarvis — Theo Marcos Melo (Thx),
+- **Biografia do criador**: a aba Sobre mostra quem criou o Jarvis — Theo Marques Melo (Thx),
   13 anos (faz 14 em 14 de fevereiro), gosta de programar e já fez cursos de programação,
   TEA nível 1, QI 128 — e o Jarvis sabe responder se perguntarem quem o criou.
 
