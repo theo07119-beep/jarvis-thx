@@ -123,7 +123,7 @@ de configuração. Você **não** precisa criar nem editar arquivo `.env`.
 
 ### Caminho 1 — Instalador para Windows (recomendado)
 
-> O instalador sai na página de [Releases do GitHub](https://github.com/mateusmirandaia/jarvis/releases)
+> O instalador sai na página de [Releases do GitHub](https://github.com/theo07119-beep/jarvis-thx/releases)
 > quando a versão for publicada. Enquanto não houver um `Jarvis-Setup-<versão>.exe` lá, use o
 > caminho 2.
 
@@ -170,18 +170,18 @@ lugar de `python` no passo 3.
 
 - **Com Git:**
   ```powershell
-  git clone https://github.com/mateusmirandaia/jarvis.git
-  cd jarvis
+  git clone https://github.com/theo07119-beep/jarvis-thx.git
+  cd jarvis-thx
   ```
 - **Sem Git (ZIP):** no GitHub clique em **Code > Download ZIP** e extraia. **Atenção:** a
-  pasta extraída se chama **`jarvis-main`** (e às vezes fica uma `jarvis-main` dentro de outra).
+  pasta extraída se chama **`jarvis-thx-main`** (e às vezes fica uma `jarvis-thx-main` dentro de outra).
   Entre na pasta que tem o arquivo `pyproject.toml`, por exemplo:
   ```powershell
-  cd "$env:USERPROFILE\Downloads\jarvis-main"
+  cd "$env:USERPROFILE\Downloads\jarvis-thx-main"
   dir pyproject.toml
   ```
-  Se o `dir` disser que não achou o arquivo, entre na `jarvis-main` de dentro
-  (`cd jarvis-main`) e confira de novo.
+  Se o `dir` disser que não achou o arquivo, entre na `jarvis-thx-main` de dentro
+  (`cd jarvis-thx-main`) e confira de novo.
 
 **3. Crie e ative o ambiente virtual** (uma "caixinha" só para as bibliotecas do Jarvis):
 
@@ -672,7 +672,7 @@ nova fora da lista fechada de ferramentas e nada de enfraquecer as permissões.
 | "O Windows protegeu o computador" ao instalar | Clique em **"Mais informações"** e depois em **"Executar assim mesmo"** (o instalador não tem assinatura paga). |
 | `python` não é reconhecido | Reinstale o Python 3.12 marcando **"Add python.exe to PATH"** e abra um PowerShell novo. |
 | "a execução de scripts foi desabilitada" | Rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e confirme com `S`. |
-| `pip install` diz que não achou `pyproject.toml` | Você está na pasta errada. No ZIP, entre na `jarvis-main` que tem o `pyproject.toml` (veja o passo 2 do caminho 2). |
+| `pip install` diz que não achou `pyproject.toml` | Você está na pasta errada. No ZIP, entre na `jarvis-thx-main` que tem o `pyproject.toml` (veja o passo 2 do caminho 2). |
 | Erro ao instalar o `pyaudio` | Quase sempre é Python novo demais. Instale o **Python 3.12**, apague a pasta `.venv` e refaça os passos 3 e 4. |
 | `jarvis` não é reconhecido | Ative o ambiente (`.venv\Scripts\activate`) ou use `python -m jarvis`. |
 | O assistente de configuração não apareceu | Já existe uma chave em algum lugar: no `.env` da pasta do projeto ou numa variável `GEMINI_API_KEY`. Para usar a janela, apague essa linha/variável. |
