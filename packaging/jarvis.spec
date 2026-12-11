@@ -56,6 +56,8 @@ for pacote in (
     "pypdf",
     "docx",
     "openpyxl",
+    "pystray",  # bandeja do Windows (acordar com duas palmas)
+    "PIL",  # Pillow: imagem do icone da bandeja
 ):
     try:
         d, b, h = collect_all(pacote)

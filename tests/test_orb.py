@@ -160,10 +160,25 @@ class _FakeWindow:
     def __init__(self) -> None:
         self.events = type("Events", (), {})()
         self.events.loaded = _FakeEvent()
+        self.events.closing = _FakeEvent()
         self.js: list[str] = []
+        self.oculta = False
+        self.destruida = False
 
     def evaluate_js(self, code: str) -> None:
         self.js.append(code)
+
+    def hide(self) -> None:
+        self.oculta = True
+
+    def show(self) -> None:
+        self.oculta = False
+
+    def restore(self) -> None:
+        pass
+
+    def destroy(self) -> None:
+        self.destruida = True
 
 
 class _FakeWebview:

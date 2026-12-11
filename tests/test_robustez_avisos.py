@@ -465,7 +465,7 @@ class _Eventos:
 
 class _JanelaFalsa:
     def __init__(self) -> None:
-        self.events = types.SimpleNamespace(loaded=_Eventos())
+        self.events = types.SimpleNamespace(loaded=_Eventos(), closing=_Eventos())
         self.js: list[str] = []
         self.modo = "ok"  # "presa" = evaluate_js nunca volta; "fechada" = levanta
         self.soltar = threading.Event()

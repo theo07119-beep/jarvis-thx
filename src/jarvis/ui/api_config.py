@@ -25,10 +25,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, atualizacao, memoria, verificacao, vozes
+from jarvis import __version__, armazenamento, atualizacao, memoria, palmas, verificacao, vozes
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
+from jarvis.os_integration import inicializacao
 from jarvis.tools import permissoes
 from jarvis.ui import preferencias
 
@@ -91,6 +92,12 @@ MSG_VOZ = "Escolha uma das vozes da lista."
 MSG_FONE = "Opção de fone inválida."
 MSG_MODO_YOUTUBE = "Opção de Modo YouTube inválida."
 MSG_ATUALIZACAO_AUTOMATICA = "Opção de atualização automática inválida."
+MSG_PALMAS = "Opção de acordar com duas palmas inválida."
+MSG_PALMAS_SENSIBILIDADE = "Escolha a sensibilidade das palmas: baixa, média ou alta."
+MSG_INICIAR_COM_WINDOWS = "Opção de iniciar com o Windows inválida."
+MSG_INICIAR_COM_WINDOWS_FALHOU = (
+    "Não consegui mudar a inicialização com o Windows. Tente de novo; se continuar, veja o log."
+)
 MSG_CANAL_YOUTUBE = "Confira o endereço do canal: use @seucanal ou o link completo do YouTube."
 MSG_FONTE = "Escolha a voz do Google ou a voz do ElevenLabs."
 MSG_FONTE_SEM_EL = "Configure a voz do ElevenLabs na aba Voz personalizada antes de ligá-la."
@@ -184,6 +191,9 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "modo_youtube": settings.modo_youtube,
         "canal_youtube": settings.canal_youtube,
         "atualizacao_automatica": settings.atualizacao_automatica,
+        "palmas": settings.palmas,
+        "palmas_sensibilidade": settings.palmas_sensibilidade,
+        "iniciar_com_windows": settings.iniciar_com_windows,
         "visual": visual,
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
@@ -246,6 +256,7 @@ class ApiJs:
         baixar_atualizacao_fn: Callable[[atualizacao.Atualizacao], atualizacao.ResultadoInstalacao]
         | None = None,
         fechar_app: Callable[[], None] | None = None,
+        definir_autostart_fn: Callable[[bool], bool] | None = None,
     ) -> None:
         self._carregar = carregar_settings or _carregar_padrao
         self._controlador = controlador
@@ -259,16 +270,24 @@ class ApiJs:
         self._verificar_atualizacao = verificar_atualizacao_fn or atualizacao.verificar
         self._baixar_atualizacao = baixar_atualizacao_fn or atualizacao.baixar_e_instalar
         self._fechar_app = fechar_app
+        self._definir_autostart = definir_autostart_fn or inicializacao.definir
+        self._ao_mudar_prontidao: Callable[[], None] | None = None
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
-        self, *, controlador: Controlador | None = None, janela: _Janela | None = None
+        self,
+        *,
+        controlador: Controlador | None = None,
+        janela: _Janela | None = None,
+        ao_mudar_prontidao: Callable[[], None] | None = None,
     ) -> None:
-        """Liga o controlador e a janela depois de criados (privado: o JS nao enxerga)."""
+        """Liga controlador, janela e prontidao depois de criados (o JS nao enxerga)."""
         if controlador is not None:
             self._controlador = controlador
         if janela is not None:
             self._janela = janela
+        if ao_mudar_prontidao is not None:
+            self._ao_mudar_prontidao = ao_mudar_prontidao
 
     def _nivel_microfone(self, nivel: float) -> None:
         janela = self._janela
@@ -361,8 +380,12 @@ class ApiJs:
     @_seguro(_falha)
     def salvar_preferencias(self, dados: object) -> dict[str, Any]:
         """Salva ``{nome, voz, fone, modo_youtube, canal_youtube, atualizacao_automatica,
-        fonte_voz}`` no
+        palmas, palmas_sensibilidade, iniciar_com_windows, fonte_voz}`` no
         preferencias.json (qualquer subconjunto).
+
+        ``iniciar_com_windows`` tambem grava/apaga a chave Run do usuario na hora;
+        se o Windows recusar, nada e salvo. ``palmas`` vale na hora (a prontidao
+        e avisada para mostrar/tirar a bandeja e a escuta).
 
         ``canal_youtube`` aceita "@seucanal" ou o link do canal e e guardado ja
         normalizado como URL completa; vazio apaga o canal configurado.
@@ -395,6 +418,18 @@ class ApiJs:
             if not isinstance(dados["atualizacao_automatica"], bool):
                 return {"ok": False, "mensagem": MSG_ATUALIZACAO_AUTOMATICA}
             alteracoes[preferencias.CHAVE_ATUALIZACAO_AUTOMATICA] = dados["atualizacao_automatica"]
+        if "palmas" in dados:
+            if not isinstance(dados["palmas"], bool):
+                return {"ok": False, "mensagem": MSG_PALMAS}
+            alteracoes[preferencias.CHAVE_PALMAS] = dados["palmas"]
+        if "palmas_sensibilidade" in dados:
+            if not palmas.sensibilidade_valida(dados["palmas_sensibilidade"]):
+                return {"ok": False, "mensagem": MSG_PALMAS_SENSIBILIDADE}
+            alteracoes[preferencias.CHAVE_PALMAS_SENSIBILIDADE] = dados["palmas_sensibilidade"]
+        if "iniciar_com_windows" in dados:
+            if not isinstance(dados["iniciar_com_windows"], bool):
+                return {"ok": False, "mensagem": MSG_INICIAR_COM_WINDOWS}
+            alteracoes[preferencias.CHAVE_INICIAR_COM_WINDOWS] = dados["iniciar_com_windows"]
         if "canal_youtube" in dados:
             canal = preferencias.normalizar_canal_youtube(dados["canal_youtube"])
             if canal is None:
@@ -409,9 +444,21 @@ class ApiJs:
             alteracoes[preferencias.CHAVE_FONTE_VOZ] = fonte
         if not alteracoes:
             return {"ok": True, "mensagem": ""}
+        if preferencias.CHAVE_INICIAR_COM_WINDOWS in alteracoes and not self._definir_autostart(
+            alteracoes[preferencias.CHAVE_INICIAR_COM_WINDOWS]
+        ):
+            return {"ok": False, "mensagem": MSG_INICIAR_COM_WINDOWS_FALHOU}
         if not preferencias.atualizar(alteracoes):
             return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
         logger.info("preferencias salvas: %s", ", ".join(sorted(alteracoes)))
+        if (
+            preferencias.CHAVE_PALMAS in alteracoes
+            or preferencias.CHAVE_PALMAS_SENSIBILIDADE in alteracoes
+        ) and self._ao_mudar_prontidao is not None:
+            try:
+                self._ao_mudar_prontidao()
+            except Exception:  # noqa: BLE001 - prontidao nao derruba o salvar
+                logger.warning("falha ao aplicar as palmas", exc_info=True)
         return {"ok": True, "mensagem": self._aviso_env_manda(alteracoes)}
 
     def _aviso_env_manda(self, alteracoes: dict[str, Any]) -> str:

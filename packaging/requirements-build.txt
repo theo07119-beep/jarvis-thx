@@ -12,6 +12,8 @@ PyAudio==0.2.14
 Send2Trash==2.2.0
 httpx==0.28.1
 pywebview==6.2.1
+pystray==0.19.5
+pillow==11.3.0
 pypdf==7.1.1
 python-docx==1.2.0
 openpyxl==3.1.5
@@ -59,3 +61,4 @@ packaging==26.4
 pefile==2024.8.26
 pywin32-ctypes==0.2.3
 setuptools==84.2.1
+six==1.17.0

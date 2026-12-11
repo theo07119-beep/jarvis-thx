@@ -378,6 +378,9 @@
   }
   .cfg input.chave { font-family: var(--f-dados); font-size: 13px; letter-spacing: 0.02em; }
   .cfg input[type="text"]:focus, .cfg input[type="password"]:focus { outline: none; border-color: var(--primaria); }
+  .cfg select { min-height: 36px; padding: 7px 10px; font: inherit; font-size: 14px;
+    color: var(--texto); background: var(--superficie); border: 1px solid var(--linha); border-radius: 3px; }
+  .cfg select:focus { outline: none; border-color: var(--primaria); }
   .cfg input:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
   .cfg input[type="checkbox"], .cfg input[type="radio"] { accent-color: var(--primaria); width: 16px; height: 16px; margin: 0; flex: none; }
   .cfg fieldset { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
@@ -1035,6 +1038,21 @@
           <input id="cfg-canal-youtube" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="@seucanal">
           <p class="fraco pequeno">Com o canal salvo, peça "abre meu canal" e ele abre direto. Aceita @seucanal ou o link completo.</p>
         </div>
+        <h2>Acordar com duas palmas</h2>
+        <label class="check"><input id="cfg-palmas" type="checkbox" role="switch"> Acordar com duas palmas</label>
+        <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Jarvis na bandeja do Windows, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
+        <p class="fraco pequeno">Privacidade: a escuta das palmas é 100% neste computador. Nada é gravado, salvo ou enviado — ele só reconhece o padrão das duas palmas, e o assistente de voz fica desligado enquanto a janela está escondida.</p>
+        <div class="campo">
+          <label for="cfg-palmas-sensibilidade">Sensibilidade das palmas</label>
+          <select id="cfg-palmas-sensibilidade">
+            <option value="baixa">Baixa — palmas fortes, perto do microfone</option>
+            <option value="media">Média — o normal para um quarto</option>
+            <option value="alta">Alta — palmas fracas ou de longe</option>
+          </select>
+          <p class="fraco pequeno">Se ele acordar sozinho com barulhos, baixe. Se não acordar com as suas palmas, suba.</p>
+        </div>
+        <label class="check"><input id="cfg-iniciar-com-windows" type="checkbox" role="switch"> Iniciar com o Windows</label>
+        <p class="fraco pequeno">Quando o computador liga, o Jarvis já fica escondido na bandeja, de prontidão para as duas palmas. Não precisa de administrador e dá para desligar aqui quando quiser.</p>
         <h2>Visual</h2>
         <div class="linha-visual">
           <span id="cfg-visual-nome" class="valor">—</span>
@@ -2359,6 +2377,9 @@
       modo_youtube: b.modo_youtube === true,
       canal_youtube: typeof b.canal_youtube === "string" ? b.canal_youtube : "",
       atualizacao_automatica: b.atualizacao_automatica !== false,
+      palmas: b.palmas === true,
+      palmas_sensibilidade: ["baixa", "media", "alta"].includes(b.palmas_sensibilidade) ? b.palmas_sensibilidade : "media",
+      iniciar_com_windows: b.iniciar_com_windows === true,
       visual: typeof b.visual === "string" ? b.visual : null,
       fonte_voz: b.fonte_voz === "elevenlabs" || (b.fonte_voz !== "google" && e.ativo === true) ? "elevenlabs" : "google",
       elevenlabs: {
@@ -2865,6 +2886,8 @@
     status: $("config-status"), salvar: $("config-salvar"), fechar: $("config-fechar"), x: $("config-x"),
     nome: $("cfg-nome"), vozes: $("cfg-vozes"), fone: $("cfg-fone"), notaEleven: $("cfg-nota-eleven"),
     modoYoutube: $("cfg-modo-youtube"), canalYoutube: $("cfg-canal-youtube"),
+    palmas: $("cfg-palmas"), palmasSensibilidade: $("cfg-palmas-sensibilidade"),
+    iniciarComWindows: $("cfg-iniciar-com-windows"),
     visualNome: $("cfg-visual-nome"), escolherVisual: $("cfg-escolher-visual"),
     chaveFinal: $("cfg-chave-final"), chave: $("cfg-chave"), testar: $("cfg-testar"), chaveRes: $("cfg-chave-res"),
     criarChave: $("cfg-criar-chave"),
@@ -2939,6 +2962,9 @@
     cx.modoYoutube.checked = e.modo_youtube === true;
     cx.canalYoutube.value = e.canal_youtube || "";
     cx.atualizacaoAutomatica.checked = e.atualizacao_automatica !== false;
+    cx.palmas.checked = e.palmas === true;
+    cx.palmasSensibilidade.value = e.palmas_sensibilidade || "media";
+    cx.iniciarComWindows.checked = e.iniciar_com_windows === true;
     painel.voz = montarVozes(cx.vozes, "cfg-voz", e.voz, (id) => {
       painel.voz = id;
       if (painel.fonte !== "google") definirFonte("google");
@@ -3029,7 +3055,7 @@
     painel.sujo = true;
     painel.avisouSujo = false;
   }
-  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.atualizacaoAutomatica, cx.chave, cx.elChave, cx.elVozId]) {
+  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.atualizacaoAutomatica, cx.palmas, cx.palmasSensibilidade, cx.iniciarComWindows, cx.chave, cx.elChave, cx.elVozId]) {
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
   }
@@ -3279,10 +3305,10 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked };
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");

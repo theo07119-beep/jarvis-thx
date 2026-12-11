@@ -224,6 +224,12 @@ class Settings:
     canal_youtube: str = ""
     # Procurar versao nova ao abrir (so no programa instalado); padrao ligado.
     atualizacao_automatica: bool = True
+    # Acordar com duas palmas: escondido na bandeja, escuta local (nada gravado).
+    # Padrao DESLIGADO: a pessoa escolhe ligar na engrenagem.
+    palmas: bool = False
+    palmas_sensibilidade: str = "media"  # "baixa" | "media" | "alta"
+    # Abrir escondido na bandeja quando o Windows liga (chave Run do usuario).
+    iniciar_com_windows: bool = False
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.
     visual: str = ""
     tool_timeout_s: float = 20.0
@@ -312,6 +318,13 @@ class Settings:
             or "",
             atualizacao_automatica=prefs.get(preferencias.CHAVE_ATUALIZACAO_AUTOMATICA)
             is not False,
+            palmas=prefs.get(preferencias.CHAVE_PALMAS) is True,
+            palmas_sensibilidade=(
+                prefs.get(preferencias.CHAVE_PALMAS_SENSIBILIDADE)
+                if prefs.get(preferencias.CHAVE_PALMAS_SENSIBILIDADE) in ("baixa", "media", "alta")
+                else cls.palmas_sensibilidade
+            ),
+            iniciar_com_windows=prefs.get(preferencias.CHAVE_INICIAR_COM_WINDOWS) is True,
             elevenlabs_pausado=prefs.get(preferencias.CHAVE_FONTE_VOZ) == "google",
             visual=fontes.valor("JARVIS_VISUAL").lower().replace(" ", ""),
             resposta_timeout_s=fontes.decimal(

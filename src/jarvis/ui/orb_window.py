@@ -168,6 +168,7 @@ class OrbWindow:
         settings: Settings | None = None,
         title: str = "Jarvis",
         api: ApiJs | None = None,
+        escondida: bool = False,
     ) -> None:
         try:
             import webview
@@ -187,6 +188,9 @@ class OrbWindow:
         self._pending_mic: str | None = None  # teste do microfone: so o mais recente importa
         self._api = api if api is not None else ApiJs()
         self._api._ligar(janela=self)
+        self._oculta = escondida
+        self._fechando = False  # fechar de verdade (sair/atualizar): o X nao esconde
+        self._ao_fechar: Callable[[], bool] | None = None  # prontidao decide o X
         self._wake = threading.Event()
         threading.Thread(target=self._dispatch_loop, name="orb-js", daemon=True).start()
         self._window: Any = webview.create_window(
@@ -197,8 +201,10 @@ class OrbWindow:
             height=WINDOW_SIZE[1],
             min_size=MIN_SIZE,
             background_color=BACKGROUND,
+            hidden=escondida,
         )
         self._window.events.loaded += self._on_loaded
+        self._window.events.closing += self._ao_clicar_x
 
     # ------------------------------------------------------------------ ciclo de vida
     def start(self, worker: Callable[[], None]) -> None:
@@ -219,11 +225,48 @@ class OrbWindow:
             self._api._encerrar()  # janela fechada: solta o microfone do teste
 
     def fechar(self) -> None:
-        """Fecha a janela (a atualizacao automatica usa isto para o instalador rodar)."""
+        """Fecha a janela de verdade (sair da bandeja, atualizacao automatica)."""
+        self._fechando = True
         try:
             self._window.destroy()
         except Exception:  # noqa: BLE001 - janela ja fechando nao e erro
             logger.debug("falha ao fechar a janela do orb", exc_info=True)
+
+    @property
+    def oculta(self) -> bool:
+        """True enquanto a janela esta escondida na bandeja."""
+        return self._oculta
+
+    def definir_ao_fechar(self, ao_fechar: Callable[[], bool]) -> None:
+        """Quem decide o clique no X: devolver False esconde na bandeja em vez de fechar."""
+        self._ao_fechar = ao_fechar
+
+    def _ao_clicar_x(self) -> bool:
+        """Evento closing do pywebview: False cancela o fechamento (esconde na bandeja)."""
+        if self._fechando or self._ao_fechar is None:
+            return True
+        try:
+            return bool(self._ao_fechar())
+        except Exception:  # noqa: BLE001 - na duvida, fecha como sempre fechou
+            logger.warning("falha ao decidir o fechamento da janela", exc_info=True)
+            return True
+
+    def esconder(self) -> None:
+        """Esconde a janela (fica na bandeja, de prontidao para as palmas)."""
+        self._oculta = True
+        try:
+            self._window.hide()
+        except Exception:  # noqa: BLE001
+            logger.debug("falha ao esconder a janela do orb", exc_info=True)
+
+    def mostrar(self) -> None:
+        """Mostra a janela de novo, restaurada e na frente (palmas/bandeja)."""
+        self._oculta = False
+        try:
+            self._window.show()
+            self._window.restore()
+        except Exception:  # noqa: BLE001
+            logger.debug("falha ao mostrar a janela do orb", exc_info=True)
 
     def _on_loaded(self) -> None:
         self._ready.set()

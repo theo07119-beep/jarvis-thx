@@ -2,7 +2,9 @@
 
 `jarvis` abre o orb (janela com voz), `jarvis --modo voz` roda so no terminal,
 `jarvis --modo texto` e o chat por texto e `jarvis --criar-atalho` cria o icone na
-Area de Trabalho. Tambem funciona com `python -m jarvis`.
+Area de Trabalho. `jarvis --bandeja` comeca escondido na bandeja do Windows, de
+prontidao para acordar com duas palmas (usado pela inicializacao com o Windows).
+Tambem funciona com `python -m jarvis`.
 """
 
 from __future__ import annotations
@@ -66,6 +68,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="orb (janela animada + voz, padrão), voz (só terminal) ou texto (chat).",
     )
     parser.add_argument(
+        "--bandeja",
+        action="store_true",
+        help="começa escondido na bandeja do Windows (prontidão para duas palmas).",
+    )
+    parser.add_argument(
         "--criar-atalho",
         action="store_true",
         help="cria o atalho 'Jarvis' na Área de Trabalho e sai.",
@@ -105,7 +112,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         logger.info("Jarvis %s iniciando no modo %s", __version__, args.modo)
 
         if args.modo == "orb":
-            _run_orb(settings)
+            _run_orb(settings, escondido=args.bandeja)
             return 0
 
         # Imports tardios: so carregam SDK/pyaudio depois que a configuracao foi validada.
@@ -141,34 +148,64 @@ def _carregar_settings_orb() -> Settings:
     return Settings.from_env(exigir_chave=False)
 
 
-def _run_orb(settings: Settings) -> None:
-    """Abre a janela do orb (sempre) e inicia o assistente de voz se ja houver chave.
+def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
+    """Abre a janela do orb e inicia o assistente de voz se ja houver chave.
 
     Sem chave, a janela mostra o assistente de configuracao; o assistente de voz so comeca
     quando a pessoa clica em "Começar a usar" (``concluir_configuracao``).
+    Com ``escondido`` (inicializacao com o Windows), comeca na bandeja, de prontidao
+    para as duas palmas; com as palmas ligadas, o X esconde na bandeja em vez de fechar.
     """
+    import threading
+
     from jarvis.controlador import Controlador
-    from jarvis.os_integration.windows import acquire_single_instance
+    from jarvis.os_integration.windows import (
+        acquire_single_instance,
+        criar_evento_mostrar,
+        esperar_mostrar,
+        sinalizar_mostrar,
+    )
+    from jarvis.prontidao import Prontidao
     from jarvis.ui.api_config import ApiJs
-    from jarvis.ui.orb_window import OrbWindow
+    from jarvis.ui.orb_window import ICON_FILE, OrbWindow
 
     if not acquire_single_instance("Local\\JarvisSemHype.Orb"):
-        _tell_user("O Jarvis já está aberto, senhor. Procure a janela dele na barra de tarefas.")
+        # Ja tem um Jarvis aberto (talvez escondido na bandeja): pede para ele aparecer.
+        if not sinalizar_mostrar():
+            _tell_user(
+                "O Jarvis já está aberto, senhor. Procure a janela dele na barra de tarefas "
+                "ou o ícone perto do relógio."
+            )
         return
     api = ApiJs(carregar_settings=_carregar_settings_orb)
-    window = OrbWindow(settings, api=api)  # visual inicial: JARVIS_VISUAL ou a preferencia salva
+    window = OrbWindow(settings, api=api, escondida=escondido)
     controlador = Controlador(window, _carregar_settings_orb)
-    api._ligar(controlador=controlador)
+    prontidao = Prontidao(
+        janela=window,
+        controlador=controlador,
+        carregar_settings=_carregar_settings_orb,
+        icone_caminho=ICON_FILE,
+    )
+    api._ligar(controlador=controlador, ao_mudar_prontidao=prontidao.config_mudou)
+    window.definir_ao_fechar(prontidao.ao_fechar_janela)
 
     def worker() -> None:
-        if settings.has_api_key:
-            controlador.iniciar()
+        if settings.has_api_key or escondido:
+            prontidao.comecar(escondido=escondido)
         else:
             logger.info("sem chave do Google: a janela vai pedir a configuracao")
 
+    def vigiar_mostrar() -> None:
+        # Outra copia do Jarvis (atalho clicado de novo) pede para mostrar a janela.
+        while esperar_mostrar():
+            prontidao.abrir()
+
+    if criar_evento_mostrar():
+        threading.Thread(target=vigiar_mostrar, name="jarvis-mostrar", daemon=True).start()
     try:
-        window.start(worker)  # bloqueia ate o senhor fechar a janela
+        window.start(worker)  # bloqueia ate fechar de verdade (X sem palmas, ou Sair)
     finally:
+        prontidao.parar_tudo()
         controlador.parar(espera_s=3.0)
         logger.info("janela do orb fechada")
 

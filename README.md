@@ -38,6 +38,14 @@ O Jarvis foi criado por Theo Marcos Melo (Thx). É grátis e de código aberto, 
   no seu computador para as próximas vezes.
 - **Design renovado** (a partir da 0.12.0): janela e configurações mais bonitas, com cartões
   de vidro, brilho suave e animações leves — mesma identidade Jarvis.
+- **Acordar com duas palmas** (a partir da 0.13.0): ligue na engrenagem › Geral ›
+  **Acordar com duas palmas** e o Jarvis fica escondido na bandeja do Windows, perto do
+  relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de
+  Ferro. Fechar a janela (X) esconde na bandeja; para encerrar de verdade, botão direito
+  no ícone da bandeja › **Sair de verdade**. A escuta das palmas é 100% neste computador:
+  nada é gravado, salvo ou enviado, e o assistente de voz fica desligado enquanto a janela
+  está escondida. Dá para ajustar a sensibilidade (baixa/média/alta) e ligar **Iniciar com
+  o Windows** para ele já estar de prontidão quando o PC liga. Tudo começa desligado.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -272,7 +280,7 @@ O botão de **engrenagem**, no canto superior direito, abre as configurações e
 
 | Aba | O que tem |
 |---|---|
-| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
+| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o Modo YouTube e seu canal, **Acordar com duas palmas** (com sensibilidade), **Iniciar com o Windows**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
 | **Permissões** | O que o Jarvis pode fazer no seu computador. Tudo começa desligado. Veja [Permissões](#permissões). |
 | **Chave do Google** | Mostra só o final da chave salva (`…abcd`), botão para criar uma chave nova, campo para colar e **Testar**. |
 | **Voz personalizada (ElevenLabs)** | Liga uma voz do ElevenLabs (opcional e paga). Veja [Voz do ElevenLabs](#voz-do-elevenlabs-opcional-e-paga). |
@@ -313,7 +321,8 @@ Editor de Registro, executáveis, scripts e pastas de rede.
 
 | Comando | O que faz |
 |---|---|
-| Atalho **Jarvis** | Abre a janela e já começa a ouvir. Feche a janela para sair. |
+| Atalho **Jarvis** | Abre a janela e já começa a ouvir. Feche a janela para sair (com as duas palmas ligadas, fechar esconde na bandeja). |
+| Duas palmas | Com **Acordar com duas palmas** ligado, o Jarvis escondido na bandeja abre a janela já ouvindo. |
 | `jarvis` | O mesmo que o atalho (caminho 2, com o ambiente ativado). |
 | `jarvis --modo voz` | Voz **só no terminal**, mostrando as falas e as ações. Ctrl+C para sair. |
 | `jarvis --modo texto` | Modo **texto** no terminal. Digite `sair` para encerrar. |
@@ -549,7 +558,7 @@ atalhos. Se o ícone (`src\jarvis\ui\jarvis.ico`) não existir, o `build.ps1` ge
 com `scripts\gerar_icone.py` antes de compilar. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
 [docs/INSTALADOR.md](docs/INSTALADOR.md).
 
-#### Gerar o instalador da versão 0.12.1 no seu PC (Windows)
+#### Gerar o instalador da versão 0.13.0 no seu PC (Windows)
 
 Pré-requisitos: Windows 10 ou 11, Python 3.12 instalado com a opção **"Add Python to PATH"**
 marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
@@ -559,9 +568,9 @@ marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-O script lê a versão do `pyproject.toml` (0.12.1) e gera `dist\Jarvis-Setup-0.12.1.exe` e
-`dist\Jarvis-Setup-0.12.1.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
-https://www.virustotal.com e crie a release `v0.12.1` no GitHub, anexando o `.exe` e o
+O script lê a versão do `pyproject.toml` (0.13.0) e gera `dist\Jarvis-Setup-0.13.0.exe` e
+`dist\Jarvis-Setup-0.13.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
+https://www.virustotal.com e crie a release `v0.13.0` no GitHub, anexando o `.exe` e o
 `.sha256.txt` e publicando o link do VirusTotal junto com o SHA-256.
 
 ## Segurança (resumo)

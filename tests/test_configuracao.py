@@ -425,7 +425,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.12.1"
+    assert estado["versao"] == "0.13.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True
@@ -1342,7 +1342,9 @@ def test_cli_orb_sem_chave_abre_a_janela(
     import jarvis.__main__ as principal
 
     chamadas: list[Settings] = []
-    monkeypatch.setattr(principal, "_run_orb", lambda settings: chamadas.append(settings))
+    monkeypatch.setattr(
+        principal, "_run_orb", lambda settings, escondido=False: chamadas.append(settings)
+    )
     monkeypatch.setattr(principal, "setup_logging", lambda caminho: None)
     assert principal.main([]) == 0
     assert chamadas and chamadas[0].api_key == ""

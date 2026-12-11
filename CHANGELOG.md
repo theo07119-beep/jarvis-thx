@@ -8,6 +8,25 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.13.0] - 2026-12-11
+
+### Adicionado
+
+- **Acordar com duas palmas**: ligando na engrenagem › Geral, o Jarvis fica escondido na
+  bandeja do Windows (perto do relógio) e, ao ouvir duas palmas, abre a janela já com a
+  sessão de voz ouvindo — igual ao Jarvis do Homem de Ferro. Fechar a janela (X) esconde
+  na bandeja; o menu do ícone tem **Abrir Jarvis**, ligar/desligar as palmas e **Sair de
+  verdade**. Clicar no atalho de novo também mostra a janela escondida.
+- **Privacidade da escuta**: a detecção das palmas é 100% local (transientes curtos de
+  banda larga, com rejeição de fala, teclado, porta e ruído contínuo) — nada é gravado,
+  salvo ou enviado, e o assistente de voz (que fala com o Google) fica **desligado**
+  enquanto a janela está escondida. Sensibilidade ajustável (baixa/média/alta).
+- **Iniciar com o Windows** (engrenagem › Geral): grava a chave `Run` do usuário atual
+  (sem administrador, reversível) para o Jarvis já nascer escondido na bandeja, de
+  prontidão. As duas opções começam **desligadas**.
+- Novas dependências gratuitas só no Windows: `pystray` e `Pillow` (ícone da bandeja).
+
+
 ## [0.12.1] - 2026-12-11
 
 ### Corrigido

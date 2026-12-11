@@ -279,6 +279,55 @@ def acquire_single_instance(name: str) -> bool:
     return True
 
 
+EVENTO_MOSTRAR = "Local\\JarvisSemHype.Mostrar"
+_evento_mostrar_handle: int | None = None  # mantido vivo enquanto o programa roda
+
+
+def criar_evento_mostrar() -> bool:
+    """Cria o evento nomeado que outra copia do Jarvis usa para pedir "mostra a janela".
+
+    Returns:
+        True se o evento existe (Windows); False fora do Windows ou em falha.
+    """
+    global _evento_mostrar_handle
+    if not IS_WINDOWS:
+        return False
+    import ctypes
+
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    handle = kernel32.CreateEventW(None, False, False, EVENTO_MOSTRAR)
+    if not handle:
+        return False
+    _evento_mostrar_handle = handle
+    return True
+
+
+def sinalizar_mostrar() -> bool:
+    """Avisa o Jarvis ja aberto (talvez escondido na bandeja) para mostrar a janela."""
+    if not IS_WINDOWS:
+        return False
+    import ctypes
+
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    handle = kernel32.OpenEventW(0x0002, False, EVENTO_MOSTRAR)  # EVENT_MODIFY_STATE
+    if not handle:
+        return False
+    try:
+        return bool(kernel32.SetEvent(handle))
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def esperar_mostrar(timeout_ms: int = 500) -> bool:
+    """Espera (ate ``timeout_ms``) um pedido de mostrar a janela. True se chegou."""
+    if not IS_WINDOWS or _evento_mostrar_handle is None:
+        return False
+    import ctypes
+
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    return int(kernel32.WaitForSingleObject(_evento_mostrar_handle, timeout_ms)) == 0
+
+
 def open_with_shell(target: str | Path) -> None:
     """Abre um arquivo, pasta, programa ou protocolo com o shell do Windows (``os.startfile``).
 

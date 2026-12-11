@@ -1,0 +1,137 @@
+"""Iniciar com o Windows: chave ``Run`` do usuario atual (sem administrador).
+
+Ligar grava ``HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`` -> ``Jarvis``
+com o comando que abre o Jarvis escondido na bandeja (``--bandeja``), de
+prontidao para as duas palmas. Desligar apaga o valor. E reversivel a qualquer
+momento pelo interruptor nas configuracoes (ou pelo Gerenciador de Tarefas >
+Aplicativos de inicializacao).
+
+Fora do Windows (ou sem acesso ao registro), as funcoes devolvem False e nada
+quebra. O acesso ao registro fica atras de um objeto simples (ler/gravar/apagar)
+para os testes usarem um registro falso, sem tocar no Windows de verdade.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+from pathlib import PureWindowsPath
+from typing import Protocol
+
+logger = logging.getLogger(__name__)
+
+CHAVE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
+NOME_VALOR = "Jarvis"
+
+
+class Registro(Protocol):
+    """O minimo do registro do Windows que usamos (testes passam um falso)."""
+
+    def ler(self, nome: str) -> str | None: ...
+
+    def gravar(self, nome: str, valor: str) -> bool: ...
+
+    def apagar(self, nome: str) -> bool: ...
+
+
+class _RegistroWindows:
+    """``HKCU\\...\\Run`` de verdade, via ``winreg`` (so existe no Windows)."""
+
+    def ler(self, nome: str) -> str | None:
+        import winreg
+
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CHAVE_RUN) as chave:
+                valor, _tipo = winreg.QueryValueEx(chave, nome)
+        except OSError:
+            return None
+        return valor if isinstance(valor, str) else None
+
+    def gravar(self, nome: str, valor: str) -> bool:
+        import winreg
+
+        try:
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, CHAVE_RUN) as chave:
+                winreg.SetValueEx(chave, nome, 0, winreg.REG_SZ, valor)
+        except OSError:
+            logger.warning("nao consegui gravar a inicializacao com o Windows", exc_info=True)
+            return False
+        return True
+
+    def apagar(self, nome: str) -> bool:
+        import winreg
+
+        try:
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER, CHAVE_RUN, 0, winreg.KEY_SET_VALUE
+            ) as chave:
+                winreg.DeleteValue(chave, nome)
+        except FileNotFoundError:
+            return True  # ja nao estava la: desligado do mesmo jeito
+        except OSError:
+            logger.warning("nao consegui apagar a inicializacao com o Windows", exc_info=True)
+            return False
+        return True
+
+
+def _registro_padrao() -> Registro | None:
+    return _RegistroWindows() if sys.platform == "win32" else None
+
+
+def comando_inicializacao(executavel: str | None = None, congelado: bool | None = None) -> str:
+    """Comando que o Windows roda ao ligar: o Jarvis escondido na bandeja.
+
+    Congelado (instalador): ``"Jarvis.exe" --bandeja``. Pelo codigo: o Python
+    sem console (``pythonw.exe``) com ``-m jarvis --bandeja``.
+    """
+    exe = executavel or sys.executable
+    eh_congelado = congelado if congelado is not None else bool(getattr(sys, "frozen", False))
+    if eh_congelado:
+        return f'"{exe}" --bandeja'
+    caminho = PureWindowsPath(exe)  # caminho do Windows mesmo rodando testes no Linux
+    if caminho.name.lower() == "python.exe":
+        caminho = caminho.with_name("pythonw.exe")
+    return f'"{caminho}" -m jarvis --bandeja'
+
+
+def ligado(registro: Registro | None = None) -> bool:
+    """True se o Jarvis esta na inicializacao do Windows."""
+    reg = registro if registro is not None else _registro_padrao()
+    if reg is None:
+        return False
+    try:
+        return bool(reg.ler(NOME_VALOR))
+    except Exception:  # noqa: BLE001 - registro ilegivel = nao esta ligado
+        logger.debug("nao consegui ler a inicializacao", exc_info=True)
+        return False
+
+
+def definir(
+    ligar: bool,
+    *,
+    registro: Registro | None = None,
+    comando: str | None = None,
+) -> bool:
+    """Liga/desliga a inicializacao com o Windows. True se ficou como pedido."""
+    reg = registro if registro is not None else _registro_padrao()
+    if reg is None:
+        if ligar:
+            logger.info("iniciar com o Windows so existe no Windows")
+        return not ligar
+    try:
+        ok = (
+            reg.gravar(NOME_VALOR, comando or comando_inicializacao())
+            if ligar
+            else reg.apagar(NOME_VALOR)
+        )
+    except Exception:  # noqa: BLE001
+        logger.warning("falha ao mudar a inicializacao com o Windows", exc_info=True)
+        return False
+    if ok:
+        logger.info("iniciar com o Windows: %s", "ligado" if ligar else "desligado")
+    return ok
+
+
+def disponivel() -> bool:
+    """True onde da para iniciar com o sistema (Windows)."""
+    return sys.platform == "win32"

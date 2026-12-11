@@ -59,7 +59,7 @@ class _Eventos:
 
 class _JanelaFalsa:
     def __init__(self) -> None:
-        self.events = types.SimpleNamespace(loaded=_Eventos())
+        self.events = types.SimpleNamespace(loaded=_Eventos(), closing=_Eventos())
         self.html = ""
         self.fila: list[str] = []
         self.trava = threading.Lock()

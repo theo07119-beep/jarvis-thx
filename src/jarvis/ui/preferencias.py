@@ -3,6 +3,9 @@
 Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``canal_youtube`` (endereco do canal de quem usa; "" = nao configurado),
 ``atualizacao_automatica`` (bool, padrao ligado: procura versao nova ao abrir),
+``palmas`` (bool, padrao desligado: acordar com duas palmas na bandeja),
+``palmas_sensibilidade`` ("baixa"|"media"|"alta"),
+``iniciar_com_windows`` (bool, padrao desligado),
 ``configurado`` (bool), ``elevenlabs_voz_nome``, ``fonte_voz`` e ``permissoes`` (veja
 ``jarvis.tools.permissoes``).
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
@@ -56,6 +59,9 @@ CHAVE_FONE = "fone"
 CHAVE_MODO_YOUTUBE = "modo_youtube"
 CHAVE_CANAL_YOUTUBE = "canal_youtube"
 CHAVE_ATUALIZACAO_AUTOMATICA = "atualizacao_automatica"
+CHAVE_PALMAS = "palmas"
+CHAVE_PALMAS_SENSIBILIDADE = "palmas_sensibilidade"
+CHAVE_INICIAR_COM_WINDOWS = "iniciar_com_windows"
 CHAVE_CONFIGURADO = "configurado"
 CHAVE_ELEVENLABS_VOZ_NOME = "elevenlabs_voz_nome"
 CHAVE_FONTE_VOZ = "fonte_voz"
