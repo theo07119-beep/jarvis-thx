@@ -28,10 +28,43 @@ import logging
 import math
 import sys
 import threading
+import time
 from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+LOG_NOME = "palmas.log"
+_LOG_MAX_BYTES = 512 * 1024
+
+
+def caminho_log() -> Path:
+    """``palmas.log`` na pasta de logs (``%APPDATA%\\Jarvis\\logs`` no instalado)."""
+    from jarvis.config import pasta_logs
+
+    return pasta_logs() / LOG_NOME
+
+
+def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
+    """Anota um evento das palmas/bandeja em ``palmas.log`` (diagnostico).
+
+    Sem isso, quando a bandeja nao aparece no PC da pessoa, nao ha como saber o
+    motivo: a falha era engolida em silencio. Nunca levanta excecao e o arquivo
+    e limitado (passou do teto, recomeca) para nao crescer para sempre.
+    """
+    try:
+        arquivo = caminho or caminho_log()
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        if arquivo.exists() and arquivo.stat().st_size > _LOG_MAX_BYTES:
+            arquivo.write_text("", encoding="utf-8")
+        linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
+        with arquivo.open("a", encoding="utf-8") as saida:
+            saida.write(linha)
+    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+        logger.debug("nao consegui gravar o palmas.log", exc_info=True)
+
 
 TAXA = 16_000  # Hz, PCM16 mono (o mesmo formato do assistente de voz)
 QUADRO = 160  # amostras por quadro: 10 ms
@@ -149,6 +182,7 @@ class DetectorPalmas:
                 self.reiniciar()
                 self._ignorar_ate = agora + _ESPERA_S
                 logger.info("duas palmas detectadas: acordando")
+                registrar_log("duas palmas detectadas: acordando")
                 return True
             if agora - self._segunda_em > _DECAIMENTO_MAX_S:
                 self.reiniciar()
@@ -214,23 +248,43 @@ class EscutaPalmas:
         thread = self._thread
         return thread is not None and thread.is_alive()
 
+    TENTATIVAS = 6  # a sessao de voz pode levar um instante para soltar o microfone
+    ESPERA_TENTATIVA_S = 0.6
+
     def iniciar(self) -> bool:
         """Comeca a escutar. True se esta escutando (ja estava ou comecou agora)."""
         with self._trava:
             if self.ativo:
                 return True
-            try:
-                pyaudio = self._modulo()
-                pa = pyaudio.PyAudio()
-                stream = pa.open(
-                    format=pyaudio.paInt16,
-                    channels=1,
-                    rate=TAXA,
-                    input=True,
-                    frames_per_buffer=self.BLOCO,
+            pa = stream = None
+            ultimo_erro: Exception | None = None
+            for tentativa in range(self.TENTATIVAS):
+                try:
+                    pyaudio = self._modulo()
+                    pa = pyaudio.PyAudio()
+                    stream = pa.open(
+                        format=pyaudio.paInt16,
+                        channels=1,
+                        rate=TAXA,
+                        input=True,
+                        frames_per_buffer=self.BLOCO,
+                    )
+                    break
+                except Exception as erro:  # noqa: BLE001 - tenta de novo ja ja
+                    ultimo_erro = erro
+                    if pa is not None:
+                        try:
+                            pa.terminate()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        pa = stream = None
+                    if tentativa + 1 < self.TENTATIVAS:
+                        time.sleep(self.ESPERA_TENTATIVA_S)
+            if stream is None:
+                logger.warning(
+                    "nao consegui abrir o microfone para ouvir palmas", exc_info=ultimo_erro
                 )
-            except Exception:  # noqa: BLE001 - sem microfone a bandeja continua util
-                logger.warning("nao consegui abrir o microfone para ouvir palmas", exc_info=True)
+                registrar_log(f"escuta NAO comecou: microfone indisponivel ({ultimo_erro})")
                 return False
             self._parar = threading.Event()
             self._thread = threading.Thread(
@@ -241,6 +295,7 @@ class EscutaPalmas:
             )
             self._thread.start()
             logger.info("ouvindo duas palmas (sensibilidade %s)", self._sensibilidade)
+            registrar_log(f"escuta iniciada (sensibilidade {self._sensibilidade})")
             return True
 
     def parar(self, espera_s: float = 1.0) -> bool:
@@ -279,3 +334,4 @@ class EscutaPalmas:
                 except Exception:  # noqa: BLE001
                     logger.debug("falha ao fechar o microfone das palmas", exc_info=True)
             logger.info("escuta de palmas encerrada")
+            registrar_log("escuta encerrada")

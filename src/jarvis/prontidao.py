@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from jarvis import palmas as modulo_palmas
+from jarvis.palmas import registrar_log
 from jarvis.ui import preferencias
 
 if TYPE_CHECKING:
@@ -109,6 +110,7 @@ class Prontidao:
         self._bandeja: IconeBandeja | None = None
         self._saindo = False
         self._comecou = False
+        self._motivo_bandeja = ""
 
     # ------------------------------------------------------------- estado
     def palmas_ligado(self) -> bool:
@@ -129,6 +131,17 @@ class Prontidao:
             if modulo_palmas.sensibilidade_valida(valor)
             else (modulo_palmas.SENSIBILIDADE_PADRAO)
         )
+
+    def estado(self) -> dict:
+        """Resumo para a tela confirmar: ligado, bandeja de pe, escuta ativa, motivo."""
+        bandeja_ativa = self._bandeja is not None and self._bandeja.ativa
+        motivo = getattr(self._bandeja, "motivo_falha", "") if self._bandeja else ""
+        return {
+            "palmas": self.palmas_ligado(),
+            "bandeja": bandeja_ativa,
+            "escuta": self._escuta is not None and self._escuta.ativo,
+            "motivo": motivo or getattr(self, "_motivo_bandeja", ""),
+        }
 
     # ------------------------------------------------------------- ciclo de vida
     def comecar(self, *, escondido: bool) -> None:
@@ -169,14 +182,18 @@ class Prontidao:
         """
         with self._trava:
             if self._saindo or not self.palmas_ligado():
+                registrar_log("X apertado: palmas desligadas, fechando o programa")
                 return True
             self._garantir_bandeja()
             if self._bandeja is None or not self._bandeja.ativa:
+                motivo = self._motivo_bandeja or "motivo desconhecido"
+                registrar_log(f"X apertado mas SEM bandeja ({motivo}): fechando o programa")
                 return True
             self._janela.esconder()
             self._controlador.parar()
             self._iniciar_escuta()
             logger.info("janela escondida na bandeja; duas palmas para acordar")
+            registrar_log("X apertado: janela escondida na bandeja, de prontidao")
             return False
 
     def abrir(self) -> None:
@@ -204,12 +221,25 @@ class Prontidao:
                 logger.warning("nao consegui salvar a preferencia de palmas")
             self._aplicar_palmas(ligado)
 
-    def config_mudou(self) -> None:
-        """A engrenagem salvou preferencias: aplica palmas/sensibilidade na hora."""
+    def config_mudou(self) -> dict:
+        """A engrenagem salvou preferencias: aplica palmas/sensibilidade na hora.
+
+        Vale imediatamente, sem reiniciar o Jarvis (ligar o interruptor ja
+        sobe a bandeja). Devolve o estado para a tela confirmar ou avisar.
+        """
         with self._trava:
-            if not self._comecou or self._saindo:
-                return
-            self._aplicar_palmas(self.palmas_ligado(), reiniciar_escuta=True)
+            ligado = self.palmas_ligado()
+            registrar_log(f"interruptor das palmas {'LIGADO' if ligado else 'DESLIGADO'}")
+            if self._saindo:
+                return self.estado()
+            self._comecou = True
+            self._aplicar_palmas(ligado, reiniciar_escuta=True)
+            estado = self.estado()
+            registrar_log(
+                f"prontidao aplicada: bandeja={estado['bandeja']} escuta={estado['escuta']}"
+                + (f" motivo={estado['motivo']}" if estado["motivo"] else "")
+            )
+            return estado
 
     def _aplicar_palmas(self, ligado: bool, *, reiniciar_escuta: bool = False) -> None:
         if ligado:
@@ -238,8 +268,10 @@ class Prontidao:
         bandeja = self._criar_bandeja()
         if bandeja.iniciar():
             self._bandeja = bandeja
+            self._motivo_bandeja = ""
         else:
             self._bandeja = None
+            self._motivo_bandeja = getattr(bandeja, "motivo_falha", "") or "bandeja indisponivel"
 
     def _criar_bandeja(self) -> IconeBandeja:
         if self._fabrica_bandeja is not None:
@@ -270,6 +302,7 @@ class Prontidao:
         else:
             self._escuta = None
             logger.warning("escuta de palmas nao comecou (microfone?)")
+            registrar_log("escuta nao comecou mesmo com a janela escondida (microfone?)")
 
     def _parar_escuta(self) -> None:
         escuta, self._escuta = self._escuta, None

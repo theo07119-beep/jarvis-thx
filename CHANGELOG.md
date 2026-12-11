@@ -8,6 +8,21 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.13.3] - 2026-12-11
+
+### Corrigido
+
+- **Acordar com duas palmas não ficava na bandeja**: ligar o interruptor só
+  valia depois de clicar em **Salvar e aplicar** — fechar o painel descartava
+  a opção e o X encerrava o Jarvis. Agora o interruptor (e a sensibilidade)
+  valem **na hora**, a bandeja sobe imediatamente e a tela confirma
+  ("Pronto! Feche a janela no X e bata duas palmas") ou avisa o motivo se a
+  bandeja não subir. A bandeja passou a confirmar que o ícone ficou visível
+  de verdade, a escuta tenta abrir o microfone algumas vezes (a sessão de voz
+  pode demorar a soltar) e tudo fica registrado em `logs\palmas.log` para
+  diagnóstico. O instalador também passou a incluir explicitamente o backend
+  do Windows do pystray.
+
 ## [0.13.2] - 2026-12-11
 
 ### Corrigido

@@ -14,9 +14,12 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from jarvis.palmas import registrar_log
 
 logger = logging.getLogger(__name__)
 
@@ -65,23 +68,45 @@ class Bandeja:
         self._icone_caminho = icone
         self._fabrica = fabrica_icone  # testes passam um pystray falso
         self._icone: Any = None
+        self.motivo_falha = ""  # por que a bandeja nao subiu (tela + palmas.log)
 
     @property
     def ativa(self) -> bool:
         return self._icone is not None
 
     def iniciar(self) -> bool:
-        """Mostra o icone na bandeja. False se nao deu (sem pystray/Windows)."""
+        """Mostra o icone na bandeja. False se nao deu (sem pystray/Windows).
+
+        Confirma que o icone ficou VISIVEL de verdade: antes, qualquer falha
+        aqui era engolida em silencio, o X fechava o programa e a pessoa nao
+        tinha como saber o motivo. Agora o motivo fica em ``motivo_falha`` e
+        no ``palmas.log``.
+        """
         if self._icone is not None:
             return True
         try:
             icone = self._criar()
-        except Exception:  # noqa: BLE001 - sem bandeja o Jarvis continua normal
+            icone.run_detached()
+            # O pystray mostra o icone na thread dele; espera ele aparecer.
+            for _ in range(40):
+                if getattr(icone, "visible", True):
+                    break
+                time.sleep(0.05)
+            if not getattr(icone, "visible", True):
+                raise RuntimeError("o icone da bandeja nao apareceu")
+        except Exception as erro:  # noqa: BLE001 - sem bandeja o Jarvis continua normal
+            self.motivo_falha = f"{type(erro).__name__}: {erro}"
             logger.warning("bandeja indisponivel neste computador", exc_info=True)
+            registrar_log(f"bandeja NAO subiu: {self.motivo_falha}")
+            try:
+                icone.stop()  # type: ignore[possibly-undefined]
+            except Exception:  # noqa: BLE001
+                pass
             return False
         self._icone = icone
-        icone.run_detached()
+        self.motivo_falha = ""
         logger.info("icone na bandeja do Windows")
+        registrar_log("bandeja criada e visivel")
         return True
 
     def parar(self) -> None:

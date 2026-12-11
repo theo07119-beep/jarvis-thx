@@ -3055,10 +3055,33 @@
     painel.sujo = true;
     painel.avisouSujo = false;
   }
-  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.atualizacaoAutomatica, cx.palmas, cx.palmasSensibilidade, cx.iniciarComWindows, cx.chave, cx.elChave, cx.elVozId]) {
+  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.atualizacaoAutomatica, cx.iniciarComWindows, cx.chave, cx.elChave, cx.elVozId]) {
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
   }
+  // Palmas valem NA HORA, sem precisar do botao Salvar: ligar o interruptor ja
+  // salva, sobe a bandeja e confirma na tela (antes, fechar o painel sem salvar
+  // descartava a opcao e o X encerrava o Jarvis sem a pessoa entender).
+  async function aplicarPalmasAgora() {
+    const ligado = cx.palmas.checked;
+    const sensibilidade = cx.palmasSensibilidade.value;
+    cx.palmas.disabled = true;
+    mostrarResultado(cx.status, "neutro", ligado ? "Ligando as palmas…" : "Desligando as palmas…");
+    const r = await api("salvar_preferencias", { palmas: ligado, palmas_sensibilidade: sensibilidade });
+    cx.palmas.disabled = false;
+    if (!deuCerto(r)) {
+      cx.palmas.checked = cfgEstado.palmas === true;
+      cx.palmasSensibilidade.value = cfgEstado.palmas_sensibilidade || "media";
+      mostrarResultado(cx.status, "erro", mensagemDe(r, "Não consegui salvar as palmas."));
+      return;
+    }
+    cfgEstado.palmas = ligado;
+    cfgEstado.palmas_sensibilidade = sensibilidade;
+    mostrarResultado(cx.status, r.palmas_pronto === false && ligado ? "erro" : "ok",
+      mensagemDe(r, ligado ? "Pronto! Feche a janela no X e bata duas palmas." : "Palmas desligadas."));
+  }
+  cx.palmas.addEventListener("change", aplicarPalmasAgora);
+  cx.palmasSensibilidade.addEventListener("change", () => { if (cx.palmas.checked) aplicarPalmasAgora(); else marcarSujo(); });
 
   async function abrirConfiguracao(aba) {
     if (assistenteAberto()) return false;

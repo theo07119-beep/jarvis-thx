@@ -271,7 +271,7 @@ class ApiJs:
         self._baixar_atualizacao = baixar_atualizacao_fn or atualizacao.baixar_e_instalar
         self._fechar_app = fechar_app
         self._definir_autostart = definir_autostart_fn or inicializacao.definir
-        self._ao_mudar_prontidao: Callable[[], None] | None = None
+        self._ao_mudar_prontidao: Callable[[], Any] | None = None
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -279,7 +279,7 @@ class ApiJs:
         *,
         controlador: Controlador | None = None,
         janela: _Janela | None = None,
-        ao_mudar_prontidao: Callable[[], None] | None = None,
+        ao_mudar_prontidao: Callable[[], Any] | None = None,
     ) -> None:
         """Liga controlador, janela e prontidao depois de criados (o JS nao enxerga)."""
         if controlador is not None:
@@ -451,15 +451,42 @@ class ApiJs:
         if not preferencias.atualizar(alteracoes):
             return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
         logger.info("preferencias salvas: %s", ", ".join(sorted(alteracoes)))
+        estado_palmas: dict[str, Any] | None = None
         if (
             preferencias.CHAVE_PALMAS in alteracoes
             or preferencias.CHAVE_PALMAS_SENSIBILIDADE in alteracoes
         ) and self._ao_mudar_prontidao is not None:
             try:
-                self._ao_mudar_prontidao()
+                resultado = self._ao_mudar_prontidao()
+                if isinstance(resultado, dict):
+                    estado_palmas = resultado
             except Exception:  # noqa: BLE001 - prontidao nao derruba o salvar
                 logger.warning("falha ao aplicar as palmas", exc_info=True)
-        return {"ok": True, "mensagem": self._aviso_env_manda(alteracoes)}
+        mensagem = self._aviso_env_manda(alteracoes)
+        resposta: dict[str, Any] = {"ok": True, "mensagem": mensagem}
+        if preferencias.CHAVE_PALMAS in alteracoes:
+            # Confirmacao na tela: a pessoa sabe na hora se esta pronto de verdade
+            # (antes, ligar o interruptor sem clicar em Salvar nao valia nada e a
+            # bandeja podia falhar em silencio).
+            if not alteracoes[preferencias.CHAVE_PALMAS]:
+                resposta["mensagem"] = "Palmas desligadas. Fechar a janela encerra o Jarvis."
+                resposta["palmas_pronto"] = False
+            elif estado_palmas is not None and estado_palmas.get("bandeja"):
+                resposta["mensagem"] = (
+                    "Pronto! Feche a janela no X e bata duas palmas para acordar o Jarvis."
+                )
+                resposta["palmas_pronto"] = True
+            elif estado_palmas is not None:
+                resposta["mensagem"] = (
+                    "Liguei a opção, mas a bandeja do Windows não subiu neste computador"
+                    + (f" ({estado_palmas.get('motivo')})" if estado_palmas.get("motivo") else "")
+                    + ". Fechar a janela vai encerrar o Jarvis. "
+                    "Os detalhes ficaram em logs\\palmas.log."
+                )
+                resposta["palmas_pronto"] = False
+            else:
+                resposta["palmas_pronto"] = None
+        return resposta
 
     def _aviso_env_manda(self, alteracoes: dict[str, Any]) -> str:
         """Aviso quando o .env (do projeto ou do ambiente) define o que acabou de ser salvo.

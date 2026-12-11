@@ -69,6 +69,13 @@ for pacote in (
     hiddenimports += h
 
 hiddenimports += [
+    # Bandeja (pystray escolhe o backend em tempo de execucao; sem isto o
+    # PyInstaller pode deixar o backend do Windows e o six de fora, e a
+    # bandeja some em silencio no programa instalado).
+    "pystray._win32",
+    "pystray._util.win32",
+    "six",
+    "PIL.IcoImagePlugin",
     "dotenv",
     "httpx",
     "websockets",

@@ -490,3 +490,98 @@ def test_orb_tem_os_interruptores_das_palmas() -> None:
         "Nada é gravado, salvo ou enviado",
     ):
         assert trecho in html
+
+
+# --------------------------------------------------------------- regressao 0.13.3
+def test_bandeja_que_nao_aparece_devolve_false_com_motivo() -> None:
+    class _IconeInvisivel(_IconeFalso):
+        visible = False
+
+    bandeja = Bandeja(
+        ao_abrir=lambda: None,
+        ao_alternar_palmas=lambda _v: None,
+        ao_sair=lambda: None,
+        palmas_ligado=lambda: True,
+        fabrica_icone=lambda _b: _IconeInvisivel(),
+    )
+    assert bandeja.iniciar() is False
+    assert bandeja.ativa is False
+    assert "nao apareceu" in bandeja.motivo_falha
+
+
+def test_bandeja_run_detached_quebrando_devolve_false_com_motivo() -> None:
+    class _IconeQuebrado(_IconeFalso):
+        def run_detached(self) -> None:
+            raise RuntimeError("sem bandeja neste PC")
+
+    bandeja = Bandeja(
+        ao_abrir=lambda: None,
+        ao_alternar_palmas=lambda _v: None,
+        ao_sair=lambda: None,
+        palmas_ligado=lambda: True,
+        fabrica_icone=lambda _b: _IconeQuebrado(),
+    )
+    assert bandeja.iniciar() is False
+    assert "sem bandeja neste PC" in bandeja.motivo_falha
+
+
+def test_ligar_interruptor_sobe_bandeja_na_hora_sem_reiniciar() -> None:
+    prontidao, janela, controlador, estado = _prontidao(False)
+    prontidao.comecar(escondido=False)
+    assert estado["bandeja"] is None
+    estado["palmas"] = True  # engrenagem salvou o interruptor ligado
+    resultado = prontidao.config_mudou()
+    assert resultado["palmas"] is True
+    assert resultado["bandeja"] is True
+    assert estado["bandeja"].ativa is True
+    assert prontidao.ao_fechar_janela() is False  # X esconde, nao encerra
+
+
+def test_salvar_palmas_confirma_pronto_na_resposta() -> None:
+    api = ApiJs(carregar_settings=lambda: Settings.from_env(exigir_chave=False))
+    api._ligar(
+        ao_mudar_prontidao=lambda: {"palmas": True, "bandeja": True, "escuta": False, "motivo": ""}
+    )
+    resultado = api.salvar_preferencias({"palmas": True})
+    assert resultado["ok"] is True
+    assert resultado["palmas_pronto"] is True
+    assert "Pronto!" in resultado["mensagem"]
+
+
+def test_salvar_palmas_sem_bandeja_avisa_o_motivo() -> None:
+    api = ApiJs(carregar_settings=lambda: Settings.from_env(exigir_chave=False))
+    api._ligar(
+        ao_mudar_prontidao=lambda: {
+            "palmas": True,
+            "bandeja": False,
+            "escuta": False,
+            "motivo": "RuntimeError: sem pystray",
+        }
+    )
+    resultado = api.salvar_preferencias({"palmas": True})
+    assert resultado["palmas_pronto"] is False
+    assert "bandeja" in resultado["mensagem"]
+    assert "palmas.log" in resultado["mensagem"]
+
+
+def test_spec_inclui_backend_da_bandeja() -> None:
+    spec = (Path(__file__).parents[1] / "packaging/jarvis.spec").read_text(encoding="utf-8")
+    for trecho in ('"pystray._win32"', '"pystray._util.win32"', '"six"', '"PIL.IcoImagePlugin"'):
+        assert trecho in spec
+
+
+def test_orb_salva_palmas_na_hora_sem_botao_salvar() -> None:
+    html = (Path(__file__).parents[1] / "src/jarvis/ui/orb.html").read_text(encoding="utf-8")
+    assert "aplicarPalmasAgora" in html
+    assert 'cx.palmas.addEventListener("change", aplicarPalmasAgora)' in html
+
+
+def test_registrar_log_das_palmas(tmp_path: Path) -> None:
+    from jarvis.palmas import registrar_log
+
+    arquivo = tmp_path / "logs" / "palmas.log"
+    registrar_log("bandeja criada e visivel", arquivo)
+    registrar_log("duas palmas detectadas: acordando", arquivo)
+    texto = arquivo.read_text(encoding="utf-8")
+    assert "bandeja criada e visivel" in texto
+    assert "duas palmas detectadas" in texto
