@@ -1,0 +1,53 @@
+name: Gerar instalador
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Garantir o Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Gerar o instalador
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\build.ps1 -Python python
+
+      - name: Publicar na página de Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $versao = (Select-String -Path pyproject.toml -Pattern '^\s*version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $notas = @"
+          ## Como instalar
+          1. Baixe o **Jarvis-Setup-$versao.exe** aqui embaixo, nos arquivos da release.
+          2. Dê dois cliques nele. Se aparecer a tela azul "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo** (acontece porque o instalador não tem assinatura digital paga).
+          3. Abra o Jarvis e cole sua chave grátis do Gemini (pegue no Google AI Studio) no assistente de configuração.
+
+          Assistente de IA por voz, grátis e em português, com ferramentas de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana.
+
+          Baseado no projeto original de Mateus Miranda, com funções novas do Theo.
+          "@
+          gh release view "v$versao" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "v$versao" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --clobber
+          } else {
+            gh release create "v$versao" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --title "Jarvis $versao" --notes $notas
+          }
