@@ -509,8 +509,10 @@ def test_microfone_lento_nao_deixa_rodada_orfa() -> None:
 
 # ------------------------------------------------------------------ amostras de voz
 def test_as_8_amostras_existem_e_viram_data_url_valida() -> None:
-    assert len(vozes.IDS) == 8
-    for id_voz in vozes.IDS:
+    assert len(vozes.IDS) == 20
+    # As 8 classicas vem com amostra no pacote; as 12 novas geram na hora do clique
+    # com a chave do usuario (sem chave, aviso simples — ver test_memoria.py).
+    for id_voz in vozes.IDS[:8]:
         resposta = _api().amostra_voz(id_voz)
         assert resposta["ok"] is True, f"falta a amostra de {id_voz}"
         prefixo = "data:audio/wav;base64,"
@@ -521,6 +523,8 @@ def test_as_8_amostras_existem_e_viram_data_url_valida() -> None:
             duracao = w.getnframes() / w.getframerate()
         assert 1.0 < duracao < 15.0, id_voz
     assert all(v["tem_amostra"] for v in vozes.lista_para_janela())
+    sem_chave = _api().amostra_voz("Achernar")
+    assert sem_chave["ok"] is False and "chave" in sem_chave["mensagem"]
     for ruim in ("../Charon", "charon", "Charon.wav", "", None, 7):
         assert _api().amostra_voz(ruim)["ok"] is False
 

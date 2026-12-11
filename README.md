@@ -23,11 +23,21 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
-O Jarvis foi criado por Theo Marques (Thx). É grátis e de código aberto, com licença MIT (veja o arquivo [LICENSE](LICENSE)).
+O Jarvis foi criado por Theo Marcos Melo (Thx). É grátis e de código aberto, com licença MIT (veja o arquivo [LICENSE](LICENSE)).
 
 - **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
 - **Ferramentas gerais** (também começam desligadas): "resume este texto", "traduz este texto para inglês" e "anota: comprar pilhas". As anotações vão para `Documentos/Jarvis/anotacoes.md`, com data e hora, sem apagar as anteriores. Resumir e traduzir usam a permissão "Abrir sites, pesquisar e YouTube"; anotar usa Arquivos em "Ler e gravar".
 - **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no seu canal, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
+- **Memória** (a partir da 0.12.0): conte coisas simples — "meu nome é Ana", "moro em
+  Goiânia", "gosto de futebol" — e o Jarvis guarda para lembrar mesmo depois de fechar e
+  abrir o programa. Fica só no seu computador, em `%APPDATA%\Jarvis\memoria.json`. Para ver
+  o que ele lembra ou apagar, vá na engrenagem › Geral › **Memória** (dá para apagar um item
+  ou tudo); por voz, diga "esquece meu nome" ou pergunte "o que você lembra de mim?".
+- **20 vozes do Google** (a partir da 0.12.0): 12 vozes novas além das 8 de sempre. Ao clicar
+  em **Ouvir** numa voz nova, a amostra é gerada na hora com a sua chave do Google e guardada
+  no seu computador para as próximas vezes.
+- **Design renovado** (a partir da 0.12.0): janela e configurações mais bonitas, com cartões
+  de vidro, brilho suave e animações leves — mesma identidade Jarvis.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -40,11 +50,14 @@ O Jarvis foi criado por Theo Marques (Thx). É grátis e de código aberto, com 
   grátis do Google, testa o microfone, deixa você escolher a voz, o nome e o visual, e
   mostra as **permissões** (tudo começa desligado).
   Depois, tudo muda pela **engrenagem** no canto de cima. Não precisa editar arquivo nenhum.
-- **8 vozes do Google** para escolher (com botão **Ouvir**) ou, se quiser, uma voz sua do
+- **20 vozes do Google** para escolher (com botão **Ouvir**) ou, se quiser, uma voz sua do
   ElevenLabs (opcional e paga).
 - **Janela animada com 9 visuais à escolha** (do orb original a um cérebro neural, um reator
   de plasma, uma silhueta de luz e uma galáxia que vira cérebro): todos mudam quando ele está
   ouvindo, pensando ou falando e pulsam no ritmo da voz dele. Veja [Visuais](#visuais).
+- **Memória**: ele guarda coisas simples que você conta (nome, cidade, gostos) e lembra
+  depois de fechar e abrir. Fica só no seu computador; dá para ver e apagar na engrenagem ›
+  Geral › **Memória**.
 - **Modo texto** no terminal, para quem não tem microfone ou quer testar rápido.
 - **Executa ações no Windows** a partir de uma **lista fechada** de ferramentas:
   - dizer a data e a hora;
@@ -243,7 +256,7 @@ Quando o Jarvis não encontra nenhuma chave do Google, a janela mostra um assist
    Volte, cole no campo e clique em **Testar**. Só dá para avançar com a chave funcionando.
 3. **Microfone.** Fale alguma coisa: a barra tem que se mexer. Marque **"Estou usando fone de
    ouvido"** se estiver de fone.
-4. **Personalizar.** Diga como ele deve te chamar (opcional), escolha uma das 8 vozes
+4. **Personalizar.** Diga como ele deve te chamar (opcional), escolha uma das 20 vozes
    (botão **Ouvir** para escutar) e, se quiser, o visual.
 5. **Permissões.** Por segurança, tudo começa desligado. Ligue só o que quiser (ou clique em
    **Pular**). Dá para mudar depois na engrenagem. Veja [Permissões](#permissões).
@@ -257,7 +270,7 @@ O botão de **engrenagem**, no canto superior direito, abre as configurações e
 
 | Aba | O que tem |
 |---|---|
-| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"** e o visual. |
+| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
 | **Permissões** | O que o Jarvis pode fazer no seu computador. Tudo começa desligado. Veja [Permissões](#permissões). |
 | **Chave do Google** | Mostra só o final da chave salva (`…abcd`), botão para criar uma chave nova, campo para colar e **Testar**. |
 | **Voz personalizada (ElevenLabs)** | Liga uma voz do ElevenLabs (opcional e paga). Veja [Voz do ElevenLabs](#voz-do-elevenlabs-opcional-e-paga). |
@@ -312,6 +325,8 @@ eles usam a chave que você já salvou pela janela (ou a do `.env`). Sem chave, 
 ### Exemplos de comandos de voz
 
 - "Que horas são?"
+- "Meu nome é Ana." (ele guarda na memória e lembra da próxima vez)
+- "O que você lembra de mim?" / "Esquece meu nome."
 - "Abre a calculadora." / "Abre o Spotify."
 - "Quais aplicativos estão abertos?"
 - "Fecha o navegador." / "Fecha o bloco de notas à força."
@@ -335,13 +350,15 @@ Cada um desses só funciona com a permissão certa ligada (veja [Permissões](#p
 
 Na engrenagem, aba **Geral**, você escolhe quem fala:
 
-- **Voz do Google** (grátis, padrão): uma das 8 vozes prontas abaixo.
+- **Voz do Google** (grátis, padrão): uma das 20 vozes prontas abaixo.
 - **Minha voz do ElevenLabs** (opcional e paga): só aparece depois que você configura a aba
   **Voz personalizada**.
 
-### As 8 vozes do Google
+### As 20 vozes do Google
 
-Clique em **Ouvir** em cada cartão para escutar uma amostra antes de escolher.
+Clique em **Ouvir** em cada cartão para escutar uma amostra antes de escolher. Nas vozes
+novas, a primeira amostra é gerada na hora com a sua chave do Google (leva alguns segundos)
+e guardada em `%APPDATA%\Jarvis\amostras\` para as próximas vezes.
 
 | Voz | Jeito |
 |---|---|
@@ -353,6 +370,18 @@ Clique em **Ouvir** em cada cartão para escutar uma amostra antes de escolher.
 | `Leda` | Feminina, jovem |
 | `Orus` | Masculina, firme |
 | `Zephyr` | Feminina, clara |
+| `Achernar` | Feminina, suave |
+| `Algenib` | Masculina, rouca |
+| `Autonoe` | Feminina, brilhante |
+| `Callirhoe` | Feminina, tranquila |
+| `Enceladus` | Masculina, soprosa |
+| `Gacrux` | Feminina, madura |
+| `Iapetus` | Masculina, clara |
+| `Laomedeia` | Feminina, animada |
+| `Pulcherrima` | Feminina, confiante |
+| `Sadaltager` | Masculina, culta |
+| `Sulafat` | Feminina, acolhedora |
+| `Umbriel` | Masculina, tranquila |
 
 Para trocar: engrenagem > **Geral** > escolha a voz > **Salvar e aplicar**.
 
@@ -492,7 +521,7 @@ prender as escolhas da janela. Tire o `#` só das linhas que quiser forçar.
 |---|---|---|
 | `GEMINI_API_KEY` | Sua chave grátis do Google AI Studio (o texto de exemplo `cole_sua_chave_aqui` conta como "sem chave") | — |
 | `JARVIS_NOME_USUARIO` | Seu nome ("assistente pessoal de ...") | escolha da janela, senão vazio |
-| `JARVIS_VOZ` | Voz do Google (`Charon`, `Puck`, `Kore`, `Fenrir`, `Aoede`, `Leda`, `Orus`, `Zephyr`) | escolha da janela, senão `Charon` |
+| `JARVIS_VOZ` | Voz do Google (uma das 20 de [As 20 vozes do Google](#as-20-vozes-do-google)) | escolha da janela, senão `Charon` |
 | `JARVIS_FONE` | `sim` se você usa fone: dá para interromper ele no meio da fala | escolha da janela, senão `nao` |
 | `JARVIS_VISUAL` | Força um visual da janela (veja [Visuais](#visuais)). Vazio = usa o que você escolheu | vazio |
 | `JARVIS_SILENCIO_MS` | Silêncio (ms) que encerra a sua fala, de 200 a 2000. Menor = responde mais rápido | `500` |
@@ -518,7 +547,7 @@ atalhos. Se o ícone (`src\jarvis\ui\jarvis.ico`) não existir, o `build.ps1` ge
 com `scripts\gerar_icone.py` antes de compilar. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
 [docs/INSTALADOR.md](docs/INSTALADOR.md).
 
-#### Gerar o instalador da versão 0.11.0 no seu PC (Windows)
+#### Gerar o instalador da versão 0.12.0 no seu PC (Windows)
 
 Pré-requisitos: Windows 10 ou 11, Python 3.12 instalado com a opção **"Add Python to PATH"**
 marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
@@ -528,9 +557,9 @@ marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-O script lê a versão do `pyproject.toml` (0.11.0) e gera `dist\Jarvis-Setup-0.11.0.exe` e
-`dist\Jarvis-Setup-0.11.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
-https://www.virustotal.com e crie a release `v0.11.0` no GitHub, anexando o `.exe` e o
+O script lê a versão do `pyproject.toml` (0.12.0) e gera `dist\Jarvis-Setup-0.12.0.exe` e
+`dist\Jarvis-Setup-0.12.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
+https://www.virustotal.com e crie a release `v0.12.0` no GitHub, anexando o `.exe` e o
 `.sha256.txt` e publicando o link do VirusTotal junto com o SHA-256.
 
 ## Segurança (resumo)
@@ -571,7 +600,8 @@ jarvis/
 │   ├── controlador.py        # liga, desliga e reinicia o assistente de voz sem travar a janela
 │   ├── verificacao.py        # testa as chaves do Google e do ElevenLabs
 │   ├── microfone.py          # teste do microfone do assistente de configuração
-│   ├── vozes.py              # as 8 vozes do Google e as amostras do botão "Ouvir"
+│   ├── vozes.py              # as 20 vozes do Google e as amostras do botão "Ouvir"
+│   ├── memoria.py            # memória: fatos simples em %APPDATA%\Jarvis\memoria.json
 │   ├── errors.py             # erros amigáveis e o "safe_tool"
 │   ├── logging_setup.py      # log em arquivo (com as chaves apagadas)
 │   ├── persona.py            # personalidade (prompt de sistema)
@@ -586,7 +616,7 @@ jarvis/
 │   │   ├── api_config.py     # funções que a janela pode chamar (lista fechada)
 │   │   ├── preferencias.py   # voz, nome, fone e visual (fora da pasta do projeto)
 │   │   ├── visuais/          # um .js por visual (galaxia, globo, cortex...), Canvas puro
-│   │   ├── amostras/         # um .wav por voz do Google (botão "Ouvir")
+│   │   ├── amostras/         # amostras .wav das 8 vozes clássicas (as novas geram na hora)
 │   │   └── jarvis.ico        # ícone
 │   ├── tools/                # a LISTA FECHADA de ações
 │   │   ├── __init__.py       # ToolRegistry (registro das ferramentas)
@@ -606,7 +636,7 @@ jarvis/
 │       └── text_assistant.py # modo texto
 ├── packaging/                # instalador: PyInstaller (jarvis.spec), Inno Setup (jarvis.iss), build.ps1
 ├── scripts/
-│   ├── gerar_amostras_voz.py # gera as amostras das 8 vozes (uma vez, antes do instalador)
+│   ├── gerar_amostras_voz.py # gera as amostras das 20 vozes (uma vez, antes do instalador)
 │   └── gerar_avisos_voz.py   # gera as falas de aviso (internet e ElevenLabs)
 ├── examples/
 │   └── 01_cerebro_texto.py   # versão didática: só o "cérebro" (usado nos vídeos)

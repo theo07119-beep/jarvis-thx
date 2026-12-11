@@ -35,7 +35,30 @@ RAIZ_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_AMOSTRAS = RAIZ_PROJETO / "src" / "jarvis" / "ui" / "amostras"
 
 # Mesma lista do contrato (jarvis/vozes.py). Ordem = ordem dos cartoes na tela.
-VOZES: tuple[str, ...] = ("Charon", "Puck", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
+# No programa, as amostras das vozes novas tambem sao geradas na hora do clique em
+# "Ouvir"; gerar aqui e opcional (so para ja irem prontas no instalador).
+VOZES: tuple[str, ...] = (
+    "Charon",
+    "Puck",
+    "Kore",
+    "Fenrir",
+    "Aoede",
+    "Leda",
+    "Orus",
+    "Zephyr",
+    "Achernar",
+    "Algenib",
+    "Autonoe",
+    "Callirhoe",
+    "Enceladus",
+    "Gacrux",
+    "Iapetus",
+    "Laomedeia",
+    "Pulcherrima",
+    "Sadaltager",
+    "Sulafat",
+    "Umbriel",
+)
 
 FRASE = "Olá, senhor. Eu sou o Jarvis, seu assistente pessoal."
 ESTILO = (

@@ -385,6 +385,7 @@
   .criador { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin: 0 0 16px;
     border: 1px solid var(--linha); border-radius: 10px; background: color-mix(in srgb, var(--primaria) 7%, transparent); }
   .criador-nome { font-size: 20px; font-weight: 600; color: var(--texto); letter-spacing: .02em; }
+  .criador-bio { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--texto); opacity: 0.88; }
   .criador .acoes { margin-top: 6px; }
   .selos { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; padding: 0; }
   .selos li { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--linha);
@@ -563,6 +564,161 @@
   @media (max-width: 1099px) {
     .config-corpo { padding: 14px 18px; }
     .abas [role="tab"] { padding: 9px 11px; }
+  }
+  /* ---------- memoria (aba Geral) ---------- */
+  .lista-memoria { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .lista-memoria li {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px;
+    border: 1px solid var(--linha); border-radius: 10px; background: var(--vidro);
+    transition: border-color 0.15s;
+  }
+  .lista-memoria li:hover { border-color: var(--escura); }
+  .lista-memoria .fato { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.4; color: var(--texto); user-select: text; }
+  .lista-memoria .botao { min-height: 28px; padding: 4px 12px; font-size: 12px; flex: none; }
+
+  /* ---------- polimento visual (0.12.0): vidro, brilho e cantos suaves ---------- */
+  body {
+    --raio: 10px; --raio-g: 18px;
+    --brilho: color-mix(in srgb, var(--primaria) 35%, transparent);
+    --sombra: 0 18px 50px rgba(0, 0, 0, 0.55);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  #marca { text-shadow: 0 0 18px var(--brilho); }
+  #pilula {
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  #btn-trocar, #btn-config, #btn-voltar {
+    border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  #btn-trocar:hover, #btn-config:hover, #btn-voltar:hover {
+    box-shadow: 0 0 0 1px var(--brilho), 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px);
+  }
+  .painel {
+    border-radius: 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--superficie) 72%, transparent), var(--vidro));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .painel::before, .painel::after { width: 12px; height: 12px; opacity: 0.9; }
+  .painel::before { border-top-left-radius: 12px; }
+  .painel::after { border-bottom-right-radius: 12px; }
+  #lista-camadas li { border-radius: 8px; }
+  #lista-camadas li.ativa { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-camada) 35%, transparent); }
+  #legenda-grande { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
+
+  #aviso-chave, #aviso-atualizacao {
+    border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--sombra), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    animation: aviso-chega 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  }
+  #aviso-atualizacao { box-shadow: var(--sombra), 0 0 0 1px var(--brilho), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+  @keyframes aviso-chega {
+    from { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+
+  .cfg h2 { display: flex; align-items: center; gap: 10px; }
+  .cfg h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--linha), transparent); }
+  .botao {
+    border-radius: 9px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--superficie) 80%, transparent), var(--vidro));
+    transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s, filter 0.18s, opacity 0.15s;
+  }
+  .botao:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--brilho); }
+  .botao:active { transform: translateY(0); }
+  .botao.primario {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--primaria) 88%, white), var(--primaria));
+    box-shadow: 0 6px 22px var(--brilho), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .botao.primario:hover { filter: brightness(1.08); box-shadow: 0 8px 26px var(--brilho), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .botao.perigo:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px color-mix(in srgb, var(--erro) 45%, transparent); }
+  .cfg input[type="text"], .cfg input[type="password"] {
+    border-radius: 9px; transition: border-color 0.18s, box-shadow 0.18s;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--fundo) 55%, transparent), var(--superficie));
+  }
+  .cfg input[type="text"]:focus, .cfg input[type="password"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaria) 22%, transparent);
+  }
+  .check { border-radius: 8px; padding: 5px 8px; margin-left: -8px; transition: background 0.15s; }
+  .check:hover { background: rgba(255, 255, 255, 0.035); }
+  .nota { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--destaque) 9%, transparent), rgba(255, 255, 255, 0.02)); }
+  .avisos, .confirmar { border-radius: 12px; }
+  .confirmar { background: color-mix(in srgb, var(--destaque) 6%, transparent); }
+
+  .cartao-voz, .perm-opcao, .perm-chave {
+    border-radius: 12px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 78%, transparent), var(--vidro));
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  .cartao-voz:hover, .perm-opcao:hover, .perm-chave:hover {
+    transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+  .cartao-voz:has(input:checked), .perm-opcao:has(input:checked), .perm-chave:has(input:checked) {
+    box-shadow: 0 0 0 1px var(--primaria) inset, 0 8px 24px var(--brilho);
+    background: linear-gradient(165deg, color-mix(in srgb, var(--primaria) 13%, transparent), var(--vidro));
+  }
+  .cartao-voz .nome { font-weight: 600; letter-spacing: 0.01em; }
+  .cfg input[role="switch"] { width: 38px; height: 21px; }
+  .cfg input[role="switch"]::before { top: 2px; left: 2px; width: 15px; height: 15px; transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s; }
+  .cfg input[role="switch"]:checked { box-shadow: 0 0 12px var(--brilho); }
+  .cfg input[role="switch"]:checked::before { transform: translateX(17px); }
+
+  .assist-cartao, .config-cartao {
+    border-radius: var(--raio-g); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-color: color-mix(in srgb, var(--primaria) 28%, var(--linha));
+    box-shadow: var(--sombra), 0 0 40px color-mix(in srgb, var(--primaria) 10%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    animation: cartao-chega 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  }
+  @keyframes cartao-chega {
+    from { opacity: 0; transform: translateY(12px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .assist-cartao::before, .assist-cartao::after { width: 16px; height: 16px; }
+  .assist-cartao::before { border-top-left-radius: var(--raio-g); }
+  .assist-cartao::after { border-bottom-right-radius: var(--raio-g); }
+  .assist-pontos li { height: 4px; border-radius: 999px; transition: background 0.3s, box-shadow 0.3s; }
+  .assist-pontos li.atual { box-shadow: 0 0 10px var(--brilho); }
+  .exemplo {
+    border-radius: 14px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--destaque) 10%, transparent), rgba(255, 255, 255, 0.02));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .medidor { border-radius: 999px; }
+
+  .abas { gap: 6px; padding: 4px 16px 10px; border-bottom: 1px solid var(--linha); }
+  .abas [role="tab"] {
+    border: 1px solid transparent; border-radius: 999px; margin-bottom: 0; padding: 7px 15px;
+    transition: color 0.18s, background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .abas [role="tab"]:hover { color: var(--texto); background: rgba(255, 255, 255, 0.04); }
+  .abas [role="tab"][aria-selected="true"] {
+    color: var(--texto); border-color: color-mix(in srgb, var(--primaria) 55%, transparent);
+    background: color-mix(in srgb, var(--primaria) 14%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--primaria) 18%, transparent);
+  }
+  .config-corpo, .assist-corpo { scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+  .config-corpo::-webkit-scrollbar, .assist-corpo::-webkit-scrollbar { width: 8px; }
+  .config-corpo::-webkit-scrollbar-thumb, .assist-corpo::-webkit-scrollbar-thumb {
+    background: var(--linha); border-radius: 999px;
+  }
+  .config-corpo::-webkit-scrollbar-thumb:hover, .assist-corpo::-webkit-scrollbar-thumb:hover { background: var(--escura); }
+  .resumo .dado { border-radius: 999px; padding: 3px 11px; }
+  .lista-el { border-radius: 12px; }
+  .lista-el label { border-radius: 8px; }
+  .criador {
+    border-radius: 14px;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--primaria) 16%, transparent),
+      color-mix(in srgb, var(--destaque) 7%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.3);
+  }
+  .cartao { border-radius: 14px; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
+  .cartao:hover { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--brilho); }
+  .cartao.atual { box-shadow: 0 0 0 1px var(--primaria) inset, 0 0 24px var(--brilho); }
+  .cartao .selo { border-radius: 999px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
   .sr-only {
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -885,6 +1041,21 @@
           <button id="cfg-escolher-visual" class="botao" type="button">Escolher visual</button>
           <span class="fraco pequeno">muda na hora</span>
         </div>
+        <h2>Memória</h2>
+        <p class="fraco pequeno">Coisas simples que eu guardo sobre você (nome, cidade, gostos) para lembrar mesmo fechando e abrindo o Jarvis. Fica só neste computador; apague o que quiser.</p>
+        <ul id="cfg-memoria-lista" class="lista-memoria"></ul>
+        <p id="cfg-memoria-vazia" class="fraco pequeno">Nada guardado ainda. Conte algo para mim, por exemplo "meu nome é...", que eu lembro.</p>
+        <div class="acoes">
+          <button id="cfg-memoria-apagar-tudo" class="botao perigo" type="button">Apagar tudo</button>
+        </div>
+        <div id="cfg-memoria-confirmar" class="confirmar" hidden>
+          <p>Apagar <b>toda</b> a memória? Não dá para desfazer.</p>
+          <div class="acoes">
+            <button id="cfg-memoria-sim" class="botao primario" type="button">Sim, apagar tudo</button>
+            <button id="cfg-memoria-nao" class="botao" type="button">Cancelar</button>
+          </div>
+        </div>
+        <p id="cfg-memoria-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
 
       <section id="cfg-painel-permissoes" role="tabpanel" aria-labelledby="cfg-aba-permissoes" tabindex="0" hidden>
@@ -975,8 +1146,8 @@
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
           <span class="rotulo">Criado por</span>
-          <strong class="criador-nome">Theo Marques (Thx)</strong>
-          <span class="fraco pequeno">Feito para você usar de graça.</span>
+          <strong class="criador-nome">Theo Marcos Melo (Thx)</strong>
+          <p class="criador-bio">Tenho 13 anos (faço 14 em 14 de fevereiro), gosto de programar e já fiz cursos de programação. Nas minhas palavras: mente gênio — sou TEA nível 1 e tenho QI 128. Criei o Jarvis para qualquer pessoa usar de graça.</p>
         </div>
         <dl class="sobre">
           <dt class="rotulo">Versão</dt><dd><span id="cfg-versao" class="dado selecionavel">—</span></dd>
@@ -2105,6 +2276,12 @@
     ["Charon", "Masculina, grave e calma (padrão)"], ["Puck", "Masculina, animada"],
     ["Kore", "Feminina, firme"], ["Fenrir", "Masculina, empolgada"], ["Aoede", "Feminina, leve"],
     ["Leda", "Feminina, jovem"], ["Orus", "Masculina, firme"], ["Zephyr", "Feminina, clara"],
+    ["Achernar", "Feminina, suave"], ["Algenib", "Masculina, rouca"],
+    ["Autonoe", "Feminina, brilhante"], ["Callirhoe", "Feminina, tranquila"],
+    ["Enceladus", "Masculina, soprosa"], ["Gacrux", "Feminina, madura"],
+    ["Iapetus", "Masculina, clara"], ["Laomedeia", "Feminina, animada"],
+    ["Pulcherrima", "Feminina, confiante"], ["Sadaltager", "Masculina, culta"],
+    ["Sulafat", "Feminina, acolhedora"], ["Umbriel", "Masculina, tranquila"],
   ].map(([id, descricao]) => ({ id, descricao, tem_amostra: true }));
 
   // So os 4 ultimos caracteres, sempre como "…abcd" (mesmo se vier mais do que isso).
@@ -2194,6 +2371,7 @@
       pasta_config: textoOu(b.pasta_config, "—"),
       pasta_logs: textoOu(b.pasta_logs, "—"),
       vozes: vozes.length ? vozes : VOZES_PADRAO,
+      memoria: Array.isArray(b.memoria) ? b.memoria.filter((f) => typeof f === "string" && f) : [],
     };
   }
   let cfgEstado = normalizarEstado(CONFIG.config);
@@ -2286,17 +2464,22 @@
     marcarOuvir(tocando.btn, false);
     tocando = null;
   }
-  function amostraIndisponivel(btn) {
-    const span = document.createElement("span");
-    span.className = "indisponivel";
-    span.textContent = "amostra indisponível";
-    const tinhaFoco = document.activeElement === btn;
-    const cartao = btn.closest(".cartao-voz");
-    btn.replaceWith(span);
-    if (tinhaFoco && cartao) { const r = cartao.querySelector("input"); if (r) r.focus(); }
+  // Sem amostra pronta, o Python gera na hora com a chave do usuario; se nao der
+  // (sem chave/sem internet), o botao fica e avisa rapidinho, sem sumir do cartao.
+  function amostraFalhou(btn, mensagem) {
+    btn.textContent = "Sem amostra";
+    btn.title = mensagem || "amostra indisponível";
+    btn.setAttribute("aria-busy", "true");
+    setTimeout(() => {
+      if (!btn.isConnected) return;
+      btn.removeAttribute("aria-busy");
+      btn.removeAttribute("title");
+      if (!tocando || tocando.btn !== btn) btn.textContent = "Ouvir";
+    }, 2600);
   }
   async function tocarAmostra(id, btn) {
     if (tocando && tocando.btn === btn) { pararAmostra(); return; }
+    if (ocupado(btn)) return;
     pararAmostra();
     const meu = pedidoAmostra;
     let dados = cacheAmostras.get(id);
@@ -2309,10 +2492,12 @@
       if (deuCerto(r) && typeof r.dados === "string" && r.dados.startsWith("data:audio/")) {
         dados = r.dados;
         cacheAmostras.set(id, dados);
+      } else if (btn.isConnected && meu === pedidoAmostra) {
+        amostraFalhou(btn, mensagemDe(r, "amostra indisponível"));
+        return;
       }
     }
-    if (!btn.isConnected) return;
-    if (!dados) { amostraIndisponivel(btn); return; }
+    if (!btn.isConnected || !dados) return;
     if (meu !== pedidoAmostra) return; // outro Ouvir foi clicado enquanto carregava
     const audio = new Audio(dados);
     tocando = { audio, btn };
@@ -2351,21 +2536,15 @@
       desc.textContent = v.descricao || "—";
       label.append(radio, nome, desc);
       cartao.appendChild(label);
-      if (v.tem_amostra) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "botao";
-        btn.textContent = "Ouvir";
-        btn.setAttribute("aria-pressed", "false");
-        btn.setAttribute("aria-label", "Ouvir a voz " + v.id);
-        btn.addEventListener("click", () => { tocarAmostra(v.id, btn); });
-        cartao.appendChild(btn);
-      } else {
-        const span = document.createElement("span");
-        span.className = "indisponivel";
-        span.textContent = "amostra indisponível";
-        cartao.appendChild(span);
-      }
+      // Toda voz da para ouvir: sem amostra pronta, o Python gera na hora do clique.
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "botao";
+      btn.textContent = "Ouvir";
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Ouvir a voz " + v.id);
+      btn.addEventListener("click", () => { tocarAmostra(v.id, btn); });
+      cartao.appendChild(btn);
       container.appendChild(cartao);
     }
     return sel;
@@ -2692,6 +2871,9 @@
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
     atualizacaoAutomatica: $("cfg-atualizacao-automatica"), verificarAtualizacao: $("cfg-verificar-atualizacao"),
     atualizacaoRes: $("cfg-atualizacao-res"),
+    memoriaLista: $("cfg-memoria-lista"), memoriaVazia: $("cfg-memoria-vazia"),
+    memoriaApagarTudo: $("cfg-memoria-apagar-tudo"), memoriaConfirmar: $("cfg-memoria-confirmar"),
+    memoriaSim: $("cfg-memoria-sim"), memoriaNao: $("cfg-memoria-nao"), memoriaRes: $("cfg-memoria-res"),
   };
   const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
@@ -2766,12 +2948,60 @@
     cx.elLista.replaceChildren();
     painel.vozesEl = [];
     cx.elConfirmar.hidden = true;
-    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status]) mostrarResultado(no, null, "");
+    cx.memoriaConfirmar.hidden = true;
+    montarMemoria();
+    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.memoriaRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
     painel.avisouSujo = false;
     preencherResumo();
   }
+
+  // Memoria (aba Geral): lista o que ele lembra, com apagar um por um ou tudo.
+  // Apagar vale na hora (nao entra no "Salvar e aplicar").
+  function montarMemoria() {
+    const fatos = Array.isArray(cfgEstado.memoria) ? cfgEstado.memoria : [];
+    cx.memoriaLista.replaceChildren();
+    for (const fato of fatos) {
+      const item = document.createElement("li");
+      const texto = document.createElement("span");
+      texto.className = "fato";
+      texto.textContent = fato;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "botao perigo";
+      btn.textContent = "Apagar";
+      btn.setAttribute("aria-label", "Apagar da memória: " + fato);
+      btn.addEventListener("click", () => { apagarMemoria(fato, btn); });
+      item.append(texto, btn);
+      cx.memoriaLista.appendChild(item);
+    }
+    cx.memoriaVazia.hidden = fatos.length > 0;
+    cx.memoriaApagarTudo.hidden = fatos.length === 0;
+    if (!fatos.length) cx.memoriaConfirmar.hidden = true;
+  }
+  async function apagarMemoria(fato, btn) {
+    if (btn && ocupado(btn)) return;
+    const restaurar = btn ? ocupar(btn, "Apagando…") : null;
+    const r = await api("apagar_memoria", fato);
+    if (restaurar) restaurar();
+    if (deuCerto(r) && Array.isArray(r.memoria)) {
+      cfgEstado.memoria = r.memoria.filter((f) => typeof f === "string" && f);
+      montarMemoria();
+      mostrarResultado(cx.memoriaRes, "ok", mensagemDe(r, "Apagado da memória."));
+    } else {
+      mostrarResultado(cx.memoriaRes, "erro", mensagemDe(r, "Não consegui apagar. Tente de novo."));
+    }
+  }
+  cx.memoriaApagarTudo.addEventListener("click", () => {
+    cx.memoriaConfirmar.hidden = false;
+    cx.memoriaSim.focus();
+  });
+  cx.memoriaNao.addEventListener("click", () => {
+    cx.memoriaConfirmar.hidden = true;
+    cx.memoriaApagarTudo.focus();
+  });
+  cx.memoriaSim.addEventListener("click", () => { apagarMemoria("", cx.memoriaSim); });
 
   // Qual voz o Jarvis usa (Google ou ElevenLabs), sem apagar a chave do ElevenLabs.
   function definirFonte(fonte) {
@@ -2858,6 +3088,7 @@
   }
   function escConfiguracao() {
     if (!cx.elConfirmar.hidden) { cx.elConfirmar.hidden = true; cx.elTestar.focus(); return; }
+    if (!cx.memoriaConfirmar.hidden) { cx.memoriaConfirmar.hidden = true; cx.memoriaApagarTudo.focus(); return; }
     fecharConfiguracao(false);
   }
 

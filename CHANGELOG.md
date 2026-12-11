@@ -8,6 +8,33 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.12.0] - 2026-12-11
+
+### Adicionado
+
+- **Biografia do criador**: a aba Sobre mostra quem criou o Jarvis — Theo Marcos Melo (Thx),
+  13 anos (faz 14 em 14 de fevereiro), gosta de programar e já fez cursos de programação,
+  TEA nível 1, QI 128 — e o Jarvis sabe responder se perguntarem quem o criou.
+
+- **Memória persistente**: o Jarvis guarda coisas simples que você conta (nome, cidade,
+  gostos) em `%APPDATA%\Jarvis\memoria.json` e lembra mesmo depois de fechar e abrir o
+  programa. Novas ferramentas da lista fechada: `lembrar`, `esquecer` e `o_que_voce_lembra`
+  (funcionam de cara, sem permissão de arquivos — só tocam a pasta de dados do próprio
+  Jarvis). Na engrenagem › Geral › **Memória** dá para ver tudo que ele lembra e apagar um
+  item ou tudo. Limites: até 100 fatos curtos; arquivo corrompido não quebra nada.
+- **12 vozes novas do Google** (20 no total): Achernar, Algenib, Autonoe, Callirhoe,
+  Enceladus, Gacrux, Iapetus, Laomedeia, Pulcherrima, Sadaltager, Sulafat e Umbriel. Ao
+  clicar em **Ouvir** numa voz nova, a amostra é gerada na hora com o TTS do Gemini usando
+  a sua própria chave e guardada em `%APPDATA%\Jarvis\amostras\` para as próximas vezes
+  (sem chave ou sem internet, o botão avisa em vez de sumir).
+
+### Alterado
+
+- **Design renovado** da janela e das configurações: cartões de vidro com brilho suave,
+  cantos arredondados, abas em pílula, interruptores e botões mais refinados, faixa de
+  atualização animada e barras de rolagem discretas — mesma identidade Jarvis (escuro,
+  brilho ciano/verde), sem nenhuma URL externa na página.
+
 ### Adicionado
 
 - **Atualização automática (0.11.0).** O programa instalado procura versão nova ao abrir

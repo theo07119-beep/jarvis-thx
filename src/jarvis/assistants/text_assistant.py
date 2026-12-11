@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from google import genai
 from google.genai import errors, types
 
+from jarvis import memoria
 from jarvis.persona import build_system_prompt
 
 if TYPE_CHECKING:
@@ -48,6 +49,7 @@ class TextAssistant:
                 registry.app_names,
                 settings.user_name,
                 modo_youtube=settings.modo_youtube,
+                memoria=memoria.fatos_para_prompt(),
             ),
             tools=list(registry.functions),  # a SDK chama a funcao e devolve a resposta final
         )

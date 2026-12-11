@@ -53,8 +53,14 @@ def test_persona_exige_portugues_do_brasil(tmp_path) -> None:
     assert "vosso" in prompt  # citado como proibido
 
 
-def test_persona_criador_e_o_theo_marques() -> None:
+def test_persona_criador_e_o_theo_marcos_melo() -> None:
     texto = build_system_prompt(FOLDERS, ["calculadora"])
-    assert "Theo Marques" in texto
+    assert "Theo Marcos Melo" in texto
     assert "Thx" in texto
     assert "Mateus" not in texto
+    # Biografia simples do criador (ele confirmou que fica publica).
+    assert "13 anos" in texto
+    assert "14 de fevereiro" in texto
+    assert "cursos de programacao" in texto
+    assert "TEA nivel 1" in texto
+    assert "QI 128" in texto

@@ -201,7 +201,7 @@ def test_script_importa_sem_chave_e_tem_opcoes(gerador: ModuleType, sem_chave: N
     assert "--forcar" in ajuda
     assert "--vozes" in ajuda
     assert "--modelo" in ajuda
-    assert gerador.VOZES == ("Charon", "Puck", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
+    assert len(gerador.VOZES) == 20 and gerador.VOZES[:2] == ("Charon", "Puck")
     assert gerador.FRASE == "Olá, senhor. Eu sou o Jarvis, seu assistente pessoal."
 
 

@@ -7,7 +7,9 @@ Modelo (nomes fixos, guardado em ``preferencias.json`` na chave ``"permissoes"``
 
 Regras:
 - PADRAO TUDO DESLIGADO. Sem chave no arquivo, arquivo corrompido ou valor estranho: desligado.
-- So ``current_time`` e sempre liberada.
+- So ``current_time`` e a memoria (``lembrar``/``esquecer``/``o_que_voce_lembra``) sao sempre
+  liberadas: a memoria so mexe no ``memoria.json`` da pasta de dados do proprio app, nunca
+  nos arquivos do usuario, entao nao pede permissao de arquivos.
 - Ferramenta que nao esta no mapa ``EXIGENCIAS`` fica bloqueada (lista fechada).
 - ``outros_drives`` e um modificador aplicado no caminho (``PathGuard``), nao uma ferramenta.
 
@@ -76,6 +78,10 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "resumir_texto": (CHAVE_INTERNET, True),
         "traduzir": (CHAVE_INTERNET, True),
         "anotar": _GRAVAR,
+        # memoria: so o memoria.json da pasta do proprio app; sempre liberada
+        "lembrar": None,
+        "esquecer": None,
+        "o_que_voce_lembra": None,
         # e-mail (so prepara; nunca envia)
         "draft_email": (CHAVE_EMAIL, True),
         # arquivos: ler
@@ -114,6 +120,9 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "resumir_texto": "resumir textos",
         "traduzir": "traduzir textos",
         "anotar": "salvar anotações",
+        "lembrar": "guardar na memória",
+        "esquecer": "apagar da memória",
+        "o_que_voce_lembra": "dizer o que lembra",
         "draft_email": "preparar e-mails",
         "list_folder": "ver o que tem nas pastas",
         "find_file": "procurar arquivos",

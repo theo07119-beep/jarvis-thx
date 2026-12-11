@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, atualizacao, verificacao, vozes
+from jarvis import __version__, armazenamento, atualizacao, memoria, verificacao, vozes
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
@@ -53,6 +53,7 @@ PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
     "amostra_voz",
+    "apagar_memoria",
     "aplicar_configuracao",
     "atualizar_agora",
     "concluir_configuracao",
@@ -199,6 +200,8 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "pasta_config": str(armazenamento.pasta_usuario()),
         "pasta_logs": str(settings.log_file.parent),
         "vozes": vozes.lista_para_janela(),
+        # Fatos guardados na memoria (engrenagem > Geral > Memoria); apagar via apagar_memoria().
+        "memoria": memoria.carregar(),
     }
 
 
@@ -316,11 +319,28 @@ class ApiJs:
     # ------------------------------------------------------------------- vozes
     @_seguro(lambda: {"ok": False, "dados": "", "mensagem": MSG_AMOSTRA})
     def amostra_voz(self, id_voz: object) -> dict[str, Any]:
-        """``{ok: True, dados: "data:audio/wav;base64,..."}`` ou ``{ok: False, dados: ""}``."""
-        dados = vozes.amostra_data_url(id_voz)
+        """``{ok: True, dados: "data:audio/wav;base64,..."}`` ou ``{ok: False, mensagem}``.
+
+        Sem amostra pronta, gera na hora com o TTS do Gemini usando a chave salva do
+        usuario e guarda na pasta dele para as proximas vezes.
+        """
+        dados, mensagem = vozes.amostra_data_url(id_voz, self._carregar().api_key)
         if dados is None:
-            return {"ok": False, "dados": "", "mensagem": MSG_AMOSTRA}
+            return {"ok": False, "dados": "", "mensagem": mensagem or MSG_AMOSTRA}
         return {"ok": True, "dados": dados, "mensagem": ""}
+
+    # ----------------------------------------------------------------- memoria
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "memoria": []})
+    def apagar_memoria(self, fato: object = "") -> dict[str, Any]:
+        """Apaga um fato da memoria pelo texto exato (vazio apaga tudo).
+
+        Devolve ``{ok, mensagem, memoria}`` com a lista ja atualizada para a pagina.
+        """
+        ok, restantes = memoria.apagar_fato_exato(fato)
+        if not ok:
+            return {"ok": False, "mensagem": MSG_SALVAR_FALHOU, "memoria": restantes}
+        mensagem = "Memória apagada." if not restantes else "Apagado da memória."
+        return {"ok": True, "mensagem": mensagem, "memoria": restantes}
 
     # --------------------------------------------------------------- microfone
     @_seguro(_falha)

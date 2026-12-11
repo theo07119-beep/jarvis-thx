@@ -279,7 +279,28 @@ def test_nome_valido(nome: object, valido: bool) -> None:
 
 # ------------------------------------------------------------------ vozes
 def test_vozes_lista_fixa() -> None:
-    assert vozes.IDS == ("Charon", "Puck", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
+    assert vozes.IDS == (
+        "Charon",
+        "Puck",
+        "Kore",
+        "Fenrir",
+        "Aoede",
+        "Leda",
+        "Orus",
+        "Zephyr",
+        "Achernar",
+        "Algenib",
+        "Autonoe",
+        "Callirhoe",
+        "Enceladus",
+        "Gacrux",
+        "Iapetus",
+        "Laomedeia",
+        "Pulcherrima",
+        "Sadaltager",
+        "Sulafat",
+        "Umbriel",
+    )
     assert vozes.VOZ_PADRAO == "Charon" == vozes.IDS[0]
     assert vozes.DESCRICOES["Charon"] == "Masculina, grave e calma (padrão)"
     assert vozes.DESCRICOES["Orus"] == "Masculina, firme"
@@ -290,20 +311,26 @@ def test_vozes_lista_fixa() -> None:
 def test_voz_invalida(ruim: object) -> None:
     assert vozes.voz_valida(ruim) is False
     assert vozes.caminho_amostra(ruim) is None
-    assert vozes.amostra_data_url(ruim) is None
+    assert vozes.amostra_data_url(ruim)[0] is None
 
 
 def test_amostra_existente_e_ausente(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(vozes, "pasta_amostras", lambda: tmp_path)
     (tmp_path / "Puck.wav").write_bytes(b"RIFF....WAVEfmt ")
     (tmp_path / "Kore.wav").write_bytes(b"isto nao e wav")
-    assert vozes.amostra_data_url("Puck").startswith("data:audio/wav;base64,UklGR")
-    assert vozes.amostra_data_url("Kore") is None
-    assert vozes.amostra_data_url("Leda") is None
+    dados, _ = vozes.amostra_data_url("Puck")
+    assert dados is not None and dados.startswith("data:audio/wav;base64,UklGR")
+    # Sem amostra pronta e sem chave, avisa em vez de quebrar (a geracao na hora
+    # com a chave do usuario e testada em test_memoria.py).
+    dados, mensagem = vozes.amostra_data_url("Kore")
+    assert dados is None and "chave" in mensagem
+    assert vozes.amostra_data_url("Leda")[0] is None
     lista = vozes.lista_para_janela()
     assert [v["id"] for v in lista] == list(vozes.IDS)
     assert {v["id"]: v["tem_amostra"] for v in lista}["Puck"] is True
-    assert {v["id"]: v["tem_amostra"] for v in lista}["Leda"] is False
+    # Toda voz da para ouvir: amostra pronta ou gerada na hora do clique.
+    assert {v["id"]: v["tem_amostra"] for v in lista}["Leda"] is True
+    assert len(lista) == 20
 
 
 def test_pasta_amostras_em_desenvolvimento() -> None:
@@ -381,7 +408,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 19
+    assert len(METODOS_PUBLICOS) == 20
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -398,7 +425,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.11.0"
+    assert estado["versao"] == "0.12.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True
@@ -561,7 +588,11 @@ def test_amostra_voz(
     api = _api()
     ok = api.amostra_voz("Puck")
     assert ok["ok"] is True and ok["dados"].startswith("data:audio/wav;base64,")
-    assert api.amostra_voz("Kore") == {"ok": False, "dados": "", "mensagem": "amostra indisponível"}
+    assert api.amostra_voz("Kore") == {
+        "ok": False,
+        "dados": "",
+        "mensagem": "amostra indisponível: falta a chave do Google",
+    }
     assert api.amostra_voz("../../segredo")["ok"] is False
     assert api.amostra_voz({"id": "Puck"})["ok"] is False
 

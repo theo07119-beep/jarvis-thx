@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 from google import genai
 from google.genai import types
 
-from jarvis import avisos
+from jarvis import avisos, memoria
 from jarvis.assistants.audio import MIC_MIME_TYPE, AudioIO
 from jarvis.assistants.elevenlabs_voice import ElevenLabsVoice
 from jarvis.assistants.observer import AssistantObserver, NullObserver, pcm_level
@@ -142,6 +142,7 @@ class LiveAssistant:
             self.registry.app_names,
             self.settings.user_name,
             modo_youtube=self.settings.modo_youtube,
+            memoria=memoria.fatos_para_prompt(),
         )
         declarations = [
             types.FunctionDeclaration.from_callable(client=self.client, callable=func)

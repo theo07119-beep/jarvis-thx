@@ -35,6 +35,9 @@ EXPECTED_NAMES = [
     "resumir_texto",
     "traduzir",
     "anotar",
+    "lembrar",
+    "esquecer",
+    "o_que_voce_lembra",
     # files
     "create_folder",
     "list_folder",

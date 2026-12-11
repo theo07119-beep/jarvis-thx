@@ -21,6 +21,7 @@ from jarvis.tools import permissoes
 from jarvis.tools.app_tools import AppTools
 from jarvis.tools.file_tools import FileTools
 from jarvis.tools.geral_tools import GeralTools
+from jarvis.tools.memoria_tools import MemoriaTools
 from jarvis.tools.office_tools import OfficeTools
 from jarvis.tools.security import PathGuard
 from jarvis.tools.system_tools import SystemTools
@@ -128,6 +129,7 @@ class ToolRegistry:
             WebTools(),
             YouTubeTools(self._settings),
             GeralTools(self._settings, self._guard),
+            MemoriaTools(),
             files,
             OfficeTools(self._guard),
         )

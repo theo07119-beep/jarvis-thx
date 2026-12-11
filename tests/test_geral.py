@@ -50,9 +50,13 @@ def _gerador_falso(chamadas: list[str]):
 def test_nomes_na_ordem_no_registry(settings: Settings) -> None:
     reg = ToolRegistry(settings, confirm=lambda t, m: False, permissoes_atuais=lambda: LIBERADO)
     nomes = reg.names
-    assert nomes[nomes.index("abrir_meu_canal") + 1 : nomes.index("create_folder")] == list(
-        GeralTools.TOOL_NAMES
-    )
+    # Geral, depois Memoria, depois Arquivos.
+    assert nomes[nomes.index("abrir_meu_canal") + 1 : nomes.index("create_folder")] == [
+        *GeralTools.TOOL_NAMES,
+        "lembrar",
+        "esquecer",
+        "o_que_voce_lembra",
+    ]
 
 
 def test_resumir_e_traduzir_bloqueados_com_internet_desligada(settings: Settings) -> None:

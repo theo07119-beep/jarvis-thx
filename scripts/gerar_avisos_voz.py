@@ -54,7 +54,8 @@ def _carregar_amostras() -> ModuleType:
 
 amostras = _carregar_amostras()
 
-VOZES: tuple[str, ...] = amostras.VOZES
+# Avisos offline so das 8 vozes classicas; as vozes novas usam o aviso do Charon.
+VOZES: tuple[str, ...] = amostras.VOZES[:8]
 VOZ_ELEVENLABS = "Charon"
 MODELO_PADRAO: str = amostras.MODELO_PADRAO
 PAUSA_PADRAO_S: float = amostras.PAUSA_PADRAO_S
@@ -170,7 +171,7 @@ def main(argv: Sequence[str] | None = None, cliente: Any = None) -> int:
     """Gera os avisos. `cliente` permite injetar um cliente falso nos testes."""
     args = _parser().parse_args(argv)
     try:
-        vozes = amostras._parse_vozes(args.vozes)
+        vozes = amostras._parse_vozes(args.vozes) if args.vozes else list(VOZES)
     except ValueError as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 2
