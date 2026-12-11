@@ -89,6 +89,7 @@ MSG_NOME = "O nome pode ter até 40 letras, numa linha só."
 MSG_VOZ = "Escolha uma das vozes da lista."
 MSG_FONE = "Opção de fone inválida."
 MSG_MODO_YOUTUBE = "Opção de Modo YouTube inválida."
+MSG_CANAL_YOUTUBE = "Confira o endereço do canal: use @seucanal ou o link completo do YouTube."
 MSG_FONTE = "Escolha a voz do Google ou a voz do ElevenLabs."
 MSG_FONTE_SEM_EL = "Configure a voz do ElevenLabs na aba Voz personalizada antes de ligá-la."
 MSG_DADOS = "Dados inválidos."
@@ -177,6 +178,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "nome": settings.user_name,
         "fone": settings.headphones,
         "modo_youtube": settings.modo_youtube,
+        "canal_youtube": settings.canal_youtube,
         "visual": visual,
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
@@ -327,9 +329,11 @@ class ApiJs:
     # ----------------------------------------------------------- preferencias
     @_seguro(_falha)
     def salvar_preferencias(self, dados: object) -> dict[str, Any]:
-        """Salva ``{nome, voz, fone, modo_youtube, fonte_voz}`` no preferencias.json
-        (qualquer subconjunto).
+        """Salva ``{nome, voz, fone, modo_youtube, canal_youtube, fonte_voz}`` no
+        preferencias.json (qualquer subconjunto).
 
+        ``canal_youtube`` aceita "@seucanal" ou o link do canal e e guardado ja
+        normalizado como URL completa; vazio apaga o canal configurado.
         ``fonte_voz`` ("google" | "elevenlabs") escolhe qual voz o Jarvis usa sem apagar a
         chave do ElevenLabs: com "google", ele fala com a voz do Google escolhida aqui.
         """
@@ -355,6 +359,11 @@ class ApiJs:
             if not isinstance(dados["modo_youtube"], bool):
                 return {"ok": False, "mensagem": MSG_MODO_YOUTUBE}
             alteracoes[preferencias.CHAVE_MODO_YOUTUBE] = dados["modo_youtube"]
+        if "canal_youtube" in dados:
+            canal = preferencias.normalizar_canal_youtube(dados["canal_youtube"])
+            if canal is None:
+                return {"ok": False, "mensagem": MSG_CANAL_YOUTUBE}
+            alteracoes[preferencias.CHAVE_CANAL_YOUTUBE] = canal
         if "fonte_voz" in dados:
             fonte = dados["fonte_voz"]
             if fonte not in preferencias.FONTES_VOZ:

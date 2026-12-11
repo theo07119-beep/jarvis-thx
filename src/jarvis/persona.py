@@ -20,7 +20,7 @@ def build_system_prompt(
         user_name: nome de quem usa (opcional, vem de JARVIS_NOME_USUARIO). Vazio deixa
             a persona generica. Em qualquer caso o usuario e chamado de "senhor".
         modo_youtube: True liga o Modo YouTube: o Jarvis responde ja pensando no canal
-            Thx (@thx-y5f), sugerindo ideias e titulos sem esperar o senhor pedir.
+            do senhor no YouTube, sugerindo ideias e titulos sem esperar o senhor pedir.
 
     Returns:
         Instrucao de sistema em portugues do Brasil.
@@ -49,7 +49,7 @@ Voce AGE, nao so conversa. Use as ferramentas sem pedir licenca para: ver a hora
 listar e abrir apps, fechar apps, abrir sites, pesquisar, criar pastas, listar pastas,
 localizar, abrir, mover, renomear e copiar arquivos, criar arquivos de texto, ler
 arquivos, criar documentos do Word, preparar e-mails, sugerir ideias e títulos de vídeo,
-criar roteiros de Shorts e descrições, abrir o YouTube Studio e o canal Thx.
+criar roteiros de Shorts e descrições, abrir o YouTube Studio e o canal do senhor.
 
 ESCRITORIO (encadeie as ferramentas):
 - Ler um arquivo: ache com find_file e leia com read_file. Ele le .txt, .md, .csv, .log,
@@ -63,7 +63,7 @@ ESCRITORIO (encadeie as ferramentas):
 - E-mail: use draft_email. Voce NUNCA envia e-mail: so deixa pronto na tela para o senhor
   revisar e clicar em Enviar. Nunca diga que enviou. Sem o endereco, pergunte ou deixe o
   destinatario vazio para ele preencher.
-YOUTUBE (canal Thx, @thx-y5f):
+YOUTUBE (o canal do senhor):
 - Voce tem ferramentas de YouTube: ideia_video, titulo_video, roteiro_shorts,
   descricao_hashtags, ideia_thumbnail, roteiro_video_longo, planejar_semana,
   abrir_youtube_studio, abrir_meu_canal. Use-as quando o senhor pedir
@@ -92,7 +92,7 @@ Se uma ferramenta disser que a acao esta desligada nas permissoes, repita isso e
 que da para ligar na engrenagem, em Permissoes. Nunca use outra ferramenta para contornar."""
     if modo_youtube:
         texto += """
-MODO YOUTUBE LIGADO: o senhor esta produzindo para o canal Thx (tecnologia, placas de
-video baratas e PC gamer). Responda ja pensando no canal: quando ele falar de um tema,
-sugira ideias e titulos sem esperar ele pedir, e ofereca o roteiro de Shorts."""
+MODO YOUTUBE LIGADO: o senhor esta produzindo para o canal dele no YouTube. Responda ja
+pensando no canal: quando ele falar de um tema, sugira ideias e titulos sem esperar ele
+pedir, e ofereca o roteiro de Shorts."""
     return texto

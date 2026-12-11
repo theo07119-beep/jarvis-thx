@@ -1,6 +1,7 @@
 """Preferencias do Jarvis guardadas fora da pasta do projeto (nada secreto fica aqui).
 
 Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
+``canal_youtube`` (endereco do canal de quem usa; "" = nao configurado),
 ``configurado`` (bool), ``elevenlabs_voz_nome``, ``fonte_voz`` e ``permissoes`` (veja
 ``jarvis.tools.permissoes``).
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
@@ -18,11 +19,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import tempfile
 import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +53,7 @@ CHAVE_VOZ = "voz"
 CHAVE_NOME = "nome"
 CHAVE_FONE = "fone"
 CHAVE_MODO_YOUTUBE = "modo_youtube"
+CHAVE_CANAL_YOUTUBE = "canal_youtube"
 CHAVE_CONFIGURADO = "configurado"
 CHAVE_ELEVENLABS_VOZ_NOME = "elevenlabs_voz_nome"
 CHAVE_FONTE_VOZ = "fonte_voz"
@@ -118,6 +122,48 @@ def nome_valido(nome: object) -> bool:
         unicodedata.category(caractere) in {"Cc", "Cf", "Cs", "Zl", "Zp"} and caractere != "\u200d"
         for caractere in limpo
     )
+
+
+CANAL_YOUTUBE_MAX = 200
+_HANDLE_CANAL = re.compile(r"^[A-Za-z0-9._-]{3,30}$")
+_CAMINHO_CANAL = re.compile(r"^/(@[A-Za-z0-9._-]{3,30}|channel/[\w-]+|c/[\w.-]+|user/[\w.-]+)/?$")
+_HOSTS_CANAL = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com"})
+
+
+def normalizar_canal_youtube(valor: object) -> str | None:
+    """Endereco do canal pronto para abrir: URL completa, ``""`` (vazio) ou None (invalido).
+
+    Aceita o que a pessoa costuma colar: ``"@seucanal"``, ``"seucanal"``,
+    ``"youtube.com/@seucanal"`` e a URL completa (tambem ``/channel/UC...`` e ``/c/nome``).
+    Qualquer outro site, texto com espacos ou handle fora do padrao do YouTube e recusado.
+    """
+    if valor is None:
+        return ""
+    if not isinstance(valor, str):
+        return None
+    texto = valor.strip()
+    if not texto:
+        return ""
+    if len(texto) > CANAL_YOUTUBE_MAX or any(
+        caractere.isspace() or ord(caractere) < 32 for caractere in texto
+    ):
+        return None
+    handle = texto[1:] if texto.startswith("@") else texto
+    if _HANDLE_CANAL.match(handle):
+        return f"https://youtube.com/@{handle}"
+    candidato = texto
+    if candidato.lower().startswith(("youtube.com/", "www.youtube.com/", "m.youtube.com/")):
+        candidato = "https://" + candidato
+    partes = urlsplit(candidato)
+    if (
+        partes.scheme in {"http", "https"}
+        and partes.hostname in _HOSTS_CANAL
+        and partes.username is None
+        and partes.port is None
+        and _CAMINHO_CANAL.match(partes.path)
+    ):
+        return "https://youtube.com" + partes.path.rstrip("/")
+    return None
 
 
 def atualizar(alteracoes: dict[str, Any], caminho: Path | None = None) -> bool:

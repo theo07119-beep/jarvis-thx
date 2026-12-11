@@ -25,11 +25,11 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
-Esta versão é baseada no projeto original de Mateus Miranda (https://github.com/mateusmirandaia/jarvis), com funções novas para o canal Thx (@thx-y5f). Os créditos e a licença MIT são dele.
+Esta versão é baseada no projeto original de Mateus Miranda (https://github.com/mateusmirandaia/jarvis), com funções novas feitas pelo Theo. Os créditos do projeto original e a licença MIT são dele.
 
-- **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o canal Thx no navegador. Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
+- **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
 - **Ferramentas gerais** (também começam desligadas): "resume este texto", "traduz este texto para inglês" e "anota: comprar pilhas". As anotações vão para `Documentos/Jarvis/anotacoes.md`, com data e hora, sem apagar as anteriores. Resumir e traduzir usam a permissão "Abrir sites, pesquisar e YouTube"; anotar usa Arquivos em "Ler e gravar".
-- **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no canal Thx, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
+- **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no seu canal, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
 ---
@@ -269,7 +269,7 @@ reiniciar.
 | **Arquivos: Ler e gravar** | O de cima, mais criar pastas, criar arquivos de texto e documentos do Word, mover, renomear e copiar. Nunca sobrescreve nada. |
 | **Arquivos: Ler, gravar e excluir** | O de cima, mais mandar arquivos para a Lixeira. **Mesmo assim ele sempre pergunta antes de apagar**, numa janela em que só o seu clique vale. |
 | **Abrir e fechar programas** | Abrir, listar e fechar aplicativos. |
-| **Abrir sites, pesquisar e YouTube** | Abrir endereços, pesquisar no Google, resumir e traduzir textos e usar as funções de YouTube (ideias, títulos, roteiros, descrições, thumbnails e plano da semana, e os links do Studio e do canal Thx). |
+| **Abrir sites, pesquisar e YouTube** | Abrir endereços, pesquisar no Google, resumir e traduzir textos e usar as funções de YouTube (ideias, títulos, roteiros, descrições, thumbnails e plano da semana, e os links do Studio e do seu canal). |
 | **Preparar e-mails** | Deixar um e-mail pronto no seu programa de e-mail. **Ele nunca envia**: quem clica em Enviar é você. |
 | **Outros discos** | Mexer fora das suas pastas pessoais (por exemplo no disco `D:` ou num pendrive). Desligado, ele só mexe na sua pasta de usuário (Área de Trabalho, Documentos, Downloads...) e no OneDrive. |
 
@@ -502,7 +502,8 @@ powershell -ExecutionPolicy Bypass -File packaging\build.ps1      # gera dist\Ja
 ```
 
 O instalador não pede administrador, instala em `%LOCALAPPDATA%\Programs\Jarvis` e cria os
-atalhos. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
+atalhos. Se o ícone (`src\jarvis\ui\jarvis.ico`) não existir, o `build.ps1` gera um sozinho
+com `scripts\gerar_icone.py` antes de compilar. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
 [docs/INSTALADOR.md](docs/INSTALADOR.md).
 
 #### Gerar o instalador da versão 0.10.0 no seu PC (Windows)

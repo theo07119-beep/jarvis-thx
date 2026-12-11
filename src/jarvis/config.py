@@ -218,8 +218,10 @@ class Settings:
     silence_ms: int = 500
     # Com fone de ouvido, o microfone fica aberto enquanto ele fala: da para interromper.
     headphones: bool = False
-    # Modo YouTube: responde ja pensando no canal Thx (ideias, titulos e roteiros de Shorts).
+    # Modo YouTube: responde ja pensando no canal (ideias, titulos e roteiros de Shorts).
     modo_youtube: bool = False
+    # Endereco do canal do YouTube de quem usa (URL completa); "" = nao configurado.
+    canal_youtube: str = ""
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.
     visual: str = ""
     tool_timeout_s: float = 20.0
@@ -302,6 +304,10 @@ class Settings:
             silence_ms=fontes.inteiro("JARVIS_SILENCIO_MS", cls.silence_ms, 200, 2000),
             headphones=fone,
             modo_youtube=prefs.get(preferencias.CHAVE_MODO_YOUTUBE) is True,
+            canal_youtube=preferencias.normalizar_canal_youtube(
+                prefs.get(preferencias.CHAVE_CANAL_YOUTUBE)
+            )
+            or "",
             elevenlabs_pausado=prefs.get(preferencias.CHAVE_FONTE_VOZ) == "google",
             visual=fontes.valor("JARVIS_VISUAL").lower().replace(" ", ""),
             resposta_timeout_s=fontes.decimal(

@@ -861,7 +861,12 @@
         <p class="fraco pequeno">Sem fone, eu evito me ouvir pela caixa de som (fico surdo enquanto falo).</p>
         <h2>YouTube</h2>
         <label class="check"><input id="cfg-modo-youtube" type="checkbox" role="switch"> Modo YouTube</label>
-        <p class="fraco pequeno">O Jarvis já responde pensando no canal Thx: sugere ideias e títulos e oferece o roteiro de Shorts.</p>
+        <p class="fraco pequeno">O Jarvis já responde pensando no seu canal: sugere ideias e títulos e oferece o roteiro de Shorts.</p>
+        <div class="campo">
+          <label for="cfg-canal-youtube">Seu canal no YouTube <span class="fraco">(opcional)</span></label>
+          <input id="cfg-canal-youtube" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="@seucanal">
+          <p class="fraco pequeno">Com o canal salvo, peça "abre meu canal" e ele abre direto. Aceita @seucanal ou o link completo.</p>
+        </div>
         <h2>Visual</h2>
         <div class="linha-visual">
           <span id="cfg-visual-nome" class="valor">—</span>
@@ -2126,7 +2131,7 @@
     ],
     chaves: [
       { id: "apps", rotulo: "Abrir e fechar programas", descricao: "Abre, fecha e lista os programas pelo nome." },
-      { id: "internet", rotulo: "Abrir sites, pesquisar e YouTube", descricao: "Abre sites, faz pesquisas no navegador, resume e traduz textos e usa as funções de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana, e os links do Studio e do canal Thx." },
+      { id: "internet", rotulo: "Abrir sites, pesquisar e YouTube", descricao: "Abre sites, faz pesquisas no navegador, resume e traduz textos e usa as funções de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana, e os links do Studio e do seu canal." },
       { id: "email", rotulo: "Preparar e-mails", descricao: "Deixa o e-mail pronto no seu programa de e-mail. Quem envia é você." },
       { id: "outros_drives", rotulo: "Outros discos", descricao: "Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas." },
     ],
@@ -2167,6 +2172,7 @@
       nome: typeof b.nome === "string" ? b.nome : textoOu(info.nome, ""),
       fone: typeof b.fone === "boolean" ? b.fone : info.fone === true,
       modo_youtube: b.modo_youtube === true,
+      canal_youtube: typeof b.canal_youtube === "string" ? b.canal_youtube : "",
       visual: typeof b.visual === "string" ? b.visual : null,
       fonte_voz: b.fonte_voz === "elevenlabs" || (b.fonte_voz !== "google" && e.ativo === true) ? "elevenlabs" : "google",
       elevenlabs: {
@@ -2664,7 +2670,7 @@
     corpo: el.config.querySelector(".config-corpo"),
     status: $("config-status"), salvar: $("config-salvar"), fechar: $("config-fechar"), x: $("config-x"),
     nome: $("cfg-nome"), vozes: $("cfg-vozes"), fone: $("cfg-fone"), notaEleven: $("cfg-nota-eleven"),
-    modoYoutube: $("cfg-modo-youtube"),
+    modoYoutube: $("cfg-modo-youtube"), canalYoutube: $("cfg-canal-youtube"),
     visualNome: $("cfg-visual-nome"), escolherVisual: $("cfg-escolher-visual"),
     chaveFinal: $("cfg-chave-final"), chave: $("cfg-chave"), testar: $("cfg-testar"), chaveRes: $("cfg-chave-res"),
     criarChave: $("cfg-criar-chave"),
@@ -2732,6 +2738,7 @@
     cx.nome.value = e.nome;
     cx.fone.checked = e.fone;
     cx.modoYoutube.checked = e.modo_youtube === true;
+    cx.canalYoutube.value = e.canal_youtube || "";
     painel.voz = montarVozes(cx.vozes, "cfg-voz", e.voz, (id) => {
       painel.voz = id;
       if (painel.fonte !== "google") definirFonte("google");
@@ -2774,7 +2781,7 @@
     painel.sujo = true;
     painel.avisouSujo = false;
   }
-  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.chave, cx.elChave, cx.elVozId]) {
+  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.chave, cx.elChave, cx.elVozId]) {
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
   }
@@ -3022,11 +3029,11 @@
       mudouPermissoes = true;
     }
 
-    // 3. preferencias (nome, voz do Google, fone, Modo YouTube)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked };
+    // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim() };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");

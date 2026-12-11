@@ -100,6 +100,17 @@ if ($amostras.Count -eq 0) {
     Escrever "$($amostras.Count) amostra(s) de voz vao no pacote"
 }
 
+# --- icone ---------------------------------------------------------------------------------
+# O jarvis.ico e binario e nao vai para o repositorio: num clone limpo (ou no build da
+# nuvem) ele nao existe, e o spec/Inno Setup precisam dele. Gera um se faltar.
+$Icone = Join-Path $Raiz "src\jarvis\ui\jarvis.ico"
+if (-not (Test-Path $Icone)) {
+    Escrever "Icone nao encontrado; gerando com scripts\gerar_icone.py"
+    & $PyVenv (Join-Path $Raiz "scripts\gerar_icone.py")
+    Conferir "A geracao do icone"
+    if (-not (Test-Path $Icone)) { Falhar "o gerar_icone.py terminou, mas nao achei $Icone." }
+}
+
 # --- PyInstaller ---------------------------------------------------------------------------
 Escrever "Gerando o executavel com o PyInstaller (demora alguns minutos)"
 & $PyVenv -m PyInstaller --noconfirm --clean --distpath $Dist --workpath $Work $Spec

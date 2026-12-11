@@ -10,10 +10,10 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ### Adicionado
 
-- **YouTube para o canal Thx.** Seis ferramentas novas (todas começam desligadas, na permissão "Abrir sites, pesquisar e YouTube"): `ideia_video`, `titulo_video`, `roteiro_shorts`, `descricao_hashtags`, `abrir_youtube_studio` e `abrir_meu_canal`. O roteiro e as ideias podem ser salvos num `.md` novo com `create_text_file` (nunca sobrescreve).
+- **Ferramentas de YouTube.** Seis ferramentas novas (todas começam desligadas, na permissão "Abrir sites, pesquisar e YouTube"): `ideia_video`, `titulo_video`, `roteiro_shorts`, `descricao_hashtags`, `abrir_youtube_studio` e `abrir_meu_canal` (abre o canal configurado na engrenagem › Geral › "Seu canal no YouTube"). O roteiro e as ideias podem ser salvos num `.md` novo com `create_text_file` (nunca sobrescreve).
 - **Mais YouTube.** Três ferramentas novas na mesma permissão: `ideia_thumbnail` (5 textos curtos para thumbnail), `roteiro_video_longo` (roteiro de 8 a 10 minutos) e `planejar_semana` (plano de 1 semana: 3 Shorts + 1 vídeo longo).
 - **Ferramentas gerais.** `resumir_texto` e `traduzir` (na permissão "Abrir sites, pesquisar e YouTube") e `anotar` (salva anotações com data e hora em `Documentos/Jarvis/anotacoes.md`, acrescentando no final; exige Arquivos em "Ler e gravar").
-- **Modo YouTube.** Opção nova na engrenagem › Geral: com ele ligado, o Jarvis responde já pensando no canal Thx (@thx-y5f) — ideias, títulos e roteiros de Shorts sem precisar pedir o modo. Vale depois de "Salvar e aplicar".
+- **Modo YouTube.** Opção nova na engrenagem › Geral: com ele ligado, o Jarvis responde já pensando no seu canal — ideias, títulos e roteiros de Shorts sem precisar pedir o modo. Vale depois de "Salvar e aplicar".
 - Versão 0.10.0 (`pyproject.toml` e `jarvis/__init__.py`).
 - **Guia do Jarvis** em `docs/guia/index.html`: passo a passo interativo para quem não programa,
   do download até a primeira conversa (instalação, aviso do Windows, chave grátis, primeira

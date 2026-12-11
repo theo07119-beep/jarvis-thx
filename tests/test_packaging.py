@@ -354,3 +354,69 @@ def test_chave_da_pasta_do_usuario_e_placeholder(
     assert gerador.carregar_chave(tmp_path / "projeto") == ("", "")
     (usuario / ".env").write_text(f"GEMINI_API_KEY={CHAVE_FALSA}\n", encoding="utf-8")
     assert gerador.carregar_chave(tmp_path / "projeto")[0] == CHAVE_FALSA
+
+
+# ------------------------------------------------------------------ gerar_icone.py
+
+
+@pytest.fixture
+def gerador_icone() -> ModuleType:
+    """Importa scripts/gerar_icone.py como modulo (a pasta scripts nao e pacote)."""
+    spec = importlib.util.spec_from_file_location(
+        "gerar_icone", RAIZ / "scripts" / "gerar_icone.py"
+    )
+    assert spec and spec.loader
+    modulo = importlib.util.module_from_spec(spec)
+    sys.modules["gerar_icone"] = modulo
+    spec.loader.exec_module(modulo)
+    yield modulo
+    sys.modules.pop("gerar_icone", None)
+
+
+def test_gerar_icone_ico_valido_multi_tamanho(gerador_icone: ModuleType, tmp_path: Path) -> None:
+    import binascii
+    import struct
+    import zlib
+
+    destino = tmp_path / "jarvis.ico"
+    assert gerador_icone.main(["--saida", str(destino)]) == 0
+    dados = destino.read_bytes()
+    reservado, tipo, quantidade = struct.unpack_from("<HHH", dados, 0)
+    assert (reservado, tipo) == (0, 1)
+    assert quantidade == len(gerador_icone.TAMANHOS)
+    for indice, tamanho in enumerate(gerador_icone.TAMANHOS):
+        largura, altura, _cores, _res, _planos, bits, bytes_png, deslocamento = struct.unpack_from(
+            "<BBBBHHII", dados, 6 + 16 * indice
+        )
+        assert (largura or 256) == tamanho and (altura or 256) == tamanho and bits == 32
+        png = dados[deslocamento : deslocamento + bytes_png]
+        assert png[:8] == b"\x89PNG\r\n\x1a\n"
+        posicao, idat, ihdr = 8, b"", None
+        while posicao < len(png):
+            tamanho_pedaco = struct.unpack_from(">I", png, posicao)[0]
+            tipo_pedaco = png[posicao + 4 : posicao + 8]
+            corpo = png[posicao + 8 : posicao + 8 + tamanho_pedaco]
+            crc = struct.unpack_from(">I", png, posicao + 8 + tamanho_pedaco)[0]
+            assert crc == binascii.crc32(tipo_pedaco + corpo) & 0xFFFFFFFF
+            if tipo_pedaco == b"IHDR":
+                ihdr = struct.unpack(">IIBBBBB", corpo)
+            if tipo_pedaco == b"IDAT":
+                idat += corpo
+            posicao += 12 + tamanho_pedaco
+        assert ihdr == (tamanho, tamanho, 8, 6, 0, 0, 0)
+        assert len(zlib.decompress(idat)) == tamanho * (1 + tamanho * 4)
+
+
+def test_gerar_icone_nao_sobrescreve_sem_forcar(gerador_icone: ModuleType, tmp_path: Path) -> None:
+    destino = tmp_path / "jarvis.ico"
+    destino.write_bytes(b"icone antigo")
+    assert gerador_icone.main(["--saida", str(destino)]) == 0
+    assert destino.read_bytes() == b"icone antigo"
+    assert gerador_icone.main(["--saida", str(destino), "--forcar"]) == 0
+    assert destino.read_bytes()[:4] == b"\x00\x00\x01\x00"
+
+
+def test_build_gera_icone_se_faltar() -> None:
+    texto = _ler(BUILD)
+    assert "gerar_icone.py" in texto
+    assert "jarvis.ico" in texto

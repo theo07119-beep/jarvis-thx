@@ -62,7 +62,7 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         # internet
         "open_website": (CHAVE_INTERNET, True),
         "web_search": (CHAVE_INTERNET, True),
-        # youtube (canal Thx): texto pelo Gemini e links fixos; tudo pela chave "internet"
+        # youtube: texto pelo Gemini e links (Studio/canal); tudo pela chave "internet"
         "ideia_video": (CHAVE_INTERNET, True),
         "titulo_video": (CHAVE_INTERNET, True),
         "roteiro_shorts": (CHAVE_INTERNET, True),
@@ -110,7 +110,7 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "roteiro_video_longo": "criar roteiros de vídeo longo",
         "planejar_semana": "planejar a semana do canal",
         "abrir_youtube_studio": "abrir o YouTube Studio",
-        "abrir_meu_canal": "abrir o canal Thx",
+        "abrir_meu_canal": "abrir o seu canal no YouTube",
         "resumir_texto": "resumir textos",
         "traduzir": "traduzir textos",
         "anotar": "salvar anotações",
@@ -161,7 +161,7 @@ DESCRICOES_CHAVES: Mapping[str, tuple[str, str]] = types.MappingProxyType(
             "Abrir sites, pesquisar e YouTube",
             "Abre sites, faz pesquisas no navegador, resume e traduz textos e usa as funções "
             "de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana, "
-            "e os links do Studio e do canal Thx.",
+            "e os links do Studio e do seu canal.",
         ),
         CHAVE_EMAIL: (
             "Preparar e-mails",

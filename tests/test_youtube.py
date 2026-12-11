@@ -8,7 +8,7 @@ import pytest
 
 from jarvis.config import Settings
 from jarvis.tools import ToolRegistry, permissoes
-from jarvis.tools.youtube_tools import CANAL_URL, STUDIO_URL, YouTubeTools
+from jarvis.tools.youtube_tools import CANAL_PADRAO_URL, STUDIO_URL, YouTubeTools
 
 TEMA = "placa de vídeo barata"
 DESLIGADO = {
@@ -65,7 +65,9 @@ def test_ferramentas_de_texto_usam_o_gerador(settings: Settings, nome: str) -> N
     chamadas: list[str] = []
     ferramentas = YouTubeTools(settings, gerador=_gerador_falso(chamadas))
     assert getattr(ferramentas, nome)(TEMA) == "TEXTO GERADO"
-    assert len(chamadas) == 1 and TEMA in chamadas[0] and "Thx" in chamadas[0]
+    # Prompt generico: fala do tema, sem canal nem nicho fixos.
+    assert len(chamadas) == 1 and TEMA in chamadas[0]
+    assert "Thx" not in chamadas[0] and "thx-y5f" not in chamadas[0]
 
 
 @pytest.mark.parametrize("nome", FERRAMENTAS_TEXTO)
@@ -77,12 +79,29 @@ def test_tema_vazio_e_longo(settings: Settings, nome: str) -> None:
     assert chamadas == []
 
 
-def test_abrir_studio_e_canal_usam_enderecos_fixos(settings: Settings) -> None:
+def test_abrir_studio_usa_endereco_fixo(settings: Settings) -> None:
     abertos: list[str] = []
     ferramentas = YouTubeTools(settings, abrir=lambda url: abertos.append(url))
     assert "Studio" in ferramentas.abrir_youtube_studio()
-    assert "Thx" in ferramentas.abrir_meu_canal()
-    assert abertos == [STUDIO_URL, CANAL_URL]
+    assert abertos == [STUDIO_URL]
+
+
+def test_abrir_meu_canal_com_canal_configurado(tmp_path: Path) -> None:
+    settings = Settings(
+        api_key="x", project_root=tmp_path, canal_youtube="https://youtube.com/@seucanal"
+    )
+    abertos: list[str] = []
+    ferramentas = YouTubeTools(settings, abrir=lambda url: abertos.append(url))
+    assert "Seu canal aberto" in ferramentas.abrir_meu_canal()
+    assert abertos == ["https://youtube.com/@seucanal"]
+
+
+def test_abrir_meu_canal_sem_canal_configurado(settings: Settings) -> None:
+    abertos: list[str] = []
+    ferramentas = YouTubeTools(settings, abrir=lambda url: abertos.append(url))
+    mensagem = ferramentas.abrir_meu_canal()
+    assert abertos == [CANAL_PADRAO_URL]
+    assert "configure" in mensagem and "Geral" in mensagem
 
 
 def test_gerador_que_quebra_nao_derruba_a_ferramenta(settings: Settings) -> None:

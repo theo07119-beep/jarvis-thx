@@ -400,6 +400,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
     assert estado["fonte_voz"] == "google"
     assert estado["versao"] == "0.10.0"
     assert estado["modo_youtube"] is False
+    assert estado["canal_youtube"] == ""
     assert estado["pasta_config"] == str(pastas["usuario"])
     assert [v["id"] for v in estado["vozes"]] == list(vozes.IDS)
     assert set(estado) >= {
@@ -410,6 +411,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "nome",
         "fone",
         "modo_youtube",
+        "canal_youtube",
         "visual",
         "elevenlabs",
         "versao",
@@ -572,6 +574,57 @@ def test_salvar_preferencias_ok(pastas: dict[str, Path]) -> None:
     assert preferencias.carregar() == {"visual": "aura", "nome": "Ana", "voz": "Leda", "fone": True}
     assert api.salvar_preferencias({"nome": ""})["ok"] is True
     assert preferencias.carregar()["nome"] == ""
+
+
+@pytest.mark.parametrize(
+    ("entrada", "esperado"),
+    [
+        ("@seucanal", "https://youtube.com/@seucanal"),
+        ("seucanal", "https://youtube.com/@seucanal"),
+        ("  @seu.canal-1  ", "https://youtube.com/@seu.canal-1"),
+        ("youtube.com/@seucanal", "https://youtube.com/@seucanal"),
+        ("https://www.youtube.com/@seucanal", "https://youtube.com/@seucanal"),
+        ("https://youtube.com/@seucanal/", "https://youtube.com/@seucanal"),
+        ("https://youtube.com/channel/UCabc123_-x", "https://youtube.com/channel/UCabc123_-x"),
+        ("", ""),
+        ("   ", ""),
+        (None, ""),
+    ],
+)
+def test_normalizar_canal_youtube_ok(entrada: object, esperado: str) -> None:
+    assert preferencias.normalizar_canal_youtube(entrada) == esperado
+
+
+@pytest.mark.parametrize(
+    "entrada",
+    [
+        "@ab",  # handle curto demais
+        "@seu canal",  # espaco no meio
+        "https://exemplo.com/@seucanal",  # outro site
+        "https://youtube.com/watch?v=abc",  # video, nao canal
+        "https://youtube.com/",  # sem canal
+        "javascript:alert(1)",
+        123,
+        ["@seucanal"],
+        "x" * 201,
+    ],
+)
+def test_normalizar_canal_youtube_recusa(entrada: object) -> None:
+    assert preferencias.normalizar_canal_youtube(entrada) is None
+
+
+def test_salvar_canal_youtube_normaliza_e_estado_mostra(pastas: dict[str, Path]) -> None:
+    api = _api()
+    assert api.salvar_preferencias({"canal_youtube": "@seucanal"})["ok"] is True
+    assert preferencias.carregar()["canal_youtube"] == "https://youtube.com/@seucanal"
+    assert _settings().canal_youtube == "https://youtube.com/@seucanal"
+    assert api.estado_config()["canal_youtube"] == "https://youtube.com/@seucanal"
+    # Canal invalido nao salva nada; vazio limpa o canal.
+    resultado = api.salvar_preferencias({"canal_youtube": "https://exemplo.com/@seucanal"})
+    assert resultado["ok"] is False and resultado["mensagem"]
+    assert preferencias.carregar()["canal_youtube"] == "https://youtube.com/@seucanal"
+    assert api.salvar_preferencias({"canal_youtube": ""})["ok"] is True
+    assert _settings().canal_youtube == ""
 
 
 def test_salvar_preferencias_avisa_quando_o_env_manda(pastas: dict[str, Path]) -> None:
