@@ -1,7 +1,7 @@
 ﻿; Instalador do Jarvis (Inno Setup 6).
 ;
 ; Normalmente rodado pelo packaging\build.ps1, que passa a versao lida do pyproject.toml:
-;   ISCC.exe /DAppVersion=0.11.0 /DDistDir=<raiz>\dist\Jarvis packaging\jarvis.iss
+;   ISCC.exe /DAppVersion=0.12.1 /DDistDir=<raiz>\dist\Jarvis packaging\jarvis.iss
 ;
 ; Instala SEM pedir administrador, na pasta do usuario. A desinstalacao remove o programa,
 ; mas NAO apaga as configuracoes (%APPDATA%\Jarvis: chave, preferencias e logs) sem perguntar.
@@ -20,7 +20,7 @@ AppId={{6F1C2B9E-3D47-4A8B-9C51-7E2A0D4B8F13}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Theo Marques
+AppPublisher=Theo Marcos Melo
 AppPublisherURL=https://github.com/theo07119-beep/jarvis-thx
 AppSupportURL=https://github.com/theo07119-beep/jarvis-thx
 DefaultDirName={localappdata}\Programs\Jarvis
@@ -41,9 +41,12 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; Mesmo mutex que o Jarvis cria ao abrir: o instalador pede para fechar o Jarvis antes.
-AppMutex=Local\JarvisSemHype.Orb
+; Sem mutex de aplicativo de proposito: com ele, o instalador silencioso da atualizacao automatica
+; desistia sem instalar nada se o Jarvis ainda estivesse aberto (foi o bug da 0.11.0).
+; CloseApplications usa o Restart Manager para fechar o Jarvis aberto, instala por cima
+; e o [Run] abaixo reabre o app atualizado, inclusive no modo silencioso.
 CloseApplications=yes
+RestartApplications=yes
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"

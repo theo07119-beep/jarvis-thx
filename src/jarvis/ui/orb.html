@@ -362,7 +362,7 @@
   .botao.primario { background: var(--primaria); border-color: var(--primaria); color: var(--fundo); font-weight: 600; }
   .botao.primario:hover { color: var(--fundo); filter: brightness(1.12); }
   .botao.perigo:hover { border-color: var(--erro); color: var(--erro); }
-  .botao[aria-disabled="true"], .botao[aria-busy="true"] { opacity: 0.5; cursor: not-allowed; }
+  .botao:disabled, .botao[aria-disabled="true"], .botao[aria-busy="true"] { opacity: 0.5; cursor: not-allowed; }
   .botao.primario[aria-disabled="true"]:hover { filter: none; }
   .botao.icone { width: 34px; padding: 0; }
   .campo { margin: 0 0 12px; }
@@ -2382,13 +2382,19 @@
     if (tipo) no.classList.add(tipo);
     no.textContent = texto || "";
   }
-  // Botao ocupado: aria-busy + texto temporario; devolve a funcao que restaura.
+  // Botao ocupado: desabilitado + aria-busy + texto temporario; devolve a restauracao.
   function ocupar(btn, texto) {
     const alvo = btn.querySelector("span") || btn;
     const antes = alvo.textContent;
+    const estavaDesabilitado = btn.disabled;
+    btn.disabled = true;
     btn.setAttribute("aria-busy", "true");
     alvo.textContent = texto;
-    return () => { btn.removeAttribute("aria-busy"); alvo.textContent = antes; };
+    return () => {
+      btn.disabled = estavaDesabilitado;
+      btn.removeAttribute("aria-busy");
+      alvo.textContent = antes;
+    };
   }
   const ocupado = (btn) => btn.getAttribute("aria-busy") === "true";
 
@@ -3355,6 +3361,7 @@
   const faixaAtualizacao = $("aviso-atualizacao");
   const textoAtualizacao = $("aviso-atualizacao-texto");
   const btnAtualizarAgora = $("btn-atualizar-agora");
+  const btnAtualizacaoDepois = $("btn-atualizacao-depois");
   let atualizando = false;
   function mostrarAvisoAtualizacao(versaoNova) {
     if (assistenteAberto()) return;
@@ -3380,20 +3387,25 @@
   async function atualizarAgora() {
     if (atualizando) return;
     atualizando = true;
-    const restaurar = ocupar(btnAtualizarAgora, "Baixando…");
+    btnAtualizacaoDepois.disabled = true;
+    cx.verificarAtualizacao.disabled = true;
+    const restaurar = ocupar(btnAtualizarAgora, "Baixando atualização…");
     textoAtualizacao.textContent = "Baixando a atualização e conferindo o arquivo… O Jarvis vai fechar para atualizar e reabre sozinho.";
     const r = await api("atualizar_agora");
     restaurar();
     atualizando = false;
     if (deuCerto(r) && r.fechar === true) {
+      btnAtualizarAgora.disabled = true;
       textoAtualizacao.textContent = mensagemDe(r, "Atualizando… o Jarvis vai fechar e reabrir sozinho.");
       return;
     }
+    btnAtualizacaoDepois.disabled = false;
+    cx.verificarAtualizacao.disabled = false;
     textoAtualizacao.textContent = mensagemDe(r, "Não consegui atualizar agora. Tente de novo mais tarde.");
     mostrarResultado(cx.atualizacaoRes, "erro", textoAtualizacao.textContent);
   }
   btnAtualizarAgora.addEventListener("click", () => { atualizarAgora(); });
-  $("btn-atualizacao-depois").addEventListener("click", () => { esconderAvisoAtualizacao(); el.btnConfig.focus(); });
+  btnAtualizacaoDepois.addEventListener("click", () => { esconderAvisoAtualizacao(); el.btnConfig.focus(); });
   cx.verificarAtualizacao.addEventListener("click", async () => {
     if (ocupado(cx.verificarAtualizacao)) return;
     const restaurar = ocupar(cx.verificarAtualizacao, "Verificando…");

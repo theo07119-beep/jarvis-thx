@@ -8,6 +8,20 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.12.1] - 2026-12-11
+
+### Corrigido
+
+- **Atualização automática que fechava sem atualizar**: o instalador silencioso começava
+  com o Jarvis ainda aberto e, por causa do `AppMutex`, desistia sem instalar nada e sem
+  reabrir o programa. O instalador não usa mais `AppMutex` (o Restart Manager fecha o
+  Jarvis aberto, instala por cima e reabre atualizado, preservando `%APPDATA%\Jarvis`) e o
+  aplicativo agora lança um ajudante destacado que espera o Jarvis fechar (até 30 segundos)
+  antes de rodar o instalador. Cada tentativa grava diagnóstico em
+  `%APPDATA%\Jarvis\logs\atualizacao.log` (e o log do instalador em `instalador.log`).
+  Ao clicar em **Atualizar agora**, o botão mostra "Baixando atualização…" desabilitado,
+  sem clique duplo.
+
 ## [0.12.0] - 2026-12-11
 
 ### Adicionado

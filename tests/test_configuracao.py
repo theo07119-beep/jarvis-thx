@@ -425,7 +425,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.12.0"
+    assert estado["versao"] == "0.12.1"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True

@@ -420,3 +420,16 @@ def test_build_gera_icone_se_faltar() -> None:
     texto = _ler(BUILD)
     assert "gerar_icone.py" in texto
     assert "jarvis.ico" in texto
+
+
+def test_iss_atualizacao_silenciosa_nao_aborta_com_app_aberto() -> None:
+    texto = _ler(ISS)
+    setup = _secao(texto, "Setup")
+    # Sem AppMutex: era ele que fazia o instalador silencioso desistir com o Jarvis aberto.
+    assert not re.search(r"^AppMutex=", setup, re.MULTILINE)
+    assert re.search(r"^CloseApplications=yes\s*$", setup, re.MULTILINE)
+    assert re.search(r"^RestartApplications=yes\s*$", setup, re.MULTILINE)
+    assert "AppPublisher=Theo Marcos Melo" in setup
+    run = _secao(texto, "Run")
+    assert "postinstall" in run
+    assert not re.search(r"^Filename:.*skipifsilent", run, re.MULTILINE)

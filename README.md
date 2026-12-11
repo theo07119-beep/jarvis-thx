@@ -160,7 +160,9 @@ instalador, confere o **SHA-256** contra o arquivo publicado (se não bater, nã
 nada), instala em silêncio por cima da versão atual — suas configurações, chave e
 preferências ficam — e reabre já atualizado. Na engrenagem › **Sobre** dá para ver a
 versão atual, clicar em **Verificar atualizações** e desligar a procura ao abrir
-("Procurar atualizações ao abrir"). Rodando pelo código-fonte (caminho 2), a atualização
+("Procurar atualizações ao abrir"). Antes de instalar, um ajudante espera o Jarvis fechar
+para não haver corrida com o instalador; cada tentativa grava diagnóstico em
+`%APPDATA%\Jarvis\logs\atualizacao.log`. Rodando pelo código-fonte (caminho 2), a atualização
 automática não roda: atualize o projeto pelo GitHub.
 
 Para desinstalar: Configurações do Windows > Aplicativos > Jarvis > Desinstalar. Ele
@@ -547,7 +549,7 @@ atalhos. Se o ícone (`src\jarvis\ui\jarvis.ico`) não existir, o `build.ps1` ge
 com `scripts\gerar_icone.py` antes de compilar. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
 [docs/INSTALADOR.md](docs/INSTALADOR.md).
 
-#### Gerar o instalador da versão 0.12.0 no seu PC (Windows)
+#### Gerar o instalador da versão 0.12.1 no seu PC (Windows)
 
 Pré-requisitos: Windows 10 ou 11, Python 3.12 instalado com a opção **"Add Python to PATH"**
 marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
@@ -557,9 +559,9 @@ marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-O script lê a versão do `pyproject.toml` (0.12.0) e gera `dist\Jarvis-Setup-0.12.0.exe` e
-`dist\Jarvis-Setup-0.12.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
-https://www.virustotal.com e crie a release `v0.12.0` no GitHub, anexando o `.exe` e o
+O script lê a versão do `pyproject.toml` (0.12.1) e gera `dist\Jarvis-Setup-0.12.1.exe` e
+`dist\Jarvis-Setup-0.12.1.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
+https://www.virustotal.com e crie a release `v0.12.1` no GitHub, anexando o `.exe` e o
 `.sha256.txt` e publicando o link do VirusTotal junto com o SHA-256.
 
 ## Segurança (resumo)

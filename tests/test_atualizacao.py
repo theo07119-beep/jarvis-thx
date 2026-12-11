@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,13 @@ from jarvis.ui.api_config import ApiJs
 VERSAO_NOVA = "0.12.0"
 INSTALADOR = b"instalador falso do Jarvis"
 SHA = hashlib.sha256(INSTALADOR).hexdigest()
+
+
+@pytest.fixture(autouse=True)
+def _log_em_tmp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    caminho = tmp_path / "logs" / "atualizacao.log"
+    monkeypatch.setattr(atualizacao, "caminho_log_atualizacao", lambda: caminho)
+    return caminho
 
 
 def _url(nome: str, versao: str = VERSAO_NOVA) -> str:
@@ -249,7 +258,7 @@ def test_baixar_sha_nao_confere_nao_executa_e_apaga(tmp_path: Path) -> None:
     )
     assert resultado.ok is False and resultado.fechar is False
     assert executados == []
-    assert list(tmp_path.iterdir()) == []
+    assert list(tmp_path.glob("*.exe")) == []
 
 
 @pytest.mark.parametrize("sha_texto", ["lixo", "", "abc123"])
@@ -358,3 +367,100 @@ def test_api_atualizar_agora_sem_versao_nova_nao_baixa() -> None:
     resultado = api.atualizar_agora()
     assert resultado["ok"] is False
     assert baixou == []
+
+
+# ------------------------------------------------------------------ ajudante e log
+def test_ajudante_espera_processos_antes_do_instalador() -> None:
+    conteudo = atualizacao._conteudo_ajudante((123, 456), espera_s=30)
+    assert "for %%P in (123 456)" in conteudo
+    assert 'tasklist /FI "PID eq %%P"' in conteudo
+    assert "if %tentativas% GEQ 30 goto tempo_esgotado" in conteudo
+    assert conteudo.index(":esperar") < conteudo.index(":instalar")
+    assert conteudo.index("tasklist") < conteudo.index("JARVIS_INSTALADOR_ATUALIZACAO")
+    assert "/VERYSILENT" in conteudo and "/SUPPRESSMSGBOXES" in conteudo
+    assert '/LOG="%JARVIS_LOG_INSTALADOR%"' in conteudo
+
+
+def test_ajudante_timeout_nao_trava_para_sempre() -> None:
+    conteudo = atualizacao._conteudo_ajudante((123,), espera_s=2)
+    assert "if %tentativas% GEQ 2 goto tempo_esgotado" in conteudo
+    trecho_timeout = conteudo.split(":tempo_esgotado", 1)[1]
+    assert "instalador sera iniciado mesmo assim" in trecho_timeout
+    assert ":instalar" in trecho_timeout
+
+
+def test_lancar_ajudante_fora_da_pasta_do_app(tmp_path: Path) -> None:
+    instalador = tmp_path / "download" / "Jarvis-Setup-0.12.1.exe"
+    instalador.parent.mkdir()
+    instalador.write_bytes(INSTALADOR)
+    log = tmp_path / "dados" / "logs" / "atualizacao.log"
+    chamadas: list[tuple[list[str], dict[str, Any]]] = []
+
+    def popen_falso(comando: list[str], **opcoes: Any) -> object:
+        chamadas.append((comando, opcoes))
+        return object()
+
+    script = atualizacao._lancar_ajudante(
+        instalador, log, pids=(123, 456), espera_s=30, popen=popen_falso
+    )
+    assert script == instalador.parent / "aplicar-atualizacao.cmd"
+    assert script.is_file()
+    comando, opcoes = chamadas[0]
+    assert comando == ["cmd.exe", "/d", "/c", str(script)]
+    assert opcoes["cwd"] == str(instalador.parent)
+    assert opcoes["env"]["JARVIS_INSTALADOR_ATUALIZACAO"] == str(instalador)
+    assert opcoes["env"]["JARVIS_LOG_ATUALIZACAO"] == str(log)
+    assert opcoes["env"]["JARVIS_LOG_INSTALADOR"] == str(log.with_name("instalador.log"))
+
+
+def test_log_registra_download_sha_e_ajudante(tmp_path: Path, _log_em_tmp: Path) -> None:
+    resultado = atualizacao.baixar_e_instalar(
+        _atualizacao(),
+        _cliente_download(),
+        executar=lambda caminho: None,
+        pasta_temp=tmp_path / "download",
+        instalado=True,
+    )
+    assert resultado.ok is True
+    texto = _log_em_tmp.read_text(encoding="utf-8")
+    assert "Tentativa de atualizacao" in texto
+    assert "Download concluido" in texto
+    assert "SHA-256 conferido com sucesso" in texto
+    assert "Ajudante lancado" in texto
+
+
+def test_log_registra_erro_de_sha(tmp_path: Path, _log_em_tmp: Path) -> None:
+    resultado = atualizacao.baixar_e_instalar(
+        _atualizacao(),
+        _cliente_download(sha_texto="0" * 64 + "  Jarvis-Setup-0.12.0.exe\n"),
+        executar=lambda caminho: None,
+        pasta_temp=tmp_path / "download",
+        instalado=True,
+    )
+    assert resultado.ok is False
+    assert "SHA-256 nao confere" in _log_em_tmp.read_text(encoding="utf-8")
+
+
+def test_limpeza_nao_apaga_download_recente(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recente = tmp_path / "jarvis-atualizacao-recente"
+    antigo = tmp_path / "jarvis-atualizacao-antigo"
+    recente.mkdir()
+    antigo.mkdir()
+    velho = time.time() - 7200
+    os.utime(antigo, (velho, velho))
+    monkeypatch.setattr(atualizacao.tempfile, "gettempdir", lambda: str(tmp_path))
+    atualizacao.limpar_downloads_antigos()
+    assert recente.is_dir()
+    assert not antigo.exists()
+
+
+def test_ui_mostra_baixando_desabilitado_sem_clique_duplo() -> None:
+    orb = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.html").read_text(
+        encoding="utf-8"
+    )
+    assert 'ocupar(btnAtualizarAgora, "Baixando atualização…")' in orb
+    assert "if (atualizando) return;" in orb
+    assert "btn.disabled = true;" in orb
+    assert "btnAtualizacaoDepois.disabled = true;" in orb

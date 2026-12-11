@@ -20,13 +20,16 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -48,6 +51,9 @@ _TIMEOUT_VERIFICAR_S = 8.0
 _TIMEOUT_DOWNLOAD_S = 180.0
 _SHA256_MAX_BYTES = 4096
 _INSTALADOR_MAX_BYTES = 512 * 1024 * 1024
+_ESPERA_FECHAR_S = 30
+_NOME_LOG = "atualizacao.log"
+_NOME_AJUDANTE = "aplicar-atualizacao.cmd"
 _VERSAO_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
@@ -251,15 +257,134 @@ def _sha256_publicado(texto: object) -> str | None:
     return partes[0].lower()
 
 
-def _executar_instalador(caminho: Path) -> None:
-    """Roda o instalador do Inno Setup em silencio (ele atualiza por cima e reabre o app)."""
-    opcoes: dict[str, Any] = {"close_fds": True}
+def caminho_log_atualizacao() -> Path:
+    """Log de diagnostico da atualizacao, ao lado dos outros logs do usuario."""
+    from jarvis.armazenamento import pasta_usuario
+
+    return pasta_usuario() / "logs" / _NOME_LOG
+
+
+def _registrar_log(mensagem: str, caminho_log: Path | None = None) -> None:
+    """Acrescenta uma linha ao log da atualizacao; nunca levanta excecao."""
+    try:
+        caminho = caminho_log or caminho_log_atualizacao()
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        instante = datetime.now().astimezone().isoformat(timespec="seconds")
+        linha = " ".join(str(mensagem).splitlines())
+        with caminho.open("a", encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write(f"{instante} {linha}\n")
+    except Exception:  # noqa: BLE001 - diagnostico nunca pode impedir a atualizacao
+        logger.debug("nao consegui gravar o log da atualizacao", exc_info=True)
+
+
+def _pids_para_esperar() -> tuple[int, ...]:
+    """PIDs do Jarvis atual (processo Python e, no PyInstaller, o processo pai)."""
+    candidatos = (os.getpid(), os.getppid())
+    return tuple(dict.fromkeys(pid for pid in candidatos if isinstance(pid, int) and pid > 0))
+
+
+def _conteudo_ajudante(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) -> str:
+    """Script .cmd destacado: espera o Jarvis fechar e so entao roda o instalador.
+
+    O ajudante e o cmd.exe do Windows rodando um arquivo na pasta temporaria da
+    atualizacao: ele nao segura nenhum arquivo da pasta do programa. Os caminhos do
+    instalador e dos logs vao por variaveis de ambiente (nada de caminho embutido no
+    script, entao espacos e acentos no nome do usuario nao quebram o comando). Se o
+    Jarvis nao fechar no prazo, o instalador roda mesmo assim: o instalador novo nao
+    usa AppMutex e o Restart Manager (CloseApplications) fecha o app para atualizar.
+    """
+    lista = " ".join(str(int(pid)) for pid in pids if int(pid) > 0)
+    limite = max(1, int(espera_s))
+    return (
+        "@echo off\r\n"
+        "setlocal EnableExtensions DisableDelayedExpansion\r\n"
+        "set /a tentativas=0\r\n"
+        ":esperar\r\n"
+        'set "rodando="\r\n'
+        f"for %%P in ({lista}) do (\r\n"
+        '  tasklist /FI "PID eq %%P" /NH 2>nul | find "%%P" >nul && set "rodando=1"\r\n'
+        ")\r\n"
+        "if not defined rodando goto instalar\r\n"
+        "set /a tentativas+=1\r\n"
+        f"if %tentativas% GEQ {limite} goto tempo_esgotado\r\n"
+        "timeout /t 1 /nobreak >nul\r\n"
+        "goto esperar\r\n"
+        ":tempo_esgotado\r\n"
+        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Jarvis ainda aberto apos '
+        f"{limite}s; instalador sera iniciado mesmo assim.\r\n"
+        ":instalar\r\n"
+        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Jarvis fechado; '
+        "iniciando o instalador silencioso.\r\n"
+        'start /wait "" "%JARVIS_INSTALADOR_ATUALIZACAO%" /VERYSILENT '
+        '/SUPPRESSMSGBOXES /NORESTART /LOG="%JARVIS_LOG_INSTALADOR%"\r\n'
+        'set "codigo=%ERRORLEVEL%"\r\n'
+        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Instalador terminou '
+        "com codigo %codigo%.\r\n"
+        "endlocal\r\n"
+    )
+
+
+def _lancar_ajudante(
+    caminho: Path,
+    caminho_log: Path,
+    *,
+    pids: Iterable[int] | None = None,
+    espera_s: int = _ESPERA_FECHAR_S,
+    popen: Callable[..., Any] | None = None,
+) -> Path:
+    """Grava e lanca o ajudante destacado; devolve o caminho do script criado."""
+    script = caminho.parent / _NOME_AJUDANTE
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(
+        _conteudo_ajudante(_pids_para_esperar() if pids is None else pids, espera_s),
+        encoding="ascii",
+        newline="",
+    )
+    caminho_log.parent.mkdir(parents=True, exist_ok=True)
+    ambiente = dict(os.environ)
+    ambiente["JARVIS_INSTALADOR_ATUALIZACAO"] = str(caminho)
+    ambiente["JARVIS_LOG_ATUALIZACAO"] = str(caminho_log)
+    ambiente["JARVIS_LOG_INSTALADOR"] = str(caminho_log.with_name("instalador.log"))
+    opcoes: dict[str, Any] = {
+        "close_fds": True,
+        "cwd": str(caminho.parent),
+        "env": ambiente,
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+    }
     if sys.platform == "win32":
-        # Processo solto: fechar o Jarvis nao pode matar o instalador junto.
-        opcoes["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+        # Processo solto e sem janela: fechar o Jarvis nao mata o ajudante junto.
+        opcoes["creationflags"] = (
+            subprocess.DETACHED_PROCESS
+            | subprocess.CREATE_NEW_PROCESS_GROUP
+            | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        )
+    (popen or subprocess.Popen)(  # noqa: S603 - script nosso, instalador conferido por SHA
+        ["cmd.exe", "/d", "/c", str(script)], **opcoes
+    )
+    return script
+
+
+def _executar_instalador(
+    caminho: Path,
+    caminho_log: Path | None = None,
+    *,
+    pids: Iterable[int] | None = None,
+) -> None:
+    """Atualiza sem corrida: ajudante espera o Jarvis fechar e roda o instalador.
+
+    Antes o instalador silencioso comecava com o Jarvis ainda aberto; com o AppMutex
+    antigo ele desistia sem instalar e nada reabria. Agora quem espera e um ajudante
+    destacado fora da pasta do programa, e o instalador novo tambem nao aborta com o
+    app aberto (sem AppMutex, com CloseApplications).
+    """
+    if sys.platform == "win32":
+        _lancar_ajudante(caminho, caminho_log or caminho_log_atualizacao(), pids=pids)
+        return
     subprocess.Popen(  # noqa: S603 - caminho nosso, conferido pelo SHA-256
         [str(caminho), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
-        **opcoes,
+        close_fds=True,
     )
 
 
@@ -270,6 +395,8 @@ def baixar_e_instalar(
     executar: Callable[[Path], None] | None = None,
     pasta_temp: Path | None = None,
     instalado: bool | None = None,
+    caminho_log: Path | None = None,
+    pids_espera: Iterable[int] | None = None,
 ) -> ResultadoInstalacao:
     """Baixa o instalador, confere o SHA-256 publicado e so entao executa em silencio.
 
@@ -280,12 +407,20 @@ def baixar_e_instalar(
             silencioso. So e chamado depois que o SHA-256 confere.
         pasta_temp: onde baixar; None cria uma pasta temporaria nova.
         instalado: False simula rodar pelo codigo-fonte; None detecta pelo ``sys.frozen``.
+        caminho_log: log de diagnostico; None usa ``logs/atualizacao.log`` do usuario.
+        pids_espera: processos que o ajudante espera sumirem antes do instalador;
+            None usa o processo atual e o pai (bootloader do PyInstaller).
 
     Returns:
-        ``ResultadoInstalacao``; com ``fechar=True`` o instalador ja esta rodando e o
-        app deve fechar para ele atualizar por cima. Nunca levanta excecao.
+        ``ResultadoInstalacao``; com ``fechar=True`` o ajudante ja esta esperando o app
+        fechar para rodar o instalador. Nunca levanta excecao.
     """
+    log = caminho_log or caminho_log_atualizacao()
+    _registrar_log(
+        f"Tentativa de atualizacao: versao atual {__version__} -> {atualizacao.versao}.", log
+    )
     if not (instalado if instalado is not None else _instalado()):
+        _registrar_log("Cancelada: rodando pelo codigo-fonte, nao pelo programa instalado.", log)
         return ResultadoInstalacao(ok=False, mensagem=MSG_SO_INSTALADO)
     # Defesa em profundidade: mesmo recebendo o objeto pronto, as URLs precisam ser as
     # exatas do repositorio oficial para esta versao.
@@ -295,6 +430,7 @@ def baixar_e_instalar(
         atualizacao.url_sha256, atualizacao.versao, f"{atualizacao.nome_instalador}.sha256.txt"
     ):
         logger.warning("atualizacao com URL fora do repositorio oficial recusada")
+        _registrar_log("Erro: URL fora do repositorio oficial; nada foi baixado.", log)
         return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
 
     pasta = pasta_temp or Path(tempfile.mkdtemp(prefix="jarvis-atualizacao-"))
@@ -304,9 +440,13 @@ def baixar_e_instalar(
     try:
         resposta_sha = http.get(atualizacao.url_sha256)
         if resposta_sha.status_code != 200 or len(resposta_sha.content) > _SHA256_MAX_BYTES:
+            _registrar_log(
+                f"Erro ao baixar o SHA-256 publicado (HTTP {resposta_sha.status_code}).", log
+            )
             return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
         esperado = _sha256_publicado(resposta_sha.text)
         if esperado is None:
+            _registrar_log("Erro: SHA-256 publicado invalido; nada foi executado.", log)
             return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
 
         resumo = hashlib.sha256()
@@ -314,10 +454,14 @@ def baixar_e_instalar(
         pasta.mkdir(parents=True, exist_ok=True)
         with http.stream("GET", atualizacao.url_instalador) as resposta:
             if resposta.status_code != 200:
+                _registrar_log(f"Erro ao baixar o instalador (HTTP {resposta.status_code}).", log)
                 return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
             host_final = urlsplit(str(resposta.url)).hostname
             if host_final not in _HOSTS_DOWNLOAD:
                 logger.warning("download redirecionado para host inesperado: %s", host_final)
+                _registrar_log(
+                    f"Erro: download redirecionado para host inesperado ({host_final}).", log
+                )
                 return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
             with destino.open("wb") as arquivo:
                 for pedaco in resposta.iter_bytes():
@@ -326,12 +470,16 @@ def baixar_e_instalar(
                         raise ValueError("instalador maior que o limite")
                     resumo.update(pedaco)
                     arquivo.write(pedaco)
+        _registrar_log(f"Download concluido: {destino.name} ({total} bytes).", log)
         if total == 0 or not hmac.compare_digest(resumo.hexdigest(), esperado):
             logger.warning("SHA-256 do instalador nao confere; nada foi executado")
+            _registrar_log("Erro: SHA-256 nao confere; instalador apagado e nada executado.", log)
             destino.unlink(missing_ok=True)
             return ResultadoInstalacao(ok=False, mensagem=MSG_SHA_NAO_CONFERE)
-    except Exception:  # noqa: BLE001 - rede/disco nunca derrubam a janela
+        _registrar_log("SHA-256 conferido com sucesso.", log)
+    except Exception as exc:  # noqa: BLE001 - rede/disco nunca derrubam a janela
         logger.warning("baixar atualizacao falhou", exc_info=True)
+        _registrar_log(f"Erro ao baixar a atualizacao: {type(exc).__name__}: {exc}", log)
         destino.unlink(missing_ok=True)
         return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
     finally:
@@ -339,12 +487,21 @@ def baixar_e_instalar(
             http.close()
 
     try:
-        (executar or _executar_instalador)(destino)
-    except Exception:  # noqa: BLE001 - instalador que nao abre vira mensagem simples
+        if executar is not None:
+            executar(destino)
+        else:
+            _executar_instalador(destino, log, pids=pids_espera)
+    except Exception as exc:  # noqa: BLE001 - instalador que nao abre vira mensagem simples
         logger.warning("nao consegui iniciar o instalador da atualizacao", exc_info=True)
+        _registrar_log(f"Erro ao lancar o ajudante/instalador: {type(exc).__name__}: {exc}", log)
         destino.unlink(missing_ok=True)
         return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_INSTALAR)
-    logger.info("instalador da versao %s iniciado (SHA-256 conferido)", atualizacao.versao)
+    _registrar_log(
+        "Ajudante lancado: ele espera o Jarvis fechar (ate "
+        f"{_ESPERA_FECHAR_S}s) e entao roda o instalador silencioso.",
+        log,
+    )
+    logger.info("ajudante da atualizacao %s lancado (SHA-256 conferido)", atualizacao.versao)
     return ResultadoInstalacao(
         ok=True,
         mensagem=(
@@ -359,11 +516,14 @@ def limpar_downloads_antigos() -> None:
     """Apaga pastas temporarias de atualizacoes anteriores (o instalador ja rodou).
 
     Chamado ao abrir o app; qualquer erro e ignorado (pasta em uso fica para a proxima).
+    Pastas recentes ficam: se a pessoa reabrir o Jarvis enquanto o ajudante ainda espera
+    para instalar, a limpeza nao pode apagar o instalador no meio do caminho.
     """
     try:
         base = Path(tempfile.gettempdir())
+        limite = time.time() - 3600
         for pasta in base.glob("jarvis-atualizacao-*"):
-            if pasta.is_dir():
+            if pasta.is_dir() and pasta.stat().st_mtime < limite:
                 shutil.rmtree(pasta, ignore_errors=True)
     except Exception:  # noqa: BLE001 - limpeza nunca derruba a abertura
         logger.debug("limpeza de downloads antigos falhou", exc_info=True)
