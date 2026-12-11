@@ -8,6 +8,16 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.13.1] - 2026-12-11
+
+### Corrigido
+
+- **Janela preta durante a atualização automática**: ao clicar em **Atualizar agora**,
+  uma janela de console preta (com título parecido com `find "5604"`) aparecia na tela
+  enquanto o ajudante esperava o Jarvis fechar. O ajudante agora é lançado com um
+  console oculto herdado pelos comandos internos, então nenhuma janela aparece; a
+  espera, os logs e a instalação silenciosa continuam iguais.
+
 ## [0.13.0] - 2026-12-11
 
 ### Adicionado

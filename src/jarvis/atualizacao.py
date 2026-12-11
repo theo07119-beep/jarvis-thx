@@ -354,12 +354,12 @@ def _lancar_ajudante(
         "stderr": subprocess.DEVNULL,
     }
     if sys.platform == "win32":
-        # Processo solto e sem janela: fechar o Jarvis nao mata o ajudante junto.
-        opcoes["creationflags"] = (
-            subprocess.DETACHED_PROCESS
-            | subprocess.CREATE_NEW_PROCESS_GROUP
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        )
+        # Sem DETACHED_PROCESS: com ele o cmd fica sem console e os filhos de console
+        # do script (tasklist/find) abrem uma janela preta visivel. CREATE_NO_WINDOW
+        # da ao ajudante um console oculto, herdado pelos filhos, entao nada aparece.
+        # O novo grupo de processos separa o ajudante do Jarvis; sem job objects no
+        # app, fechar o Jarvis nao mata o ajudante junto.
+        opcoes["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
     (popen or subprocess.Popen)(  # noqa: S603 - script nosso, instalador conferido por SHA
         ["cmd.exe", "/d", "/c", str(script)], **opcoes
     )

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any
@@ -411,6 +412,33 @@ def test_lancar_ajudante_fora_da_pasta_do_app(tmp_path: Path) -> None:
     assert opcoes["env"]["JARVIS_INSTALADOR_ATUALIZACAO"] == str(instalador)
     assert opcoes["env"]["JARVIS_LOG_ATUALIZACAO"] == str(log)
     assert opcoes["env"]["JARVIS_LOG_INSTALADOR"] == str(log.with_name("instalador.log"))
+
+
+def test_lancar_ajudante_no_windows_sem_janela_preta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Regressao: DETACHED_PROCESS deixava o cmd sem console e os filhos do script
+    # (tasklist/find) abriam uma janela preta visivel na tela do usuario.
+    instalador = tmp_path / "download" / "Jarvis-Setup-0.13.1.exe"
+    instalador.parent.mkdir()
+    instalador.write_bytes(INSTALADOR)
+    chamadas: list[dict[str, Any]] = []
+    monkeypatch.setattr(atualizacao.sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "DETACHED_PROCESS", 0x00000008, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
+
+    atualizacao._lancar_ajudante(
+        instalador,
+        tmp_path / "logs" / "atualizacao.log",
+        pids=(123,),
+        popen=lambda comando, **opcoes: chamadas.append(opcoes),
+    )
+
+    flags = chamadas[0]["creationflags"]
+    assert flags & subprocess.CREATE_NO_WINDOW
+    assert flags & subprocess.CREATE_NEW_PROCESS_GROUP
+    assert not flags & subprocess.DETACHED_PROCESS
 
 
 def test_log_registra_download_sha_e_ajudante(tmp_path: Path, _log_em_tmp: Path) -> None:
