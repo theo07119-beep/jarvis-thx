@@ -23,6 +23,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from jarvis import atualizacao
 from jarvis.assistants.observer import Speaker, State
 from jarvis.config import pasta_pacote
 from jarvis.errors import ConfigError
@@ -207,11 +208,22 @@ class OrbWindow:
             worker: funcao que roda o assistente (ex.: o loop do LiveAssistant).
         """
         thread = threading.Thread(target=worker, name="jarvis-assistente", daemon=True)
+        # Instaladores de atualizacoes anteriores ja rodaram: limpa a pasta temporaria.
+        threading.Thread(
+            target=atualizacao.limpar_downloads_antigos, name="jarvis-limpeza", daemon=True
+        ).start()
         icon = str(ICON_FILE) if ICON_FILE.exists() else None
         try:
             self._webview.start(thread.start, icon=icon)
         finally:
             self._api._encerrar()  # janela fechada: solta o microfone do teste
+
+    def fechar(self) -> None:
+        """Fecha a janela (a atualizacao automatica usa isto para o instalador rodar)."""
+        try:
+            self._window.destroy()
+        except Exception:  # noqa: BLE001 - janela ja fechando nao e erro
+            logger.debug("falha ao fechar a janela do orb", exc_info=True)
 
     def _on_loaded(self) -> None:
         self._ready.set()

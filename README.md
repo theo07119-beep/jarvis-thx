@@ -12,8 +12,6 @@ respondendo com voz em português, no tom de um mordomo britânico educado.
 Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 (usa a camada gratuita do Google Gemini).
 
-> Série "Cobram pra te ensinar. Eu ensino de graça."
-
 **Por onde começar:**
 - Nunca programou? Abra o **[Guia do Jarvis](docs/guia/index.html)**: do download até a primeira
   conversa, passo a passo.
@@ -25,11 +23,12 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
-Esta versão é baseada no projeto original de Mateus Miranda (https://github.com/mateusmirandaia/jarvis), com funções novas feitas pelo Theo. Os créditos do projeto original e a licença MIT são dele.
+O Jarvis foi criado por Theo Marques (Thx). É grátis e de código aberto, com licença MIT (veja o arquivo [LICENSE](LICENSE)).
 
 - **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
 - **Ferramentas gerais** (também começam desligadas): "resume este texto", "traduz este texto para inglês" e "anota: comprar pilhas". As anotações vão para `Documentos/Jarvis/anotacoes.md`, com data e hora, sem apagar as anteriores. Resumir e traduzir usam a permissão "Abrir sites, pesquisar e YouTube"; anotar usa Arquivos em "Ler e gravar".
 - **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no seu canal, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
+- **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
 ---
@@ -137,6 +136,19 @@ de configuração. Você **não** precisa criar nem editar arquivo `.env`.
    "Criar um ícone na Área de Trabalho" ficar marcada (já vem marcada), também na Área de Trabalho.
 5. Abra o Jarvis pelo atalho. Na primeira vez aparece o **assistente de configuração**
    (veja [Primeira abertura](#primeira-abertura-o-assistente-de-configuração)).
+
+### Atualização automática
+
+A partir da versão **0.11.0**, o programa instalado se atualiza sozinho: ao abrir, ele
+confere a release mais recente no repositório oficial
+([theo07119-beep/jarvis-thx](https://github.com/theo07119-beep/jarvis-thx)) e, se houver
+versão nova, mostra um aviso na janela. Clicando em **Atualizar agora**, ele baixa o
+instalador, confere o **SHA-256** contra o arquivo publicado (se não bater, não executa
+nada), instala em silêncio por cima da versão atual — suas configurações, chave e
+preferências ficam — e reabre já atualizado. Na engrenagem › **Sobre** dá para ver a
+versão atual, clicar em **Verificar atualizações** e desligar a procura ao abrir
+("Procurar atualizações ao abrir"). Rodando pelo código-fonte (caminho 2), a atualização
+automática não roda: atualize o projeto pelo GitHub.
 
 Para desinstalar: Configurações do Windows > Aplicativos > Jarvis > Desinstalar. Ele
 **pergunta** se você quer apagar também as suas configurações (chave, preferências e logs).
@@ -249,7 +261,7 @@ O botão de **engrenagem**, no canto superior direito, abre as configurações e
 | **Permissões** | O que o Jarvis pode fazer no seu computador. Tudo começa desligado. Veja [Permissões](#permissões). |
 | **Chave do Google** | Mostra só o final da chave salva (`…abcd`), botão para criar uma chave nova, campo para colar e **Testar**. |
 | **Voz personalizada (ElevenLabs)** | Liga uma voz do ElevenLabs (opcional e paga). Veja [Voz do ElevenLabs](#voz-do-elevenlabs-opcional-e-paga). |
-| **Sobre** | Versão, link do repositório e botões para abrir a pasta das configurações e a pasta dos logs. |
+| **Sobre** | Versão, atualização automática (verificar agora e procurar ao abrir), link do repositório e botões para abrir a pasta das configurações e a pasta dos logs. |
 
 Clique em **Salvar e aplicar**: o Jarvis reinicia a voz com as escolhas novas, sem fechar a janela.
 
@@ -506,7 +518,7 @@ atalhos. Se o ícone (`src\jarvis\ui\jarvis.ico`) não existir, o `build.ps1` ge
 com `scripts\gerar_icone.py` antes de compilar. O passo a passo completo (testar numa máquina limpa, SmartScreen, VirusTotal) está em
 [docs/INSTALADOR.md](docs/INSTALADOR.md).
 
-#### Gerar o instalador da versão 0.10.0 no seu PC (Windows)
+#### Gerar o instalador da versão 0.11.0 no seu PC (Windows)
 
 Pré-requisitos: Windows 10 ou 11, Python 3.12 instalado com a opção **"Add Python to PATH"**
 marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
@@ -516,9 +528,9 @@ marcada, e Inno Setup 6 (baixe em https://jrsoftware.org/isdl.php ou rode
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-O script lê a versão do `pyproject.toml` (0.10.0) e gera `dist\Jarvis-Setup-0.10.0.exe` e
-`dist\Jarvis-Setup-0.10.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
-https://www.virustotal.com e crie a release `v0.10.0` no GitHub, anexando o `.exe` e o
+O script lê a versão do `pyproject.toml` (0.11.0) e gera `dist\Jarvis-Setup-0.11.0.exe` e
+`dist\Jarvis-Setup-0.11.0.exe.sha256.txt` (com o SHA-256). Para publicar: envie o `.exe` ao
+https://www.virustotal.com e crie a release `v0.11.0` no GitHub, anexando o `.exe` e o
 `.sha256.txt` e publicando o link do VirusTotal junto com o SHA-256.
 
 ## Segurança (resumo)

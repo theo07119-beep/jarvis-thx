@@ -113,7 +113,7 @@ executaria **qualquer** função que a página pedisse, por isso:
 - nenhuma função devolve uma chave inteira, e nenhuma levanta erro para a página (erro vira
   uma mensagem simples);
 - `abrir_link` só aceita **nomes** de uma lista fechada (página da chave do Google, ElevenLabs,
-  repositório, Instagram, pasta das configurações e pasta dos logs). A página nunca manda um
+  repositório, pasta das configurações e pasta dos logs). A página nunca manda um
   endereço;
 - os dados que a página envia (nome, voz, fone, fonte da voz, visual) são validados no Python:
   nome com até 40 caracteres numa linha, voz só da lista das 8, visual só da lista dos 9;
@@ -261,13 +261,13 @@ de tamanho).
 ### A janela (pywebview)
 
 - O pywebview resolve o nome chamado pela página com `getattr` encadeado (`a.b.c`, sem
-  filtrar `__`). A ponte `ponte_js` agora é uma classe só com `__slots__`; cada uma das 15
+  filtrar `__`). A ponte `ponte_js` agora é uma classe só com `__slots__`; cada uma das 19
   funções fica num slot (sem `__self__`/`__func__`), foi criada num espaço de nomes vazio
   (`__globals__` e `__builtins__` vazios) e guarda o método só na closure. Um teste varre
   todos os nomes `a.b.c.d` a partir da ponte e prova que nenhum chega a módulos, aos globais
   do Python, à `ApiJs`, a métodos ou a células da closure.
 - `LINKS` é somente leitura e `abrir_link` só abre `https://` dos hosts da lista
-  (aistudio.google.com, elevenlabs.io, github.com, www.instagram.com).
+  (aistudio.google.com, elevenlabs.io, github.com).
 - O `orb.html` tem uma **CSP**: `default-src 'none'`, sem rede (`connect-src 'none'`),
   imagens e áudio só `data:`, sem `<object>`, `<iframe>`, workers, `<base>` ou formulários.
   `script-src` libera `'unsafe-inline'` e `'unsafe-eval'` porque o próprio pywebview usa

@@ -323,15 +323,17 @@
   body.configurando #topo > :not(#marca) { display: none; }
   body.configurando .camada { visibility: hidden; }
 
-  /* ---------- faixa de aviso da chave ---------- */
-  #aviso-chave {
+  /* ---------- faixas de aviso (chave e atualizacao) ---------- */
+  #aviso-chave, #aviso-atualizacao {
     position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 12;
     width: min(760px, calc(100% - 32px)); display: flex; align-items: center; gap: 12px;
     padding: 9px 10px 9px 14px; border: 1px solid var(--erro); border-radius: 3px;
     background: var(--vidro-forte); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   }
   #aviso-chave > svg { width: 18px; height: 18px; flex: none; color: var(--erro); }
-  #aviso-chave-texto { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--texto); }
+  #aviso-atualizacao { border-color: var(--primaria); }
+  #aviso-atualizacao > svg { width: 18px; height: 18px; flex: none; color: var(--primaria); }
+  #aviso-chave-texto, #aviso-atualizacao-texto { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--texto); }
 
   /* ---------- formularios (assistente e engrenagem) ---------- */
   .cfg { --ok: #4BD58A; color: var(--texto); }
@@ -731,6 +733,16 @@
   </button>
 </div>
 
+<!-- Aviso: nova versao do Jarvis disponivel -->
+<div id="aviso-atualizacao" role="alert" hidden>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 2v8M4.8 6.8 8 10l3.2-3.2M2.5 13.5h11"></path>
+  </svg>
+  <span id="aviso-atualizacao-texto"></span>
+  <button id="btn-atualizar-agora" class="botao primario" type="button">Atualizar agora</button>
+  <button id="btn-atualizacao-depois" class="botao" type="button">Depois</button>
+</div>
+
 <!-- Assistente da primeira vez (6 passos) -->
 <div id="assistente" class="cfg" role="dialog" aria-modal="true" aria-labelledby="assist-t1" data-passo="1" hidden>
   <div class="assist-cartao">
@@ -963,30 +975,25 @@
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
           <span class="rotulo">Criado por</span>
-          <strong class="criador-nome">Mateus Miranda</strong>
-          <span>Engenheiro de Software Sênior · Especialista em IA · ex-Microsoft</span>
-          <span class="fraco">22 anos construindo tecnologia · “O Engenheiro de Resultado”</span>
-          <ul class="selos" aria-label="Formação e credenciais">
-            <li>HarvardX · Machine Learning e IA com Python</li>
-            <li>Pós em Sistemas Cognitivos com Agentes de IA</li>
-            <li>Bacharel em Ciência da Computação</li>
-            <li>Membro do IEEE e da SBC</li>
-          </ul>
-          <div class="acoes">
-            <span class="dado">@mateusmirandaia.ia — IA sem hype</span>
-            <button id="cfg-abrir-instagram" class="botao" type="button">Seguir no Instagram</button>
-          </div>
-          <span class="fraco pequeno">Feito para você usar de graça. Se ele te ajudou, me conta lá.</span>
+          <strong class="criador-nome">Theo Marques (Thx)</strong>
+          <span class="fraco pequeno">Feito para você usar de graça.</span>
         </div>
         <dl class="sobre">
           <dt class="rotulo">Versão</dt><dd><span id="cfg-versao" class="dado selecionavel">—</span></dd>
           <dt class="rotulo">Repositório</dt>
-          <dd><span class="dado selecionavel">github.com/mateusmirandaia/jarvis</span><button id="cfg-abrir-repo" class="botao" type="button">Abrir no navegador</button></dd>
+          <dd><span class="dado selecionavel">github.com/theo07119-beep/jarvis-thx</span><button id="cfg-abrir-repo" class="botao" type="button">Abrir no navegador</button></dd>
           <dt class="rotulo">Configurações</dt>
           <dd><span id="cfg-pasta-config" class="dado selecionavel">—</span><button id="cfg-abrir-config" class="botao" type="button">Abrir pasta</button></dd>
           <dt class="rotulo">Logs</dt>
           <dd><span id="cfg-pasta-logs" class="dado selecionavel">—</span><button id="cfg-abrir-logs" class="botao" type="button">Abrir pasta</button></dd>
         </dl>
+        <h2>Atualizações</h2>
+        <label class="check"><input id="cfg-atualizacao-automatica" type="checkbox" role="switch"> Procurar atualizações ao abrir</label>
+        <p class="fraco pequeno">Ao abrir, o Jarvis confere se saiu uma versão nova e avisa aqui na janela. Atualizar é um clique: ele baixa do repositório oficial, confere o arquivo (SHA-256) e instala sozinho, sem apagar suas configurações.</p>
+        <div class="acoes">
+          <button id="cfg-verificar-atualizacao" class="botao" type="button">Verificar atualizações</button>
+        </div>
+        <p id="cfg-atualizacao-res" class="resultado" role="status" aria-live="polite"></p>
         <p class="nota">A conta grátis do Google tem um limite de uso por minuto e por dia. Se passar, eu aviso, e volta a funcionar sozinho depois de um tempo.</p>
         <p id="cfg-sobre-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
@@ -2072,8 +2079,9 @@
     const f = pv && pv.api && pv.api[nome];
     if (typeof f !== "function") return Promise.resolve({ ok: false, mensagem: FORA_DO_APP });
     let timer = 0;
+    const limiteMs = nome === "atualizar_agora" ? 300000 : LIMITE_API_MS;
     const limite = new Promise((resolver) => {
-      timer = setTimeout(() => resolver({ ok: false, mensagem: "O Jarvis demorou demais para responder. Tente de novo." }), LIMITE_API_MS);
+      timer = setTimeout(() => resolver({ ok: false, mensagem: "O Jarvis demorou demais para responder. Tente de novo." }), limiteMs);
     });
     let chamada;
     try {
@@ -2173,6 +2181,7 @@
       fone: typeof b.fone === "boolean" ? b.fone : info.fone === true,
       modo_youtube: b.modo_youtube === true,
       canal_youtube: typeof b.canal_youtube === "string" ? b.canal_youtube : "",
+      atualizacao_automatica: b.atualizacao_automatica !== false,
       visual: typeof b.visual === "string" ? b.visual : null,
       fonte_voz: b.fonte_voz === "elevenlabs" || (b.fonte_voz !== "google" && e.ativo === true) ? "elevenlabs" : "google",
       elevenlabs: {
@@ -2681,6 +2690,8 @@
     elConfirmar: $("cfg-el-confirmar"), elSim: $("cfg-el-confirmar-sim"), elNao: $("cfg-el-confirmar-nao"),
     elRes: $("cfg-el-res"),
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
+    atualizacaoAutomatica: $("cfg-atualizacao-automatica"), verificarAtualizacao: $("cfg-verificar-atualizacao"),
+    atualizacaoRes: $("cfg-atualizacao-res"),
   };
   const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
@@ -2739,6 +2750,7 @@
     cx.fone.checked = e.fone;
     cx.modoYoutube.checked = e.modo_youtube === true;
     cx.canalYoutube.value = e.canal_youtube || "";
+    cx.atualizacaoAutomatica.checked = e.atualizacao_automatica !== false;
     painel.voz = montarVozes(cx.vozes, "cfg-voz", e.voz, (id) => {
       painel.voz = id;
       if (painel.fonte !== "google") definirFonte("google");
@@ -2781,7 +2793,7 @@
     painel.sujo = true;
     painel.avisouSujo = false;
   }
-  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.chave, cx.elChave, cx.elVozId]) {
+  for (const no of [cx.nome, cx.fone, cx.modoYoutube, cx.canalYoutube, cx.atualizacaoAutomatica, cx.chave, cx.elChave, cx.elVozId]) {
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
   }
@@ -3030,10 +3042,10 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim() };
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");
@@ -3086,7 +3098,6 @@
   cx.fechar.addEventListener("click", () => fecharConfiguracao(false));
   cx.x.addEventListener("click", () => fecharConfiguracao(false));
   cx.criarChave.addEventListener("click", () => { api("abrir_link", "chave_google"); });
-  $("cfg-abrir-instagram").addEventListener("click", () => { api("abrir_link", "instagram"); });
   cx.escolherVisual.addEventListener("click", () => { aoEscolherVisual = visualDaEngrenagem; abrirEscolha(); });
   cx.elCriar.addEventListener("click", () => { api("abrir_link", "elevenlabs"); });
   cx.elBuscar.addEventListener("click", () => { buscarVozesEleven(); });
@@ -3107,6 +3118,58 @@
   $("cfg-abrir-config").addEventListener("click", () => { abrirLinkSobre("pasta_config"); });
   $("cfg-abrir-logs").addEventListener("click", () => { abrirLinkSobre("pasta_logs"); });
   el.btnConfig.addEventListener("click", () => { abrirConfiguracao("geral"); });
+
+  // ---------------- atualizacao automatica
+  // A rede fica toda no Python (verificar_atualizacao/atualizar_agora); aqui so a tela.
+  const faixaAtualizacao = $("aviso-atualizacao");
+  const textoAtualizacao = $("aviso-atualizacao-texto");
+  const btnAtualizarAgora = $("btn-atualizar-agora");
+  let atualizando = false;
+  function mostrarAvisoAtualizacao(versaoNova) {
+    if (assistenteAberto()) return;
+    textoAtualizacao.textContent = "Nova versão " + versaoNova + " disponível. Quer atualizar agora? O Jarvis fecha, atualiza sozinho e reabre já na versão nova, sem apagar suas configurações.";
+    faixaAtualizacao.hidden = false;
+  }
+  function esconderAvisoAtualizacao() {
+    faixaAtualizacao.hidden = true;
+  }
+  async function verificarAtualizacao(manual) {
+    const r = await api("verificar_atualizacao");
+    if (deuCerto(r) && r.disponivel && typeof r.versao_nova === "string" && r.versao_nova) {
+      mostrarAvisoAtualizacao(r.versao_nova);
+      if (manual) mostrarResultado(cx.atualizacaoRes, "neutro", mensagemDe(r, "Nova versão disponível."));
+      return true;
+    }
+    if (manual) {
+      mostrarResultado(cx.atualizacaoRes, deuCerto(r) ? "ok" : "erro",
+        mensagemDe(r, deuCerto(r) ? "Você já está com a versão mais nova do Jarvis." : "Não consegui verificar agora."));
+    }
+    return false;
+  }
+  async function atualizarAgora() {
+    if (atualizando) return;
+    atualizando = true;
+    const restaurar = ocupar(btnAtualizarAgora, "Baixando…");
+    textoAtualizacao.textContent = "Baixando a atualização e conferindo o arquivo… O Jarvis vai fechar para atualizar e reabre sozinho.";
+    const r = await api("atualizar_agora");
+    restaurar();
+    atualizando = false;
+    if (deuCerto(r) && r.fechar === true) {
+      textoAtualizacao.textContent = mensagemDe(r, "Atualizando… o Jarvis vai fechar e reabrir sozinho.");
+      return;
+    }
+    textoAtualizacao.textContent = mensagemDe(r, "Não consegui atualizar agora. Tente de novo mais tarde.");
+    mostrarResultado(cx.atualizacaoRes, "erro", textoAtualizacao.textContent);
+  }
+  btnAtualizarAgora.addEventListener("click", () => { atualizarAgora(); });
+  $("btn-atualizacao-depois").addEventListener("click", () => { esconderAvisoAtualizacao(); el.btnConfig.focus(); });
+  cx.verificarAtualizacao.addEventListener("click", async () => {
+    if (ocupado(cx.verificarAtualizacao)) return;
+    const restaurar = ocupar(cx.verificarAtualizacao, "Verificando…");
+    mostrarResultado(cx.atualizacaoRes, null, "");
+    await verificarAtualizacao(true);
+    restaurar();
+  });
 
   // ---------------- aviso: a chave parou de funcionar
   function mostrarAvisoChave(mensagem) {
@@ -3237,6 +3300,9 @@
   window.jarvis.setState("idle");
   // Sem chave em nenhuma fonte: assistente da primeira vez por cima da cena.
   if (CONFIG.precisaConfigurar) abrirAssistente();
+  else if (cfgEstado.atualizacao_automatica !== false) {
+    setTimeout(() => { verificarAtualizacao(false); }, 1500);
+  }
   agendar();
 })();
 </script>

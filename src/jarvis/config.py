@@ -222,6 +222,8 @@ class Settings:
     modo_youtube: bool = False
     # Endereco do canal do YouTube de quem usa (URL completa); "" = nao configurado.
     canal_youtube: str = ""
+    # Procurar versao nova ao abrir (so no programa instalado); padrao ligado.
+    atualizacao_automatica: bool = True
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.
     visual: str = ""
     tool_timeout_s: float = 20.0
@@ -308,6 +310,8 @@ class Settings:
                 prefs.get(preferencias.CHAVE_CANAL_YOUTUBE)
             )
             or "",
+            atualizacao_automatica=prefs.get(preferencias.CHAVE_ATUALIZACAO_AUTOMATICA)
+            is not False,
             elevenlabs_pausado=prefs.get(preferencias.CHAVE_FONTE_VOZ) == "google",
             visual=fontes.valor("JARVIS_VISUAL").lower().replace(" ", ""),
             resposta_timeout_s=fontes.decimal(

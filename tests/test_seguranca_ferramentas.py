@@ -420,7 +420,7 @@ def test_a1_dunders_da_pywebview_nao_servem_para_nada() -> None:
     assert _nested(ponte, "abrir_link")("x") is False
     assert dict(vars(api_config)) == globais_antes
     assert _nested(ponte, "abrir_link")("repositorio") is True  # continua funcionando
-    assert abertos == ["https://github.com/mateusmirandaia/jarvis"]
+    assert abertos == ["https://github.com/theo07119-beep/jarvis-thx"]
 
 
 def test_a1_pywebview_enxerga_exatamente_as_funcoes_publicas() -> None:

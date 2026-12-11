@@ -123,7 +123,7 @@ a aba **Chave do Google** usa isso para avisar que trocar a chave ali não muda 
  orb.html (JavaScript)                       Python
  ---------------------                       ------
  window.pywebview.api.<método>(...)  ---->   PonteJs (ponte_js)  ---->  ApiJs (api_config.py)
-                                             só os 17 métodos           |-- verificacao.py (testa chaves)
+                                             só os 19 métodos           |-- verificacao.py (testa chaves)
                                                                         |-- armazenamento.py (.env do usuário)
                                                                         |-- preferencias.py (preferencias.json)
                                                                         |-- vozes.py (amostras)
@@ -137,15 +137,17 @@ a aba **Chave do Google** usa isso para avisar que trocar a chave ali não muda 
   isso a janela não recebe a `ApiJs`, e sim `ponte_js(api)`: uma classe `PonteJs` sem
   atributos (`__slots__ = ()`) que só tem as funções de `METODOS_PUBLICOS` e guarda a `ApiJs`
   na closure. Um teste garante que esses são os únicos métodos públicos.
-- Os 17 métodos: `abrir_link`, `amostra_voz`, `aplicar_configuracao`, `concluir_configuracao`,
+- Os 19 métodos: `abrir_link`, `amostra_voz`, `aplicar_configuracao`, `atualizar_agora`,
+  `concluir_configuracao`,
   `elevenlabs_desligar`, `elevenlabs_listar_vozes`, `elevenlabs_salvar`, `elevenlabs_testar`,
   `estado_config`, `microfone_iniciar`, `microfone_parar`, `permissoes_estado`, `salvar_chave`,
-  `salvar_permissoes`, `salvar_preferencias`, `salvar_visual`, `testar_chave`.
+  `salvar_permissoes`, `salvar_preferencias`, `salvar_visual`, `testar_chave`,
+  `verificar_atualizacao`.
 - Todo método é embrulhado por `_seguro`: nenhum levanta exceção para o JavaScript; erro vira
   `{"ok": False, "mensagem": ...}` (ou `False`). Nenhum devolve ou registra uma chave: só
   `chave_final` (`…abcd`, os 4 últimos caracteres).
 - `abrir_link` só aceita **nomes** de uma lista fechada (`LINKS`: chave do Google, ElevenLabs,
-  repositório, Instagram; e as pastas `pasta_config` e `pasta_logs`). A página nunca manda URL.
+  repositório; e as pastas `pasta_config` e `pasta_logs`). A página nunca manda URL.
 - Chamadas de Python para a página (nível do microfone no teste, aviso de chave inválida) vão
   pela fila da `OrbWindow`, nunca direto da `ApiJs`.
 
@@ -177,7 +179,7 @@ tem chave. A página então abre o assistente:
 | Permissões | `permissoes_estado`, `salvar_permissoes` (vale na hora, sem reiniciar) |
 | Chave do Google | `testar_chave` (campo vazio testa a chave salva), `salvar_chave` |
 | Voz personalizada (ElevenLabs) | `elevenlabs_listar_vozes`, `elevenlabs_testar` (gasta créditos; a página pede confirmação), `elevenlabs_salvar`, `elevenlabs_desligar` |
-| Sobre | `abrir_link("repositorio" / "instagram" / "pasta_config" / "pasta_logs")` |
+| Sobre | `abrir_link("repositorio" / "pasta_config" / "pasta_logs")`, `verificar_atualizacao`, `atualizar_agora` |
 
 "Salvar e aplicar" grava o que mudou (chave nova só depois de testada; ElevenLabs validado antes
 das preferências, para não salvar pela metade) e chama `aplicar_configuracao()`, que faz
@@ -257,7 +259,7 @@ orb.html ----------------------------------------------------------------> monta
 4. Cada `visuais/<id>.js` chama `JarvisVisuais.registrar({id, nome, descricao, paleta, hud,
    criar()})`. A lista oficial de ids é `preferencias.VISUAIS`, e um teste garante que cada id
    tem o seu `.js` e vice-versa.
-5. Quando a pessoa escolhe um visual, a página chama `salvar_visual(id)` (um dos 17 métodos da
+5. Quando a pessoa escolhe um visual, a página chama `salvar_visual(id)` (um dos 19 métodos da
    ponte): ele valida o id e grava de forma atômica, sem apagar outras chaves. Nunca levanta
    erro: devolve `False`.
 
@@ -317,7 +319,7 @@ lógica de voz.
 | `jarvis/os_integration/shortcut.py` | `create_desktop_shortcut()`: cria `Jarvis.lnk` na Área de Trabalho apontando para o `pythonw.exe` do ambiente (`-m jarvis --modo orb`). Nunca sobrescreve. (O instalador cria os próprios atalhos.) |
 | `jarvis/os_integration/windows.py` | Tudo que fala direto com o Windows: listar janelas do Alt+Tab, fechar janela (WM_CLOSE), encerrar processo, caixa de confirmação Sim/Não, caixa de mensagem, instância única, abrir com o programa padrão. Fora do Windows, devolve valores seguros. |
 | `jarvis/ui/orb_window.py` | `montar_config()` e `montar_html()` (injeção da configuração e dos visuais) e `OrbWindow`: janela do pywebview (WebView2, 1280x760, mínimo 900x600) que implementa o `AssistantObserver`, recebe `on_mic_teste`/`on_aviso_chave` e envia tudo pela fila. Nunca derruba o assistente se a janela falhar. |
-| `jarvis/ui/api_config.py` | `ApiJs` (os 17 métodos que a página chama, incluindo `permissoes_estado` e `salvar_permissoes`), `estado_config()` (resumo sem chaves) e `ponte_js()` (a fachada que o pywebview recebe). |
+| `jarvis/ui/api_config.py` | `ApiJs` (os 19 métodos que a página chama, incluindo `permissoes_estado` e `salvar_permissoes`), `estado_config()` (resumo sem chaves) e `ponte_js()` (a fachada que o pywebview recebe). |
 | `jarvis/ui/orb.html` | A "casca" da janela: assistente de 6 passos (com o passo Permissões), engrenagem com 5 abas (com a aba Permissões), tela de escolha com prévias, botão "Trocar visual", aviso "Atualizar chave", painel (conversa, volume, latência, camadas, atividade) e legenda. Sem bibliotecas nem internet. |
 | `jarvis/ui/visuais/*.js` | Um arquivo por visual (`galaxia`, `globo`, `cortex`, `reator`, `holograma`, `mapa`, `esfera`, `aura`, `cerebro`), em Canvas 2D puro. Cada um reage aos 5 estados e ao volume. |
 | `jarvis/ui/preferencias.py` | `preferencias.json`: `VISUAIS`, `VISUAL_PADRAO`, chaves `visual`, `voz`, `nome`, `fone`, `configurado`, `fonte_voz`, `elevenlabs_voz_nome`, `permissoes`; `carregar()`, `atualizar()` e `salvar_visual()` (atômicos, nunca levantam), `nome_valido()`, `visual_inicial()`. Arquivo em `%APPDATA%\Jarvis\` no Windows ou `~/.config/jarvis/` nos outros. |
@@ -344,7 +346,7 @@ lógica de voz.
 
 - **Lista fechada.** A IA só enxerga as ferramentas registradas no `ToolRegistry`. Ação nova =
   método novo + nome em `TOOL_NAMES` + teste. A página da janela também tem a sua lista
-  fechada: os 17 métodos da `PonteJs`.
+  fechada: os 19 métodos da `PonteJs`.
 - **Configuração sem arquivo.** Quem não é programador nunca precisa abrir um `.env`: a janela
   testa e grava as chaves em `%APPDATA%\Jarvis\.env` e as escolhas em `preferencias.json`,
   fora da pasta do programa (sobrevivem a atualizações e reinstalações).

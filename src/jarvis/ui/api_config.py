@@ -17,6 +17,7 @@ import functools
 import logging
 import os
 import sys
+import threading
 import types
 import webbrowser
 from collections.abc import Callable, Mapping
@@ -24,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, verificacao, vozes
+from jarvis import __version__, armazenamento, atualizacao, verificacao, vozes
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
@@ -41,14 +42,11 @@ LINKS: Mapping[str, str] = types.MappingProxyType(
     {
         "chave_google": "https://aistudio.google.com/apikey",
         "elevenlabs": "https://elevenlabs.io",
-        "repositorio": "https://github.com/mateusmirandaia/jarvis",
-        "instagram": "https://www.instagram.com/mateusmirandaia.ia/",
+        "repositorio": "https://github.com/theo07119-beep/jarvis-thx",
     }
 )
 # Hosts aceitos por abrir_link (segunda trava: mesmo que LINKS fosse trocado).
-HOSTS_LINKS: frozenset[str] = frozenset(
-    {"aistudio.google.com", "elevenlabs.io", "github.com", "www.instagram.com"}
-)
+HOSTS_LINKS: frozenset[str] = frozenset({"aistudio.google.com", "elevenlabs.io", "github.com"})
 PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 
 # Nomes exatos do contrato (um teste garante que sao os unicos metodos publicos).
@@ -56,6 +54,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
     "amostra_voz",
     "aplicar_configuracao",
+    "atualizar_agora",
     "concluir_configuracao",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
@@ -70,6 +69,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "salvar_preferencias",
     "salvar_visual",
     "testar_chave",
+    "verificar_atualizacao",
 )
 
 VOZ_NOME_MAX = 60
@@ -89,6 +89,7 @@ MSG_NOME = "O nome pode ter até 40 letras, numa linha só."
 MSG_VOZ = "Escolha uma das vozes da lista."
 MSG_FONE = "Opção de fone inválida."
 MSG_MODO_YOUTUBE = "Opção de Modo YouTube inválida."
+MSG_ATUALIZACAO_AUTOMATICA = "Opção de atualização automática inválida."
 MSG_CANAL_YOUTUBE = "Confira o endereço do canal: use @seucanal ou o link completo do YouTube."
 MSG_FONTE = "Escolha a voz do Google ou a voz do ElevenLabs."
 MSG_FONTE_SEM_EL = "Configure a voz do ElevenLabs na aba Voz personalizada antes de ligá-la."
@@ -111,6 +112,8 @@ MSG_PERMISSOES_OK = "Permissões salvas. Já valem agora."
 
 class _Janela(Protocol):
     def on_mic_teste(self, nivel: float) -> None: ...
+
+    def fechar(self) -> None: ...
 
 
 def _carregar_padrao() -> Settings:
@@ -179,6 +182,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "fone": settings.headphones,
         "modo_youtube": settings.modo_youtube,
         "canal_youtube": settings.canal_youtube,
+        "atualizacao_automatica": settings.atualizacao_automatica,
         "visual": visual,
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
@@ -235,6 +239,10 @@ class ApiJs:
         modulo_pyaudio: Callable[[], Any] | None = None,
         abrir_url: Callable[[str], bool] | None = None,
         abrir_pasta: Callable[[Path], bool] | None = None,
+        verificar_atualizacao_fn: Callable[[], atualizacao.ResultadoVerificacao] | None = None,
+        baixar_atualizacao_fn: Callable[[atualizacao.Atualizacao], atualizacao.ResultadoInstalacao]
+        | None = None,
+        fechar_app: Callable[[], None] | None = None,
     ) -> None:
         self._carregar = carregar_settings or _carregar_padrao
         self._controlador = controlador
@@ -245,6 +253,9 @@ class ApiJs:
         self._tocar = tocar or tocar_pcm
         self._abrir_url = abrir_url or _abrir_url
         self._abrir_pasta = abrir_pasta or _abrir_pasta
+        self._verificar_atualizacao = verificar_atualizacao_fn or atualizacao.verificar
+        self._baixar_atualizacao = baixar_atualizacao_fn or atualizacao.baixar_e_instalar
+        self._fechar_app = fechar_app
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -329,7 +340,8 @@ class ApiJs:
     # ----------------------------------------------------------- preferencias
     @_seguro(_falha)
     def salvar_preferencias(self, dados: object) -> dict[str, Any]:
-        """Salva ``{nome, voz, fone, modo_youtube, canal_youtube, fonte_voz}`` no
+        """Salva ``{nome, voz, fone, modo_youtube, canal_youtube, atualizacao_automatica,
+        fonte_voz}`` no
         preferencias.json (qualquer subconjunto).
 
         ``canal_youtube`` aceita "@seucanal" ou o link do canal e e guardado ja
@@ -359,6 +371,10 @@ class ApiJs:
             if not isinstance(dados["modo_youtube"], bool):
                 return {"ok": False, "mensagem": MSG_MODO_YOUTUBE}
             alteracoes[preferencias.CHAVE_MODO_YOUTUBE] = dados["modo_youtube"]
+        if "atualizacao_automatica" in dados:
+            if not isinstance(dados["atualizacao_automatica"], bool):
+                return {"ok": False, "mensagem": MSG_ATUALIZACAO_AUTOMATICA}
+            alteracoes[preferencias.CHAVE_ATUALIZACAO_AUTOMATICA] = dados["atualizacao_automatica"]
         if "canal_youtube" in dados:
             canal = preferencias.normalizar_canal_youtube(dados["canal_youtube"])
             if canal is None:
@@ -398,6 +414,41 @@ class ApiJs:
         if not presas:
             return ""
         return MSG_PREFS_DO_ENV.format(variaveis=", ".join(presas))
+
+    # ------------------------------------------------------------- atualizacao
+    @_seguro(_falha)
+    def verificar_atualizacao(self) -> dict[str, Any]:
+        """Procura versao nova no repositorio oficial. ``{ok, disponivel, versao_nova}``.
+
+        A rede fica toda no Python (``jarvis.atualizacao``); a pagina nunca recebe URL.
+        """
+        return self._verificar_atualizacao().como_dict()
+
+    @_seguro(_falha)
+    def atualizar_agora(self) -> dict[str, Any]:
+        """Baixa a versao nova, confere o SHA-256, roda o instalador e fecha o Jarvis.
+
+        Verifica de novo aqui (a pagina nao manda versao nem URL): so instala o que o
+        repositorio oficial publicar agora. Com ``fechar=True`` o instalador ja esta
+        rodando em silencio e a janela fecha em seguida para ele atualizar por cima.
+        """
+        verificacao_resultado = self._verificar_atualizacao()
+        if not verificacao_resultado.ok or verificacao_resultado.atualizacao is None:
+            return {"ok": False, "mensagem": verificacao_resultado.mensagem, "fechar": False}
+        instalacao = self._baixar_atualizacao(verificacao_resultado.atualizacao)
+        if instalacao.ok and instalacao.fechar:
+            self._agendar_fechamento()
+        return instalacao.como_dict()
+
+    def _agendar_fechamento(self) -> None:
+        """Fecha a janela daqui a pouco (o instalador silencioso atualiza por cima)."""
+        if self._fechar_app is not None:
+            self._fechar_app()
+            return
+        janela = self._janela
+        fechar = getattr(janela, "fechar", None)
+        if callable(fechar):
+            threading.Timer(1.5, fechar).start()
 
     # --------------------------------------------------------------- permissoes
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "permissoes": dict(permissoes.PADRAO)})

@@ -51,3 +51,10 @@ def test_persona_exige_portugues_do_brasil(tmp_path) -> None:
     prompt = build_system_prompt({"area de trabalho": tmp_path}, ["calculadora"])
     assert "portugues do BRASIL" in prompt
     assert "vosso" in prompt  # citado como proibido
+
+
+def test_persona_criador_e_o_theo_marques() -> None:
+    texto = build_system_prompt(FOLDERS, ["calculadora"])
+    assert "Theo Marques" in texto
+    assert "Thx" in texto
+    assert "Mateus" not in texto

@@ -1,0 +1,369 @@
+"""Atualizacao automatica do Jarvis instalado, a partir das releases oficiais no GitHub.
+
+O repositorio e fixo no codigo (``theo07119-beep/jarvis-thx``): nenhuma outra origem e
+aceita. A verificacao le a release mais recente, compara a versao e so aceita os assets
+``Jarvis-Setup-<versao>.exe`` e ``Jarvis-Setup-<versao>.exe.sha256.txt`` daquela release.
+Antes de executar qualquer coisa, o SHA-256 do instalador baixado e conferido contra o
+arquivo publicado; se nao bater, o download e apagado e nada roda.
+
+Isto e uma funcao interna do app (botao na aba Sobre e aviso ao abrir), nao uma
+ferramenta do Jarvis: nao entra na lista fechada de ferramentas nem nas permissoes.
+Rodando pelo codigo-fonte, nada e baixado: a atualizacao automatica e do programa
+instalado (PyInstaller, ``sys.frozen``).
+
+Nenhuma funcao daqui levanta excecao: erro de rede, release estranha ou disco cheio
+viram ``ok=False`` com uma mensagem simples para a tela.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import logging
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+import httpx
+
+from jarvis import __version__
+
+logger = logging.getLogger(__name__)
+
+REPOSITORIO = "theo07119-beep/jarvis-thx"
+URL_RELEASE_MAIS_RECENTE = f"https://api.github.com/repos/{REPOSITORIO}/releases/latest"
+# Hosts de onde o download pode vir: a URL inicial e sempre github.com (conferida em
+# analisar_release); o GitHub redireciona o asset para estes hosts de entrega.
+_HOSTS_DOWNLOAD = frozenset(
+    {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+)
+_TIMEOUT_VERIFICAR_S = 8.0
+_TIMEOUT_DOWNLOAD_S = 180.0
+_SHA256_MAX_BYTES = 4096
+_INSTALADOR_MAX_BYTES = 512 * 1024 * 1024
+_VERSAO_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+MSG_SO_INSTALADO = (
+    "A atualização automática é do programa instalado. Rodando pelo código-fonte, "
+    "atualize o projeto pelo GitHub."
+)
+MSG_SEM_ATUALIZACAO = "Você já está com a versão mais nova do Jarvis."
+MSG_ERRO_VERIFICAR = (
+    "Não consegui verificar atualizações agora. Confira a internet e tente de novo."
+)
+MSG_ERRO_BAIXAR = "Não consegui baixar a atualização. Confira a internet e tente de novo."
+MSG_SHA_NAO_CONFERE = (
+    "O arquivo baixado não conferiu com o SHA-256 publicado, então não executei nada. "
+    "Tente de novo mais tarde."
+)
+MSG_ERRO_INSTALAR = "Baixei a atualização, mas não consegui iniciar o instalador."
+
+
+@dataclass(frozen=True)
+class Atualizacao:
+    """Uma versao nova pronta para baixar (URLs ja validadas contra o repositorio oficial)."""
+
+    versao: str  # sem o "v" da tag, ex.: "0.11.0"
+    url_instalador: str
+    url_sha256: str
+
+    @property
+    def nome_instalador(self) -> str:
+        return f"Jarvis-Setup-{self.versao}.exe"
+
+
+@dataclass(frozen=True)
+class ResultadoVerificacao:
+    """Resposta de ``verificar()``: ``atualizacao`` preenchida = ha versao nova."""
+
+    ok: bool
+    mensagem: str
+    atualizacao: Atualizacao | None = None
+
+    def como_dict(self) -> dict[str, Any]:
+        """Formato para a janela (sem URLs: a pagina nunca precisa delas)."""
+        return {
+            "ok": self.ok,
+            "mensagem": self.mensagem,
+            "disponivel": self.atualizacao is not None,
+            "versao_nova": self.atualizacao.versao if self.atualizacao else "",
+            "versao_atual": __version__,
+        }
+
+
+@dataclass(frozen=True)
+class ResultadoInstalacao:
+    """Resposta de ``baixar_e_instalar()``: ``fechar`` = instalador rodando, feche o app."""
+
+    ok: bool
+    mensagem: str
+    fechar: bool = False
+
+    def como_dict(self) -> dict[str, Any]:
+        return {"ok": self.ok, "mensagem": self.mensagem, "fechar": self.fechar}
+
+
+def analisar_versao(texto: object) -> tuple[int, int, int] | None:
+    """``"v0.11.0"``/``"0.11.0"`` -> ``(0, 11, 0)``; qualquer outro formato -> None."""
+    if not isinstance(texto, str):
+        return None
+    achado = _VERSAO_RE.match(texto.strip())
+    if achado is None:
+        return None
+    return (int(achado.group(1)), int(achado.group(2)), int(achado.group(3)))
+
+
+def versao_mais_nova(candidata: object, atual: object = __version__) -> bool:
+    """True so se ``candidata`` for uma versao valida e maior que ``atual``."""
+    nova = analisar_versao(candidata)
+    corrente = analisar_versao(atual)
+    return nova is not None and corrente is not None and nova > corrente
+
+
+def _url_do_asset(url: object, versao: str, nome: str) -> bool:
+    """True so para a URL exata do asset na release oficial (nada de outro repo/site)."""
+    if not isinstance(url, str) or any(ch.isspace() or ord(ch) < 32 for ch in url):
+        return False
+    partes = urlsplit(url)
+    esperado = f"/{REPOSITORIO}/releases/download/v{versao}/{nome}"
+    return (
+        partes.scheme == "https"
+        and partes.hostname == "github.com"
+        and partes.username is None
+        and partes.port is None
+        and partes.path == esperado
+        and not partes.query
+        and not partes.fragment
+    )
+
+
+def analisar_release(dados: object, versao_atual: str = __version__) -> Atualizacao | None:
+    """Release do GitHub (JSON ja lido) -> ``Atualizacao``, ou None se nao serve.
+
+    None cobre: formato inesperado, versao igual/menor/invalida, asset faltando, asset
+    com nome diferente do padrao ou URL fora do repositorio oficial.
+    """
+    if not isinstance(dados, dict):
+        return None
+    tag = dados.get("tag_name")
+    versao = analisar_versao(tag)
+    if versao is None or not versao_mais_nova(tag, versao_atual):
+        return None
+    texto_versao = ".".join(str(parte) for parte in versao)
+    nome_instalador = f"Jarvis-Setup-{texto_versao}.exe"
+    nome_sha = f"{nome_instalador}.sha256.txt"
+    assets = dados.get("assets")
+    if not isinstance(assets, list):
+        return None
+    urls: dict[str, str] = {}
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+        nome = asset.get("name")
+        url = asset.get("browser_download_url")
+        if nome in (nome_instalador, nome_sha) and _url_do_asset(url, texto_versao, nome):
+            urls[nome] = url
+    if nome_instalador not in urls or nome_sha not in urls:
+        return None
+    return Atualizacao(
+        versao=texto_versao,
+        url_instalador=urls[nome_instalador],
+        url_sha256=urls[nome_sha],
+    )
+
+
+def _instalado() -> bool:
+    """True quando roda pelo programa instalado (PyInstaller define ``sys.frozen``)."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def _cliente_padrao(timeout_s: float) -> httpx.Client:
+    return httpx.Client(
+        timeout=httpx.Timeout(timeout_s),
+        follow_redirects=True,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": f"Jarvis/{__version__}",
+        },
+    )
+
+
+def verificar(
+    cliente: Any = None,
+    *,
+    versao_atual: str = __version__,
+    instalado: bool | None = None,
+) -> ResultadoVerificacao:
+    """Procura uma versao nova na release mais recente do repositorio oficial.
+
+    Args:
+        cliente: cliente HTTP compativel com ``httpx.Client`` (injetavel em testes);
+            None cria um de verdade, com timeout curto.
+        versao_atual: versao instalada, para comparar com a tag da release.
+        instalado: False simula rodar pelo codigo-fonte; None detecta pelo ``sys.frozen``.
+
+    Returns:
+        ``ResultadoVerificacao``; nunca levanta excecao.
+    """
+    if not (instalado if instalado is not None else _instalado()):
+        return ResultadoVerificacao(ok=False, mensagem=MSG_SO_INSTALADO)
+    proprio = cliente is None
+    http = cliente or _cliente_padrao(_TIMEOUT_VERIFICAR_S)
+    try:
+        resposta = http.get(URL_RELEASE_MAIS_RECENTE)
+        if resposta.status_code == 404:
+            return ResultadoVerificacao(ok=True, mensagem=MSG_SEM_ATUALIZACAO)
+        if resposta.status_code != 200:
+            logger.warning("verificar atualizacao: GitHub respondeu %s", resposta.status_code)
+            return ResultadoVerificacao(ok=False, mensagem=MSG_ERRO_VERIFICAR)
+        atualizacao = analisar_release(resposta.json(), versao_atual)
+    except Exception:  # noqa: BLE001 - rede/JSON nunca derrubam a janela
+        logger.warning("verificar atualizacao falhou", exc_info=True)
+        return ResultadoVerificacao(ok=False, mensagem=MSG_ERRO_VERIFICAR)
+    finally:
+        if proprio:
+            http.close()
+    if atualizacao is None:
+        return ResultadoVerificacao(ok=True, mensagem=MSG_SEM_ATUALIZACAO)
+    logger.info("atualizacao disponivel: %s (atual %s)", atualizacao.versao, versao_atual)
+    return ResultadoVerificacao(
+        ok=True,
+        mensagem=f"Nova versão {atualizacao.versao} disponível.",
+        atualizacao=atualizacao,
+    )
+
+
+def _sha256_publicado(texto: object) -> str | None:
+    """Primeiro token do arquivo .sha256.txt, se for um SHA-256 hexadecimal valido."""
+    if not isinstance(texto, str):
+        return None
+    partes = texto.split()
+    if not partes or not _SHA256_RE.match(partes[0]):
+        return None
+    return partes[0].lower()
+
+
+def _executar_instalador(caminho: Path) -> None:
+    """Roda o instalador do Inno Setup em silencio (ele atualiza por cima e reabre o app)."""
+    opcoes: dict[str, Any] = {"close_fds": True}
+    if sys.platform == "win32":
+        # Processo solto: fechar o Jarvis nao pode matar o instalador junto.
+        opcoes["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen(  # noqa: S603 - caminho nosso, conferido pelo SHA-256
+        [str(caminho), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
+        **opcoes,
+    )
+
+
+def baixar_e_instalar(
+    atualizacao: Atualizacao,
+    cliente: Any = None,
+    *,
+    executar: Callable[[Path], None] | None = None,
+    pasta_temp: Path | None = None,
+    instalado: bool | None = None,
+) -> ResultadoInstalacao:
+    """Baixa o instalador, confere o SHA-256 publicado e so entao executa em silencio.
+
+    Args:
+        atualizacao: dados vindos de ``verificar()`` (URLs ja validadas).
+        cliente: cliente HTTP compativel com ``httpx.Client`` (injetavel em testes).
+        executar: como rodar o instalador (injetavel em testes); None usa o Inno Setup
+            silencioso. So e chamado depois que o SHA-256 confere.
+        pasta_temp: onde baixar; None cria uma pasta temporaria nova.
+        instalado: False simula rodar pelo codigo-fonte; None detecta pelo ``sys.frozen``.
+
+    Returns:
+        ``ResultadoInstalacao``; com ``fechar=True`` o instalador ja esta rodando e o
+        app deve fechar para ele atualizar por cima. Nunca levanta excecao.
+    """
+    if not (instalado if instalado is not None else _instalado()):
+        return ResultadoInstalacao(ok=False, mensagem=MSG_SO_INSTALADO)
+    # Defesa em profundidade: mesmo recebendo o objeto pronto, as URLs precisam ser as
+    # exatas do repositorio oficial para esta versao.
+    if not _url_do_asset(
+        atualizacao.url_instalador, atualizacao.versao, atualizacao.nome_instalador
+    ) or not _url_do_asset(
+        atualizacao.url_sha256, atualizacao.versao, f"{atualizacao.nome_instalador}.sha256.txt"
+    ):
+        logger.warning("atualizacao com URL fora do repositorio oficial recusada")
+        return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+
+    pasta = pasta_temp or Path(tempfile.mkdtemp(prefix="jarvis-atualizacao-"))
+    destino = pasta / atualizacao.nome_instalador
+    proprio = cliente is None
+    http = cliente or _cliente_padrao(_TIMEOUT_DOWNLOAD_S)
+    try:
+        resposta_sha = http.get(atualizacao.url_sha256)
+        if resposta_sha.status_code != 200 or len(resposta_sha.content) > _SHA256_MAX_BYTES:
+            return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+        esperado = _sha256_publicado(resposta_sha.text)
+        if esperado is None:
+            return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+
+        resumo = hashlib.sha256()
+        total = 0
+        pasta.mkdir(parents=True, exist_ok=True)
+        with http.stream("GET", atualizacao.url_instalador) as resposta:
+            if resposta.status_code != 200:
+                return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+            host_final = urlsplit(str(resposta.url)).hostname
+            if host_final not in _HOSTS_DOWNLOAD:
+                logger.warning("download redirecionado para host inesperado: %s", host_final)
+                return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+            with destino.open("wb") as arquivo:
+                for pedaco in resposta.iter_bytes():
+                    total += len(pedaco)
+                    if total > _INSTALADOR_MAX_BYTES:
+                        raise ValueError("instalador maior que o limite")
+                    resumo.update(pedaco)
+                    arquivo.write(pedaco)
+        if total == 0 or not hmac.compare_digest(resumo.hexdigest(), esperado):
+            logger.warning("SHA-256 do instalador nao confere; nada foi executado")
+            destino.unlink(missing_ok=True)
+            return ResultadoInstalacao(ok=False, mensagem=MSG_SHA_NAO_CONFERE)
+    except Exception:  # noqa: BLE001 - rede/disco nunca derrubam a janela
+        logger.warning("baixar atualizacao falhou", exc_info=True)
+        destino.unlink(missing_ok=True)
+        return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
+    finally:
+        if proprio:
+            http.close()
+
+    try:
+        (executar or _executar_instalador)(destino)
+    except Exception:  # noqa: BLE001 - instalador que nao abre vira mensagem simples
+        logger.warning("nao consegui iniciar o instalador da atualizacao", exc_info=True)
+        destino.unlink(missing_ok=True)
+        return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_INSTALAR)
+    logger.info("instalador da versao %s iniciado (SHA-256 conferido)", atualizacao.versao)
+    return ResultadoInstalacao(
+        ok=True,
+        mensagem=(
+            f"Baixei a versão {atualizacao.versao} e conferi o arquivo. "
+            "O Jarvis vai fechar para atualizar e reabre sozinho."
+        ),
+        fechar=True,
+    )
+
+
+def limpar_downloads_antigos() -> None:
+    """Apaga pastas temporarias de atualizacoes anteriores (o instalador ja rodou).
+
+    Chamado ao abrir o app; qualquer erro e ignorado (pasta em uso fica para a proxima).
+    """
+    try:
+        base = Path(tempfile.gettempdir())
+        for pasta in base.glob("jarvis-atualizacao-*"):
+            if pasta.is_dir():
+                shutil.rmtree(pasta, ignore_errors=True)
+    except Exception:  # noqa: BLE001 - limpeza nunca derruba a abertura
+        logger.debug("limpeza de downloads antigos falhou", exc_info=True)

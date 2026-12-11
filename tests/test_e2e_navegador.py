@@ -467,7 +467,7 @@ def test_engrenagem_abas_salvar_e_aplicar(abrir: Any, pastas: dict[str, Path]) -
     for botao in ("#cfg-abrir-repo", "#cfg-abrir-config", "#cfg-abrir-logs"):
         m.pg.click(botao)
     assert m.ate("true", 200)
-    assert m.links[0] == "https://github.com/mateusmirandaia/jarvis"
+    assert m.links[0] == "https://github.com/theo07119-beep/jarvis-thx"
     assert "João Silva" in m.links[1]
     # fechar com mudanca pendente pede confirmacao
     m.pg.click("#cfg-aba-geral")
@@ -519,9 +519,7 @@ def test_elevenlabs_ligar_testar_e_desligar(abrir: Any, pastas: dict[str, Path])
     _sem_erros(m)
 
 
-def test_elevenlabs_no_env_do_projeto_cenario_do_mateus(
-    abrir: Any, pastas: dict[str, Path]
-) -> None:
+def test_elevenlabs_no_env_do_projeto_cenario_do_theo(abrir: Any, pastas: dict[str, Path]) -> None:
     (pastas["projeto"] / ".env").write_text(
         f"GEMINI_API_KEY={CHAVE_BOA}\nELEVENLABS_API_KEY={EL_PROJETO}\n"
         f"ELEVENLABS_VOICE_ID={VOZ_PROJETO}\n",

@@ -10,11 +10,21 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ### Adicionado
 
+- **Atualização automática (0.11.0).** O programa instalado procura versão nova ao abrir
+  (interruptor na engrenagem › Sobre › Atualizações, ligado por padrão) e avisa na janela;
+  **Atualizar agora** baixa o instalador da release mais recente do repositório oficial
+  (theo07119-beep/jarvis-thx), confere o SHA-256 publicado antes de executar qualquer
+  coisa, instala em silêncio por cima e reabre já atualizado, preservando as
+  configurações em `%APPDATA%\Jarvis`. Na aba Sobre também há o botão **Verificar
+  atualizações**. Rodando pelo código-fonte, nada é baixado. Vale a partir da 0.11.0:
+  quem está na 0.10.0 instala esta uma vez pelo instalador e depois recebe as próximas
+  sozinho.
+- Versão 0.11.0 (`pyproject.toml` e `jarvis/__init__.py`).
+
 - **Ferramentas de YouTube.** Seis ferramentas novas (todas começam desligadas, na permissão "Abrir sites, pesquisar e YouTube"): `ideia_video`, `titulo_video`, `roteiro_shorts`, `descricao_hashtags`, `abrir_youtube_studio` e `abrir_meu_canal` (abre o canal configurado na engrenagem › Geral › "Seu canal no YouTube"). O roteiro e as ideias podem ser salvos num `.md` novo com `create_text_file` (nunca sobrescreve).
 - **Mais YouTube.** Três ferramentas novas na mesma permissão: `ideia_thumbnail` (5 textos curtos para thumbnail), `roteiro_video_longo` (roteiro de 8 a 10 minutos) e `planejar_semana` (plano de 1 semana: 3 Shorts + 1 vídeo longo).
 - **Ferramentas gerais.** `resumir_texto` e `traduzir` (na permissão "Abrir sites, pesquisar e YouTube") e `anotar` (salva anotações com data e hora em `Documentos/Jarvis/anotacoes.md`, acrescentando no final; exige Arquivos em "Ler e gravar").
 - **Modo YouTube.** Opção nova na engrenagem › Geral: com ele ligado, o Jarvis responde já pensando no seu canal — ideias, títulos e roteiros de Shorts sem precisar pedir o modo. Vale depois de "Salvar e aplicar".
-- Versão 0.10.0 (`pyproject.toml` e `jarvis/__init__.py`).
 - **Guia do Jarvis** em `docs/guia/index.html`: passo a passo interativo para quem não programa,
   do download até a primeira conversa (instalação, aviso do Windows, chave grátis, primeira
   configuração, permissões, o que pedir e o que fazer se algo der errado).
@@ -238,8 +248,8 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
 - Voz opcional do ElevenLabs (o Gemini ouve e pensa, o ElevenLabs fala), com volta automática
   para a voz do Google se falhar.
 
-[Não publicado]: https://github.com/mateusmirandaia/jarvis/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/mateusmirandaia/jarvis/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/mateusmirandaia/jarvis/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/mateusmirandaia/jarvis/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/mateusmirandaia/jarvis/releases/tag/v0.5.0
+[Não publicado]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/theo07119-beep/jarvis-thx/releases/tag/v0.5.0

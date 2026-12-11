@@ -260,7 +260,7 @@ def test_appdata_ausente_no_windows(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         ("😀" * 40, True),
         ("😀" * 41, False),
         ("👨\u200d👩\u200d👧 Família", True),  # emoji com ZWJ
-        ("🇧🇷 Mateus", True),
+        ("🇧🇷 Theo", True),
         ("x\ud83d", False),  # metade de um emoji (texto cortado no meio)
         ("a" * 40, True),
         ("a" * 41, False),
@@ -298,7 +298,7 @@ def test_elevenlabs_ligar_pausar_religar_desligar(pastas: dict[str, Path]) -> No
     assert "ELEVENLABS" not in pastas["env"].read_text(encoding="utf-8")
 
 
-def test_elevenlabs_no_env_do_projeto_cenario_do_mateus(pastas: dict[str, Path]) -> None:
+def test_elevenlabs_no_env_do_projeto_cenario_do_theo(pastas: dict[str, Path]) -> None:
     (pastas["projeto"] / ".env").write_text(
         f"GEMINI_API_KEY={CHAVE_PROJETO}\nELEVENLABS_API_KEY={EL_PROJETO}\n"
         f"ELEVENLABS_VOICE_ID={VOZ_PROJETO}\n",

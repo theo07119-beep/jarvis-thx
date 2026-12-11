@@ -215,16 +215,16 @@ def test_sem_chave_modo_orb_nao_levanta_e_voz_texto_levanta(pastas: dict[str, Pa
         Settings.from_env()
 
 
-def test_modo_dev_do_mateus_continua_igual(pastas: dict[str, Path]) -> None:
+def test_modo_dev_do_theo_continua_igual(pastas: dict[str, Path]) -> None:
     """Tudo no .env do projeto, nada salvo pela janela: mesmos valores de antes."""
     (pastas["projeto"] / ".env").write_text(
-        f"GEMINI_API_KEY={CHAVE}\nJARVIS_VOZ=Orus\nJARVIS_NOME_USUARIO=Mateus\n"
+        f"GEMINI_API_KEY={CHAVE}\nJARVIS_VOZ=Orus\nJARVIS_NOME_USUARIO=Theo\n"
         f"JARVIS_FONE=sim\nELEVENLABS_API_KEY={CHAVE_EL}\nELEVENLABS_VOICE_ID={VOZ_EL}\n"
         "JARVIS_SILENCIO_MS=700\n",
         encoding="utf-8",
     )
     settings = Settings.from_env()
-    assert (settings.voice, settings.user_name, settings.headphones) == ("Orus", "Mateus", True)
+    assert (settings.voice, settings.user_name, settings.headphones) == ("Orus", "Theo", True)
     assert settings.uses_elevenlabs and settings.silence_ms == 700
     assert settings.log_file == pastas["projeto"] / "logs" / "jarvis.log"
 
@@ -262,7 +262,7 @@ def test_atualizar_none_apaga_chave(pastas: dict[str, Path]) -> None:
     ("nome", "valido"),
     [
         ("", True),
-        ("Mateus", True),
+        ("Theo", True),
         ("  Zé  ", True),
         ("a" * 40, True),
         ("a" * 41, False),
@@ -381,7 +381,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 17
+    assert len(METODOS_PUBLICOS) == 19
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -398,9 +398,10 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.10.0"
+    assert estado["versao"] == "0.11.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
+    assert estado["atualizacao_automatica"] is True
     assert estado["pasta_config"] == str(pastas["usuario"])
     assert [v["id"] for v in estado["vozes"]] == list(vozes.IDS)
     assert set(estado) >= {
@@ -412,6 +413,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "fone",
         "modo_youtube",
         "canal_youtube",
+        "atualizacao_automatica",
         "visual",
         "elevenlabs",
         "versao",
@@ -628,7 +630,7 @@ def test_salvar_canal_youtube_normaliza_e_estado_mostra(pastas: dict[str, Path])
 
 
 def test_salvar_preferencias_avisa_quando_o_env_manda(pastas: dict[str, Path]) -> None:
-    # Caso do Mateus: JARVIS_VOZ no .env do projeto (copiado do .env.example) ganha da janela.
+    # Caso do Theo: JARVIS_VOZ no .env do projeto (copiado do .env.example) ganha da janela.
     (pastas["projeto"] / ".env").write_text("JARVIS_VOZ=Charon\n", encoding="utf-8")
     api = _api()
     resultado = api.salvar_preferencias({"voz": "Puck", "nome": "Ana"})
@@ -965,7 +967,7 @@ def test_elevenlabs_desligar_quando_o_projeto_define(pastas: dict[str, Path]) ->
 
 
 def test_fonte_voz_escolhe_google_ou_elevenlabs(pastas: dict[str, Path]) -> None:
-    """O caso do Mateus: ElevenLabs no .env do projeto e voz do Google escolhida na janela."""
+    """O caso do Theo: ElevenLabs no .env do projeto e voz do Google escolhida na janela."""
     (pastas["projeto"] / ".env").write_text(
         f"ELEVENLABS_API_KEY={CHAVE_EL}\nELEVENLABS_VOICE_ID={VOZ_EL}\n", "utf-8"
     )
@@ -997,12 +999,10 @@ def test_abrir_link_lista_fechada(pastas: dict[str, Path]) -> None:
     assert api.abrir_link("chave_google") is True
     assert api.abrir_link("elevenlabs") is True
     assert api.abrir_link("repositorio") is True
-    assert api.abrir_link("instagram") is True
     assert urls == [
         "https://aistudio.google.com/apikey",
         "https://elevenlabs.io",
-        "https://github.com/mateusmirandaia/jarvis",
-        "https://www.instagram.com/mateusmirandaia.ia/",
+        "https://github.com/theo07119-beep/jarvis-thx",
     ]
     assert api.abrir_link("pasta_config") is True
     assert api.abrir_link("pasta_logs") is True

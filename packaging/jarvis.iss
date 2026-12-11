@@ -1,7 +1,7 @@
 ﻿; Instalador do Jarvis (Inno Setup 6).
 ;
 ; Normalmente rodado pelo packaging\build.ps1, que passa a versao lida do pyproject.toml:
-;   ISCC.exe /DAppVersion=0.10.0 /DDistDir=<raiz>\dist\Jarvis packaging\jarvis.iss
+;   ISCC.exe /DAppVersion=0.11.0 /DDistDir=<raiz>\dist\Jarvis packaging\jarvis.iss
 ;
 ; Instala SEM pedir administrador, na pasta do usuario. A desinstalacao remove o programa,
 ; mas NAO apaga as configuracoes (%APPDATA%\Jarvis: chave, preferencias e logs) sem perguntar.
@@ -20,9 +20,9 @@ AppId={{6F1C2B9E-3D47-4A8B-9C51-7E2A0D4B8F13}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Mateus Miranda
-AppPublisherURL=https://github.com/mateusmirandaia/jarvis
-AppSupportURL=https://github.com/mateusmirandaia/jarvis
+AppPublisher=Theo Marques
+AppPublisherURL=https://github.com/theo07119-beep/jarvis-thx
+AppSupportURL=https://github.com/theo07119-beep/jarvis-thx
 DefaultDirName={localappdata}\Programs\Jarvis
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
@@ -60,7 +60,10 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{ap
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\jarvis.ico"; Comment: "Jarvis - assistente de voz"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Sem skipifsilent: na atualizacao automatica (instalador silencioso) o Jarvis reabre
+; sozinho ja atualizado. As configuracoes em %APPDATA%\Jarvis nao sao tocadas aqui:
+; so a desinstalacao manual pergunta se apaga (veja CurUninstallStepChanged).
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall
 
 [UninstallDelete]
 ; Somente a pasta do programa. %APPDATA%\Jarvis e tratado no [Code], perguntando antes.
