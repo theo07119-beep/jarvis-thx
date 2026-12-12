@@ -74,6 +74,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "elevenlabs_testar",
     "estado_config",
     "microfone_iniciar",
+    "microfone_mutar",
     "microfone_parar",
     "permissoes_estado",
     "salvar_chave",
@@ -106,6 +107,7 @@ MSG_PALMAS = "Opção de acordar com duas palmas inválida."
 MSG_PALMAS_SENSIBILIDADE = "Escolha a sensibilidade das palmas: baixa, média ou alta."
 MSG_INICIAR_COM_WINDOWS = "Opção de iniciar com o Windows inválida."
 MSG_CAMERA = "Opção de câmera inválida."
+MSG_MUTE = "Opção de mute inválida."
 MSG_INICIAR_COM_WINDOWS_FALHOU = (
     "Não consegui mudar a inicialização com o Windows. Tente de novo; se continuar, veja o log."
 )
@@ -207,6 +209,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "iniciar_com_windows": settings.iniciar_com_windows,
         "camera": settings.camera,
         "camera_ativa": False,
+        "microfone_mutado": False,
         "visual": visual,
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
@@ -271,6 +274,7 @@ class ApiJs:
         fechar_app: Callable[[], None] | None = None,
         definir_autostart_fn: Callable[[bool], bool] | None = None,
         camera: Any = None,
+        mute: Any = None,
     ) -> None:
         self._carregar = carregar_settings or _carregar_padrao
         self._controlador = controlador
@@ -287,6 +291,7 @@ class ApiJs:
         self._definir_autostart = definir_autostart_fn or inicializacao.definir
         self._ao_mudar_prontidao: Callable[[], Any] | None = None
         self._camera = camera
+        self._mute = mute
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -296,8 +301,9 @@ class ApiJs:
         janela: _Janela | None = None,
         ao_mudar_prontidao: Callable[[], Any] | None = None,
         camera: Any = None,
+        mute: Any = None,
     ) -> None:
-        """Liga controlador, janela, prontidao e camera depois de criados."""
+        """Liga controlador, janela, prontidao, camera e mute depois de criados."""
         if controlador is not None:
             self._controlador = controlador
         if janela is not None:
@@ -306,6 +312,8 @@ class ApiJs:
             self._ao_mudar_prontidao = ao_mudar_prontidao
         if camera is not None:
             self._camera = camera
+        if mute is not None:
+            self._mute = mute
 
     def _nivel_microfone(self, nivel: float) -> None:
         janela = self._janela
@@ -337,6 +345,11 @@ class ApiJs:
                 estado.update(self._camera.estado())
             except Exception:  # noqa: BLE001 - estado da camera nunca quebra a tela
                 logger.debug("falha ao ler o estado da camera", exc_info=True)
+        if self._mute is not None:
+            try:
+                estado.update(self._mute.estado())
+            except Exception:  # noqa: BLE001 - estado do mute nunca quebra a tela
+                logger.debug("falha ao ler o estado do mute", exc_info=True)
         return estado
 
     # ------------------------------------------------------------------ camera
@@ -358,6 +371,27 @@ class ApiJs:
                 "camera_ativa": False,
             }
         return self._camera.alternar(ligado)
+
+    # ------------------------------------------------------------------ mute
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "microfone_mutado": False})
+    def microfone_mutar(self, mutado: object) -> dict[str, Any]:
+        """Muta/desmuta o microfone na hora (botao da janela ou Ctrl+M).
+
+        Devolve ``{ok, mensagem, microfone_mutado}``. Mutado, o audio nao
+        vai para a sessao; o Jarvis continua falando. Sem o gerenciador
+        ligado (testes/terminal), responde o estado pedido sem quebrar.
+        """
+        if not isinstance(mutado, bool):
+            return {"ok": False, "mensagem": MSG_MUTE, "microfone_mutado": False}
+        if self._mute is None:
+            from jarvis import mute as modulo_mute
+
+            return {
+                "ok": True,
+                "mensagem": modulo_mute.MSG_MUTADO if mutado else modulo_mute.MSG_DESMUTADO,
+                "microfone_mutado": mutado,
+            }
+        return self._mute.alternar(mutado)
 
     # ------------------------------------------------------------------ Google
     @_seguro(_falha)

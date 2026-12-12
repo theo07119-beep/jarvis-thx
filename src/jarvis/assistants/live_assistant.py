@@ -79,6 +79,15 @@ CAMERA_DESLIGADA_NOTICE = (
     "(Aviso do sistema: a câmera foi desligada. Você não recebe mais imagens e não "
     "consegue ver nada agora.)"
 )
+MUTE_LIGADO_NOTICE = (
+    "(Aviso do sistema: o senhor mutou o microfone no botão da janela. Você não "
+    "consegue ouvir nada agora; não finja que ouviu. Ele desmuta no mesmo botão "
+    "ou com Ctrl+M.)"
+)
+MUTE_DESLIGADO_NOTICE = (
+    "(Aviso do sistema: o senhor desmutou o microfone. Você voltou a ouvir normalmente.)"
+)
+MUTE_POLL_S = 0.3  # de quanto em quanto tempo conferir o botao de mute
 
 
 class LiveAssistant:
@@ -128,6 +137,9 @@ class LiveAssistant:
         # Fonte de quadros da camera (GerenciadorCamera, ligado pelo controlador
         # no modo janela). None = sem camera (terminal): so voz, como sempre.
         self._fonte_camera: Any = None
+        # Estado do mute (GerenciadorMute, ligado pelo controlador no modo
+        # janela). None = sem botao (terminal): microfone sempre aberto.
+        self._fonte_mute: Any = None
 
     # -------------------------------------------------------------- configuracao
     def _build_elevenlabs(self) -> ElevenLabsVoice | None:
@@ -196,6 +208,20 @@ class LiveAssistant:
         enquanto estiver ativa (a pessoa ligou no botao); desligada, nada muda.
         """
         self._fonte_camera = fonte
+
+    def definir_fonte_mute(self, fonte: Any) -> None:
+        """Liga o estado do mute (``mutado``). Quem chama e o controlador.
+
+        Mutado, o audio do microfone e descartado em vez de enviado; o
+        Jarvis continua falando e a camera nao muda. Desmutar volta a
+        ouvir na hora, na mesma sessao.
+        """
+        self._fonte_mute = fonte
+
+    @property
+    def _mutado(self) -> bool:
+        fonte = self._fonte_mute
+        return bool(fonte is not None and getattr(fonte, "mutado", False))
 
     # ------------------------------------------------------------------ execucao
     async def run(self) -> None:
@@ -360,6 +386,7 @@ class LiveAssistant:
             tasks.create_task(self.voice.run())
             tasks.create_task(self._watch_reply())
             tasks.create_task(self._enviar_camera(session))
+            tasks.create_task(self._avisar_mute(session))
 
     # ------------------------------------------------------- tempo limite de resposta
     def _arm_reply_deadline(self) -> None:
@@ -433,6 +460,30 @@ class LiveAssistant:
                         logger.debug("nao consegui enviar quadro da camera", exc_info=True)
             await asyncio.sleep(modulo_camera.INTERVALO_QUADRO_S)
 
+    async def _avisar_mute(self, session: Any) -> None:
+        """Avisa o modelo em silencio quando o microfone e mutado/desmutado.
+
+        Sem o aviso, ele ficaria esperando resposta no silencio sem saber
+        por que. ``turn_complete=False``: nao dispara resposta nenhuma.
+        Se a sessao ja comeca mutada (voltou da bandeja mutado), avisa uma
+        vez logo no inicio.
+        """
+        mutado = False
+        while True:
+            atual = self._mutado
+            if atual != mutado:
+                mutado = atual
+                aviso = MUTE_LIGADO_NOTICE if atual else MUTE_DESLIGADO_NOTICE
+                try:
+                    await session.send_client_content(
+                        turns=types.Content(role="user", parts=[types.Part(text=aviso)]),
+                        turn_complete=False,
+                    )
+                    logger.info("microfone %s na sessao", "mutado" if atual else "aberto")
+                except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
+                    logger.debug("nao consegui avisar o mute ao modelo", exc_info=True)
+            await asyncio.sleep(MUTE_POLL_S)
+
     # --------------------------------------------------------------------- tarefas
     async def _listen(self, session: Any) -> None:
         """Le o microfone e envia ao modelo, exceto enquanto o Jarvis fala (anti-eco)."""
@@ -441,6 +492,12 @@ class LiveAssistant:
         try:
             while True:
                 data = await self._mic_call(self.audio.read_mic)
+                if self._mutado:
+                    # Mutado de verdade: o quadro e descartado, nada vai para
+                    # a sessao. O microfone continua aberto so para desmutar
+                    # voltar a ouvir na hora, sem reiniciar nada.
+                    self._notify_optional("on_level", 0.0)
+                    continue
                 # Sem fone, enquanto ele fala o microfone manda SILENCIO no lugar da sua voz
                 # (senao ele ouve a si mesmo). O fluxo nunca para: o detector de fala do
                 # Gemini continua acompanhando e reconhece quando o senhor volta a falar.

@@ -71,6 +71,7 @@ class Controlador:
         carregar_settings: Callable[[], Settings],
         fabrica: FabricaAssistente | None = None,
         camera: Any = None,
+        mute: Any = None,
     ) -> None:
         """Cria o controlador.
 
@@ -82,8 +83,11 @@ class Controlador:
             fabrica: cria o assistente a partir das configuracoes (testes passam um falso).
             camera: gerenciador da camera (webcam), entregue ao assistente para ele
                 enviar os quadros na sessao; None = so voz.
+            mute: estado do mute do microfone, entregue ao assistente para ele
+                parar de enviar audio enquanto estiver mutado; None = sempre aberto.
         """
         self._camera = camera
+        self._mute = mute
         self._observer = observer
         self._carregar = carregar_settings
         self._fabrica = fabrica or _fabrica_padrao
@@ -192,6 +196,9 @@ class Controlador:
             definir_camera = getattr(assistente, "definir_fonte_camera", None)
             if self._camera is not None and callable(definir_camera):
                 definir_camera(self._camera)
+            definir_mute = getattr(assistente, "definir_fonte_mute", None)
+            if self._mute is not None and callable(definir_mute):
+                definir_mute(self._mute)
             tarefa = loop.create_task(assistente.run())
             with self._estado:
                 execucao.loop, execucao.tarefa = loop, tarefa

@@ -56,6 +56,15 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   igual à sua voz — **nada é gravado nem salvo** no computador. Escondido na
   bandeja ou fechado, ela desliga sozinha. Sem câmera no computador, ele
   avisa e continua só na voz.
+- **Botão de mutar o microfone** (a partir da 0.15.0): botão **Microfone** no
+  topo da janela (ou **Ctrl+M**). Mutado, o botão fica vermelho escrito
+  **Mutado** e o áudio **não vai** para a conversa — o Jarvis não ouve você,
+  mas continua falando e a câmera continua como estiver. Clique de novo (ou
+  Ctrl+M) para ele voltar a ouvir na hora, sem reiniciar nada.
+- **Quatro visuais novos** (a partir da 0.15.0): **Onda Sonora** (barras que
+  dançam com a voz), **Aurora** (cortinas de luz colorida), **Chuva de
+  Código** (caracteres verdes estilo Matrix) e **Anéis de Energia** (anéis
+  girando ao redor de um núcleo pulsante) — agora são 13 visuais para escolher.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -334,6 +343,7 @@ Editor de Registro, executáveis, scripts e pastas de rede.
 | Atalho **Jarvis** | Abre a janela e já começa a ouvir. Feche a janela para sair (com as duas palmas ligadas, fechar esconde na bandeja). |
 | Duas palmas | Com **Acordar com duas palmas** ligado, o Jarvis escondido na bandeja abre a janela já ouvindo. |
 | Botão **Câmera** | Liga/desliga a webcam: ligado, o Jarvis enxerga o que você mostra (com prévia na janela). |
+| Botão **Microfone** / **Ctrl+M** | Muta/desmuta o microfone: mutado, o Jarvis não ouve você (mas continua falando). |
 | `jarvis` | O mesmo que o atalho (caminho 2, com o ambiente ativado). |
 | `jarvis --modo voz` | Voz **só no terminal**, mostrando as falas e as ações. Ctrl+C para sair. |
 | `jarvis --modo texto` | Modo **texto** no terminal. Digite `sair` para encerrar. |
@@ -460,7 +470,7 @@ O que muda na prática:
 
 ## Visuais
 
-A janela do Jarvis tem **9 visuais**. Ele abre na **Galáxia Neural**; para usar outro,
+A janela do Jarvis tem **13 visuais**. Ele abre na **Galáxia Neural**; para usar outro,
 clique em **"Trocar visual"** (canto superior direito) ou em **Escolher visual** na engrenagem:
 aparece a tela **"Escolha o visual do Jarvis"**, com uma prévia animada de cada um. Clique no que
 preferir e ele fica salvo.
@@ -476,12 +486,16 @@ preferir e ele fica salvo.
 | `esfera` | Esfera Holográfica | Esfera dourada de meridianos girando, com um "olho" que respira. |
 | `aura` | Aura | Silhueta de cabeça e ombros feita de luz azul, com um núcleo dourado. |
 | `cerebro` | Globo Cognitivo | Um globo de 760 pontos (ciano e gelo) girando, que se transforma num cérebro (dois hemisférios e cerebelo, com sulcos), com ligações violeta e impulsos âmbar correndo, e volta a ser globo. |
+| `onda` | Onda Sonora | Barras de som espelhadas que dançam com a sua voz e com a do Jarvis. |
+| `aurora` | Aurora | Cortinas de luz colorida fluindo sobre estrelas, como a aurora boreal. |
+| `codigo` | Chuva de Código | Colunas de caracteres verdes caindo, estilo Matrix suave. |
+| `aneis` | Anéis de Energia | Anéis tracejados girando em sentidos opostos ao redor de um núcleo que pulsa com a voz. |
 
 A **Galáxia Neural** usa uma paleta própria, a `nuvem`, feita com as cores do ano de 2026:
 **Transformative Teal** (verde-azulado, cor do ano WGSN/Coloro 2026) nos pontos e
 **Cloud Dancer** (branco suave, cor do ano Pantone 2026) nas sinapses, nos impulsos e no texto.
 
-Os visuais com painel (todos menos o `globo` e o `aura`) mostram também a conversa, o volume
+Os visuais com painel (todos menos o `globo`, o `aura`, a `onda`, a `aurora`, o `codigo` e os `aneis`) mostram também a conversa, o volume
 do microfone, a latência real até cada resposta e as ações executadas, com a hora.
 
 "Voltar" (ou a tecla Esc) fecha a tela de escolha sem mudar nada. Se um visual der erro, a

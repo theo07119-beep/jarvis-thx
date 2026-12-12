@@ -160,6 +160,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
 
     from jarvis.camera import GerenciadorCamera
     from jarvis.controlador import Controlador
+    from jarvis.mute import GerenciadorMute
     from jarvis.os_integration.windows import (
         acquire_single_instance,
         criar_evento_mostrar,
@@ -184,7 +185,8 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
         ao_previa=window.on_camera_previa,
         ao_estado=window.on_camera_estado,
     )
-    controlador = Controlador(window, _carregar_settings_orb, camera=camera)
+    mute = GerenciadorMute()
+    controlador = Controlador(window, _carregar_settings_orb, camera=camera, mute=mute)
     prontidao = Prontidao(
         janela=window,
         controlador=controlador,
@@ -196,6 +198,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
         controlador=controlador,
         ao_mudar_prontidao=prontidao.config_mudou,
         camera=camera,
+        mute=mute,
     )
     window.definir_ao_fechar(prontidao.ao_fechar_janela)
 

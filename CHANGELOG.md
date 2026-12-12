@@ -8,6 +8,29 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.15.0] - 2026-12-12
+
+### Adicionado
+
+- **Botão de mutar o microfone**: botão **Microfone** no topo da janela, ao
+  lado do botão Câmera, com atalho **Ctrl+M**. Mutado, o botão fica vermelho
+  escrito **Mutado** e o áudio do microfone **não vai** para a sessão (os
+  quadros são descartados, não é só baixar o volume); o Jarvis continua
+  falando e a câmera continua como estiver. Desmutar volta a ouvir na hora,
+  sem reiniciar a sessão. O modelo é avisado em silêncio ao mutar/desmutar
+  para não ficar esperando resposta, e a persona manda nunca fingir que
+  ouviu com o microfone mutado. Começa aberto a cada abertura; esconder na
+  bandeja e voltar respeita o estado escolhido. Diagnóstico em
+  `logs\mute.log` (só eventos, nenhum áudio).
+- **Quatro visuais novos** (agora são 13): **Onda Sonora** (`onda`, barras
+  que dançam com a voz), **Aurora** (`aurora`, cortinas de luz colorida com
+  estrelas), **Chuva de Código** (`codigo`, caracteres verdes estilo Matrix,
+  com paleta própria `matriz`) e **Anéis de Energia** (`aneis`, anéis
+  girando ao redor de um núcleo pulsante). Todos reagem a
+  ouvindo/pensando/falando, aparecem na tela de escolha com prévia e
+  descrição, a escolha salva vale na hora e respeitam
+  `prefers-reduced-motion`.
+
 ## [0.14.0] - 2026-12-11
 
 ### Adicionado

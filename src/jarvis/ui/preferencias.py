@@ -48,6 +48,10 @@ VISUAIS: tuple[str, ...] = (
     "esfera",
     "aura",
     "cerebro",
+    "onda",
+    "aurora",
+    "codigo",
+    "aneis",
 )
 VISUAL_PADRAO = "galaxia"
 
