@@ -3,8 +3,8 @@
 A memoria guarda fatos simples (nome, cidade, gostos) no ``memoria.json`` da pasta de
 dados do proprio app — a mesma das preferencias, que nenhuma outra ferramenta alcanca.
 Por isso estas acoes nao pedem permissao de arquivos: elas so mexem no arquivo de
-memoria do Jarvis, nunca nos arquivos do usuario. Dá para ver e apagar tudo na
-engrenagem, aba Geral, secao Memoria.
+memoria do Jarvis, nunca nos arquivos do usuario. A memoria so muda por estas
+ferramentas de voz: nao ha gerenciamento de memoria nas configuracoes (0.18.0).
 """
 
 from __future__ import annotations

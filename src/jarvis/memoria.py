@@ -2,8 +2,9 @@
 
 O arquivo fica em ``%APPDATA%\\Jarvis\\memoria.json`` no Windows
 (``~/.config/jarvis/memoria.json`` nos outros sistemas), ao lado do
-``preferencias.json``. E texto puro (JSON), fica so neste computador e a pessoa pode ver e
-apagar tudo na engrenagem, aba Geral, secao Memoria.
+``preferencias.json``. E texto puro (JSON) e fica so neste computador. A memoria so muda
+conversando com o Jarvis (lembrar/esquecer/o_que_voce_lembra): nao ha secao de memoria
+nas configuracoes (removida na 0.18.0, a pedido do Theo).
 
 Formato: ``{"fatos": ["O nome dele e Theo", "Mora em Goiania", ...]}`` — uma lista de
 frases curtas, na ordem em que foram aprendidas.
@@ -36,8 +37,8 @@ MSG_FATO_VAZIO = "Diga o que devo lembrar, senhor."
 MSG_FATO_LONGO = "Isso é comprido demais para a minha memória. Diga em uma frase curta."
 MSG_JA_LEMBRAVA = "Isso eu já lembrava, senhor."
 MSG_MEMORIA_CHEIA = (
-    "Minha memória está cheia, senhor. Peça para eu esquecer algo antigo ou apague na "
-    "engrenagem, em Geral, na seção Memória."
+    "Minha memória está cheia, senhor. Peça para eu esquecer algo antigo, "
+    "ou peça para esquecer tudo."
 )
 MSG_SALVAR_FALHOU = "Senhor, não consegui guardar isso na memória. Tente de novo."
 MSG_ESQUECER_VAZIO = "O que devo esquecer, senhor? Diga o assunto, ou peça para esquecer tudo."
