@@ -90,6 +90,12 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   desafio leve, frase do dia, horóscopo divertido, nome de pet, rimas,
   conversor de tempo, números primos e emoji do dia. Agora são **120
   ferramentas**.
+- **Controle do PC** (a partir da 0.19.0): peça "abre o bloco de notas e
+  digita minha lista" que o Jarvis abre o programa e digita o texto pra
+  você, com acentos. Também digita na janela aberta, aperta atalhos
+  seguros (ctrl+s, alt+tab, win+d...), move e clica com o mouse e rola a
+  página — tudo atrás da permissão de programas, desligada por padrão.
+  Agora são **126 ferramentas**.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -114,6 +120,7 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
 - **Executa ações no Windows** a partir de uma **lista fechada** de ferramentas:
   - dizer a data e a hora;
   - listar, abrir e fechar aplicativos (calculadora, bloco de notas, Chrome, Word, Excel, Spotify...);
+  - **controlar o PC**: abrir o bloco de notas e digitar um texto pra você, digitar na janela aberta, apertar atalhos seguros, mover/clicar o mouse e rolar a página;
   - abrir sites e fazer pesquisas no Google;
   - criar, listar, localizar, abrir, mover, renomear e copiar arquivos e pastas;
   - criar arquivos de texto (`.txt` ou `.md`);

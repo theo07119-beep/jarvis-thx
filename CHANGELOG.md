@@ -8,6 +8,23 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.19.0] - 2026-12-12
+
+### Adicionado
+
+- **Controle do PC: o Jarvis agora digita pra você** (atrás da permissão
+  "Abrir, fechar e controlar programas", desligada por padrão): peça
+  "abre o bloco de notas e digita minha lista" que ele abre o programa,
+  espera a janela, clica nela e digita o texto exato, com acentos.
+  Também digita na janela já aberta, aperta atalhos seguros de uma lista
+  fechada (enter, esc, tab, ctrl+s, ctrl+c, ctrl+v, ctrl+z, alt+tab,
+  win+d...), move o mouse (centro, cantos ou porcentagens), clica
+  (inclusive clique duplo e botão direito) e rola a página. Programas
+  para abrir e digitar: bloco de notas, wordpad, calculadora e navegador
+  (digita na barra de endereço, sem apertar Enter sozinho). Nada de
+  terminal nem atalhos perigosos (Alt+F4, Win+L e afins ficam de fora).
+  Agora são **126 ferramentas** na lista fechada.
+
 ## [0.18.0] - 2026-12-12
 
 ### Adicionado

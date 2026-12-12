@@ -165,6 +165,13 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "desafio_video": None,
         "ideia_e_se": None,
         "bloquear_tela": (CHAVE_APPS, True),
+        # controle do PC (0.19.0): digitar, atalhos, mouse e rolagem, atras de "apps"
+        "digitar_texto": (CHAVE_APPS, True),
+        "abrir_e_digitar": (CHAVE_APPS, True),
+        "pressionar_teclas": (CHAVE_APPS, True),
+        "clicar_mouse": (CHAVE_APPS, True),
+        "mover_mouse": (CHAVE_APPS, True),
+        "rolar_pagina": (CHAVE_APPS, True),
         # mais diversao e utilidades (0.18.0): tudo local, sempre liberado
         "contar_historia": None,
         "gerador_apelido": None,
@@ -270,6 +277,12 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "desafio_video": "sugerir desafios de vídeo",
         "ideia_e_se": "lançar ideias criativas",
         "bloquear_tela": "bloquear a tela",
+        "digitar_texto": "digitar textos nos programas",
+        "abrir_e_digitar": "abrir programas e digitar neles",
+        "pressionar_teclas": "apertar teclas e atalhos",
+        "clicar_mouse": "clicar com o mouse",
+        "mover_mouse": "mover o mouse",
+        "rolar_pagina": "rolar páginas",
         "contar_historia": "contar histórias",
         "gerador_apelido": "inventar apelidos",
         "sortear_times": "sortear times",
@@ -349,7 +362,11 @@ ROTULOS_ARQUIVOS: Mapping[str, str] = types.MappingProxyType(
 )
 DESCRICOES_CHAVES: Mapping[str, tuple[str, str]] = types.MappingProxyType(
     {
-        CHAVE_APPS: ("Abrir e fechar programas", "Abre, fecha e lista os programas pelo nome."),
+        CHAVE_APPS: (
+            "Abrir, fechar e controlar programas",
+            "Abre, fecha e lista os programas pelo nome. Também digita textos neles, "
+            "aperta atalhos seguros e usa o mouse (mover, clicar e rolar a página).",
+        ),
         CHAVE_INTERNET: (
             "Abrir sites, pesquisar e YouTube",
             "Abre sites, faz pesquisas, resume e traduz textos, usa as funções de YouTube "

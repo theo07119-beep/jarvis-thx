@@ -70,7 +70,7 @@ def test_aba_permissoes_mostra_tudo_desligado_e_salva_na_hora(
     desc = m.pg.get_attribute("#cfg-perm-arquivos-ler_gravar_excluir", "aria-describedby")
     assert "Mesmo assim ele sempre pergunta antes de apagar" in m.texto(desc)
     rotulo = m.pg.evaluate("document.querySelector('label[for=\"cfg-perm-apps\"]').textContent")
-    assert rotulo == "Abrir e fechar programas"
+    assert rotulo == "Abrir, fechar e controlar programas"
     # Sempre bloqueado: so leitura, sem nenhum controle
     itens = m.pg.locator("#cfg-permissoes .perm-bloqueado li")
     assert itens.count() == len(permissoes.SEMPRE_BLOQUEADO)

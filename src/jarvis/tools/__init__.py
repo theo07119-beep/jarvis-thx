@@ -22,6 +22,7 @@ from jarvis.tools.agenda_tools import AgendaTools
 from jarvis.tools.alexa_tools import AlexaTools
 from jarvis.tools.aparelhos_tools import AparelhosTools
 from jarvis.tools.app_tools import AppTools
+from jarvis.tools.controle_tools import ControleTools
 from jarvis.tools.diversao_tools import DiversaoTools
 from jarvis.tools.file_tools import FileTools
 from jarvis.tools.financas_tools import FinancasTools
@@ -156,6 +157,7 @@ class ToolRegistry:
             AparelhosTools(self._settings),
             TradutorTools(),
             DiversaoTools(),
+            ControleTools(),
             files,
             OfficeTools(self._guard),
         )
