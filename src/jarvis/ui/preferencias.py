@@ -52,6 +52,9 @@ VISUAIS: tuple[str, ...] = (
     "aurora",
     "codigo",
     "aneis",
+    "nebula",
+    "cristal",
+    "mar",
 )
 VISUAL_PADRAO = "galaxia"
 
@@ -73,6 +76,12 @@ CHAVE_ELEVENLABS_VOZ_NOME = "elevenlabs_voz_nome"
 CHAVE_FONTE_VOZ = "fonte_voz"
 FONTES_VOZ: tuple[str, ...] = ("google", "elevenlabs")
 CHAVE_PERMISSOES = "permissoes"
+CHAVE_PROVEDOR_TEXTO = "provedor_texto"
+CHAVE_MODELO_TEXTO = "modelo_texto"
+CHAVE_CIDADE = "cidade"
+CHAVE_CAMERA_INDICE = "camera_indice"
+CHAVE_TRADUTOR_DE = "tradutor_de"
+CHAVE_TRADUTOR_PARA = "tradutor_para"
 NOME_MAX = 40
 
 

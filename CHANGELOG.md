@@ -8,6 +8,60 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.16.0] - 2026-12-12
+
+### Adicionado
+
+- **Aba Conexões** na engrenagem: o lugar de conectar tudo, com passo a passo
+  simples. Tudo começa vazio/desligado e as chaves ficam só no seu computador.
+- **Outras IAs de texto, grátis e pagas**: além do Gemini, dá para conectar
+  **Groq** e **OpenRouter** (grátis), **Ollama** (grátis, roda no seu PC),
+  **OpenAI** e **Anthropic** (pagas) com a sua própria chave. A voz continua
+  sendo o Gemini; o provedor escolhido escreve resumos, roteiros, dicas e
+  quizzes. Se o provedor escolhido falhar, ele tenta o Gemini antes de desistir.
+- **Modo Tradutor**: botão **Tradutor** no topo da janela (ou **Ctrl+T**, ou
+  pedir por voz). Ligado, ele ouve e traduz a fala na hora, nos dois sentidos
+  (português ⇄ inglês por padrão; idiomas mudam em Conexões). Desligar volta
+  a conversar normalmente.
+- **Controle financeiro simples**: "registra um gasto de 25 reais com lanche",
+  "registra um ganho de 100", "como estão minhas finanças?", meta de economia
+  e dicas seguras de dinheiro. Tudo guardado só no seu computador, sem conectar
+  banco e sem prometer rendimento.
+- **Alexa**: cadastre comandos em Conexões com a URL de gatilho do Voice Monkey
+  (grátis) e fale "pede para a Alexa ligar a luz do quarto". Passo a passo na
+  própria aba. Sem cadastro, ele explica o que falta em vez de fingir.
+- **Agenda e e-mail**: compromissos do Google Calendar pelo link secreto iCal
+  (só leitura) e leitura/resumo dos e-mails recentes via IMAP com senha de app.
+  Ele nunca envia e-mail.
+- **Aparelhos**: listar câmeras/microfones/alto-falantes, escolher qual câmera
+  usar, acordar outro PC pela rede (Wake-on-LAN) e abrir a página de aparelhos
+  da rede local.
+- **Mais de 10 funções novas**: timer, cronômetro, lembretes, Pomodoro (foco),
+  clima da sua cidade, notícias do dia, câmbio e conversor de moedas,
+  calculadora, conversor de medidas, ditado salvo em arquivo, resumir o texto
+  copiado, copiar texto, print da tela, descrever a tela, quiz e explicação de
+  estudo, sites favoritos e resumo de **bom dia** (clima + notícias + lembretes).
+- **30 vozes do Google** (eram 20): 10 vozes novas para escolher, com amostra
+  gerada na hora como as outras.
+- **Três visuais novos** (agora são 16): **Nebulosa**, **Cristal** e **Mar de Luz**.
+
+### Melhorado
+
+- **Câmera mais fluida**: prévia mais rápida e maior na janela, quadro melhor
+  para o Gemini (até 768 px) com qualidade adaptativa, sem gastar mais cota
+  (o envio continua ~1 quadro por segundo). Privacidade igual: desligada por
+  padrão, nada gravado nem salvo, indicador visível.
+- Visual geral da janela polido (botões do topo e nova aba no mesmo estilo).
+
+### Notas honestas
+
+- **OpenVoice/clonagem de voz não entrou**: ele não fala português (o TTS base
+  não tem pt-BR), pesa centenas de MB e é lento sem placa de vídeo. Para falar
+  com a sua voz clonada, continua valendo a voz personalizada do ElevenLabs.
+  Em compensação, são 30 vozes do Google para escolher.
+- Contas de IA (Groq, OpenRouter, OpenAI, Anthropic) geralmente pedem 18 anos:
+  a chave deve ser de um responsável. O Jarvis nunca traz chave embutida.
+
 ## [0.15.0] - 2026-12-12
 
 ### Adicionado

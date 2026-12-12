@@ -59,6 +59,50 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "esquecer": None,
     "o_que_voce_lembra": None,
     "draft_email": ("email", True),
+    "ler_emails": ("email", True),
+    "resumir_emails": ("email", True),
+    "registrar_gasto": None,
+    "registrar_ganho": None,
+    "resumo_financeiro": None,
+    "definir_meta_economia": None,
+    "dicas_financeiras": ("internet", True),
+    "criar_timer": None,
+    "listar_timers": None,
+    "cancelar_timer": None,
+    "iniciar_cronometro": None,
+    "parar_cronometro": None,
+    "ver_cronometro": None,
+    "criar_lembrete": None,
+    "listar_lembretes": None,
+    "apagar_lembrete": None,
+    "iniciar_pomodoro": None,
+    "parar_pomodoro": None,
+    "status_pomodoro": None,
+    "clima": ("internet", True),
+    "noticias": ("internet", True),
+    "cambio": ("internet", True),
+    "converter_moeda": ("internet", True),
+    "bom_dia": ("internet", True),
+    "abrir_favorito": ("internet", True),
+    "listar_favoritos": None,
+    "calculadora": None,
+    "converter_medida": None,
+    "copiar_texto": None,
+    "ler_copiado": ("arquivos", "ler"),
+    "resumir_copiado": ("internet", True),
+    "salvar_ditado": ("arquivos", "ler_gravar"),
+    "tirar_print": ("arquivos", "ler_gravar"),
+    "descrever_tela": ("internet", True),
+    "gerar_quiz": ("internet", True),
+    "explicar_simples": ("internet", True),
+    "listar_comandos_alexa": None,
+    "acionar_alexa": ("internet", True),
+    "proximos_compromissos": ("internet", True),
+    "listar_aparelhos": None,
+    "ligar_pc": ("internet", True),
+    "abrir_aparelho": ("internet", True),
+    "ativar_tradutor": None,
+    "desativar_tradutor": None,
     "list_folder": ("arquivos", "ler"),
     "find_file": ("arquivos", "ler"),
     "open_file": ("arquivos", "ler"),
@@ -158,11 +202,14 @@ def test_mensagem_de_bloqueio_do_contrato() -> None:
     )
 
 
+# Sempre liberadas: so o que e local e nao toca arquivos do usuario nem a rede
+# (hora, memoria, financas/lembretes na pasta do app, timer, calculadora...).
+SEMPRE_LIBERADAS = tuple(nome for nome, exigencia in CONTRATO.items() if exigencia is None)
+
+
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
-def test_tudo_desligado_so_libera_current_time(ferramenta: str) -> None:
-    assert permissoes.permitido(ferramenta, DESLIGADO) is (
-        ferramenta in ("current_time", "lembrar", "esquecer", "o_que_voce_lembra")
-    )
+def test_tudo_desligado_so_libera_as_locais(ferramenta: str) -> None:
+    assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta in SEMPRE_LIBERADAS)
 
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
@@ -196,12 +243,7 @@ def test_cada_categoria_liga_so_as_suas(categoria: str) -> None:
 
 def test_outros_drives_nao_libera_ferramenta_nenhuma() -> None:
     ligado = {**DESLIGADO, "outros_drives": True}
-    assert [f for f in CONTRATO if permissoes.permitido(f, ligado)] == [
-        "current_time",
-        "lembrar",
-        "esquecer",
-        "o_que_voce_lembra",
-    ]
+    assert [f for f in CONTRATO if permissoes.permitido(f, ligado)] == list(SEMPRE_LIBERADAS)
 
 
 @pytest.mark.parametrize(
@@ -245,8 +287,8 @@ def test_registry_sem_arquivo_de_preferencias_bloqueia_tudo(tmp_path: Path, pref
     assert not prefs.exists()
     assert "Essa ação está desligada" not in reg.get("current_time")()
     for nome in reg.names:
-        if nome in ("current_time", "lembrar", "esquecer", "o_que_voce_lembra"):
-            continue  # sempre liberadas (memoria so toca a pasta do proprio app)
+        if nome in SEMPRE_LIBERADAS:
+            continue  # sempre liberadas (so tocam a pasta do proprio app)
         resultado = reg.get(nome)(*["x"] * _obrigatorios(reg, nome))
         assert resultado == permissoes.mensagem_bloqueio(nome), nome
 
@@ -656,7 +698,7 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "sobre"]
+    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"]
     assert ">Permissões</button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
 

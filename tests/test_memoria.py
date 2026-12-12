@@ -157,13 +157,13 @@ def test_estado_e_ponte_de_memoria(arquivo: Path, monkeypatch: pytest.MonkeyPatc
 
 
 # ------------------------------------------------------------------------ vozes
-def test_vinte_vozes_declaradas_e_selecionaveis() -> None:
-    assert len(vozes.IDS) == 20
-    assert len(set(vozes.IDS)) == 20
+def test_trinta_vozes_declaradas_e_selecionaveis() -> None:
+    assert len(vozes.IDS) == 30
+    assert len(set(vozes.IDS)) == 30
     for id_voz, descricao in vozes.VOZES:
         assert vozes.voz_valida(id_voz)
         assert descricao.strip()
-    for nova in ("Achernar", "Sulafat", "Umbriel", "Pulcherrima"):
+    for nova in ("Achernar", "Sulafat", "Umbriel", "Pulcherrima", "Algieba", "Sadachbia"):
         assert nova in vozes.IDS
     # A configuracao aceita as vozes novas salvas pela janela.
     from jarvis.ui import preferencias

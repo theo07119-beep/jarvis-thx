@@ -338,10 +338,11 @@
   @keyframes camera-pulsa { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   @media (prefers-reduced-motion: reduce) { #btn-camera.ligada .ponto-camera { animation: none; } }
   /* ---------- mute do microfone: botao e estado ---------- */
-  #btn-mute { height: 32px; display: flex; align-items: center; gap: 7px; }
-  #btn-mute svg { width: 17px; height: 17px; }
+  #btn-mute, #btn-tradutor { height: 32px; display: flex; align-items: center; gap: 7px; }
+  #btn-mute svg, #btn-tradutor svg { width: 17px; height: 17px; }
   #btn-mute .risco-mute { display: none; }
   #btn-mute.mutado { border-color: var(--erro); color: var(--erro); }
+  #btn-tradutor.ligado { border-color: var(--primaria); color: var(--primaria); }
   #btn-mute.mutado .risco-mute { display: block; }
   #camera-previa-caixa {
     position: absolute; right: 18px; bottom: 18px; z-index: 11; width: 224px;
@@ -639,11 +640,11 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  #btn-trocar, #btn-config, #btn-voltar, #btn-camera, #btn-mute {
+  #btn-trocar, #btn-config, #btn-voltar, #btn-camera, #btn-mute, #btn-tradutor {
     border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
   }
-  #btn-trocar:hover, #btn-config:hover, #btn-voltar:hover, #btn-camera:hover, #btn-mute:hover {
+  #btn-trocar:hover, #btn-config:hover, #btn-voltar:hover, #btn-camera:hover, #btn-mute:hover, #btn-tradutor:hover {
     box-shadow: 0 0 0 1px var(--brilho), 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px);
   }
   .painel {
@@ -775,6 +776,8 @@
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
+  #cfg-painel-conexoes textarea { width: 100%; min-height: 64px; resize: vertical; }
+  #cfg-painel-conexoes .ajuda { font-size: 12.5px; line-height: 1.55; }
 </style>
 
 <script>
@@ -821,6 +824,13 @@
     <span class="ponto" aria-hidden="true"></span>
     <span id="pilula-texto" class="rotulo">em espera</span>
   </span>
+  <button id="btn-tradutor" type="button" aria-pressed="false" aria-label="Ligar o Modo Tradutor" title="Modo Tradutor (Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.2"></circle>
+      <path d="M1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4"></path>
+    </svg>
+    <span id="btn-tradutor-texto">Tradutor</span>
+  </button>
   <button id="btn-mute" type="button" aria-pressed="false" aria-label="Mutar o microfone" title="Mutar o microfone (Ctrl+M): o Jarvis para de ouvir você">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="6" y="1.5" width="4" height="8" rx="2"></rect>
@@ -1080,6 +1090,7 @@
       <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes">Permissões</button>
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
+      <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre">Sobre</button>
     </div>
     <div class="config-corpo">
@@ -1237,6 +1248,107 @@
         <p id="cfg-el-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
 
+
+      <section id="cfg-painel-conexoes" role="tabpanel" aria-labelledby="cfg-aba-conexoes" tabindex="0" hidden>
+        <h2>IA de texto (grátis e paga)</h2>
+        <p class="fraco pequeno">A voz continua sendo o Gemini. Aqui você escolhe qual IA escreve os textos (resumos, roteiros, dicas, quiz). Grátis: Gemini, Groq, OpenRouter e Ollama (no seu PC). Paga: OpenAI e Anthropic. A chave é sua, fica só neste computador e nunca aparece inteira na tela. Contas de IA geralmente pedem 18 anos: peça para um responsável criar a chave.</p>
+        <div class="campo">
+          <label for="cfg-provedor">Provedor de texto</label>
+          <select id="cfg-provedor"></select>
+        </div>
+        <div class="campo">
+          <label for="cfg-modelo-texto">Modelo <span class="fraco">(vazio = o padrão do provedor)</span></label>
+          <input id="cfg-modelo-texto" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="padrão do provedor">
+        </div>
+        <div id="cfg-chaves-provedores"></div>
+        <div class="acoes">
+          <button id="cfg-testar-provedor" class="botao" type="button">Testar provedor escolhido</button>
+        </div>
+        <p id="cfg-provedor-res" class="resultado" role="status" aria-live="polite"></p>
+
+        <h2>Modo Tradutor</h2>
+        <p class="fraco pequeno">Ligue no botão <strong>Tradutor</strong> no topo da janela (ou Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos. Desligue no mesmo botão para voltar a conversar.</p>
+        <div class="campo">
+          <label for="cfg-tradutor-de">De</label>
+          <input id="cfg-tradutor-de" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="português">
+        </div>
+        <div class="campo">
+          <label for="cfg-tradutor-para">Para</label>
+          <input id="cfg-tradutor-para" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="inglês">
+        </div>
+
+        <h2>Sua cidade e câmera</h2>
+        <div class="campo">
+          <label for="cfg-cidade">Cidade <span class="fraco">(para clima e bom dia)</span></label>
+          <input id="cfg-cidade" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex.: Goiânia">
+        </div>
+        <div class="campo">
+          <label for="cfg-camera-indice">Qual câmera usar</label>
+          <select id="cfg-camera-indice">
+            <option value="0">Primeira câmera</option>
+            <option value="1">Segunda câmera</option>
+            <option value="2">Terceira câmera</option>
+          </select>
+        </div>
+
+        <h2>Alexa</h2>
+        <p class="ajuda fraco">O Jarvis não fala direto com a Alexa: ele aperta um "gatilho" da internet que dispara uma rotina sua. Passo a passo (uma vez só): 1) crie uma conta grátis no Voice Monkey e conecte sua Alexa; 2) crie um gatilho (trigger) para cada coisa, ex.: "ligar a luz do quarto"; 3) no app Alexa, crie uma Rotina: quando o gatilho acontecer, a Alexa faz a ação; 4) monte a URL do gatilho juntando o endereço do Voice Monkey, o seu token e o ID do gatilho (o console mostra os dois) e cole aqui, uma por linha, no formato <strong>nome do comando = URL completa</strong>. No plano grátis são até 3 gatilhos e 200 disparos por mês. Depois é só falar: "Jarvis, pede para a Alexa ligar a luz do quarto".</p>
+        <div class="acoes">
+          <button id="cfg-abrir-voicemonkey" class="botao" type="button">Abrir o Voice Monkey</button>
+        </div>
+        <p id="cfg-alexa-salvos" class="fraco pequeno"></p>
+        <div class="campo">
+          <label for="cfg-alexa">Comandos da Alexa <span class="fraco">(um por linha: nome = URL; vazio mantém os salvos)</span></label>
+          <textarea id="cfg-alexa" autocomplete="off" spellcheck="false" placeholder="ligar a luz do quarto = cole aqui a URL do gatilho"></textarea>
+        </div>
+
+        <h2>Agenda (Google Calendar)</h2>
+        <p class="ajuda fraco">Para ele falar seus compromissos: no Google Calendar, abra Configurações, clique na sua agenda, desça até "Integrar agenda" e copie o <strong>Endereço secreto em formato iCal</strong>. Cole aqui. É só leitura: ele nunca muda sua agenda. Não mostre esse link para ninguém.</p>
+        <p id="cfg-agenda-estado" class="fraco pequeno"></p>
+        <div class="campo">
+          <label for="cfg-agenda-url">Link secreto da agenda (iCal) <span class="fraco">(vazio mantém o salvo)</span></label>
+          <input id="cfg-agenda-url" class="chave" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="acoes">
+          <button id="cfg-testar-agenda" class="botao" type="button">Testar agenda</button>
+        </div>
+        <p id="cfg-agenda-res" class="resultado" role="status" aria-live="polite"></p>
+
+        <h2>E-mail (ler e resumir)</h2>
+        <p class="ajuda fraco">Ele lê só remetente e assunto dos e-mails recentes e resume para você; nunca envia nada. No Gmail: ligue a verificação em 2 etapas e crie uma <strong>senha de app</strong> (não é a senha normal da conta). Servidor do Gmail: imap.gmail.com, porta 993.</p>
+        <div class="acoes">
+          <button id="cfg-abrir-senha-app" class="botao" type="button">Criar senha de app do Google</button>
+        </div>
+        <div class="campo">
+          <label for="cfg-email-servidor">Servidor</label>
+          <input id="cfg-email-servidor" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="imap.gmail.com">
+        </div>
+        <div class="campo">
+          <label for="cfg-email-usuario">Seu e-mail</label>
+          <input id="cfg-email-usuario" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="voce@gmail.com">
+        </div>
+        <div class="campo">
+          <label for="cfg-email-senha">Senha de app <span id="cfg-email-senha-dica" class="fraco"></span></label>
+          <input id="cfg-email-senha" class="chave" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="acoes">
+          <button id="cfg-testar-email" class="botao" type="button">Testar e-mail</button>
+        </div>
+        <p id="cfg-email-res" class="resultado" role="status" aria-live="polite"></p>
+
+        <h2>Aparelhos e sites favoritos</h2>
+        <p class="ajuda fraco">Aparelhos da sua rede: um por linha, <strong>nome = MAC, endereço</strong> (o MAC acorda outro PC com Wake-on-LAN; o endereço abre a página do aparelho). Favoritos: <strong>nome = endereço</strong>, e depois fale "abre meu favorito youtube".</p>
+        <div class="campo">
+          <label for="cfg-aparelhos">Aparelhos</label>
+          <textarea id="cfg-aparelhos" autocomplete="off" spellcheck="false" placeholder="pc do quarto = AA:BB:CC:DD:EE:FF, endereço do aparelho"></textarea>
+        </div>
+        <div class="campo">
+          <label for="cfg-favoritos">Sites favoritos</label>
+          <textarea id="cfg-favoritos" autocomplete="off" spellcheck="false" placeholder="youtube = endereço do site"></textarea>
+        </div>
+        <p class="nota">Tudo nesta aba começa desligado/vazio e só funciona com a permissão certa ligada na aba Permissões. Suas chaves e links secretos ficam só neste computador.</p>
+      </section>
+
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
           <span class="rotulo">Criado por</span>
@@ -1355,7 +1467,7 @@
     speaking: { texto: "falando", mistura: 1, agitacao: 0.6 },
     offline: { texto: "sem conexão", mistura: 0, agitacao: 0.05 },
   };
-  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis"];
+  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis", "nebula", "cristal", "mar"];
   // Visual de entrada (sem escolha salva ou id desconhecido). Se ele falhar, cai no "globo",
   // o mais simples; se o globo falhar, cai no circulo de RESERVA.
   const PADRAO = "galaxia";
@@ -2415,8 +2527,8 @@
     ],
     chaves: [
       { id: "apps", rotulo: "Abrir e fechar programas", descricao: "Abre, fecha e lista os programas pelo nome." },
-      { id: "internet", rotulo: "Abrir sites, pesquisar e YouTube", descricao: "Abre sites, faz pesquisas no navegador, resume e traduz textos e usa as funções de YouTube: ideias, títulos, roteiros, descrições, thumbnails e plano da semana, e os links do Studio e do seu canal." },
-      { id: "email", rotulo: "Preparar e-mails", descricao: "Deixa o e-mail pronto no seu programa de e-mail. Quem envia é você." },
+      { id: "internet", rotulo: "Abrir sites, pesquisar e YouTube", descricao: "Abre sites, faz pesquisas, resume e traduz textos, usa as funções de YouTube e também clima, notícias, câmbio, dicas de dinheiro, quiz, Alexa, agenda e aparelhos da rede local." },
+      { id: "email", rotulo: "E-mails: preparar e ler", descricao: "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de entrada em Conexões, lê e resume os e-mails recentes. Ele nunca envia." },
       { id: "outros_drives", rotulo: "Outros discos", descricao: "Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas." },
     ],
     sempre_bloqueado: [
@@ -2477,6 +2589,36 @@
       pasta_logs: textoOu(b.pasta_logs, "—"),
       vozes: vozes.length ? vozes : VOZES_PADRAO,
       memoria: Array.isArray(b.memoria) ? b.memoria.filter((f) => typeof f === "string" && f) : [],
+      tradutor_ativo: b.tradutor_ativo === true,
+      tradutor_de: textoOu(b.tradutor_de, "português"),
+      tradutor_para: textoOu(b.tradutor_para, "inglês"),
+      conexoes: normalizarConexoes(b.conexoes),
+    };
+  }
+  function normalizarConexoes(bruto) {
+    const c = bruto && typeof bruto === "object" ? bruto : {};
+    const em = c.email && typeof c.email === "object" ? c.email : {};
+    return {
+      provedor_texto: textoOu(c.provedor_texto, "gemini"),
+      modelo_texto: typeof c.modelo_texto === "string" ? c.modelo_texto : "",
+      provedores: Array.isArray(c.provedores)
+        ? c.provedores.filter((x) => x && typeof x.id === "string" && x.id)
+        : [],
+      cidade: typeof c.cidade === "string" ? c.cidade : "",
+      camera_indice: Number.isInteger(c.camera_indice) ? c.camera_indice : 0,
+      alexa_comandos: Array.isArray(c.alexa_comandos)
+        ? c.alexa_comandos.filter((x) => typeof x === "string" && x) : [],
+      agenda_configurada: c.agenda_configurada === true,
+      email: {
+        servidor: typeof em.servidor === "string" ? em.servidor : "",
+        porta: Number.isInteger(em.porta) ? em.porta : 993,
+        usuario: typeof em.usuario === "string" ? em.usuario : "",
+        senha_configurada: em.senha_configurada === true,
+      },
+      aparelhos: Array.isArray(c.aparelhos)
+        ? c.aparelhos.filter((x) => x && typeof x.nome === "string") : [],
+      favoritos: Array.isArray(c.favoritos)
+        ? c.favoritos.filter((x) => x && typeof x.nome === "string") : [],
     };
   }
   let cfgEstado = normalizarEstado(CONFIG.config);
@@ -2988,8 +3130,20 @@
     memoriaLista: $("cfg-memoria-lista"), memoriaVazia: $("cfg-memoria-vazia"),
     memoriaApagarTudo: $("cfg-memoria-apagar-tudo"), memoriaConfirmar: $("cfg-memoria-confirmar"),
     memoriaSim: $("cfg-memoria-sim"), memoriaNao: $("cfg-memoria-nao"), memoriaRes: $("cfg-memoria-res"),
+    provedor: $("cfg-provedor"), modeloTexto: $("cfg-modelo-texto"),
+    chavesProvedores: $("cfg-chaves-provedores"), testarProvedor: $("cfg-testar-provedor"),
+    provedorRes: $("cfg-provedor-res"),
+    tradutorDe: $("cfg-tradutor-de"), tradutorPara: $("cfg-tradutor-para"),
+    cidade: $("cfg-cidade"), cameraIndice: $("cfg-camera-indice"),
+    alexa: $("cfg-alexa"), alexaSalvos: $("cfg-alexa-salvos"),
+    agendaUrl: $("cfg-agenda-url"), agendaEstado: $("cfg-agenda-estado"),
+    testarAgenda: $("cfg-testar-agenda"), agendaRes: $("cfg-agenda-res"),
+    emailServidor: $("cfg-email-servidor"), emailUsuario: $("cfg-email-usuario"),
+    emailSenha: $("cfg-email-senha"), emailSenhaDica: $("cfg-email-senha-dica"),
+    testarEmail: $("cfg-testar-email"), emailRes: $("cfg-email-res"),
+    aparelhos: $("cfg-aparelhos"), favoritos: $("cfg-favoritos"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
+  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
@@ -3068,11 +3222,144 @@
     cx.elConfirmar.hidden = true;
     cx.memoriaConfirmar.hidden = true;
     montarMemoria();
-    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.memoriaRes]) mostrarResultado(no, null, "");
+    preencherConexoes();
+    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.memoriaRes, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
     painel.avisouSujo = false;
     preencherResumo();
+  }
+
+  // ---------------- Conexoes (provedores, Alexa, agenda, e-mail, aparelhos)
+  function preencherConexoes() {
+    const c = cfgEstado.conexoes;
+    cx.provedor.replaceChildren();
+    const lista = c.provedores.length ? c.provedores
+      : [{ id: "gemini", nome: "Gemini (Google)", tipo: "grátis" }];
+    for (const prov of lista) {
+      const opt = document.createElement("option");
+      opt.value = prov.id;
+      opt.textContent = prov.nome + " — " + prov.tipo
+        + (prov.configurado ? " (conectado)" : "");
+      cx.provedor.appendChild(opt);
+    }
+    cx.provedor.value = lista.some((x) => x.id === c.provedor_texto) ? c.provedor_texto : "gemini";
+    cx.modeloTexto.value = c.modelo_texto || "";
+    cx.chavesProvedores.replaceChildren();
+    for (const prov of lista) {
+      if (!prov.precisa_chave || prov.id === "gemini") continue;
+      const campo = document.createElement("div");
+      campo.className = "campo";
+      const rotulo = document.createElement("label");
+      rotulo.htmlFor = "cfg-chave-" + prov.id;
+      rotulo.textContent = "Chave do " + prov.nome
+        + (prov.chave_final ? " (salva " + prov.chave_final + " — vazio mantém)" : "");
+      const entrada = document.createElement("input");
+      entrada.id = "cfg-chave-" + prov.id;
+      entrada.className = "chave";
+      entrada.type = "password";
+      entrada.autocomplete = "off";
+      entrada.spellcheck = false;
+      entrada.dataset.provedor = prov.id;
+      entrada.addEventListener("input", marcarSujo);
+      const ajuda = document.createElement("p");
+      ajuda.className = "fraco pequeno";
+      ajuda.textContent = prov.descricao || "";
+      const abrir = document.createElement("button");
+      abrir.type = "button";
+      abrir.className = "botao";
+      abrir.textContent = "Pegar chave do " + prov.nome;
+      abrir.addEventListener("click", () => { api("abrir_link", prov.id); });
+      campo.append(rotulo, entrada, ajuda, abrir);
+      cx.chavesProvedores.appendChild(campo);
+    }
+    cx.tradutorDe.value = cfgEstado.tradutor_de || "português";
+    cx.tradutorPara.value = cfgEstado.tradutor_para || "inglês";
+    cx.cidade.value = c.cidade || "";
+    cx.cameraIndice.value = String(c.camera_indice || 0);
+    cx.alexa.value = "";
+    cx.alexaSalvos.textContent = c.alexa_comandos.length
+      ? "Comandos já salvos: " + c.alexa_comandos.join(", ") + ". Cole de novo só para trocar a lista inteira."
+      : "Nenhum comando da Alexa salvo ainda.";
+    cx.agendaUrl.value = "";
+    cx.agendaEstado.textContent = c.agenda_configurada
+      ? "Agenda já conectada. Cole um link novo só para trocar."
+      : "Agenda ainda não conectada.";
+    cx.emailServidor.value = c.email.servidor || "";
+    cx.emailUsuario.value = c.email.usuario || "";
+    cx.emailSenha.value = "";
+    cx.emailSenhaDica.textContent = c.email.senha_configurada
+      ? "(salva — deixe vazio para manter)" : "";
+    cx.aparelhos.value = c.aparelhos
+      .map((a) => a.nome + " = " + [a.mac, a.url].filter(Boolean).join(", ")).join("\n");
+    cx.favoritos.value = c.favoritos.map((f) => f.nome + " = " + f.url).join("\n");
+  }
+  function linhasNomeValor(texto) {
+    const saida = {};
+    for (const linha of String(texto || "").split("\n")) {
+      const i = linha.indexOf("=");
+      if (i < 1) continue;
+      const nome = linha.slice(0, i).trim().toLowerCase();
+      const valor = linha.slice(i + 1).trim();
+      if (nome && valor) saida[nome] = valor;
+    }
+    return saida;
+  }
+  function coletarConexoes() {
+    const dados = {
+      provedor_texto: cx.provedor.value,
+      modelo_texto: cx.modeloTexto.value.trim(),
+      cidade: cx.cidade.value.trim(),
+      camera_indice: Number(cx.cameraIndice.value) || 0,
+      chaves: {},
+      email: {
+        servidor: cx.emailServidor.value.trim(),
+        porta: cfgEstado.conexoes.email.porta || 993,
+        usuario: cx.emailUsuario.value.trim(),
+        senha_app: cx.emailSenha.value.trim(),
+      },
+      aparelhos: {},
+      favoritos: linhasNomeValor(cx.favoritos.value),
+    };
+    for (const entrada of cx.chavesProvedores.querySelectorAll("input[data-provedor]")) {
+      const valor = entrada.value.trim();
+      if (valor) dados.chaves[entrada.dataset.provedor] = valor;
+    }
+    const alexaTexto = cx.alexa.value.trim();
+    if (alexaTexto.toLowerCase() === "apagar") dados.alexa_comandos = {};
+    else if (alexaTexto) dados.alexa_comandos = linhasNomeValor(alexaTexto);
+    const agenda = cx.agendaUrl.value.trim();
+    if (agenda) dados.agenda_ics_url = agenda;
+    for (const [nome, resto] of Object.entries(linhasNomeValor(cx.aparelhos.value))) {
+      const partes = resto.split(",").map((x) => x.trim()).filter(Boolean);
+      const mac = partes.find((x) => /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/.test(x)) || "";
+      const url = partes.find((x) => x.includes("://")) || "";
+      dados.aparelhos[nome] = { mac, url };
+    }
+    return dados;
+  }
+  async function testarConexao(tipo, botao, saida, textoBotao) {
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, textoBotao);
+    mostrarResultado(saida, "neutro", "Testando…");
+    const r = await api("testar_conexao", tipo);
+    restaurar();
+    mostrarResultado(saida, deuCerto(r) ? "ok" : "erro",
+      mensagemDe(r, deuCerto(r) ? "Funcionou." : "Não funcionou. Confira e tente de novo."));
+  }
+  cx.testarProvedor.addEventListener("click", () =>
+    testarConexao(cx.provedor.value, cx.testarProvedor, cx.provedorRes, "Testando…"));
+  cx.testarAgenda.addEventListener("click", () =>
+    testarConexao("agenda", cx.testarAgenda, cx.agendaRes, "Testando…"));
+  cx.testarEmail.addEventListener("click", () =>
+    testarConexao("email", cx.testarEmail, cx.emailRes, "Testando…"));
+  $("cfg-abrir-voicemonkey").addEventListener("click", () => { api("abrir_link", "voice_monkey"); });
+  $("cfg-abrir-senha-app").addEventListener("click", () => { api("abrir_link", "senha_app_google"); });
+  for (const no of [cx.provedor, cx.modeloTexto, cx.tradutorDe, cx.tradutorPara, cx.cidade,
+    cx.cameraIndice, cx.alexa, cx.agendaUrl, cx.emailServidor, cx.emailUsuario,
+    cx.emailSenha, cx.aparelhos, cx.favoritos]) {
+    no.addEventListener("input", marcarSujo);
+    no.addEventListener("change", marcarSujo);
   }
 
   // Memoria (aba Geral): lista o que ele lembra, com apagar um por um ou tudo.
@@ -3272,6 +3559,53 @@
     }
   });
   refletirMute(microfoneMutado);
+
+  // Modo Tradutor: botao no topo ou Ctrl+T, vale NA HORA. Ligado, ele so
+  // traduz o que ouve (nos dois sentidos); desligado, volta a conversar.
+  const btnTradutor = $("btn-tradutor");
+  const btnTradutorTexto = $("btn-tradutor-texto");
+  let tradutorAtivo = cfgEstado.tradutor_ativo === true;
+  let tradutorOcupado = false;
+  function refletirTradutor(ativo) {
+    tradutorAtivo = ativo === true;
+    btnTradutor.classList.toggle("ligado", tradutorAtivo);
+    btnTradutor.setAttribute("aria-pressed", String(tradutorAtivo));
+    btnTradutor.setAttribute("aria-label", tradutorAtivo
+      ? "Desligar o Modo Tradutor" : "Ligar o Modo Tradutor");
+    btnTradutorTexto.textContent = tradutorAtivo ? "Traduzindo" : "Tradutor";
+  }
+  async function aplicarTradutor(ativo) {
+    if (tradutorOcupado) return;
+    tradutorOcupado = true;
+    btnTradutor.disabled = true;
+    const r = await api("tradutor_alternar", ativo,
+      cfgEstado.tradutor_de || "", cfgEstado.tradutor_para || "");
+    tradutorOcupado = false;
+    btnTradutor.disabled = false;
+    if (r && typeof r === "object" && typeof r.tradutor_ativo === "boolean") {
+      cfgEstado.tradutor_ativo = r.tradutor_ativo;
+      if (r.tradutor_de) cfgEstado.tradutor_de = r.tradutor_de;
+      if (r.tradutor_para) cfgEstado.tradutor_para = r.tradutor_para;
+    } else {
+      cfgEstado.tradutor_ativo = ativo;
+    }
+    refletirTradutor(cfgEstado.tradutor_ativo === true);
+    mostrarAvisoCamera(mensagemDe(r, tradutorAtivo
+      ? "Modo Tradutor ligado. Fale que eu traduzo."
+      : "Modo Tradutor desligado. Voltei a conversar."));
+  }
+  btnTradutor.addEventListener("click", () => { aplicarTradutor(!tradutorAtivo); });
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && String(ev.key).toLowerCase() === "t") {
+      const alvo = ev.target;
+      const digitando = alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA"
+        || alvo.isContentEditable);
+      if (digitando) return;
+      ev.preventDefault();
+      aplicarTradutor(!tradutorAtivo);
+    }
+  });
+  refletirTradutor(tradutorAtivo);
 
   async function abrirConfiguracao(aba) {
     if (assistenteAberto()) return false;
@@ -3528,6 +3862,39 @@
       Object.assign(cfgEstado, prefs);
       cfgEstado.elevenlabs.ativo = cfgEstado.fonte_voz === "elevenlabs" && cfgEstado.elevenlabs.configurado;
       mudou = true;
+    }
+
+    // 3b. conexoes (provedores, Alexa, agenda, e-mail, aparelhos, favoritos)
+    const conexoes = coletarConexoes();
+    const antes = cfgEstado.conexoes;
+    const mudouConexoes = conexoes.provedor_texto !== antes.provedor_texto
+      || conexoes.modelo_texto !== (antes.modelo_texto || "")
+      || conexoes.cidade !== (antes.cidade || "")
+      || conexoes.camera_indice !== (antes.camera_indice || 0)
+      || Object.keys(conexoes.chaves).length > 0
+      || "alexa_comandos" in conexoes || "agenda_ics_url" in conexoes
+      || conexoes.email.servidor !== (antes.email.servidor || "")
+      || conexoes.email.usuario !== (antes.email.usuario || "")
+      || !!conexoes.email.senha_app
+      || JSON.stringify(conexoes.aparelhos) !== JSON.stringify(
+        Object.fromEntries(antes.aparelhos.map((a) => [a.nome, { mac: a.mac || "", url: a.url || "" }])))
+      || JSON.stringify(conexoes.favoritos) !== JSON.stringify(
+        Object.fromEntries(antes.favoritos.map((f) => [f.nome, f.url])));
+    if (mudouConexoes) {
+      r = await api("salvar_conexoes", conexoes);
+      if (!deuCerto(r)) { falhar("conexoes", mensagemDe(r, "Não consegui salvar as conexões.")); return; }
+      if (r && r.conexoes) cfgEstado.conexoes = normalizarConexoes(r.conexoes);
+      mudou = true;
+    }
+    // idiomas do tradutor valem na hora (sem reconectar)
+    if (cx.tradutorDe.value.trim() !== cfgEstado.tradutor_de
+      || cx.tradutorPara.value.trim() !== cfgEstado.tradutor_para) {
+      const rt = await api("tradutor_alternar", cfgEstado.tradutor_ativo === true,
+        cx.tradutorDe.value.trim(), cx.tradutorPara.value.trim());
+      if (deuCerto(rt)) {
+        cfgEstado.tradutor_de = rt.tradutor_de || cx.tradutorDe.value.trim();
+        cfgEstado.tradutor_para = rt.tradutor_para || cx.tradutorPara.value.trim();
+      }
     }
 
     if (eleven.salvar) {

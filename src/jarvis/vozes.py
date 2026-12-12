@@ -1,7 +1,7 @@
 """Vozes prontas do Google (Gemini Live) que a janela de configuracao oferece.
 
-A lista e fixa: so estes ids podem ser salvos pela janela. O botao "Ouvir" toca uma
-amostra curta da voz (``FRASE_AMOSTRA``). As 8 primeiras vozes ja vem com a amostra no
+A lista e fixa (30 vozes): so estes ids podem ser salvos pela janela. O botao "Ouvir"
+toca uma amostra curta da voz (``FRASE_AMOSTRA``). As 8 primeiras vozes ja vem com a amostra no
 pacote (``ui/amostras/<Voz>.wav``); as demais geram a amostra na hora do primeiro clique,
 com o TTS do Gemini e a chave do proprio usuario, e guardam em
 ``%APPDATA%\\Jarvis\\amostras\\`` para as proximas vezes. Sem chave ou sem internet, o
@@ -47,6 +47,16 @@ VOZES: tuple[tuple[str, str], ...] = (
     ("Sadaltager", "Masculina, culta"),
     ("Sulafat", "Feminina, acolhedora"),
     ("Umbriel", "Masculina, tranquila"),
+    ("Algieba", "Masculina, suave"),
+    ("Despina", "Feminina, suave"),
+    ("Erinome", "Feminina, clara"),
+    ("Rasalgethi", "Masculina, explicativa"),
+    ("Alnilam", "Masculina, firme"),
+    ("Schedar", "Masculina, equilibrada"),
+    ("Achird", "Masculina, amigável"),
+    ("Zubenelgenubi", "Masculina, casual"),
+    ("Vindemiatrix", "Feminina, delicada"),
+    ("Sadachbia", "Masculina, viva"),
 )
 VOZ_PADRAO = "Charon"
 IDS: tuple[str, ...] = tuple(id_voz for id_voz, _ in VOZES)

@@ -53,10 +53,30 @@ LINKS: Mapping[str, str] = types.MappingProxyType(
         "chave_google": "https://aistudio.google.com/apikey",
         "elevenlabs": "https://elevenlabs.io",
         "repositorio": "https://github.com/theo07119-beep/jarvis-thx",
+        "groq": "https://console.groq.com/keys",
+        "openrouter": "https://openrouter.ai/keys",
+        "openai": "https://platform.openai.com/api-keys",
+        "anthropic": "https://console.anthropic.com/settings/keys",
+        "ollama": "https://ollama.com/download",
+        "voice_monkey": "https://voicemonkey.io",
+        "senha_app_google": "https://myaccount.google.com/apppasswords",
     }
 )
 # Hosts aceitos por abrir_link (segunda trava: mesmo que LINKS fosse trocado).
-HOSTS_LINKS: frozenset[str] = frozenset({"aistudio.google.com", "elevenlabs.io", "github.com"})
+HOSTS_LINKS: frozenset[str] = frozenset(
+    {
+        "aistudio.google.com",
+        "elevenlabs.io",
+        "github.com",
+        "console.groq.com",
+        "openrouter.ai",
+        "platform.openai.com",
+        "console.anthropic.com",
+        "ollama.com",
+        "voicemonkey.io",
+        "myaccount.google.com",
+    }
+)
 PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 
 # Nomes exatos do contrato (um teste garante que sao os unicos metodos publicos).
@@ -78,10 +98,13 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "microfone_parar",
     "permissoes_estado",
     "salvar_chave",
+    "salvar_conexoes",
     "salvar_permissoes",
     "salvar_preferencias",
     "salvar_visual",
     "testar_chave",
+    "testar_conexao",
+    "tradutor_alternar",
     "verificar_atualizacao",
 )
 
@@ -228,6 +251,47 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "vozes": vozes.lista_para_janela(),
         # Fatos guardados na memoria (engrenagem > Geral > Memoria); apagar via apagar_memoria().
         "memoria": memoria.carregar(),
+        # Conexoes (0.16.0): provedores de IA, Alexa, agenda, e-mail, aparelhos,
+        # favoritos e tradutor. Nunca inclui chaves nem URLs secretas inteiras:
+        # so finais de chave e nomes cadastrados (veja _estado_conexoes).
+        "conexoes": _estado_conexoes(settings),
+        "tradutor_ativo": False,
+        "tradutor_de": "português",
+        "tradutor_para": "inglês",
+    }
+
+
+def _estado_conexoes(settings: Settings) -> dict[str, Any]:
+    """Resumo das conexoes para a tela, sem segredos (so finais e nomes)."""
+    from jarvis import integracoes
+
+    cfg = integracoes.carregar()
+    provedores: list[dict[str, Any]] = []
+    try:
+        from jarvis import provedores as modulo_provedores
+
+        provedores = modulo_provedores.catalogo_para_janela(settings)
+    except Exception:  # noqa: BLE001 - catalogo nunca quebra a tela
+        logger.debug("catalogo de provedores indisponivel", exc_info=True)
+    return {
+        "provedor_texto": settings.provedor_texto,
+        "modelo_texto": settings.modelo_texto,
+        "provedores": provedores,
+        "cidade": settings.cidade,
+        "camera_indice": settings.camera_indice,
+        "alexa_comandos": sorted(cfg["alexa_comandos"]),
+        "agenda_configurada": bool(cfg["agenda_ics_url"]),
+        "email": {
+            "servidor": cfg["email"]["servidor"],
+            "porta": cfg["email"]["porta"],
+            "usuario": cfg["email"]["usuario"],
+            "senha_configurada": bool(settings.email_senha_app),
+        },
+        "aparelhos": [
+            {"nome": nome, "mac": info["mac"], "url": info["url"]}
+            for nome, info in sorted(cfg["aparelhos"].items())
+        ],
+        "favoritos": [{"nome": nome, "url": url} for nome, url in sorted(cfg["favoritos"].items())],
     }
 
 
@@ -350,6 +414,12 @@ class ApiJs:
                 estado.update(self._mute.estado())
             except Exception:  # noqa: BLE001 - estado do mute nunca quebra a tela
                 logger.debug("falha ao ler o estado do mute", exc_info=True)
+        try:
+            from jarvis import tradutor as modulo_tradutor
+
+            estado.update(modulo_tradutor.ESTADO.estado())
+        except Exception:  # noqa: BLE001 - estado do tradutor nunca quebra a tela
+            logger.debug("falha ao ler o estado do tradutor", exc_info=True)
         return estado
 
     # ------------------------------------------------------------------ camera
@@ -767,6 +837,165 @@ class ApiJs:
             "mensagem": "Voltei para a voz do Google. A chave do ElevenLabs continua no .env "
             "do projeto: para religar, escolha a voz do ElevenLabs em Geral.",
         }
+
+    # ---------------------------------------------------------------- tradutor
+    @_seguro(
+        lambda: {
+            "ok": False,
+            "mensagem": MSG_ERRO,
+            "tradutor_ativo": False,
+            "tradutor_de": "português",
+            "tradutor_para": "inglês",
+        }
+    )
+    def tradutor_alternar(
+        self, ativo: object, de: object = "", para: object = ""
+    ) -> dict[str, Any]:
+        """Liga/desliga o Modo Tradutor (botao da janela ou Ctrl+T).
+
+        Ligado, o Jarvis traduz tudo o que ouve entre os dois idiomas, nos
+        dois sentidos, sem conversar. Idiomas vazios usam os salvos.
+        """
+        if not isinstance(ativo, bool):
+            return {"ok": False, "mensagem": MSG_DADOS, "tradutor_ativo": False}
+        from jarvis import tradutor as modulo_tradutor
+
+        return modulo_tradutor.ESTADO.alternar(ativo, de=_texto(de), para=_texto(para))
+
+    # ---------------------------------------------------------------- conexoes
+    @_seguro(_falha)
+    def salvar_conexoes(self, dados: object) -> dict[str, Any]:
+        """Salva a aba Conexoes: provedores de IA, Alexa, agenda, e-mail e aparelhos.
+
+        ``dados`` pode trazer qualquer subconjunto de: ``provedor_texto``,
+        ``modelo_texto``, ``cidade``, ``camera_indice``, ``chaves`` (dict
+        provedor -> chave nova; vazio mantem, ``"-"`` apaga), ``alexa_comandos``
+        (dict nome -> URL do gatilho), ``agenda_ics_url`` (vazio mantem,
+        ``"-"`` apaga), ``email`` ({servidor, porta, usuario, senha_app}),
+        ``aparelhos`` (dict nome -> {mac, url}) e ``favoritos`` (dict
+        nome -> URL). Chaves e senha vao para o .env do usuario; o resto para
+        preferencias/integracoes. Nada de segredo volta na resposta.
+        """
+        if not isinstance(dados, dict):
+            return {"ok": False, "mensagem": MSG_DADOS}
+        from jarvis import integracoes
+
+        prefs: dict[str, Any] = {}
+        if "provedor_texto" in dados:
+            provedor = _texto(dados["provedor_texto"]).lower()
+            try:
+                from jarvis import provedores as modulo_provedores
+
+                validos = set(modulo_provedores.PROVEDORES)
+            except Exception:  # noqa: BLE001
+                validos = {"gemini", "groq", "openrouter", "ollama", "openai", "anthropic"}
+            if provedor not in validos:
+                return {"ok": False, "mensagem": "Escolha um provedor de IA da lista."}
+            prefs[preferencias.CHAVE_PROVEDOR_TEXTO] = provedor
+        if "modelo_texto" in dados:
+            modelo = _texto(dados["modelo_texto"])
+            if len(modelo) > 120 or any(c.isspace() for c in modelo):
+                return {"ok": False, "mensagem": "Confira o nome do modelo (sem espaços)."}
+            prefs[preferencias.CHAVE_MODELO_TEXTO] = modelo
+        if "cidade" in dados:
+            cidade = _texto(dados["cidade"])
+            if len(cidade) > 80:
+                return {"ok": False, "mensagem": "Confira o nome da cidade."}
+            prefs[preferencias.CHAVE_CIDADE] = cidade
+        if "camera_indice" in dados:
+            indice = dados["camera_indice"]
+            if not isinstance(indice, int) or isinstance(indice, bool) or not 0 <= indice <= 9:
+                return {"ok": False, "mensagem": "Confira qual câmera usar."}
+            prefs[preferencias.CHAVE_CAMERA_INDICE] = indice
+
+        segredos: dict[str, str | None] = {}
+        chaves = dados.get("chaves")
+        if isinstance(chaves, dict):
+            mapa = {
+                "groq": armazenamento.GROQ_API_KEY,
+                "openrouter": armazenamento.OPENROUTER_API_KEY,
+                "openai": armazenamento.OPENAI_API_KEY,
+                "anthropic": armazenamento.ANTHROPIC_API_KEY,
+            }
+            for provedor, variavel in mapa.items():
+                if provedor not in chaves:
+                    continue
+                valor = _texto(chaves[provedor])
+                if not valor:
+                    continue  # vazio mantem a chave salva
+                if valor == "-":
+                    segredos[variavel] = None
+                    continue
+                registrar_segredos(valor)
+                if not armazenamento.valor_seguro(valor) or len(valor) < 12:
+                    return {
+                        "ok": False,
+                        "mensagem": f"Confira a chave do {provedor}: ela parece incompleta.",
+                    }
+                segredos[variavel] = valor
+
+        parcial: dict[str, Any] = {}
+        if isinstance(dados.get("alexa_comandos"), dict):
+            parcial["alexa_comandos"] = dados["alexa_comandos"]
+        if "agenda_ics_url" in dados:
+            url = _texto(dados["agenda_ics_url"])
+            if url == "-":
+                parcial["agenda_ics_url"] = ""
+            elif url:
+                if integracoes.url_https(url) is None:
+                    return {"ok": False, "mensagem": "Confira o link secreto da agenda (iCal)."}
+                parcial["agenda_ics_url"] = url
+        if isinstance(dados.get("email"), dict):
+            email = dict(dados["email"])
+            senha = _texto(email.pop("senha_app", ""))
+            if senha == "-":
+                segredos[armazenamento.EMAIL_SENHA_APP] = None
+            elif senha:
+                limpa = senha.replace(" ", "")
+                registrar_segredos(limpa)
+                if not armazenamento.valor_seguro(limpa) or len(limpa) < 8:
+                    return {"ok": False, "mensagem": "Confira a senha de app do e-mail."}
+                segredos[armazenamento.EMAIL_SENHA_APP] = limpa
+            parcial["email"] = email
+        if isinstance(dados.get("aparelhos"), dict):
+            parcial["aparelhos"] = dados["aparelhos"]
+        if isinstance(dados.get("favoritos"), dict):
+            parcial["favoritos"] = dados["favoritos"]
+
+        if segredos and not armazenamento.salvar_segredos(segredos):
+            return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
+        if prefs and not preferencias.atualizar(prefs):
+            return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
+        if parcial and not integracoes.salvar(parcial):
+            return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
+        logger.info("conexoes salvas: %s", ", ".join(sorted(dados)))
+        return {
+            "ok": True,
+            "mensagem": "Conexões salvas. Clique em Salvar e aplicar para valer na conversa.",
+            "conexoes": _estado_conexoes(self._carregar()),
+        }
+
+    @_seguro(_falha)
+    def testar_conexao(self, tipo: object) -> dict[str, Any]:
+        """Testa uma conexao ja salva: provedor de IA, ``agenda`` ou ``email``."""
+        nome = _texto(tipo).lower()
+        settings = self._carregar()
+        if nome in {"groq", "openrouter", "ollama", "openai", "anthropic", "gemini"}:
+            from jarvis import provedores as modulo_provedores
+
+            ok, mensagem = modulo_provedores.testar_provedor(settings, nome)
+            return {"ok": ok, "mensagem": mensagem}
+        if nome == "agenda":
+            from jarvis.tools.agenda_tools import AgendaTools
+
+            texto = AgendaTools(settings).proximos_compromissos(7)
+            return {"ok": not texto.startswith("Ainda não"), "mensagem": texto}
+        if nome == "email":
+            from jarvis.tools.agenda_tools import AgendaTools
+
+            texto = AgendaTools(settings).ler_emails(3)
+            return {"ok": not texto.startswith("Ainda não"), "mensagem": texto}
+        return {"ok": False, "mensagem": MSG_DADOS}
 
     # ------------------------------------------------------------------- links
     @_seguro(lambda: False)

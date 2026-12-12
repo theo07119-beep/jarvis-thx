@@ -509,8 +509,8 @@ def test_microfone_lento_nao_deixa_rodada_orfa() -> None:
 
 # ------------------------------------------------------------------ amostras de voz
 def test_as_8_amostras_existem_e_viram_data_url_valida() -> None:
-    assert len(vozes.IDS) == 20
-    # As 8 classicas vem com amostra no pacote; as 12 novas geram na hora do clique
+    assert len(vozes.IDS) == 30
+    # As 8 classicas vem com amostra no pacote; as 22 novas geram na hora do clique
     # com a chave do usuario (sem chave, aviso simples — ver test_memoria.py).
     for id_voz in vozes.IDS[:8]:
         resposta = _api().amostra_voz(id_voz)

@@ -1,6 +1,7 @@
 """Ferramentas gerais do Jarvis: resumir, traduzir e anotar (uteis para tudo).
 
-``resumir_texto`` e ``traduzir`` pedem ao Gemini (o mesmo cliente de texto do projeto) e
+``resumir_texto`` e ``traduzir`` pedem ao provedor de texto escolhido
+(``jarvis.provedores``; Gemini por padrao) e
 devolvem o texto pronto. ``anotar`` guarda uma anotacao rapida em
 ``Documentos/Jarvis/anotacoes.md`` (cria o arquivo se nao existir e acrescenta no final se
 ja existir; nunca apaga nem sobrescreve o que ja esta la).
@@ -13,9 +14,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from google import genai
-from google.genai import types
-
+from jarvis import provedores
 from jarvis.tools.security import CaminhoRecusado, PathGuard
 
 if TYPE_CHECKING:
@@ -31,7 +30,8 @@ MSG_TEXTO_CURTO = "Esse texto é curto demais para resumir. Me diga um texto mai
 MSG_TEXTO_LONGO = "Esse texto é comprido demais. Me diga um pedaço menor."
 MSG_IDIOMA_VAZIO = "Para qual idioma, senhor? Por exemplo: inglês ou espanhol."
 MSG_NOTA_VAZIA = "Diga a anotação, senhor."
-MSG_GOOGLE_FALHOU = "Senhor, não consegui falar com o Google agora. Tente de novo em instantes."
+MSG_IA_FALHOU = "Senhor, não consegui falar com a IA agora. Tente de novo em instantes."
+MSG_GOOGLE_FALHOU = MSG_IA_FALHOU  # nome antigo, mantido por compatibilidade
 MSG_PROTEGIDO = "Senhor, essa pasta é protegida (sistema, chaves ou pasta do Jarvis)."
 MSG_CAMINHO_RECUSADO = "Senhor, não consigo salvar nessa pasta."
 MSG_ANOTAR_FALHOU = "Senhor, não consegui salvar a anotação. Tente de novo."
@@ -44,24 +44,6 @@ PROMPT_TRADUCAO = (
     "Traduza o texto abaixo para {idioma}. Devolva só a tradução, sem explicações."
     "\n\nTexto:\n{texto}"
 )
-
-
-def _gerar_com_gemini(settings: Settings, prompt: str) -> str:
-    """Uma pergunta ao Gemini (texto); erro vira mensagem simples, nunca excecao."""
-    try:
-        cliente = genai.Client(
-            api_key=settings.api_key,
-            http_options=types.HttpOptions(
-                timeout=12_000,
-                retry_options=types.HttpRetryOptions(attempts=1),
-            ),
-        )
-        resposta = cliente.models.generate_content(model=settings.text_model, contents=prompt)
-        texto = (resposta.text or "").strip()
-        return texto or MSG_GOOGLE_FALHOU
-    except Exception:  # noqa: BLE001 - a ferramenta nunca levanta (o safe_tool tambem cobre)
-        logger.warning("falha ao gerar texto", exc_info=True)
-        return MSG_GOOGLE_FALHOU
 
 
 def _validar_texto(texto: object) -> tuple[str | None, str]:
@@ -92,11 +74,14 @@ class GeralTools:
         """Cria as ferramentas gerais.
 
         Args:
-            settings: configuracoes (chave e modelo de texto do Gemini).
+            settings: configuracoes (provedor de texto escolhido e suas chaves).
             guard: guarda de caminhos (atalhos de pasta e pastas protegidas).
-            gerador: gera texto a partir de um prompt (injetavel em testes). None usa o Gemini.
+            gerador: gera texto a partir de um prompt (injetavel em testes). None usa
+                o provedor escolhido (``provedores.gerar_texto``).
         """
-        self._gerador = gerador or (lambda prompt: _gerar_com_gemini(settings, prompt))
+        self._gerador = gerador or (
+            lambda prompt: provedores.gerar_texto(settings, prompt) or MSG_IA_FALHOU
+        )
         self._guard = guard
 
     def resumir_texto(self, texto: str) -> str:
@@ -114,7 +99,7 @@ class GeralTools:
             return self._gerador(PROMPT_RESUMO.format(texto=limpo))
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao resumir texto", exc_info=True)
-            return MSG_GOOGLE_FALHOU
+            return MSG_IA_FALHOU
 
     def traduzir(self, texto: str, idioma: str) -> str:
         """Traduz um texto para o idioma pedido.
@@ -133,7 +118,7 @@ class GeralTools:
             return self._gerador(PROMPT_TRADUCAO.format(texto=limpo, idioma=destino))
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao traduzir texto", exc_info=True)
-            return MSG_GOOGLE_FALHOU
+            return MSG_IA_FALHOU
 
     def anotar(self, nota: str) -> str:
         """Salva uma anotação rápida em Documentos/Jarvis/anotacoes.md (acrescenta no final).

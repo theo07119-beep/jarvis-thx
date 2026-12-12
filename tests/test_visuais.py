@@ -33,7 +33,7 @@ def pref(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return arquivo
 
 
-def test_visuais_tem_os_treze_ids() -> None:
+def test_visuais_tem_os_dezesseis_ids() -> None:
     assert VISUAIS == (
         "galaxia",
         "globo",
@@ -48,6 +48,9 @@ def test_visuais_tem_os_treze_ids() -> None:
         "aurora",
         "codigo",
         "aneis",
+        "nebula",
+        "cristal",
+        "mar",
     )
     assert preferencias.VISUAL_PADRAO == "galaxia"
     assert VISUAIS[0] == preferencias.VISUAL_PADRAO  # primeiro cartao da tela de escolha

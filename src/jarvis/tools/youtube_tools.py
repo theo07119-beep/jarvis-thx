@@ -1,6 +1,7 @@
 """Ferramentas de YouTube do Jarvis: ideias, titulos, roteiros e links do canal.
 
-As ferramentas de TEXTO pedem ao Gemini (o mesmo cliente de texto do projeto) e devolvem
+As ferramentas de TEXTO pedem ao provedor de texto escolhido
+(``jarvis.provedores``; Gemini por padrao) e devolvem
 o texto pronto; para salvar, o Jarvis encadeia com ``create_text_file`` (veja a persona).
 As de ABRIR so abrem enderecos no navegador padrao: o Studio e o canal configurado em
 ``Settings.canal_youtube`` (engrenagem > Geral); sem canal configurado, abre a pagina
@@ -14,8 +15,7 @@ import webbrowser
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from google import genai
-from google.genai import types
+from jarvis import provedores
 
 if TYPE_CHECKING:
     from jarvis.config import Settings
@@ -27,7 +27,8 @@ CANAL_PADRAO_URL = "https://www.youtube.com/feed/you"
 TEMA_MAX_CHARS = 200
 MSG_TEMA_VAZIO = "Diga o tema, senhor: por exemplo, placa de vídeo barata."
 MSG_TEMA_LONGO = "Esse tema é comprido demais. Diga em poucas palavras."
-MSG_GOOGLE_FALHOU = "Senhor, não consegui falar com o Google agora. Tente de novo em instantes."
+MSG_IA_FALHOU = "Senhor, não consegui falar com a IA agora. Tente de novo em instantes."
+MSG_GOOGLE_FALHOU = MSG_IA_FALHOU  # nome antigo, mantido por compatibilidade
 
 PROMPT_IDEIAS = (
     "Você é um estrategista de YouTube. Sugira 5 ideias de vídeo sobre: {tema}. "
@@ -69,24 +70,6 @@ PROMPT_PLANO_SEMANA = (
 )
 
 
-def _gerar_com_gemini(settings: Settings, prompt: str) -> str:
-    """Uma pergunta ao Gemini (texto); erro vira mensagem simples, nunca excecao."""
-    try:
-        cliente = genai.Client(
-            api_key=settings.api_key,
-            http_options=types.HttpOptions(
-                timeout=12_000,
-                retry_options=types.HttpRetryOptions(attempts=1),
-            ),
-        )
-        resposta = cliente.models.generate_content(model=settings.text_model, contents=prompt)
-        texto = (resposta.text or "").strip()
-        return texto or MSG_GOOGLE_FALHOU
-    except Exception:  # noqa: BLE001 - a ferramenta nunca levanta (o safe_tool tambem cobre)
-        logger.warning("falha ao gerar texto de YouTube", exc_info=True)
-        return MSG_GOOGLE_FALHOU
-
-
 def _abrir_no_navegador(url: str) -> None:
     webbrowser.open(url)
 
@@ -125,13 +108,16 @@ class YouTubeTools:
         """Cria as ferramentas de YouTube.
 
         Args:
-            settings: configuracoes (chave e modelo de texto do Gemini; canal_youtube
+            settings: configuracoes (provedor de texto escolhido e suas chaves; canal_youtube
                 e o endereco do canal de quem usa, vazio se nao configurou).
-            gerador: gera texto a partir de um prompt (injetavel em testes). None usa o Gemini.
+            gerador: gera texto a partir de um prompt (injetavel em testes). None usa
+                o provedor escolhido (``provedores.gerar_texto``).
             abrir: abre uma URL (injetavel em testes). None usa o navegador padrao.
         """
         self._settings = settings
-        self._gerador = gerador or (lambda prompt: _gerar_com_gemini(settings, prompt))
+        self._gerador = gerador or (
+            lambda prompt: provedores.gerar_texto(settings, prompt) or MSG_IA_FALHOU
+        )
         self._abrir = abrir
 
     def _abrir_url(self, url: str) -> None:
@@ -145,7 +131,7 @@ class YouTubeTools:
             return self._gerador(modelo.format(tema=texto))
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao gerar texto de YouTube", exc_info=True)
-            return MSG_GOOGLE_FALHOU
+            return MSG_IA_FALHOU
 
     def ideia_video(self, tema: str) -> str:
         """Sugere 5 ideias de vídeo sobre um tema, para o seu canal.

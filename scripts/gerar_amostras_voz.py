@@ -58,6 +58,16 @@ VOZES: tuple[str, ...] = (
     "Sadaltager",
     "Sulafat",
     "Umbriel",
+    "Algieba",
+    "Despina",
+    "Erinome",
+    "Rasalgethi",
+    "Alnilam",
+    "Schedar",
+    "Achird",
+    "Zubenelgenubi",
+    "Vindemiatrix",
+    "Sadachbia",
 )
 
 FRASE = "Olá, senhor. Eu sou o Jarvis, seu assistente pessoal."

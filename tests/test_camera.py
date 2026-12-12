@@ -41,12 +41,14 @@ class GrafoFalso:
         self.rodando = False
         self.parou = False
         self.quadros_pedidos = 0
+        self.indice_usado: int | None = None
 
     def get_input_devices(self) -> list[str]:
         return list(self.dispositivos)
 
     def add_video_input_device(self, index: int) -> None:
-        assert index == 0
+        assert 0 <= index < len(self.dispositivos)
+        self.indice_usado = index
 
     def add_sample_grabber(self, callback: Any) -> None:
         self.callback = callback
@@ -117,8 +119,17 @@ def test_captura_entrega_quadros_e_previa() -> None:
     try:
         assert ok and mensagem == ""
         assert captura.ativa and captura.nome == "Webcam Falsa"
-        assert _esperar(lambda: captura.quadro_jpeg() is not None)
-        assert captura.quadro_jpeg() == b"\xff\xd8jpeg-falso"
+        recebidos: list[bytes] = []
+
+        def pegou() -> bool:
+            quadro = captura.quadro_jpeg()
+            if quadro is not None:
+                recebidos.append(quadro)
+            return bool(recebidos)
+
+        assert _esperar(pegou)
+        assert recebidos[-1] == b"\xff\xd8jpeg-falso"
+        assert captura.quadro_jpeg() is None  # throttle de envio (~1/s)
         assert _esperar(lambda: len(previas) >= 2)  # previa continua chegando
         assert all(p.startswith("data:image/jpeg;base64,") for p in previas)
     finally:
@@ -173,7 +184,10 @@ def test_quadros_que_param_desligam_e_avisam() -> None:
 class CapturaFalsa:
     instancias: list[CapturaFalsa] = []
 
-    def __init__(self, *, ao_previa: Any = None, ao_falha: Any = None, ok: bool = True) -> None:
+    def __init__(
+        self, *, indice: int = 0, ao_previa: Any = None, ao_falha: Any = None, ok: bool = True
+    ) -> None:
+        self.indice = indice
         self.ao_previa = ao_previa
         self.ao_falha = ao_falha
         self._ok = ok
@@ -482,3 +496,67 @@ def test_thread_da_captura_e_daemon() -> None:
         assert any(t.name == "jarvis-camera" and t.daemon for t in threading.enumerate())
     finally:
         captura.parar()
+
+
+def test_camera_indice_escolhe_dispositivo_e_valida() -> None:
+    grafo = GrafoFalso(dispositivos=["Webcam A", "Webcam B"])
+    captura = CapturaCamera(
+        indice=1, fabrica_grafo=lambda: grafo, codificador=_codificador_falso, intervalo_s=0.05
+    )
+    ok, _ = captura.iniciar()
+    try:
+        assert ok and captura.nome == "Webcam B" and grafo.indice_usado == 1
+    finally:
+        captura.parar()
+
+    fora = CapturaCamera(indice=5, fabrica_grafo=lambda: GrafoFalso(dispositivos=["Webcam A"]))
+    ok, mensagem = fora.iniciar()
+    assert not ok and mensagem == camera.MSG_SEM_CAMERA
+    fora.parar()
+
+
+def test_gerenciador_passa_indice_para_captura() -> None:
+    CapturaFalsa.instancias = []
+    gerenciador = GerenciadorCamera(
+        indice=2,
+        fabrica_captura=lambda **kw: CapturaFalsa(**kw),
+        salvar_preferencia=lambda v: True,
+        carregar_preferencia=lambda: False,
+    )
+    assert gerenciador.alternar(True)["ok"]
+    assert CapturaFalsa.instancias[-1].indice == 2
+    assert gerenciador.estado()["camera_indice"] == 2
+    gerenciador.alternar(False)
+
+
+def test_throttle_envio_com_relogio_injetavel() -> None:
+    agora = [100.0]
+    captura = CapturaCamera(
+        fabrica_grafo=lambda: GrafoFalso(),
+        codificador=_codificador_falso,
+        intervalo_s=0.05,
+        relogio=lambda: agora[0],
+    )
+    ok, _ = captura.iniciar()
+    try:
+        assert ok
+        assert _esperar(lambda: captura._jpeg is not None)
+        assert captura.quadro_jpeg() == b"\xff\xd8jpeg-falso"
+        assert captura.quadro_jpeg() is None  # <0.9s desde o ultimo envio
+        agora[0] += camera.INTERVALO_MIN_ENVIO_S
+        assert captura.quadro_jpeg() == b"\xff\xd8jpeg-falso"
+    finally:
+        captura.parar()
+
+
+def test_constantes_fluidez_e_qualidade_adaptativa() -> None:
+    assert camera.INTERVALO_QUADRO_S == camera.INTERVALO_ENVIO_S == 1.0
+    assert camera.INTERVALO_PREVIA_S == 0.25
+    assert camera.LADO_MAX == 768 and camera.QUALIDADE_JPEG == 75
+    assert camera.PREVIA_LADO_MAX == 480 and camera.PREVIA_QUALIDADE_JPEG == 70
+    captura = CapturaCamera(fabrica_grafo=lambda: GrafoFalso())
+    captura._ajustar_qualidade(camera.CODIFICACAO_LENTA_S + 0.1)
+    assert captura._nivel == 1
+    for _ in range(camera.QUADROS_RAPIDOS_PARA_SUBIR):
+        captura._ajustar_qualidade(0.001)
+    assert captura._nivel == 0

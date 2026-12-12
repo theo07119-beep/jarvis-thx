@@ -65,6 +65,20 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   dançam com a voz), **Aurora** (cortinas de luz colorida), **Chuva de
   Código** (caracteres verdes estilo Matrix) e **Anéis de Energia** (anéis
   girando ao redor de um núcleo pulsante) — agora são 13 visuais para escolher.
+- **Conexões, tradutor, finanças, Alexa, agenda e muito mais** (a partir da
+  0.16.0): nova aba **Conexões** na engrenagem para ligar outras IAs de texto
+  grátis (Groq, OpenRouter, Ollama no seu PC) e pagas (OpenAI, Anthropic) com a
+  sua chave; **Modo Tradutor** no botão do topo (Ctrl+T) que traduz a fala na
+  hora nos dois sentidos; controle financeiro simples guardado só no seu PC;
+  comandos para a **Alexa** via gatilho do Voice Monkey; **agenda** do Google
+  Calendar (link secreto, só leitura) e leitura/resumo de **e-mails** (IMAP com
+  senha de app, nunca envia); aparelhos da rede (Wake-on-LAN) e escolha da
+  câmera. E mais funções por voz: timer, cronômetro, lembretes, Pomodoro,
+  clima, notícias, câmbio, calculadora, conversores, ditado, resumir o texto
+  copiado, print e descrição da tela, quiz de estudo, favoritos e bom dia.
+  Agora são **30 vozes** do Google e **16 visuais** (Nebulosa, Cristal e Mar de
+  Luz são os novos), e a **câmera ficou mais fluida** (prévia mais rápida e
+  quadro melhor, mesma privacidade).
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

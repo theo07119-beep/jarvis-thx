@@ -109,7 +109,7 @@ def test_gerador_que_quebra_nao_derruba_a_ferramenta(settings: Settings) -> None
         raise RuntimeError("sem internet")
 
     ferramentas = YouTubeTools(settings, gerador=quebra)
-    assert "Google" in ferramentas.ideia_video(TEMA)
+    assert "IA" in ferramentas.ideia_video(TEMA)
 
 
 def test_registry_com_gerador_falso_nao_toca_na_rede(settings: Settings) -> None:

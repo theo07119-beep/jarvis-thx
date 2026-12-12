@@ -88,6 +88,15 @@ MUTE_DESLIGADO_NOTICE = (
     "(Aviso do sistema: o senhor desmutou o microfone. Você voltou a ouvir normalmente.)"
 )
 MUTE_POLL_S = 0.3  # de quanto em quanto tempo conferir o botao de mute
+TRADUTOR_LIGADO_NOTICE = (
+    "(Aviso do sistema: o Modo Tradutor foi LIGADO, de {de} para {para}. A partir de "
+    "agora traduza TUDO o que ouvir, nos dois sentidos entre esses idiomas, sem "
+    "conversar, sem comentar e sem usar ferramentas. So a traducao, em voz alta.)"
+)
+TRADUTOR_DESLIGADO_NOTICE = (
+    "(Aviso do sistema: o Modo Tradutor foi DESLIGADO. Volte a conversar normalmente "
+    "como o Jarvis.)"
+)
 
 
 class LiveAssistant:
@@ -387,6 +396,7 @@ class LiveAssistant:
             tasks.create_task(self._watch_reply())
             tasks.create_task(self._enviar_camera(session))
             tasks.create_task(self._avisar_mute(session))
+            tasks.create_task(self._avisar_tradutor(session))
 
     # ------------------------------------------------------- tempo limite de resposta
     def _arm_reply_deadline(self) -> None:
@@ -482,6 +492,38 @@ class LiveAssistant:
                     logger.info("microfone %s na sessao", "mutado" if atual else "aberto")
                 except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
                     logger.debug("nao consegui avisar o mute ao modelo", exc_info=True)
+            await asyncio.sleep(MUTE_POLL_S)
+
+    async def _avisar_tradutor(self, session: Any) -> None:
+        """Avisa o modelo quando o Modo Tradutor liga/desliga (botao, Ctrl+T ou voz).
+
+        O estado vive em ``jarvis.tradutor.ESTADO`` (compartilhado com a janela
+        e as ferramentas). Ligar dispara uma resposta curta de confirmacao ja
+        no modo tradutor; desligar volta a conversa normal.
+        """
+        from jarvis import tradutor as modulo_tradutor
+
+        ativo = False
+        while True:
+            estado = modulo_tradutor.ESTADO.estado()
+            atual = bool(estado.get("tradutor_ativo"))
+            if atual != ativo:
+                ativo = atual
+                if atual:
+                    aviso = TRADUTOR_LIGADO_NOTICE.format(
+                        de=estado.get("tradutor_de") or "português",
+                        para=estado.get("tradutor_para") or "inglês",
+                    )
+                else:
+                    aviso = TRADUTOR_DESLIGADO_NOTICE
+                try:
+                    await session.send_client_content(
+                        turns=types.Content(role="user", parts=[types.Part(text=aviso)]),
+                        turn_complete=True,
+                    )
+                    logger.info("modo tradutor %s na sessao", "ligado" if atual else "desligado")
+                except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
+                    logger.debug("nao consegui avisar o tradutor ao modelo", exc_info=True)
             await asyncio.sleep(MUTE_POLL_S)
 
     # --------------------------------------------------------------------- tarefas

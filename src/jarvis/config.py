@@ -123,7 +123,16 @@ _YES: frozenset[str] = frozenset({"sim", "s", "true", "1", "yes", "y"})
 
 # Chaves secretas: texto de exemplo conta como "nao definido" (passa para a proxima fonte).
 _SEGREDOS: frozenset[str] = frozenset(
-    {"GEMINI_API_KEY", "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID"}
+    {
+        "GEMINI_API_KEY",
+        "ELEVENLABS_API_KEY",
+        "ELEVENLABS_VOICE_ID",
+        "GROQ_API_KEY",
+        "OPENROUTER_API_KEY",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "EMAIL_SENHA_APP",
+    }
 )
 
 
@@ -235,6 +244,18 @@ class Settings:
     camera: bool = False
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.
     visual: str = ""
+    # Provedor de IA de TEXTO (0.16.0): a voz continua sendo o Gemini Live; as
+    # ferramentas de texto (resumir, roteiros, dicas...) podem usar outro
+    # provedor com a chave do proprio usuario. "gemini" e o padrao.
+    provedor_texto: str = "gemini"
+    modelo_texto: str = ""  # vazio = modelo padrao do provedor escolhido
+    groq_api_key: str = field(default="", repr=False)
+    openrouter_api_key: str = field(default="", repr=False)
+    openai_api_key: str = field(default="", repr=False)
+    anthropic_api_key: str = field(default="", repr=False)
+    email_senha_app: str = field(default="", repr=False)
+    cidade: str = ""  # para clima/bom dia; vazio = pergunta quando precisar
+    camera_indice: int = 0  # qual webcam usar (0 = primeira)
     tool_timeout_s: float = 20.0
     # Depois que o senhor termina de falar: sem NADA do modelo nesse tempo = aviso de internet
     # e reconexao (acao em andamento nao conta como silencio).
@@ -331,6 +352,33 @@ class Settings:
             camera=prefs.get(preferencias.CHAVE_CAMERA) is True,
             elevenlabs_pausado=prefs.get(preferencias.CHAVE_FONTE_VOZ) == "google",
             visual=fontes.valor("JARVIS_VISUAL").lower().replace(" ", ""),
+            provedor_texto=(
+                prefs.get(preferencias.CHAVE_PROVEDOR_TEXTO)
+                if isinstance(prefs.get(preferencias.CHAVE_PROVEDOR_TEXTO), str)
+                and prefs.get(preferencias.CHAVE_PROVEDOR_TEXTO)
+                else cls.provedor_texto
+            ),
+            modelo_texto=(
+                prefs.get(preferencias.CHAVE_MODELO_TEXTO).strip()
+                if isinstance(prefs.get(preferencias.CHAVE_MODELO_TEXTO), str)
+                else ""
+            ),
+            groq_api_key=fontes.valor("GROQ_API_KEY"),
+            openrouter_api_key=fontes.valor("OPENROUTER_API_KEY"),
+            openai_api_key=fontes.valor("OPENAI_API_KEY"),
+            anthropic_api_key=fontes.valor("ANTHROPIC_API_KEY"),
+            email_senha_app=fontes.valor("EMAIL_SENHA_APP"),
+            cidade=(
+                prefs.get(preferencias.CHAVE_CIDADE).strip()
+                if isinstance(prefs.get(preferencias.CHAVE_CIDADE), str)
+                else ""
+            ),
+            camera_indice=(
+                prefs.get(preferencias.CHAVE_CAMERA_INDICE)
+                if isinstance(prefs.get(preferencias.CHAVE_CAMERA_INDICE), int)
+                and 0 <= prefs.get(preferencias.CHAVE_CAMERA_INDICE) <= 9
+                else 0
+            ),
             resposta_timeout_s=fontes.decimal(
                 "JARVIS_RESPOSTA_TIMEOUT_S", cls.resposta_timeout_s, 3.0, 120.0
             ),

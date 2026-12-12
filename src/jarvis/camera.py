@@ -1,10 +1,13 @@
 """Camera (webcam): o Jarvis enxerga o que a pessoa mostra, estilo Homem de Ferro.
 
 Como funciona: com a camera LIGADA pela pessoa (botao na janela ou engrenagem >
-Geral > "Camera"), quadros JPEG pequenos (~1 por segundo, no maximo 640 px no
-maior lado) vao para a sessao Gemini Live como entrada de video em tempo real,
-igual a voz. A janela mostra uma previa pequena do que esta sendo enviado, com
-indicador de camera ativa: a pessoa sempre sabe o que o Jarvis esta vendo.
+Geral > "Camera"), a captura roda fluida (~4 quadros por segundo) para a previa
+da janela (480 px), mas so ~1 quadro por segundo (no maximo 768 px no maior
+lado) vai para a sessao Gemini Live como entrada de video em tempo real, igual
+a voz — presenca e fluidez sem estourar cota/banda. Se codificar demorar, a
+qualidade/tamanho cai sozinha (e volta quando sobra folego). A janela mostra a
+previa com indicador de camera ativa: a pessoa sempre sabe o que o Jarvis esta
+vendo. Havendo mais de uma camera, o indice escolhido diz qual usar.
 
 Privacidade e regra:
 - a camera comeca DESLIGADA e so liga com acao da pessoa (a preferencia salva
@@ -38,11 +41,24 @@ logger = logging.getLogger(__name__)
 LOG_NOME = "camera.log"
 _LOG_MAX_BYTES = 512 * 1024
 
-INTERVALO_QUADRO_S = 1.0  # ~1 quadro/segundo: presenca sem estourar cota/banda
-LADO_MAX = 640  # maior lado do quadro enviado ao Gemini
-PREVIA_LADO_MAX = 320  # maior lado da previa mostrada na janela
-QUALIDADE_JPEG = 70
-PREVIA_QUALIDADE_JPEG = 60
+INTERVALO_ENVIO_S = 1.0  # ~1 quadro/segundo ao Gemini: presenca sem estourar cota
+INTERVALO_QUADRO_S = INTERVALO_ENVIO_S  # nome antigo (live_assistant dorme nele)
+INTERVALO_PREVIA_S = 0.25  # captura/previa a ~4fps: a janela fica fluida
+INTERVALO_MIN_ENVIO_S = 0.9  # throttle: quadro_jpeg nao entrega mais rapido que isso
+LADO_MAX = 768  # maior lado do quadro enviado ao Gemini
+PREVIA_LADO_MAX = 480  # maior lado da previa mostrada na janela
+QUALIDADE_JPEG = 75
+PREVIA_QUALIDADE_JPEG = 70
+# Qualidade adaptativa: (lado envio, qualidade envio, lado previa, qualidade previa).
+# Codificar demorou -> desce um degrau; sobrou folego por varios quadros -> sobe.
+NIVEIS_QUALIDADE: tuple[tuple[int, int, int, int], ...] = (
+    (LADO_MAX, QUALIDADE_JPEG, PREVIA_LADO_MAX, PREVIA_QUALIDADE_JPEG),
+    (640, 68, 400, 62),
+    (512, 58, 320, 55),
+)
+CODIFICACAO_LENTA_S = 0.12  # acima disso, desce um degrau de qualidade
+CODIFICACAO_RAPIDA_S = 0.04  # abaixo disso conta como folego para subir de volta
+QUADROS_RAPIDOS_PARA_SUBIR = 8
 ESPERA_INICIO_S = 8.0  # tempo maximo para a camera responder ao ligar
 ESPERA_QUADRO_S = 2.0  # tempo maximo esperando cada quadro
 FALHAS_SEGUIDAS_MAX = 3  # quadros que nao chegam seguidos = camera sumiu/parou
@@ -81,22 +97,8 @@ def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
 
 
 # --------------------------------------------------------------------- quadros
-def codificar_quadro(quadro: Any) -> tuple[bytes, str]:
-    """Quadro cru da camera -> (JPEG para o Gemini, previa data URI para a janela).
-
-    Args:
-        quadro: array (altura, largura, 3) em ordem BGR, como o DirectShow
-            entrega (o pygrabber ja vira a imagem de cabeca para cima). So
-            precisa de ``shape`` e ``tobytes()``.
-
-    Returns:
-        ``(jpeg, previa)``: JPEG de no maximo ``LADO_MAX`` px e a previa menor
-        como ``data:image/jpeg;base64,...`` (imagem local, sem rede na pagina).
-
-    Raises:
-        ValueError: quadro com formato/tamanho inesperado.
-        ImportError: sem Pillow (a camera fica indisponivel, a voz nao).
-    """
+def _imagem_rgb(quadro: Any) -> Any:
+    """Quadro cru BGR -> imagem Pillow RGB (validando formato/tamanho)."""
     from PIL import Image
 
     forma = getattr(quadro, "shape", None)
@@ -111,13 +113,44 @@ def codificar_quadro(quadro: Any) -> tuple[bytes, str]:
     imagem = Image.frombytes("RGB", (largura, altura), bruto)
     # DirectShow entrega BGR: troca os canais das pontas para virar RGB de verdade.
     azul, verde, vermelho = imagem.split()
-    imagem = Image.merge("RGB", (vermelho, verde, azul))
-    imagem.thumbnail((LADO_MAX, LADO_MAX))
-    jpeg = _para_jpeg(imagem, QUALIDADE_JPEG)
-    previa = imagem.copy()
-    previa.thumbnail((PREVIA_LADO_MAX, PREVIA_LADO_MAX))
+    return Image.merge("RGB", (vermelho, verde, azul))
+
+
+def _jpeg_reduzido(imagem: Any, lado_max: int, qualidade: int) -> bytes:
+    copia = imagem.copy()
+    copia.thumbnail((lado_max, lado_max))
+    return _para_jpeg(copia, qualidade)
+
+
+def codificar_quadro(
+    quadro: Any,
+    *,
+    lado_max: int = LADO_MAX,
+    qualidade: int = QUALIDADE_JPEG,
+    previa_lado_max: int = PREVIA_LADO_MAX,
+    previa_qualidade: int = PREVIA_QUALIDADE_JPEG,
+) -> tuple[bytes, str]:
+    """Quadro cru da camera -> (JPEG para o Gemini, previa data URI para a janela).
+
+    Args:
+        quadro: array (altura, largura, 3) em ordem BGR, como o DirectShow
+            entrega (o pygrabber ja vira a imagem de cabeca para cima). So
+            precisa de ``shape`` e ``tobytes()``.
+        lado_max/qualidade: teto e qualidade do JPEG enviado ao Gemini.
+        previa_lado_max/previa_qualidade: idem para a previa da janela.
+
+    Returns:
+        ``(jpeg, previa)``: JPEG de no maximo ``lado_max`` px e a previa menor
+        como ``data:image/jpeg;base64,...`` (imagem local, sem rede na pagina).
+
+    Raises:
+        ValueError: quadro com formato/tamanho inesperado.
+        ImportError: sem Pillow (a camera fica indisponivel, a voz nao).
+    """
+    imagem = _imagem_rgb(quadro)
+    jpeg = _jpeg_reduzido(imagem, lado_max, qualidade)
     previa_uri = "data:image/jpeg;base64," + base64.b64encode(
-        _para_jpeg(previa, PREVIA_QUALIDADE_JPEG)
+        _jpeg_reduzido(imagem, previa_lado_max, previa_qualidade)
     ).decode("ascii")
     return jpeg, previa_uri
 
@@ -177,25 +210,30 @@ def _inicializar_com() -> Callable[[], None]:
 
 
 class CapturaCamera:
-    """Captura quadros da primeira camera, numa thread propria, sem gravar nada.
+    """Captura quadros da camera escolhida, numa thread propria, sem gravar nada.
 
-    A thread dona do grafo DirectShow pede um quadro por vez (``grab_frame``),
-    codifica em JPEG, guarda so o mais recente e avisa a previa. Parar e so
+    A thread dona do grafo DirectShow pede um quadro por vez (``grab_frame``)
+    a ~4fps para a previa fluida, codifica o JPEG de envio so ~1x/s (o resto
+    e so previa), guarda so o mais recente e avisa a previa. Parar e so
     sinalizar: a propria thread desliga o grafo (objeto COM nao troca de thread).
     """
 
     def __init__(
         self,
         *,
+        indice: int = 0,
         fabrica_grafo: Callable[[], GrafoCaptura] | None = None,
         codificador: Callable[[Any], tuple[bytes, str]] | None = None,
-        intervalo_s: float = INTERVALO_QUADRO_S,
+        intervalo_s: float = INTERVALO_PREVIA_S,
         espera_inicio_s: float = ESPERA_INICIO_S,
         ao_previa: Callable[[str], None] | None = None,
         ao_falha: Callable[[str], None] | None = None,
+        relogio: Callable[[], float] = time.monotonic,
     ) -> None:
+        self.indice = indice if isinstance(indice, int) and not isinstance(indice, bool) else 0
         self._fabrica_grafo = fabrica_grafo or _fabrica_grafo_padrao
-        self._codificador = codificador or codificar_quadro
+        self._codificador = codificador
+        self._relogio = relogio
         self._intervalo_s = max(0.05, intervalo_s)
         self._espera_inicio_s = espera_inicio_s
         self._ao_previa = ao_previa
@@ -208,6 +246,9 @@ class CapturaCamera:
         self._quadro_cru: Any = None
         self._jpeg: bytes | None = None
         self._jpeg_em = 0.0
+        self._ultimo_envio_em: float | None = None
+        self._nivel = 0  # degrau atual de NIVEIS_QUALIDADE (adaptativo)
+        self._quadros_rapidos = 0
         self._previa = ""
         self._ativa = False
         self._erro = ""
@@ -224,12 +265,23 @@ class CapturaCamera:
         return self._erro
 
     def quadro_jpeg(self) -> bytes | None:
-        """JPEG mais recente, se ainda fresco; None sem camera/quadro novo."""
+        """JPEG mais recente para o Gemini, se fresco e fora do throttle.
+
+        Entrega no maximo ~1 quadro/segundo (``INTERVALO_MIN_ENVIO_S``), mesmo
+        com a captura/previa a ~4fps: quem chama rapido demais recebe None.
+        """
         with self._trava:
             if not self._ativa or self._jpeg is None:
                 return None
-            if time.monotonic() - self._jpeg_em > QUADRO_FRESCO_S:
+            agora = self._relogio()
+            if agora - self._jpeg_em > QUADRO_FRESCO_S:
                 return None
+            if (
+                self._ultimo_envio_em is not None
+                and agora - self._ultimo_envio_em < INTERVALO_MIN_ENVIO_S
+            ):
+                return None
+            self._ultimo_envio_em = agora
             return self._jpeg
 
     def iniciar(self) -> tuple[bool, str]:
@@ -245,6 +297,7 @@ class CapturaCamera:
             self._parar.clear()
             self._pronto.clear()
             self._quadro_chegou.clear()
+            self._ultimo_envio_em = None
             self._erro = ""
             self._thread = threading.Thread(target=self._rodar, name="jarvis-camera", daemon=True)
             self._thread.start()
@@ -284,12 +337,14 @@ class CapturaCamera:
                 self._erro = MSG_SEM_CAMERA
                 return
             dispositivos = list(grafo.get_input_devices() or [])
-            if not dispositivos:
-                registrar_log("nenhuma camera encontrada neste computador")
+            if not dispositivos or not 0 <= self.indice < len(dispositivos):
+                registrar_log(
+                    f"camera de indice {self.indice} nao existe ({len(dispositivos)} encontrada(s))"
+                )
                 self._erro = MSG_SEM_CAMERA
                 return
-            self.nome = str(dispositivos[0])
-            grafo.add_video_input_device(0)
+            self.nome = str(dispositivos[self.indice])
+            grafo.add_video_input_device(self.indice)
             self._escolher_formato(grafo)
             grafo.add_sample_grabber(self._recebeu_quadro)
             grafo.add_null_render()
@@ -342,21 +397,58 @@ class CapturaCamera:
             cru, self._quadro_cru = self._quadro_cru, None
             if cru is None:
                 continue
+            comecou = self._relogio()
             try:
-                jpeg, previa = self._codificador(cru)
+                jpeg, previa = self._codificar(cru)
             except Exception:  # noqa: BLE001 - um quadro ruim nao mata a captura
                 logger.debug("falha ao codificar quadro da camera", exc_info=True)
                 continue
+            self._ajustar_qualidade(self._relogio() - comecou)
             with self._trava:
-                self._jpeg = jpeg
-                self._jpeg_em = time.monotonic()
+                if jpeg is not None:  # None = so previa neste quadro (envio ~1/s)
+                    self._jpeg = jpeg
+                    self._jpeg_em = self._relogio()
                 self._previa = previa
             if self._ao_previa is not None:
                 try:
                     self._ao_previa(previa)
                 except Exception:  # noqa: BLE001 - a janela nunca derruba a captura
                     logger.debug("falha ao mandar a previa da camera", exc_info=True)
-            self._parar.wait(self._intervalo_s)
+            # Desconta o tempo de codificar: a previa fica perto dos ~4fps.
+            restante = self._intervalo_s - (self._relogio() - comecou)
+            if restante > 0:
+                self._parar.wait(restante)
+
+    def _codificar(self, cru: Any) -> tuple[bytes | None, str]:
+        """Codifica um quadro: previa sempre; JPEG de envio so quando vence ~1s."""
+        if self._codificador is not None:  # codificador injetado (testes): os dois
+            return self._codificador(cru)
+        lado, qualidade, previa_lado, previa_qualidade = NIVEIS_QUALIDADE[self._nivel]
+        imagem = _imagem_rgb(cru)
+        previa_uri = "data:image/jpeg;base64," + base64.b64encode(
+            _jpeg_reduzido(imagem, previa_lado, previa_qualidade)
+        ).decode("ascii")
+        with self._trava:
+            envio_venceu = (
+                self._jpeg is None or self._relogio() - self._jpeg_em >= INTERVALO_MIN_ENVIO_S
+            )
+        jpeg = _jpeg_reduzido(imagem, lado, qualidade) if envio_venceu else None
+        return jpeg, previa_uri
+
+    def _ajustar_qualidade(self, duracao_s: float) -> None:
+        """Adaptativo simples: codificou devagar, reduz; rapido por um tempo, volta."""
+        if duracao_s > CODIFICACAO_LENTA_S and self._nivel < len(NIVEIS_QUALIDADE) - 1:
+            self._nivel += 1
+            self._quadros_rapidos = 0
+            registrar_log(f"camera: qualidade reduzida (degrau {self._nivel})")
+        elif duracao_s < CODIFICACAO_RAPIDA_S and self._nivel > 0:
+            self._quadros_rapidos += 1
+            if self._quadros_rapidos >= QUADROS_RAPIDOS_PARA_SUBIR:
+                self._nivel -= 1
+                self._quadros_rapidos = 0
+                registrar_log(f"camera: qualidade restaurada (degrau {self._nivel})")
+        else:
+            self._quadros_rapidos = 0
 
     def _recebeu_quadro(self, quadro: Any) -> None:
         """Callback do DirectShow (outra thread): guarda o quadro e avisa."""
@@ -373,7 +465,7 @@ class CapturaCamera:
 
     @staticmethod
     def _escolher_formato(grafo: GrafoCaptura) -> None:
-        """Pede um formato modesto (perto de 640x480) para gastar menos CPU.
+        """Pede um formato modesto (perto de 768x576) para gastar menos CPU.
 
         Nem toda camera aceita trocar o formato: qualquer erro aqui e ignorado
         e vale o formato padrao dela (o JPEG e reduzido depois, de qualquer jeito).
@@ -388,7 +480,7 @@ class CapturaCamera:
                 return
             melhor = min(
                 candidatos,
-                key=lambda f: abs(int(f["width"]) - LADO_MAX) + abs(int(f["height"]) - 480),
+                key=lambda f: abs(int(f["width"]) - LADO_MAX) + abs(int(f["height"]) - 576),
             )
             entrada.set_format(int(melhor["index"]))
         except Exception:  # noqa: BLE001 - formato padrao da camera serve
@@ -409,12 +501,14 @@ class GerenciadorCamera:
     def __init__(
         self,
         *,
+        indice: int = 0,
         fabrica_captura: Callable[..., CapturaCamera] | None = None,
         salvar_preferencia: Callable[[bool], bool] | None = None,
         carregar_preferencia: Callable[[], bool] | None = None,
         ao_previa: Callable[[str], None] | None = None,
         ao_estado: Callable[[bool, str], None] | None = None,
     ) -> None:
+        self.indice = indice if isinstance(indice, int) and not isinstance(indice, bool) else 0
         self._fabrica_captura = fabrica_captura or CapturaCamera
         self._salvar = salvar_preferencia or _salvar_preferencia_padrao
         self._ao_previa = ao_previa
@@ -449,6 +543,7 @@ class GerenciadorCamera:
             "camera": self._desejada,
             "camera_ativa": self.ativa,
             "camera_nome": captura.nome if captura is not None else "",
+            "camera_indice": self.indice,
         }
 
     def quadro_jpeg(self) -> bytes | None:
@@ -512,7 +607,7 @@ class GerenciadorCamera:
             if self.ativa:
                 return True, ""
             captura = self._fabrica_captura(
-                ao_previa=self._ao_previa, ao_falha=self._captura_falhou
+                indice=self.indice, ao_previa=self._ao_previa, ao_falha=self._captura_falhou
             )
             ok, mensagem = captura.iniciar()
             self._captura = captura if ok else None

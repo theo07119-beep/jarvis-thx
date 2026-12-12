@@ -50,13 +50,15 @@ def _gerador_falso(chamadas: list[str]):
 def test_nomes_na_ordem_no_registry(settings: Settings) -> None:
     reg = ToolRegistry(settings, confirm=lambda t, m: False, permissoes_atuais=lambda: LIBERADO)
     nomes = reg.names
-    # Geral, depois Memoria, depois Arquivos.
-    assert nomes[nomes.index("abrir_meu_canal") + 1 : nomes.index("create_folder")] == [
+    # Geral, depois Memoria; as ferramentas novas (0.16.0) vem antes de Arquivos.
+    trecho = nomes[nomes.index("abrir_meu_canal") + 1 : nomes.index("create_folder")]
+    assert trecho[:6] == [
         *GeralTools.TOOL_NAMES,
         "lembrar",
         "esquecer",
         "o_que_voce_lembra",
     ]
+    assert "registrar_gasto" in trecho and "ativar_tradutor" in trecho
 
 
 def test_resumir_e_traduzir_bloqueados_com_internet_desligada(settings: Settings) -> None:
@@ -108,8 +110,8 @@ def test_gerador_que_quebra_nao_derruba_a_ferramenta(tmp_path: Path, settings: S
 
     guard = PathGuard(tmp_path, home=tmp_path)
     ferramentas = GeralTools(settings, guard, gerador=quebra)
-    assert "Google" in ferramentas.resumir_texto(TEXTO_LONGO)
-    assert "Google" in ferramentas.traduzir(TEXTO_LONGO, "espanhol")
+    assert "IA" in ferramentas.resumir_texto(TEXTO_LONGO)
+    assert "IA" in ferramentas.traduzir(TEXTO_LONGO, "espanhol")
 
 
 def test_anotar_cria_o_arquivo_com_data_e_hora(casa: Path, ferramentas: GeralTools) -> None:

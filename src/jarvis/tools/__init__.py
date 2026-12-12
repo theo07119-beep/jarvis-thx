@@ -18,13 +18,21 @@ from jarvis.config import Settings
 from jarvis.errors import safe_tool
 from jarvis.logging_setup import registrar_segredos
 from jarvis.tools import permissoes
+from jarvis.tools.agenda_tools import AgendaTools
+from jarvis.tools.alexa_tools import AlexaTools
+from jarvis.tools.aparelhos_tools import AparelhosTools
 from jarvis.tools.app_tools import AppTools
 from jarvis.tools.file_tools import FileTools
+from jarvis.tools.financas_tools import FinancasTools
 from jarvis.tools.geral_tools import GeralTools
+from jarvis.tools.internet_tools import InternetTools
 from jarvis.tools.memoria_tools import MemoriaTools
 from jarvis.tools.office_tools import OfficeTools
 from jarvis.tools.security import PathGuard
 from jarvis.tools.system_tools import SystemTools
+from jarvis.tools.tempo_tools import TempoTools
+from jarvis.tools.tradutor_tools import TradutorTools
+from jarvis.tools.util_tools import UtilTools
 from jarvis.tools.web_tools import WebTools
 from jarvis.tools.youtube_tools import YouTubeTools
 
@@ -110,7 +118,15 @@ class ToolRegistry:
         self._settings = settings
         self._permissoes_atuais = permissoes_atuais or _permissoes_salvas
         # O log apaga o valor exato das chaves em uso, qualquer que seja o formato delas.
-        registrar_segredos(settings.api_key, settings.elevenlabs_api_key)
+        registrar_segredos(
+            settings.api_key,
+            settings.elevenlabs_api_key,
+            settings.groq_api_key,
+            settings.openrouter_api_key,
+            settings.openai_api_key,
+            settings.anthropic_api_key,
+            settings.email_senha_app,
+        )
         # A pasta de dados do usuario guarda as chaves (.env): nenhuma acao mexe nela.
         # "Outros discos" e conferido no PathGuard a cada caminho: as ferramentas de arquivo
         # (de hoje e as novas) herdam a regra sem mudar nada nelas.
@@ -130,6 +146,14 @@ class ToolRegistry:
             YouTubeTools(self._settings),
             GeralTools(self._settings, self._guard),
             MemoriaTools(),
+            FinancasTools(self._settings),
+            TempoTools(),
+            InternetTools(self._settings),
+            UtilTools(self._settings, self._guard),
+            AlexaTools(),
+            AgendaTools(self._settings),
+            AparelhosTools(self._settings),
+            TradutorTools(),
             files,
             OfficeTools(self._guard),
         )

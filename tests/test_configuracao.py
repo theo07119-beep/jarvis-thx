@@ -300,6 +300,16 @@ def test_vozes_lista_fixa() -> None:
         "Sadaltager",
         "Sulafat",
         "Umbriel",
+        "Algieba",
+        "Despina",
+        "Erinome",
+        "Rasalgethi",
+        "Alnilam",
+        "Schedar",
+        "Achird",
+        "Zubenelgenubi",
+        "Vindemiatrix",
+        "Sadachbia",
     )
     assert vozes.VOZ_PADRAO == "Charon" == vozes.IDS[0]
     assert vozes.DESCRICOES["Charon"] == "Masculina, grave e calma (padrão)"
@@ -330,7 +340,7 @@ def test_amostra_existente_e_ausente(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert {v["id"]: v["tem_amostra"] for v in lista}["Puck"] is True
     # Toda voz da para ouvir: amostra pronta ou gerada na hora do clique.
     assert {v["id"]: v["tem_amostra"] for v in lista}["Leda"] is True
-    assert len(lista) == 20
+    assert len(lista) == 30
 
 
 def test_pasta_amostras_em_desenvolvimento() -> None:
@@ -408,7 +418,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 22
+    assert len(METODOS_PUBLICOS) == 25
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -425,7 +435,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.15.0"
+    assert estado["versao"] == "0.16.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True
