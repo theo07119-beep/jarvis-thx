@@ -30,9 +30,9 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
 - **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no seu canal, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
 - **Memória** (a partir da 0.12.0): conte coisas simples — "meu nome é Ana", "moro em
   Goiânia", "gosto de futebol" — e o Jarvis guarda para lembrar mesmo depois de fechar e
-  abrir o programa. Fica só no seu computador, em `%APPDATA%\Jarvis\memoria.json`. Para ver
-  o que ele lembra ou apagar, vá na engrenagem › Geral › **Memória** (dá para apagar um item
-  ou tudo); por voz, diga "esquece meu nome" ou pergunte "o que você lembra de mim?".
+  abrir o programa. Fica só no seu computador, em `%APPDATA%\Jarvis\memoria.json`. A
+  memória só muda conversando com ele: diga "esquece meu nome" para apagar ou pergunte
+  "o que você lembra de mim?" para ouvir o que ele guardou.
 - **20 vozes do Google** (a partir da 0.12.0): 12 vozes novas além das 8 de sempre. Ao clicar
   em **Ouvir** numa voz nova, a amostra é gerada na hora com a sua chave do Google e guardada
   no seu computador para as próximas vezes.
@@ -84,7 +84,12 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   trava-língua, senha forte, paleta de cores, idade exata, contagem de dias,
   IMC, regra de três, porcentagem, média de notas, tabuada, palavra em inglês
   do dia, ideias de nome de canal, desafio de vídeo e bloquear a tela — tudo
-  local, sem internet. Agora são **106 ferramentas**.
+  local, sem internet.
+- **Mais 14 funções** (a partir da 0.18.0): história curta, apelidos, sortear
+  times, gorjeta, número por extenso, jogo de adivinhar o número, verdade ou
+  desafio leve, frase do dia, horóscopo divertido, nome de pet, rimas,
+  conversor de tempo, números primos e emoji do dia. Agora são **120
+  ferramentas**.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -103,8 +108,8 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   de plasma, uma silhueta de luz e uma galáxia que vira cérebro): todos mudam quando ele está
   ouvindo, pensando ou falando e pulsam no ritmo da voz dele. Veja [Visuais](#visuais).
 - **Memória**: ele guarda coisas simples que você conta (nome, cidade, gostos) e lembra
-  depois de fechar e abrir. Fica só no seu computador; dá para ver e apagar na engrenagem ›
-  Geral › **Memória**.
+  depois de fechar e abrir. Fica só no seu computador e só muda conversando com ele
+  (peça "esquece..." para apagar ou "o que você lembra de mim?" para ouvir a lista).
 - **Modo texto** no terminal, para quem não tem microfone ou quer testar rápido.
 - **Executa ações no Windows** a partir de uma **lista fechada** de ferramentas:
   - dizer a data e a hora;
@@ -319,7 +324,7 @@ O botão de **engrenagem**, no canto superior direito, abre as configurações e
 
 | Aba | O que tem |
 |---|---|
-| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o Modo YouTube e seu canal, **Câmera** (o Jarvis enxerga pela webcam), **Acordar com duas palmas** (com sensibilidade), **Iniciar com o Windows**, o visual e a **Memória** (o que ele lembra de você, com botão para apagar). |
+| **Geral** | Como ele te chama, **Qual voz eu uso?** (Google ou ElevenLabs), a voz do Google (com **Ouvir**), a caixinha **"Estou usando fone de ouvido"**, o Modo YouTube e seu canal, **Câmera** (o Jarvis enxerga pela webcam), **Acordar com duas palmas** (com sensibilidade), **Iniciar com o Windows**, e o visual. (A memória não fica nas configurações: ela só muda conversando com o Jarvis.) |
 | **Permissões** | O que o Jarvis pode fazer no seu computador. Tudo começa desligado. Veja [Permissões](#permissões). |
 | **Chave do Google** | Mostra só o final da chave salva (`…abcd`), botão para criar uma chave nova, campo para colar e **Testar**. |
 | **Voz personalizada (ElevenLabs)** | Liga uma voz do ElevenLabs (opcional e paga). Veja [Voz do ElevenLabs](#voz-do-elevenlabs-opcional-e-paga). |

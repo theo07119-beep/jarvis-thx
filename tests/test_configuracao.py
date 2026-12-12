@@ -418,7 +418,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 25
+    assert len(METODOS_PUBLICOS) == 24
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -435,7 +435,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.17.0"
+    assert estado["versao"] == "0.18.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True

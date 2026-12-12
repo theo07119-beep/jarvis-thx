@@ -29,7 +29,6 @@ from jarvis import (
     __version__,
     armazenamento,
     atualizacao,
-    memoria,
     palmas,
     verificacao,
     vozes,
@@ -83,7 +82,6 @@ PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
     "amostra_voz",
-    "apagar_memoria",
     "aplicar_configuracao",
     "atualizar_agora",
     "camera_alternar",
@@ -249,8 +247,6 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "pasta_config": str(armazenamento.pasta_usuario()),
         "pasta_logs": str(settings.log_file.parent),
         "vozes": vozes.lista_para_janela(),
-        # Fatos guardados na memoria (engrenagem > Geral > Memoria); apagar via apagar_memoria().
-        "memoria": memoria.carregar(),
         # Conexoes (0.16.0): provedores de IA, Alexa, agenda, e-mail, aparelhos,
         # favoritos e tradutor. Nunca inclui chaves nem URLs secretas inteiras:
         # so finais de chave e nomes cadastrados (veja _estado_conexoes).
@@ -500,19 +496,6 @@ class ApiJs:
         if dados is None:
             return {"ok": False, "dados": "", "mensagem": mensagem or MSG_AMOSTRA}
         return {"ok": True, "dados": dados, "mensagem": ""}
-
-    # ----------------------------------------------------------------- memoria
-    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "memoria": []})
-    def apagar_memoria(self, fato: object = "") -> dict[str, Any]:
-        """Apaga um fato da memoria pelo texto exato (vazio apaga tudo).
-
-        Devolve ``{ok, mensagem, memoria}`` com a lista ja atualizada para a pagina.
-        """
-        ok, restantes = memoria.apagar_fato_exato(fato)
-        if not ok:
-            return {"ok": False, "mensagem": MSG_SALVAR_FALHOU, "memoria": restantes}
-        mensagem = "Memória apagada." if not restantes else "Apagado da memória."
-        return {"ok": True, "mensagem": mensagem, "memoria": restantes}
 
     # --------------------------------------------------------------- microfone
     @_seguro(_falha)

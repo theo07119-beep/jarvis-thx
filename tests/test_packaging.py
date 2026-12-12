@@ -433,3 +433,37 @@ def test_iss_atualizacao_silenciosa_nao_aborta_com_app_aberto() -> None:
     run = _secao(texto, "Run")
     assert "postinstall" in run
     assert not re.search(r"^Filename:.*skipifsilent", run, re.MULTILINE)
+
+
+
+def test_atualizar_preserva_todos_os_dados_do_usuario() -> None:
+    """0.18.0: memoria, preferencias, financas e conexoes sobrevivem a atualizacao.
+
+    Os dados vivem em %APPDATA%\\Jarvis; o programa, em {localappdata}\\Programs\\Jarvis.
+    Instalar/atualizar so escreve na pasta do programa. O unico DelTree da pasta de
+    dados fica na desinstalacao MANUAL, atras de pergunta com "Nao" padrao, e nunca
+    roda no modo silencioso (o da atualizacao automatica).
+    """
+    texto = _ler(ISS)
+    # [Files] e [Run] (instalar/atualizar) nunca apontam para a pasta de dados.
+    for secao_nome in ("Files", "Run", "Icons", "Setup"):
+        secao = _secao(texto, secao_nome).lower()
+        assert "userappdata" not in secao, secao_nome
+    arquivos = _secao(texto, "Files")
+    for linha in arquivos.splitlines():
+        if linha.strip() and not linha.startswith(";"):
+            assert 'DestDir: "{app}"' in linha, linha
+    codigo = _secao(texto, "Code")
+    assert codigo.count("DelTree(") == 1
+    # So na desinstalacao, nunca silencioso, e so com o "Sim" explicito.
+    assert "CurUninstallStepChanged" in codigo
+    assert "usPostUninstall" in codigo
+    assert "not UninstallSilent" in codigo
+    assert codigo.index("not UninstallSilent") < codigo.index("DelTree(")
+    assert "MB_DEFBUTTON2" in codigo
+    # O atualizador em Python so limpa a pasta TEMPORARIA de download.
+    atualizacao = (RAIZ / "src" / "jarvis" / "atualizacao.py").read_text(encoding="utf-8")
+    assert 'glob("jarvis-atualizacao-*")' in atualizacao
+    assert "gettempdir" in atualizacao
+    assert "rmtree(pasta_usuario" not in atualizacao
+    assert "pasta_usuario()" in atualizacao  # so para o log, nunca para apagar

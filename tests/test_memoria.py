@@ -74,16 +74,6 @@ def test_esquecer_um_fato_e_tudo(arquivo: Path) -> None:
     assert ok and mensagem == memoria.MSG_MEMORIA_VAZIA
 
 
-def test_apagar_fato_exato_para_a_janela(arquivo: Path) -> None:
-    memoria.lembrar("O nome dele é Theo", arquivo)
-    memoria.lembrar("Ele mora em Goiânia", arquivo)
-    ok, restantes = memoria.apagar_fato_exato("O nome dele é Theo", arquivo)
-    assert ok and restantes == ["Ele mora em Goiânia"]
-    ok, restantes = memoria.apagar_fato_exato("", arquivo)
-    assert ok and restantes == []
-    assert memoria.carregar(arquivo) == []
-
-
 def test_arquivo_corrompido_nao_quebra(arquivo: Path) -> None:
     arquivo.parent.mkdir(parents=True)
     arquivo.write_text("isso nao e json {{{", encoding="utf-8")
@@ -138,7 +128,10 @@ def test_persona_inclui_fatos_salvos_e_instrucoes() -> None:
     assert "MEMORIA" in sem  # as instrucoes existem mesmo sem fatos
 
 
-def test_estado_e_ponte_de_memoria(arquivo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_memoria_so_muda_por_voz_sem_gerenciamento_na_tela(
+    arquivo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """0.18.0: sem secao de memoria nas configuracoes; so a conversa muda a memoria."""
     monkeypatch.setattr(memoria, "caminho_memoria", lambda: arquivo)
     memoria.lembrar("O nome dele é Theo")
     api = ApiJs(
@@ -147,13 +140,21 @@ def test_estado_e_ponte_de_memoria(arquivo: Path, monkeypatch: pytest.MonkeyPatc
         abrir_pasta=lambda pasta: True,
     )
     estado = api.estado_config()
-    assert estado["memoria"] == ["O nome dele é Theo"]
-    resposta = api.apagar_memoria("O nome dele é Theo")
-    assert resposta["ok"] is True and resposta["memoria"] == []
-    assert api.estado_config()["memoria"] == []
-    memoria.lembrar("Ele gosta de futebol")
-    resposta = api.apagar_memoria("")
-    assert resposta["ok"] is True and resposta["memoria"] == []
+    assert "memoria" not in estado  # a tela nem recebe os fatos
+    assert not hasattr(api, "apagar_memoria")
+    from jarvis.ui.api_config import METODOS_PUBLICOS
+
+    assert "apagar_memoria" not in METODOS_PUBLICOS
+    assert not hasattr(memoria, "apagar_fato_exato")
+    orb = (
+        Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.html"
+    ).read_text(encoding="utf-8")
+    assert "cfg-memoria" not in orb and "apagar_memoria" not in orb
+    # As ferramentas de voz continuam guardando, listando e esquecendo.
+    ferramentas = MemoriaTools(arquivo)
+    assert "Theo" in ferramentas.o_que_voce_lembra()
+    assert "esqueci" in ferramentas.esquecer(o_que="Theo").lower()
+    assert memoria.carregar(arquivo) == []
 
 
 # ------------------------------------------------------------------------ vozes

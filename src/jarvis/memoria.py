@@ -175,25 +175,6 @@ def esquecer(termo: object, caminho: Path | None = None) -> tuple[bool, str]:
     return True, f"Pronto, senhor: esqueci {apagados} coisas da memória."
 
 
-def apagar_fato_exato(fato: object, caminho: Path | None = None) -> tuple[bool, list[str]]:
-    """Apaga UM fato pelo texto exato (botao da engrenagem). Devolve (ok, fatos_restantes).
-
-    Texto vazio apaga tudo. Fato que nao existe nao e erro: devolve a lista como esta.
-    """
-    texto = limpar_fato(fato)
-    fatos = carregar(caminho)
-    if not texto:
-        restantes: list[str] = []
-    else:
-        restantes = [f for f in fatos if _chave(f) != _chave(texto)]
-    if restantes == fatos:
-        return True, fatos
-    if not _gravar(restantes, caminho):
-        return False, fatos
-    logger.info("fato apagado pela engrenagem (%d restantes)", len(restantes))
-    return True, restantes
-
-
 def listar(caminho: Path | None = None) -> str:
     """Frase com tudo o que ele lembra (para a ferramenta o_que_voce_lembra)."""
     fatos = carregar(caminho)

@@ -8,6 +8,36 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.18.0] - 2026-12-12
+
+### Adicionado
+
+- **14 funções novas de diversão e utilidades** (tudo local, sem internet):
+  contar história curta, gerador de apelido, sortear times, calculadora de
+  gorjeta, número por extenso, jogo de adivinhar o número (1 a 100, com
+  dicas), verdade ou desafio leve, frase do dia, horóscopo divertido (só
+  brincadeira), nome de pet, rimas, conversor de tempo, números primos e
+  emoji do dia. Agora são **120 ferramentas** na lista fechada.
+- **Resposta fixa sobre o dono/criador**: perguntando "quem é seu dono?" ou
+  "quem te criou?", o Jarvis responde sempre a mesma frase, igual para todas
+  as pessoas: "Meu dono e criador é o Theo Marques Melo, o Thx, um
+  programador de 13 anos que me criou."
+
+### Garantido
+
+- **Atualizar não apaga nada seu**: memória, preferências, finanças, chave do
+  Google e conexões (e-mail, agenda, IAs, Alexa) ficam na sua pasta de dados
+  e o instalador/atualizador não mexe nela. Só a desinstalação manual
+  pergunta se quer apagar, com "Não" já escolhido.
+
+### Removido
+
+- **Seção Memória das configurações** (engrenagem › Geral): não dá mais para
+  ver nem apagar a memória clicando na tela. A memória agora só muda
+  conversando com o Jarvis: conte algo e ele guarda; peça "esquece..." para
+  apagar; pergunte "o que você lembra de mim?" para ouvir a lista. As
+  lembranças já guardadas continuam valendo normalmente.
+
 ## [0.17.0] - 2026-12-12
 
 ### Adicionado

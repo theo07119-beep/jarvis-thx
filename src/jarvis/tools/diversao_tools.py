@@ -1,4 +1,4 @@
-"""Ferramentas de diversão e utilidades rápidas (0.17.0): tudo local, sem internet.
+"""Ferramentas de diversão e utilidades rápidas (0.17.0 e 0.18.0): tudo local.
 
 Piadas, charadas, dados, sorteios, senha forte (só mostra, nunca salva), contas
 rápidas de estudo (idade, IMC, regra de três, porcentagem, média, tabuada),
@@ -145,6 +145,116 @@ _CORES = (
     ("índigo", "#3949AB"), ("coral", "#FF7043"), ("menta", "#26A69A"),
 )
 
+_HISTORIAS = (
+    "Era uma vez um robozinho que tinha medo do escuro. Toda noite ele acendia a própria "
+    "luzinha e contava as estrelas até dormir. Um dia, uma estrela piscou de volta para ele. "
+    "Desde então, ele nunca mais teve medo: sabia que tinha uma amiga no céu.",
+    "Numa vila bem pequena, um gato chamado Biscoito aprendeu a abrir a porta da padaria. "
+    "Em vez de roubar pão, ele passou a entregar os pedidos dos vizinhos. Virou o entregador "
+    "mais rápido da vila e ganhava um biscoito por entrega.",
+    "Uma menina guardava sonhos numa caixa de sapato. Toda vez que um sonho se realizava, "
+    "ela colocava uma pedrinha brilhante no lugar. Quando a caixa encheu de pedrinhas, ela "
+    "percebeu que tinha realizado mais sonhos do que imaginava.",
+    "O velho farol estava cansado de ficar sozinho. Um dia, um passarinho fez ninho no topo "
+    "dele e passou a contar as histórias do mar. O farol continuou guiando os navios, mas "
+    "agora sempre com companhia.",
+    "Um dragãozinho soltava bolhas de sabão em vez de fogo, e todos riam dele. Até o dia em "
+    "que a festa da cidade precisou de bolhas gigantes para enfeitar a praça. Ele virou a "
+    "estrela da festa, do jeitinho que era.",
+)
+_VERDADES = (
+    "Qual foi a coisa mais engraçada que já aconteceu com você?",
+    "Qual é o seu maior talento escondido?",
+    "Se pudesse ter um superpoder, qual seria?",
+    "Qual comida você comeria todo dia sem enjoar?",
+    "Qual foi o melhor dia da sua vida até agora?",
+    "O que você faria se ganhasse um milhão de reais?",
+)
+_DESAFIOS_LEVES = (
+    "Imite um animal até alguém adivinhar qual é.",
+    "Fale uma frase inteira sem usar a letra A.",
+    "Dance por 10 segundos sem música.",
+    "Faça a careta mais engraçada que conseguir.",
+    "Conte uma piada; se ninguém rir, faça 5 polichinelos.",
+    "Equilibre um livro na cabeça e ande 5 passos.",
+)
+_FRASES_DIA = (
+    "Quem planta paciência, colhe resultado.",
+    "A pressa é inimiga da perfeição, mas amiga de quem já treinou.",
+    "Um sorriso abre portas que a força não abre.",
+    "Aprender é o único tesouro que ninguém rouba.",
+    "O rio não tem pressa, mas chega ao mar.",
+    "Gentileza gera gentileza.",
+    "Quem ouve aprende duas vezes.",
+    "A curiosidade é a mãe de todas as invenções.",
+    "Pequenas vitórias também merecem comemoração.",
+    "O melhor momento para começar era ontem; o segundo melhor é agora.",
+    "Amigo de verdade é quem torce por você em voz alta.",
+    "A imaginação é a oficina da mente.",
+    "Quem cuida do hoje, colhe o amanhã.",
+    "Errar tentando vale mais que acertar sem tentar.",
+)
+_HOROSCOPO = (
+    "Hoje é um ótimo dia para aprender algo novo, senhor.",
+    "A sorte favorece quem ajuda os amigos hoje.",
+    "Uma ideia boa pode aparecer do nada: anote antes de esquecer.",
+    "Dia perfeito para organizar suas coisas e achar o que estava perdido.",
+    "Alguém vai te fazer rir hoje. Aproveite!",
+    "Sua criatividade está em alta: crie alguma coisa.",
+    "Um pequeno esforço hoje vira uma grande vitória depois.",
+    "Dia de recarregar as energias e descansar a cabeça.",
+)
+_SIGNOS = (
+    "aries", "touro", "gemeos", "cancer", "leao", "virgem",
+    "libra", "escorpiao", "sagitario", "capricornio", "aquario", "peixes",
+)
+_PETS = (
+    "Biscoito", "Pipoca", "Thor", "Mel", "Fumaça", "Bolinha", "Zeca", "Luna",
+    "Simba", "Nina", "Caramelo", "Estrela", "Pingo", "Frida", "Trovão", "Cacau",
+)
+_EMOJIS = ("🚀", "🎮", "🤖", "⭐", "🔥", "🎧", "⚽", "🍕", "🐱", "🌈", "💡", "🏆")
+_RIMAS = {
+    "ao": ("coração", "avião", "balão", "canção", "limão"),
+    "or": ("amor", "flor", "calor", "tambor", "valor"),
+    "eu": ("céu", "chapéu", "véu", "troféu", "meu"),
+    "ia": ("alegria", "magia", "poesia", "melodia", "energia"),
+    "ade": ("cidade", "amizade", "verdade", "saudade", "liberdade"),
+    "ento": ("vento", "momento", "pensamento", "movimento", "talento"),
+    "ar": ("mar", "sonhar", "brilhar", "cantar", "lugar"),
+    "ez": ("vez", "talvez", "xadrez", "rapidez", "timidez"),
+}
+_EXTENSO_UNIDADES = (
+    "zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
+    "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete",
+    "dezoito", "dezenove",
+)
+_EXTENSO_DEZENAS = (
+    "", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta",
+    "oitenta", "noventa",
+)
+_EXTENSO_CENTENAS = (
+    "", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos",
+    "setecentos", "oitocentos", "novecentos",
+)
+
+
+def _extenso_ate_999(numero: int) -> str:
+    if numero == 100:
+        return "cem"
+    partes = []
+    centena, resto = divmod(numero, 100)
+    if centena:
+        partes.append(_EXTENSO_CENTENAS[centena])
+    if resto:
+        if resto < 20:
+            partes.append(_EXTENSO_UNIDADES[resto])
+        else:
+            dezena, unidade = divmod(resto, 10)
+            partes.append(_EXTENSO_DEZENAS[dezena])
+            if unidade:
+                partes.append(_EXTENSO_UNIDADES[unidade])
+    return " e ".join(partes) if partes else "zero"
+
 
 def _sem_acento(texto: str) -> str:
     import unicodedata
@@ -218,11 +328,27 @@ class DiversaoTools:
         "desafio_video",
         "ideia_e_se",
         "bloquear_tela",
+        "contar_historia",
+        "gerador_apelido",
+        "sortear_times",
+        "calcular_gorjeta",
+        "numero_por_extenso",
+        "adivinhar_numero",
+        "verdade_ou_desafio",
+        "frase_do_dia",
+        "horoscopo_divertido",
+        "nome_de_pet",
+        "rima_com",
+        "converter_tempo",
+        "numeros_primos",
+        "emoji_do_dia",
     )
 
     def __init__(self, rng: random.Random | None = None) -> None:
         """Cria as ferramentas (rng injetavel para os testes serem previsiveis)."""
         self._rng = rng or random.Random()
+        self._segredo: int | None = None  # jogo de adivinhar número em andamento
+        self._tentativas = 0
 
     # ------------------------------------------------------------- diversão
     def contar_piada(self) -> str:
@@ -566,6 +692,224 @@ class DiversaoTools:
     def ideia_e_se(self) -> str:
         """Lanca uma pergunta criativa 'e se...' para imaginar ou virar video."""
         return self._rng.choice(_E_SE)
+
+    # ------------------------------------------------- diversão e utilidades (0.18.0)
+    def contar_historia(self) -> str:
+        """Conta uma história curta, com começo, meio e fim."""
+        return self._rng.choice(_HISTORIAS)
+
+    def gerador_apelido(self, nome: str) -> str:
+        """Inventa apelidos divertidos a partir de um nome.
+
+        Args:
+            nome: o nome da pessoa, ex.: "Theo".
+        """
+        base = str(nome).strip().title()
+        if not base:
+            return "Diga o nome para eu inventar o apelido, senhor."
+        modelos = (
+            f"{base} Turbo", f"Capitão {base}", f"{base} das Galáxias",
+            f"Mestre {base}", f"{base} Relâmpago", f"Super {base}",
+            f"{base} Lendário", f"Doutor {base}",
+        )
+        escolhidos = ", ".join(self._rng.sample(modelos, 4))
+        return f"Apelidos para {base}, senhor: {escolhidos}."
+
+    def sortear_times(self, nomes: str) -> str:
+        """Divide uma lista de nomes em dois times sorteados.
+
+        Args:
+            nomes: os nomes separados por vírgula, ex.: "Ana, Bruno, Carla, Davi".
+        """
+        lista = [n.strip() for n in re.split(r"[,;]", str(nomes)) if n.strip()]
+        if len(lista) < 2:
+            return "Diga pelo menos dois nomes separados por vírgula, senhor."
+        embaralhados = lista[:]
+        self._rng.shuffle(embaralhados)
+        meio = (len(embaralhados) + 1) // 2
+        return (
+            "Times sorteados, senhor! Time 1: " + ", ".join(embaralhados[:meio])
+            + ". Time 2: " + ", ".join(embaralhados[meio:]) + ". Bom jogo!"
+        )
+
+    def calcular_gorjeta(self, valor_conta: float, percentual: float = 10) -> str:
+        """Calcula a gorjeta de uma conta e o total a pagar.
+
+        Args:
+            valor_conta: valor da conta, ex.: 80.
+            percentual: porcentagem da gorjeta. Padrão 10.
+        """
+        conta, pct = _numero(valor_conta), _numero(percentual)
+        if conta is None or pct is None or conta < 0 or pct < 0:
+            return "Diga o valor da conta, senhor. Exemplo: conta de 80 reais."
+        gorjeta = conta * pct / 100
+        return (
+            f"Gorjeta de {_fmt(pct)}% sobre {_fmt(conta)}: {_fmt(round(gorjeta, 2))}. "
+            f"Total a pagar: {_fmt(round(conta + gorjeta, 2))}, senhor."
+        )
+
+    def numero_por_extenso(self, numero: int) -> str:
+        """Escreve um número por extenso, de 0 até 999999.
+
+        Args:
+            numero: o número, ex.: 2026.
+        """
+        valor = _numero(numero)
+        if valor is None or valor != int(valor) or not 0 <= valor <= 999999:
+            return "Diga um número inteiro de 0 até 999999, senhor."
+        inteiro = int(valor)
+        if inteiro < 1000:
+            texto = _extenso_ate_999(inteiro)
+        else:
+            milhar, resto = divmod(inteiro, 1000)
+            texto = "mil" if milhar == 1 else _extenso_ate_999(milhar) + " mil"
+            if resto:
+                ligacao = " e " if resto < 100 or resto % 100 == 0 else ", "
+                texto += ligacao + _extenso_ate_999(resto)
+        return f"{inteiro} por extenso: {texto}, senhor."
+
+    def adivinhar_numero(self, palpite: int = 0) -> str:
+        """Jogo de adivinhar o número secreto de 1 a 100, com dicas de maior ou menor.
+
+        Args:
+            palpite: o número chutado. Use 0 para começar um jogo novo.
+        """
+        chute = int(_numero(palpite) or 0)
+        if chute == 0 or self._segredo is None:
+            self._segredo = self._rng.randint(1, 100)
+            self._tentativas = 0
+            if chute == 0:
+                return (
+                    "Pensei num número de 1 a 100, senhor. "
+                    "Diga seu primeiro palpite!"
+                )
+        if not 1 <= chute <= 100:
+            return "O número secreto fica entre 1 e 100, senhor. Tente de novo."
+        self._tentativas += 1
+        if chute == self._segredo:
+            tentativas = self._tentativas
+            self._segredo = None
+            return (
+                f"Acertou, senhor! O número era {chute}. "
+                f"Foram {tentativas} tentativa(s). Parabéns!"
+            )
+        dica = "maior" if chute < self._segredo else "menor"
+        return f"Não é {chute}, senhor. O número secreto é {dica} que isso. Tente de novo!"
+
+    def verdade_ou_desafio(self, escolha: str = "") -> str:
+        """Verdade ou desafio, versão leve e para toda a família.
+
+        Args:
+            escolha: "verdade" ou "desafio". Vazio sorteia um dos dois.
+        """
+        tipo = _sem_acento(str(escolha).strip().lower())
+        if tipo not in ("verdade", "desafio"):
+            tipo = self._rng.choice(("verdade", "desafio"))
+        if tipo == "verdade":
+            return "Verdade, senhor: " + self._rng.choice(_VERDADES)
+        return "Desafio, senhor: " + self._rng.choice(_DESAFIOS_LEVES)
+
+    def frase_do_dia(self) -> str:
+        """Fala a frase do dia (a mesma o dia inteiro, muda amanhã)."""
+        frase = _FRASES_DIA[date.today().toordinal() % len(_FRASES_DIA)]
+        return "Frase do dia, senhor: " + frase
+
+    def horoscopo_divertido(self, signo: str) -> str:
+        """Horóscopo de brincadeira do dia para um signo (só diversão, sem prever nada).
+
+        Args:
+            signo: o signo, ex.: "leão", "aquário", "peixes".
+        """
+        limpo = _sem_acento(str(signo).strip().lower())
+        if limpo not in _SIGNOS:
+            return (
+                "Diga um signo válido, senhor: áries, touro, gêmeos, câncer, leão, "
+                "virgem, libra, escorpião, sagitário, capricórnio, aquário ou peixes."
+            )
+        indice = (date.today().toordinal() + _SIGNOS.index(limpo)) % len(_HOROSCOPO)
+        return (
+            f"Horóscopo de brincadeira para {signo.strip().title()}, senhor: "
+            + _HOROSCOPO[indice]
+            + " (É só diversão, não é previsão de verdade.)"
+        )
+
+    def nome_de_pet(self, tipo: str = "") -> str:
+        """Sugere nomes fofos para um bichinho de estimação.
+
+        Args:
+            tipo: o bicho, ex.: "cachorro", "gato". Pode ficar vazio.
+        """
+        nomes = ", ".join(self._rng.sample(_PETS, 5))
+        bicho = str(tipo).strip().lower()
+        alvo = f"para o seu {bicho}" if bicho else "para o bichinho"
+        return f"Ideias de nome {alvo}, senhor: {nomes}."
+
+    def rima_com(self, palavra: str) -> str:
+        """Sugere palavras que rimam, para poema, música ou rap.
+
+        Args:
+            palavra: a palavra que precisa de rima, ex.: "coração".
+        """
+        limpa = _sem_acento(str(palavra).strip().lower())
+        if not limpa:
+            return "Diga a palavra para eu achar rimas, senhor."
+        for final, rimas in _RIMAS.items():
+            if limpa.endswith(final):
+                return (
+                    f"Rimas com {palavra.strip()}, senhor: " + ", ".join(rimas) + "."
+                )
+        return (
+            f"Não achei rima pronta para {palavra.strip()}, senhor. "
+            "Tente uma palavra terminada em ão, or, eu, ia, ade, ento, ar ou ez."
+        )
+
+    def converter_tempo(self, valor: float, de: str, para: str) -> str:
+        """Converte tempo entre segundos, minutos, horas e dias.
+
+        Args:
+            valor: a quantidade, ex.: 90.
+            de: unidade de origem: "segundos", "minutos", "horas" ou "dias".
+            para: unidade de destino, mesmas opções.
+        """
+        fatores = {"segundo": 1, "minuto": 60, "hora": 3600, "dia": 86400}
+        def unidade(texto: str) -> str | None:
+            limpo = _sem_acento(str(texto).strip().lower()).rstrip("s")
+            return limpo if limpo in fatores else None
+        origem, destino = unidade(de), unidade(para)
+        quantidade = _numero(valor)
+        if origem is None or destino is None or quantidade is None:
+            return (
+                "Diga assim, senhor: 90 minutos em horas. "
+                "Unidades: segundos, minutos, horas e dias."
+            )
+        resultado = quantidade * fatores[origem] / fatores[destino]
+        return (
+            f"{_fmt(quantidade)} {origem}(s) são {_fmt(round(resultado, 4))} {destino}(s), senhor."
+        )
+
+    def numeros_primos(self, ate: int = 50) -> str:
+        """Lista os números primos até um limite (máximo 500).
+
+        Args:
+            ate: o limite, ex.: 50. Padrão 50.
+        """
+        limite = int(_numero(ate) or 0)
+        if limite < 2:
+            return "Diga um limite de 2 para cima, senhor. Exemplo: primos até 50."
+        limite = min(limite, 500)
+        primos = [
+            n for n in range(2, limite + 1)
+            if all(n % divisor for divisor in range(2, int(n ** 0.5) + 1))
+        ]
+        return (
+            f"Números primos até {limite}, senhor ({len(primos)} no total): "
+            + ", ".join(str(p) for p in primos) + "."
+        )
+
+    def emoji_do_dia(self) -> str:
+        """Mostra o emoji do dia (o mesmo o dia inteiro, muda amanhã)."""
+        emoji = _EMOJIS[date.today().toordinal() % len(_EMOJIS)]
+        return f"O emoji do dia é {emoji}, senhor!"
 
     # ------------------------------------------------------------------- pc
     def bloquear_tela(self) -> str:

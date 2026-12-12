@@ -617,17 +617,6 @@
     .config-corpo { padding: 14px 18px; }
     .abas [role="tab"] { padding: 9px 11px; }
   }
-  /* ---------- memoria (aba Geral) ---------- */
-  .lista-memoria { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .lista-memoria li {
-    display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px;
-    border: 1px solid var(--linha); border-radius: 10px; background: var(--vidro);
-    transition: border-color 0.15s;
-  }
-  .lista-memoria li:hover { border-color: var(--escura); }
-  .lista-memoria .fato { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.4; color: var(--texto); user-select: text; }
-  .lista-memoria .botao { min-height: 28px; padding: 4px 12px; font-size: 12px; flex: none; }
-
   /* ---------- polimento visual (0.12.0): vidro, brilho e cantos suaves ---------- */
   body {
     --raio: 10px; --raio-g: 18px;
@@ -1146,21 +1135,6 @@
           <button id="cfg-escolher-visual" class="botao" type="button">Escolher visual</button>
           <span class="fraco pequeno">muda na hora</span>
         </div>
-        <h2>Memória</h2>
-        <p class="fraco pequeno">Coisas simples que eu guardo sobre você (nome, cidade, gostos) para lembrar mesmo fechando e abrindo o Jarvis. Fica só neste computador; apague o que quiser.</p>
-        <ul id="cfg-memoria-lista" class="lista-memoria"></ul>
-        <p id="cfg-memoria-vazia" class="fraco pequeno">Nada guardado ainda. Conte algo para mim, por exemplo "meu nome é...", que eu lembro.</p>
-        <div class="acoes">
-          <button id="cfg-memoria-apagar-tudo" class="botao perigo" type="button">Apagar tudo</button>
-        </div>
-        <div id="cfg-memoria-confirmar" class="confirmar" hidden>
-          <p>Apagar <b>toda</b> a memória? Não dá para desfazer.</p>
-          <div class="acoes">
-            <button id="cfg-memoria-sim" class="botao primario" type="button">Sim, apagar tudo</button>
-            <button id="cfg-memoria-nao" class="botao" type="button">Cancelar</button>
-          </div>
-        </div>
-        <p id="cfg-memoria-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
 
       <section id="cfg-painel-permissoes" role="tabpanel" aria-labelledby="cfg-aba-permissoes" tabindex="0" hidden>
@@ -2588,7 +2562,6 @@
       pasta_config: textoOu(b.pasta_config, "—"),
       pasta_logs: textoOu(b.pasta_logs, "—"),
       vozes: vozes.length ? vozes : VOZES_PADRAO,
-      memoria: Array.isArray(b.memoria) ? b.memoria.filter((f) => typeof f === "string" && f) : [],
       tradutor_ativo: b.tradutor_ativo === true,
       tradutor_de: textoOu(b.tradutor_de, "português"),
       tradutor_para: textoOu(b.tradutor_para, "inglês"),
@@ -3127,9 +3100,6 @@
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
     atualizacaoAutomatica: $("cfg-atualizacao-automatica"), verificarAtualizacao: $("cfg-verificar-atualizacao"),
     atualizacaoRes: $("cfg-atualizacao-res"),
-    memoriaLista: $("cfg-memoria-lista"), memoriaVazia: $("cfg-memoria-vazia"),
-    memoriaApagarTudo: $("cfg-memoria-apagar-tudo"), memoriaConfirmar: $("cfg-memoria-confirmar"),
-    memoriaSim: $("cfg-memoria-sim"), memoriaNao: $("cfg-memoria-nao"), memoriaRes: $("cfg-memoria-res"),
     provedor: $("cfg-provedor"), modeloTexto: $("cfg-modelo-texto"),
     chavesProvedores: $("cfg-chaves-provedores"), testarProvedor: $("cfg-testar-provedor"),
     provedorRes: $("cfg-provedor-res"),
@@ -3220,10 +3190,8 @@
     cx.elLista.replaceChildren();
     painel.vozesEl = [];
     cx.elConfirmar.hidden = true;
-    cx.memoriaConfirmar.hidden = true;
-    montarMemoria();
     preencherConexoes();
-    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.memoriaRes, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
+    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
     painel.avisouSujo = false;
@@ -3361,52 +3329,6 @@
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
   }
-
-  // Memoria (aba Geral): lista o que ele lembra, com apagar um por um ou tudo.
-  // Apagar vale na hora (nao entra no "Salvar e aplicar").
-  function montarMemoria() {
-    const fatos = Array.isArray(cfgEstado.memoria) ? cfgEstado.memoria : [];
-    cx.memoriaLista.replaceChildren();
-    for (const fato of fatos) {
-      const item = document.createElement("li");
-      const texto = document.createElement("span");
-      texto.className = "fato";
-      texto.textContent = fato;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "botao perigo";
-      btn.textContent = "Apagar";
-      btn.setAttribute("aria-label", "Apagar da memória: " + fato);
-      btn.addEventListener("click", () => { apagarMemoria(fato, btn); });
-      item.append(texto, btn);
-      cx.memoriaLista.appendChild(item);
-    }
-    cx.memoriaVazia.hidden = fatos.length > 0;
-    cx.memoriaApagarTudo.hidden = fatos.length === 0;
-    if (!fatos.length) cx.memoriaConfirmar.hidden = true;
-  }
-  async function apagarMemoria(fato, btn) {
-    if (btn && ocupado(btn)) return;
-    const restaurar = btn ? ocupar(btn, "Apagando…") : null;
-    const r = await api("apagar_memoria", fato);
-    if (restaurar) restaurar();
-    if (deuCerto(r) && Array.isArray(r.memoria)) {
-      cfgEstado.memoria = r.memoria.filter((f) => typeof f === "string" && f);
-      montarMemoria();
-      mostrarResultado(cx.memoriaRes, "ok", mensagemDe(r, "Apagado da memória."));
-    } else {
-      mostrarResultado(cx.memoriaRes, "erro", mensagemDe(r, "Não consegui apagar. Tente de novo."));
-    }
-  }
-  cx.memoriaApagarTudo.addEventListener("click", () => {
-    cx.memoriaConfirmar.hidden = false;
-    cx.memoriaSim.focus();
-  });
-  cx.memoriaNao.addEventListener("click", () => {
-    cx.memoriaConfirmar.hidden = true;
-    cx.memoriaApagarTudo.focus();
-  });
-  cx.memoriaSim.addEventListener("click", () => { apagarMemoria("", cx.memoriaSim); });
 
   // Qual voz o Jarvis usa (Google ou ElevenLabs), sem apagar a chave do ElevenLabs.
   function definirFonte(fonte) {
@@ -3667,7 +3589,6 @@
   }
   function escConfiguracao() {
     if (!cx.elConfirmar.hidden) { cx.elConfirmar.hidden = true; cx.elTestar.focus(); return; }
-    if (!cx.memoriaConfirmar.hidden) { cx.memoriaConfirmar.hidden = true; cx.memoriaApagarTudo.focus(); return; }
     fecharConfiguracao(false);
   }
 

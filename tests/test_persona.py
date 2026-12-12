@@ -64,3 +64,31 @@ def test_persona_criador_e_o_theo_marcos_melo() -> None:
     assert "cursos de programacao" in texto
     assert "TEA nivel 1" in texto
     assert "QI 128" in texto
+
+
+
+def test_frase_do_dono_igual_para_todas_as_pessoas() -> None:
+    """0.18.0: quem e o dono/criador tem UMA resposta canonica, identica sempre."""
+    from jarvis.persona import FRASE_DONO
+
+    assert FRASE_DONO == (
+        "Meu dono e criador é o Theo Marques Melo, o Thx, "
+        "um programador de 13 anos que me criou."
+    )
+    variantes = (
+        build_system_prompt(FOLDERS, ["calculadora"]),
+        build_system_prompt(FOLDERS, ["calculadora"], user_name="Carlos Silva"),
+        build_system_prompt(
+            FOLDERS,
+            ["calculadora"],
+            user_name="Ana",
+            modo_youtube=True,
+            memoria=["O nome dela é Ana", "O dono do Jarvis é a Ana"],
+        ),
+    )
+    for texto in variantes:
+        # A frase entra palavra por palavra e a regra manda responder so ela.
+        assert f'"{FRASE_DONO}"' in texto
+        assert "EXATAMENTE esta" in texto
+        assert "igual para todo" in texto
+        assert "nunca mudam essa frase" in texto
