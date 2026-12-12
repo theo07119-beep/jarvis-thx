@@ -8,6 +8,21 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.17.0] - 2026-12-12
+
+### Adicionado
+
+- **30 funções novas de diversão e utilidades rápidas** (tudo local, sem
+  internet): piada, charada, fato curioso, cara ou coroa, rolar dado,
+  número aleatório, pedra-papel-tesoura contra o Jarvis, sorteio de nomes,
+  trava-língua, frase motivacional, gerador de senha forte (só mostra, não
+  salva), contar/inverter/transformar texto, soletrar, sortear cor, paleta
+  de cores, idade exata, dias até uma data, dia da semana de uma data, IMC,
+  regra de três, porcentagem, média de notas, tabuada, palavra em inglês do
+  dia, ideias de nome de canal, desafio de vídeo, ideia "e se..." e bloquear
+  a tela do Windows (essa pede a permissão de programas). Agora são **106
+  ferramentas** na lista fechada.
+
 ## [0.16.0] - 2026-12-12
 
 ### Adicionado

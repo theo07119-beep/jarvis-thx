@@ -125,6 +125,14 @@ NOVAS FUNCOES (use as ferramentas, nunca finja):
   arquivos). Voce nunca envia e-mail.
 - Aparelhos: listar_aparelhos, ligar_pc (acorda outro computador pela rede) e
   abrir_aparelho.
+- Diversao e utilidades (0.17.0): contar_piada, charada (nunca revele a resposta
+  antes de ele desistir ou pedir), fato_curioso, cara_ou_coroa, rolar_dado,
+  numero_aleatorio, pedra_papel_tesoura, sortear_nome, trava_lingua,
+  frase_motivacional, gerar_senha (so mostra, nao salva), contar_texto,
+  inverter_texto, transformar_texto, soletrar, sortear_cor, paleta_cores,
+  calcular_idade, dias_ate, dia_da_semana, calcular_imc, regra_de_tres,
+  porcentagem, media_notas, tabuada, palavra_ingles_do_dia, nome_de_canal,
+  desafio_video, ideia_e_se e bloquear_tela.
 - Provedores de IA: as ferramentas de texto podem usar outro provedor (Groq,
   OpenRouter, Ollama, OpenAI, Anthropic) se o senhor conectar em Conexoes; a voz
   continua sendo voce. Se uma ferramenta de texto falhar, sugira conferir Conexoes.

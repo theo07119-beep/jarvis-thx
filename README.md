@@ -79,6 +79,12 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   Agora são **30 vozes** do Google e **16 visuais** (Nebulosa, Cristal e Mar de
   Luz são os novos), e a **câmera ficou mais fluida** (prévia mais rápida e
   quadro melhor, mesma privacidade).
+- **30 funções de diversão e utilidades** (a partir da 0.17.0): piada,
+  charada, fato curioso, cara ou coroa, dados, pedra-papel-tesoura, sorteios,
+  trava-língua, senha forte, paleta de cores, idade exata, contagem de dias,
+  IMC, regra de três, porcentagem, média de notas, tabuada, palavra em inglês
+  do dia, ideias de nome de canal, desafio de vídeo e bloquear a tela — tudo
+  local, sem internet. Agora são **106 ferramentas**.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
