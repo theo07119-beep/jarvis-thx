@@ -538,3 +538,43 @@ def test_visuais_novos_reagem_ao_estado_e_usam_cores_do_tema() -> None:
         assert "q.estado" in codigo, id_visual
         assert "q.nivel" in codigo, id_visual
         assert "q.agitacao" in codigo, id_visual
+
+
+def test_conexoes_organizadas_em_grupos_com_status() -> None:
+    """0.25.0: aba Conexoes em cartoes por categoria, com selo de status."""
+    html = ORB_HTML.read_text(encoding="utf-8")
+    for titulo in (
+        "Inteligências",
+        "Câmera, áudio e tradutor",
+        "Casa e Alexa",
+        "E-mail, agenda e cidade",
+        "Dispositivos e favoritos",
+    ):
+        assert f"<h2>{titulo}</h2>" in html, titulo
+    for selo in (
+        "cfg-status-ia",
+        "cfg-status-camera",
+        "cfg-status-alexa",
+        "cfg-status-email-agenda",
+        "cfg-status-dispositivos",
+    ):
+        assert f'id="{selo}"' in html, selo
+        assert f'seloGrupo("{selo}"' in html, selo
+    # campos antigos preservados (nada de funcao removida) e ajuda recolhida
+    for campo in (
+        "cfg-provedor",
+        "cfg-modelo-texto",
+        "cfg-chaves-provedores",
+        "cfg-tradutor-de",
+        "cfg-cidade",
+        "cfg-camera-indice",
+        "cfg-alexa",
+        "cfg-agenda-url",
+        "cfg-email-senha",
+        "cfg-aparelhos",
+        "cfg-favoritos",
+    ):
+        assert f'id="{campo}"' in html, campo
+    assert html.count('class="grupo-cfg"') == 5
+    assert "ajuda-detalhes" in html and "cartao-provedor" in html
+    assert "http://" not in html and "https://" not in html

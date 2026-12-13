@@ -23,6 +23,11 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.25.0:** a interface foi reorganizada — a aba **Conexões** agora é
+> cartões por categoria com selo de status (conectado/não conectado),
+> passo a passos recolhidos e visual mais limpo em todos os temas.
+> Continuam as **200 funções**, todas grátis, Windows e Linux.
+>
 > **0.24.0:** agora são **200 funções**, todas grátis, e o Jarvis funciona
 > também no **Linux** (pacote portátil nas Releases), além do Windows. Novo:
 > **chat por texto** na janela (para quem não pode ou não quer falar),

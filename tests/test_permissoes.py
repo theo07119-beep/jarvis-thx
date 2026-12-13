@@ -823,7 +823,7 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
     assert abas == ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"]
-    assert ">Permissões</button>" in HTML
+    assert ">Permissões</span></button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
 
 

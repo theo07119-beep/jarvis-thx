@@ -8,6 +8,20 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.25.0] - 2026-12-13
+
+### Mudado
+
+- **Interface reorganizada e mais bonita**: a aba **Conexões** virou cartões
+  por categoria (Inteligências, Câmera/áudio/tradutor, Casa e Alexa,
+  E-mail/agenda/cidade, Dispositivos e favoritos), cada um com ícone,
+  descrição curta e selo de status (conectado/não conectado); cada IA de
+  texto tem seu cartão com nome, tipo (grátis/paga), status e botão de pegar
+  a chave; os passo a passos longos ficaram recolhidos em "Como conectar".
+  Abas das configurações com ícones, campos alinhados em grade, botões e
+  chat por texto mais limpos, contraste conferido nos 7 temas de cor.
+  Nenhuma função removida: continuam as **200 ferramentas**, Windows e Linux.
+
 ## [0.24.0] - 2026-12-13
 
 ### Adicionado

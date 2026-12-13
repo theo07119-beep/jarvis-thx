@@ -850,6 +850,86 @@
   .cartao-tema .amostras i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--linha); }
   .cartao-tema .nome { font-size: 13.5px; font-weight: 600; color: var(--texto); }
   #cfg-painel-conexoes .ajuda { font-size: 12.5px; line-height: 1.55; }
+
+  /* ---------- organizacao visual (0.25.0): grupos, cartoes e status ---------- */
+  .config-cartao { width: min(880px, 100%); }
+  .config-cabeca h1 { font-size: 21px; font-weight: 600; letter-spacing: 0.01em; }
+  .config-cabeca .subtitulo { font-size: 12.5px; color: var(--texto2); }
+  .abas [role="tab"] { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+  .abas [role="tab"] svg { width: 15px; height: 15px; flex: none; opacity: 0.85; }
+  .grupo-cfg {
+    border: 1px solid var(--linha); border-radius: 16px; padding: 16px 18px 8px;
+    margin: 0 0 14px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 82%, transparent), var(--vidro));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  body[data-tema="claro"] .grupo-cfg { background: #FFFFFF; box-shadow: 0 4px 16px rgba(18,38,59,0.08); }
+  .grupo-cabeca { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; }
+  .grupo-icone {
+    flex: none; width: 36px; height: 36px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primaria); border: 1px solid color-mix(in srgb, var(--primaria) 40%, transparent);
+    background: color-mix(in srgb, var(--primaria) 12%, transparent);
+  }
+  .grupo-icone svg { width: 19px; height: 19px; }
+  .grupo-titulos { flex: 1; min-width: 0; }
+  .grupo-titulos h2 { margin: 1px 0 2px; font-size: 15px; font-weight: 650; letter-spacing: 0.01em;
+    text-transform: none; color: var(--texto); }
+  .grupo-titulos h2::after { display: none; }
+  .grupo-titulos p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--texto2); }
+  .selo-estado {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 650; letter-spacing: 0.04em;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto2);
+    background: color-mix(in srgb, var(--superficie) 70%, transparent); white-space: nowrap;
+  }
+  .selo-estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--texto2); opacity: 0.6; }
+  .selo-estado.ligado { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+    background: color-mix(in srgb, var(--ok) 10%, transparent); }
+  .selo-estado.ligado::before { background: var(--ok); opacity: 1; box-shadow: 0 0 7px var(--ok); }
+  body[data-tema="claro"] .cfg { --ok: #137333; }
+  .grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 720px) { .grade-2 { grid-template-columns: 1fr; } }
+  .grupo-cfg .campo > label { font-weight: 600; }
+  .grupo-cfg select { width: 100%; }
+  .cfg textarea {
+    width: 100%; min-height: 64px; resize: vertical; padding: 9px 11px;
+    font: inherit; font-size: 13.5px; line-height: 1.45; color: var(--texto);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--fundo) 55%, transparent), var(--superficie));
+    border: 1px solid var(--linha); border-radius: 9px; user-select: text;
+  }
+  .cfg textarea:focus { outline: none; border-color: var(--primaria);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaria) 22%, transparent); }
+  details.ajuda-detalhes { margin: 0 0 12px; border: 1px dashed var(--linha); border-radius: 11px; padding: 9px 13px; }
+  details.ajuda-detalhes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primaria); }
+  details.ajuda-detalhes summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+  details.ajuda-detalhes p, details.ajuda-detalhes li { font-size: 12.5px; line-height: 1.55; color: var(--texto2); }
+  details.ajuda-detalhes ol { margin: 8px 0 4px; padding-left: 20px; }
+  #cfg-chaves-provedores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+  @media (max-width: 720px) { #cfg-chaves-provedores { grid-template-columns: 1fr; } }
+  .cartao-provedor {
+    border: 1px solid var(--linha); border-radius: 13px; padding: 12px 13px 10px; margin: 0;
+    background: color-mix(in srgb, var(--fundo) 35%, transparent);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  body[data-tema="claro"] .cartao-provedor { background: #F4F8FC; }
+  .cartao-provedor .prov-cabeca { display: flex; align-items: center; gap: 8px; }
+  .cartao-provedor .prov-nome { font-size: 14px; font-weight: 650; color: var(--texto); }
+  .cartao-provedor .prov-tipo { font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto2); }
+  .cartao-provedor .selo-estado { margin-left: auto; }
+  .cartao-provedor .prov-desc { margin: 0; font-size: 12px; line-height: 1.45; color: var(--texto2); flex: 1; }
+  .cartao-provedor label { font-size: 12px; font-weight: 600; color: var(--texto); }
+  .cartao-provedor .botao { align-self: flex-start; min-height: 30px; padding: 5px 12px; font-size: 12.5px; }
+  .vazio-bonito { border: 1px dashed var(--linha); border-radius: 11px; padding: 12px 14px;
+    font-size: 12.5px; color: var(--texto2); margin: 0 0 12px; text-align: center; }
+  .intro-aba { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--texto2); }
+  .intro-aba b { color: var(--texto); }
+  #topo { gap: 10px; }
+  #btn-tradutor, #btn-mute, #btn-camera { padding: 0 13px; font-size: 12.5px; font-weight: 600; }
+  #chat-texto { padding: 6px; }
+  #chat-enviar { display: inline-flex; align-items: center; gap: 7px; }
+  #chat-enviar svg { width: 14px; height: 14px; }
 </style>
 
 <script>
@@ -1035,7 +1115,7 @@
          placeholder="Escreva para o Jarvis… (Enter envia)"
          aria-label="Escreva uma mensagem para o Jarvis">
   <button id="chat-enviar" type="button"
-          aria-label="Enviar mensagem de texto para o Jarvis">Enviar</button>
+          aria-label="Enviar mensagem de texto para o Jarvis"><span>Enviar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"></path></svg></button>
   <span id="chat-status" class="sr-only" role="status" aria-live="polite"></span>
 </div>
 
@@ -1163,22 +1243,23 @@
 <div id="config" class="cfg" role="dialog" aria-modal="true" aria-labelledby="config-titulo" hidden>
   <div class="config-cartao">
     <div class="config-cabeca">
-      <h1 id="config-titulo">Configurações</h1>
+      <div><h1 id="config-titulo">Configurações</h1><span class="subtitulo">Tudo organizado por assunto — salve no botão abaixo</span></div>
       <span class="espaco"></span>
       <button id="config-x" class="botao icone" type="button" aria-label="Fechar as configurações" title="Fechar">
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"></path></svg>
       </button>
     </div>
     <div class="abas" role="tablist" aria-label="Seções das configurações">
-      <button id="cfg-aba-geral" type="button" role="tab" aria-controls="cfg-painel-geral" aria-selected="true" tabindex="0" data-aba="geral">Geral</button>
-      <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes">Permissões</button>
-      <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
-      <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
-      <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
-      <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre">Sobre</button>
+      <button id="cfg-aba-geral" type="button" role="tab" aria-controls="cfg-painel-geral" aria-selected="true" tabindex="0" data-aba="geral"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.4"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"></path></svg><span>Geral</span></button>
+      <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 3.6v4c0 3.2-2.1 5.4-5 6.6C5.1 13 3 10.8 3 7.6v-4L8 1.8Z"></path><path d="m5.8 8 1.6 1.6 2.9-3.1"></path></svg><span>Permissões</span></button>
+      <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3.4"></circle><path d="m8 8 5.6-5.6M11 5l2.2 2.2M8.8 7.2 11 9.4"></path></svg><span>Chave do Google</span></button>
+      <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.6" rx="2"></rect><path d="M3.6 7.4a4.4 4.4 0 0 0 8.8 0M8 11.8v2.4"></path></svg><span>Voz personalizada</span></button>
+      <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.5" cy="8" r="1.9"></circle><circle cx="12.5" cy="3.5" r="1.9"></circle><circle cx="12.5" cy="12.5" r="1.9"></circle><path d="m5.2 7 5.4-2.6M5.2 9l5.4 2.6"></path></svg><span>Conexões</span></button>
+      <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"></circle><path d="M8 7.2v3.6M8 4.7v.3"></path></svg><span>Sobre</span></button>
     </div>
     <div class="config-corpo">
       <section id="cfg-painel-geral" role="tabpanel" aria-labelledby="cfg-aba-geral" tabindex="0">
+        <p class="intro-aba">Seu nome, a <b>voz</b>, o <b>visual</b> e os jeitos de acordar o Jarvis — tudo num lugar só.</p>
         <div class="campo">
           <label for="cfg-nome">Como devo te chamar? <span class="fraco">(opcional)</span></label>
           <input id="cfg-nome" type="text" maxlength="40" autocomplete="off" spellcheck="false">
@@ -1243,7 +1324,7 @@
       </section>
 
       <section id="cfg-painel-permissoes" role="tabpanel" aria-labelledby="cfg-aba-permissoes" tabindex="0" hidden>
-        <p>Escolha o que eu posso fazer no seu computador. Ao salvar, vale na hora.</p>
+        <p class="intro-aba">Escolha o que eu posso fazer no seu computador. Ao salvar, vale na hora.</p>
         <div id="cfg-permissoes"></div>
       </section>
 
@@ -1329,24 +1410,33 @@
 
 
       <section id="cfg-painel-conexoes" role="tabpanel" aria-labelledby="cfg-aba-conexoes" tabindex="0" hidden>
-        <h2>IA de texto (grátis e paga)</h2>
-        <p class="fraco pequeno">A voz continua sendo o Gemini. Aqui você escolhe qual IA escreve os textos (resumos, roteiros, dicas, quiz). Grátis: Gemini, Groq, OpenRouter e Ollama (no seu PC). Paga: OpenAI e Anthropic. A chave é sua, fica só neste computador e nunca aparece inteira na tela. Contas de IA geralmente pedem 18 anos: peça para um responsável criar a chave.</p>
-        <div class="campo">
-          <label for="cfg-provedor">Provedor de texto</label>
-          <select id="cfg-provedor"></select>
-        </div>
-        <div class="campo">
-          <label for="cfg-modelo-texto">Modelo <span class="fraco">(vazio = o padrão do provedor)</span></label>
-          <input id="cfg-modelo-texto" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="padrão do provedor">
-        </div>
+        <p class="intro-aba">Conecte só o que você quiser — <b>tudo aqui é opcional</b> e começa desligado. Cada cartão mostra se já está conectado. Suas chaves e links secretos ficam só neste computador.</p>
+        <div class="grupo-cfg">
+          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 9.6 6 14 7.6 9.6 9.2 8 13.4 6.4 9.2 2 7.6 6.4 6 8 1.8Z"></path></svg></span><div class="grupo-titulos"><h2>Inteligências</h2><p>Qual IA escreve os textos (resumos, roteiros, dicas, quiz). A voz continua sendo o Gemini.</p></div><span id="cfg-status-ia" class="selo-estado" role="status">Não conectado</span></div>
+          <div class="grade-2">
+          <div class="campo">
+            <label for="cfg-provedor">IA de texto escolhida</label>
+            <select id="cfg-provedor"></select>
+          </div>
+          <div class="campo">
+            <label for="cfg-modelo-texto">Modelo <span class="fraco">(vazio = padrão)</span></label>
+            <input id="cfg-modelo-texto" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="padrão do provedor">
+          </div>
+          </div>
+          <details class="ajuda-detalhes"><summary>Grátis ou paga? Como funciona a chave?</summary>
+          <p>Grátis: Gemini, Groq, OpenRouter e Ollama (roda no seu PC). Paga: OpenAI e Anthropic. A chave é sua, fica só neste computador e nunca aparece inteira na tela. Contas de IA geralmente pedem 18 anos: peça para um responsável criar a chave.</p></details>
         <div id="cfg-chaves-provedores"></div>
         <div class="acoes">
           <button id="cfg-testar-provedor" class="botao" type="button">Testar provedor escolhido</button>
         </div>
         <p id="cfg-provedor-res" class="resultado" role="status" aria-live="polite"></p>
+        </div>
 
-        <h2>Modo Tradutor</h2>
+        <div class="grupo-cfg">
+          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.6" y="4.6" width="8.4" height="6.8" rx="1.2"></rect><path d="M10 7.3 14.4 5v6L10 8.7"></path></svg></span><div class="grupo-titulos"><h2>Câmera, áudio e tradutor</h2><p>A câmera que o Jarvis enxerga e os idiomas do Modo Tradutor (botão no topo ou Ctrl+T).</p></div><span id="cfg-status-camera" class="selo-estado" role="status">Câmera pronta</span></div>
+          <h2>Modo Tradutor</h2>
         <p class="fraco pequeno">Ligue no botão <strong>Tradutor</strong> no topo da janela (ou Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos. Desligue no mesmo botão para voltar a conversar.</p>
+        <div class="grade-2">
         <div class="campo">
           <label for="cfg-tradutor-de">De</label>
           <input id="cfg-tradutor-de" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="português">
@@ -1355,12 +1445,9 @@
           <label for="cfg-tradutor-para">Para</label>
           <input id="cfg-tradutor-para" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="inglês">
         </div>
-
-        <h2>Sua cidade e câmera</h2>
-        <div class="campo">
-          <label for="cfg-cidade">Cidade <span class="fraco">(para clima e bom dia)</span></label>
-          <input id="cfg-cidade" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex.: Goiânia">
         </div>
+        <h2>Câmera</h2>
+        <div class="grade-2">
         <div class="campo">
           <label for="cfg-camera-indice">Qual câmera usar</label>
           <select id="cfg-camera-indice">
@@ -1377,9 +1464,20 @@
           </select>
           <p class="fraco pequeno">No modo Leve a câmera começa pequena e rápida e só melhora se o PC aguentar, para não travar. Vale ao religar a câmera.</p>
         </div>
+        </div>
+        </div>
 
-        <h2>Alexa</h2>
-        <p class="ajuda fraco">O Jarvis não fala direto com a Alexa: ele aperta um "gatilho" da internet que dispara uma rotina sua. Passo a passo (uma vez só): 1) crie uma conta grátis no Voice Monkey e conecte sua Alexa; 2) crie um gatilho (trigger) para cada coisa, ex.: "ligar a luz do quarto"; 3) no app Alexa, crie uma Rotina: quando o gatilho acontecer, a Alexa faz a ação; 4) monte a URL do gatilho juntando o endereço do Voice Monkey, o seu token e o ID do gatilho (o console mostra os dois) e cole aqui, uma por linha, no formato <strong>nome do comando = URL completa</strong>. No plano grátis são até 3 gatilhos e 200 disparos por mês. Depois é só falar: "Jarvis, pede para a Alexa ligar a luz do quarto".</p>
+        <div class="grupo-cfg">
+          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2.2 7.4 5.8-5 5.8 5"></path><path d="M3.8 6.4v7h8.4v-7"></path></svg></span><div class="grupo-titulos"><h2>Casa e Alexa</h2><p>Peça por voz e a Alexa executa suas rotinas (luzes, tomadas e o que você configurar).</p></div><span id="cfg-status-alexa" class="selo-estado" role="status">Não conectado</span></div>
+          <details class="ajuda-detalhes"><summary>Como conectar a Alexa (uma vez só)</summary>
+          <p>O Jarvis não fala direto com a Alexa: ele aperta um "gatilho" da internet que dispara uma rotina sua.</p>
+          <ol>
+            <li>Crie uma conta grátis no Voice Monkey e conecte sua Alexa.</li>
+            <li>Crie um gatilho (trigger) para cada coisa, ex.: "ligar a luz do quarto".</li>
+            <li>No app Alexa, crie uma Rotina: quando o gatilho acontecer, a Alexa faz a ação.</li>
+            <li>Monte a URL do gatilho (endereço do Voice Monkey + seu token + ID do gatilho) e cole abaixo, uma por linha: <strong>nome do comando = URL completa</strong>.</li>
+          </ol>
+          <p>No plano grátis são até 3 gatilhos e 200 disparos por mês. Depois é só falar: "Jarvis, pede para a Alexa ligar a luz do quarto".</p></details>
         <div class="acoes">
           <button id="cfg-abrir-voicemonkey" class="botao" type="button">Abrir o Voice Monkey</button>
         </div>
@@ -1389,8 +1487,17 @@
           <textarea id="cfg-alexa" autocomplete="off" spellcheck="false" placeholder="ligar a luz do quarto = cole aqui a URL do gatilho"></textarea>
         </div>
 
+        </div>
+
+        <div class="grupo-cfg">
+          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.4" width="12.4" height="9.2" rx="1.4"></rect><path d="m2.4 4.6 5.6 4 5.6-4"></path></svg></span><div class="grupo-titulos"><h2>E-mail, agenda e cidade</h2><p>Ele lê e resume seus e-mails, fala seus compromissos e o clima da sua cidade. Só leitura: nunca envia nem muda nada.</p></div><span id="cfg-status-email-agenda" class="selo-estado" role="status">Não conectado</span></div>
+          <div class="campo">
+          <label for="cfg-cidade">Sua cidade <span class="fraco">(para clima e bom dia)</span></label>
+          <input id="cfg-cidade" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex.: Goiânia">
+        </div>
         <h2>Agenda (Google Calendar)</h2>
-        <p class="ajuda fraco">Para ele falar seus compromissos: no Google Calendar, abra Configurações, clique na sua agenda, desça até "Integrar agenda" e copie o <strong>Endereço secreto em formato iCal</strong>. Cole aqui. É só leitura: ele nunca muda sua agenda. Não mostre esse link para ninguém.</p>
+        <details class="ajuda-detalhes"><summary>Como conectar a agenda</summary>
+        <p>No Google Calendar, abra Configurações, clique na sua agenda, desça até "Integrar agenda" e copie o <strong>Endereço secreto em formato iCal</strong>. Cole abaixo. É só leitura: ele nunca muda sua agenda. Não mostre esse link para ninguém.</p></details>
         <p id="cfg-agenda-estado" class="fraco pequeno"></p>
         <div class="campo">
           <label for="cfg-agenda-url">Link secreto da agenda (iCal) <span class="fraco">(vazio mantém o salvo)</span></label>
@@ -1402,10 +1509,12 @@
         <p id="cfg-agenda-res" class="resultado" role="status" aria-live="polite"></p>
 
         <h2>E-mail (ler e resumir)</h2>
-        <p class="ajuda fraco">Ele lê só remetente e assunto dos e-mails recentes e resume para você; nunca envia nada. No Gmail: ligue a verificação em 2 etapas e crie uma <strong>senha de app</strong> (não é a senha normal da conta). Servidor do Gmail: imap.gmail.com, porta 993.</p>
+        <details class="ajuda-detalhes"><summary>Como conectar o e-mail</summary>
+        <p>Ele lê só remetente e assunto dos e-mails recentes e resume para você; nunca envia nada. No Gmail: ligue a verificação em 2 etapas e crie uma <strong>senha de app</strong> (não é a senha normal da conta). Servidor do Gmail: imap.gmail.com, porta 993.</p></details>
         <div class="acoes">
           <button id="cfg-abrir-senha-app" class="botao" type="button">Criar senha de app do Google</button>
         </div>
+        <div class="grade-2">
         <div class="campo">
           <label for="cfg-email-servidor">Servidor</label>
           <input id="cfg-email-servidor" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="imap.gmail.com">
@@ -1413,6 +1522,7 @@
         <div class="campo">
           <label for="cfg-email-usuario">Seu e-mail</label>
           <input id="cfg-email-usuario" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="voce@gmail.com">
+        </div>
         </div>
         <div class="campo">
           <label for="cfg-email-senha">Senha de app <span id="cfg-email-senha-dica" class="fraco"></span></label>
@@ -1423,8 +1533,12 @@
         </div>
         <p id="cfg-email-res" class="resultado" role="status" aria-live="polite"></p>
 
-        <h2>Aparelhos e sites favoritos</h2>
-        <p class="ajuda fraco">Aparelhos da sua rede: um por linha, <strong>nome = MAC, endereço</strong> (o MAC acorda outro PC com Wake-on-LAN; o endereço abre a página do aparelho). Favoritos: <strong>nome = endereço</strong>, e depois fale "abre meu favorito youtube".</p>
+        </div>
+
+        <div class="grupo-cfg">
+          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.6" width="12" height="8.4" rx="1.2"></rect><path d="M5.6 13.8h4.8M8 11v2.8"></path></svg></span><div class="grupo-titulos"><h2>Dispositivos e favoritos</h2><p>Aparelhos da sua rede para acordar/abrir e sites favoritos para abrir por voz.</p></div><span id="cfg-status-dispositivos" class="selo-estado" role="status">Nada salvo ainda</span></div>
+          <details class="ajuda-detalhes"><summary>Como preencher</summary>
+        <p>Aparelhos: um por linha, <strong>nome = MAC, endereço</strong> (o MAC acorda outro PC com Wake-on-LAN; o endereço abre a página do aparelho). Favoritos: <strong>nome = endereço</strong>, e depois fale "abre meu favorito youtube".</p></details>
         <div class="campo">
           <label for="cfg-aparelhos">Aparelhos</label>
           <textarea id="cfg-aparelhos" autocomplete="off" spellcheck="false" placeholder="pc do quarto = AA:BB:CC:DD:EE:FF, endereço do aparelho"></textarea>
@@ -1433,7 +1547,8 @@
           <label for="cfg-favoritos">Sites favoritos</label>
           <textarea id="cfg-favoritos" autocomplete="off" spellcheck="false" placeholder="youtube = endereço do site"></textarea>
         </div>
-        <p class="nota">Tudo nesta aba começa desligado/vazio e só funciona com a permissão certa ligada na aba Permissões. Suas chaves e links secretos ficam só neste computador.</p>
+        </div>
+        <p class="nota">Cada conexão só funciona com a permissão certa ligada na aba <b>Permissões</b>. Depois de preencher, clique em <b>Salvar e aplicar</b> abaixo.</p>
       </section>
 
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
@@ -3562,7 +3677,22 @@
     for (const prov of lista) {
       if (!prov.precisa_chave || prov.id === "gemini") continue;
       const campo = document.createElement("div");
-      campo.className = "campo";
+      campo.className = "cartao-provedor";
+      const cabeca = document.createElement("div");
+      cabeca.className = "prov-cabeca";
+      const nome = document.createElement("span");
+      nome.className = "prov-nome";
+      nome.textContent = prov.nome;
+      const tipo = document.createElement("span");
+      tipo.className = "prov-tipo";
+      tipo.textContent = prov.tipo || "";
+      const selo = document.createElement("span");
+      selo.className = "selo-estado" + (prov.configurado ? " ligado" : "");
+      selo.textContent = prov.configurado ? "Conectado" : "Não conectado";
+      cabeca.append(nome, tipo, selo);
+      const ajuda = document.createElement("p");
+      ajuda.className = "prov-desc";
+      ajuda.textContent = prov.descricao || "";
       const rotulo = document.createElement("label");
       rotulo.htmlFor = "cfg-chave-" + prov.id;
       rotulo.textContent = "Chave do " + prov.nome
@@ -3573,19 +3703,38 @@
       entrada.type = "password";
       entrada.autocomplete = "off";
       entrada.spellcheck = false;
+      entrada.placeholder = prov.configurado ? "Cole uma nova para trocar" : "Cole sua chave aqui";
       entrada.dataset.provedor = prov.id;
       entrada.addEventListener("input", marcarSujo);
-      const ajuda = document.createElement("p");
-      ajuda.className = "fraco pequeno";
-      ajuda.textContent = prov.descricao || "";
       const abrir = document.createElement("button");
       abrir.type = "button";
       abrir.className = "botao";
       abrir.textContent = "Pegar chave do " + prov.nome;
       abrir.addEventListener("click", () => { api("abrir_link", prov.id); });
-      campo.append(rotulo, entrada, ajuda, abrir);
+      campo.append(cabeca, ajuda, rotulo, entrada, abrir);
       cx.chavesProvedores.appendChild(campo);
     }
+    // Selos de status de cada grupo da aba Conexoes.
+    const seloGrupo = (id, ligado, textoLigado, textoDesligado) => {
+      const no = $(id);
+      if (!no) return;
+      no.classList.toggle("ligado", !!ligado);
+      no.textContent = ligado ? textoLigado : textoDesligado;
+    };
+    const provEscolhido = lista.find((x) => x.id === cx.provedor.value);
+    seloGrupo("cfg-status-ia", !!(provEscolhido && provEscolhido.configurado),
+      "Conectado", "Escolha uma IA");
+    seloGrupo("cfg-status-camera", true, "Câmera pronta", "Câmera pronta");
+    seloGrupo("cfg-status-alexa", c.alexa_comandos.length > 0,
+      c.alexa_comandos.length + (c.alexa_comandos.length === 1 ? " comando" : " comandos"),
+      "Não conectado");
+    const emailOk = !!(c.email && c.email.usuario && c.email.senha_configurada);
+    seloGrupo("cfg-status-email-agenda", emailOk || c.agenda_configurada,
+      emailOk && c.agenda_configurada ? "E-mail e agenda" : emailOk ? "E-mail conectado" : "Agenda conectada",
+      "Não conectado");
+    const qtdDisp = c.aparelhos.length + c.favoritos.length;
+    seloGrupo("cfg-status-dispositivos", qtdDisp > 0,
+      qtdDisp + (qtdDisp === 1 ? " item salvo" : " itens salvos"), "Nada salvo ainda");
     cx.tradutorDe.value = cfgEstado.tradutor_de || "português";
     cx.tradutorPara.value = cfgEstado.tradutor_para || "inglês";
     cx.cidade.value = c.cidade || "";
