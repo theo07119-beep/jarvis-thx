@@ -8,33 +8,15 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
-## [0.20.0] - 2026-12-13
+## [0.20.1] - 2026-12-13
 
-### Adicionado
+### Revertido
 
-- **A IA do Jarvis: cérebro próprio, grátis e sem chave** (engrenagem ›
-  IA do Jarvis): o Jarvis agora funciona 100% no seu PC, sem chave de API
-  nenhuma. Instale o Ollama (grátis), baixe o modelo recomendado
-  (qwen2.5:3b, cerca de 2 GB, uma vez só, com barra de progresso) e converse
-  por texto usando as funções — nada sai do seu computador. A voz ao vivo
-  continua podendo usar a chave grátis do Google, mas não é mais
-  obrigatória. Se o PC for fraco ou o Ollama não estiver instalado, o
-  Jarvis explica o caminho e oferece o modo com a chave grátis. É um modelo
-  aberto leve rodando localmente, não um servidor do criador.
-- **Plano Grátis e Plano Pro** (engrenagem › Plano): instalação nova começa
-  no Grátis (IA local, conversa, memória, diversão, utilidades, tempo,
-  lembretes e YouTube básico). O Pro libera tudo (controle do PC, câmera,
-  Alexa, finanças, tradutor ao vivo, e-mail, agenda, aparelhos e arquivos
-  avançados) com um **código de ativação offline** assinado pelo criador —
-  sem pagamento dentro do app: peça o código no Instagram @thx31637 e cole
-  na aba Plano. **Quem já usava o Jarvis antes da 0.20.0 continua com tudo
-  liberado, para sempre** — a atualização não trava ninguém.
-- **Painel de Admin do criador** (engrenagem › Admin): só neste PC,
-  protegido por senha, para o Theo gerar códigos Pro (com validade), listar,
-  revogar e ver estatísticas da instalação. A chave privada que assina os
-  códigos fica só no PC dele e nunca vai para o repositório. Limite honesto:
-  sem servidor, revogar não alcança quem já ativou em outro PC até o código
-  vencer.
+- **A atualização 0.20.0 foi retirada** por decisão do criador: esta versão
+  volta a ser exatamente como a 0.19.0 (126 ferramentas, controle do PC),
+  sem IA local, sem planos Grátis/Pro e sem painel de Admin. O número é
+  0.20.1 só para quem já tinha atualizado receber a reversão pelo botão
+  "Atualizar agora". Nada dos seus dados é apagado.
 
 ## [0.19.0] - 2026-12-12
 

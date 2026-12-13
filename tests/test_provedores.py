@@ -74,7 +74,7 @@ def test_catalogo_ordem_tipos_e_modelos() -> None:
             "openrouter/free",
         ),
         ("openai", "openai_api_key", "https://api.openai.com/v1/chat/completions", "gpt-5-mini"),
-        ("ollama", None, "http://localhost:11434/v1/chat/completions", "qwen2.5:3b"),
+        ("ollama", None, "http://localhost:11434/v1/chat/completions", "llama3.1:8b"),
     ],
 )
 def test_compativel_openai_sucesso(provedor, campo_chave, url, modelo) -> None:

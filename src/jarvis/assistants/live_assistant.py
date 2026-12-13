@@ -39,17 +39,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-
-def _plano_seguro() -> str:
-    """Plano atual para a persona; erro = tudo liberado (nunca trava)."""
-    try:
-        from jarvis import planos
-
-        return planos.plano_atual()
-    except Exception:  # noqa: BLE001
-        return "legado"
-
-
 MAX_BACKOFF_S = 15
 # Sessao que durou menos que isso nao conta como "voltou": a espera entre tentativas continua
 # crescendo (conectar e cair na hora, sem parar, nao pode virar um laco de 2 em 2 s).
@@ -187,7 +176,6 @@ class LiveAssistant:
             self.settings.user_name,
             modo_youtube=self.settings.modo_youtube,
             memoria=memoria.fatos_para_prompt(),
-            plano=_plano_seguro(),
         )
         declarations = [
             types.FunctionDeclaration.from_callable(client=self.client, callable=func)

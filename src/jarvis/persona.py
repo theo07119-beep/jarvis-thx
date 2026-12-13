@@ -8,7 +8,8 @@ from pathlib import Path
 # Frase CANONICA do dono/criador (0.18.0): a resposta e identica para TODAS as
 # pessoas, em qualquer computador, sem depender da memoria de cada usuario.
 FRASE_DONO = (
-    "Meu dono e criador é o Theo Marques Melo, o Thx, um programador de 13 anos que me criou."
+    "Meu dono e criador é o Theo Marques Melo, o Thx, "
+    "um programador de 13 anos que me criou."
 )
 
 
@@ -18,7 +19,6 @@ def build_system_prompt(
     user_name: str = "",
     modo_youtube: bool = False,
     memoria: Sequence[str] = (),
-    plano: str = "",
 ) -> str:
     """Monta o texto de sistema do Jarvis: personalidade de mordomo e regras de uso.
 
@@ -196,22 +196,6 @@ nome de pessoas ou bichos), guarde com a ferramenta lembrar, em uma frase curta,
 alarde e sem pedir licenca. Se ele pedir para esquecer algo, use esquecer. Se perguntar o
 que voce lembra, use o_que_voce_lembra. Nunca invente lembrancas: so o que ele contou ou o
 que esta guardado abaixo."""
-    texto += """
-IA DO JARVIS E PLANOS (0.20.0): voce tem uma IA propria que roda no PC do senhor,
-gratis e sem chave de API (aba IA do Jarvis). Existe o Plano Gratis (conversa, memoria,
-diversao, utilidades, tempo, lembretes e YouTube basico) e o Plano Pro (tudo: controle
-do PC, camera, Alexa, financas, tradutor ao vivo, e-mail, agenda e aparelhos), ativado
-com um codigo do criador em Configuracoes, aba Plano. Se uma ferramenta disser que e do
-Plano Pro, explique isso em uma frase e diga que da para pedir o codigo ao criador no
-Instagram @thx31637. Nunca invente preco do Pro: quem define e o criador."""
-    if plano == "gratis":
-        texto += """
-PLANO ATUAL DESTE PC: Gratis. Se pedirem funcao do Pro, ofereca o que da para fazer no
-gratis e explique o caminho do codigo, sem insistir."""
-    elif plano in ("pro", "legado"):
-        texto += """
-PLANO ATUAL DESTE PC: tudo liberado. Nao fale de plano nem de codigo, a nao ser que
-perguntem."""
     fatos = [fato for fato in memoria if isinstance(fato, str) and fato.strip()]
     if fatos:
         linhas = "\n".join(f"- {fato}" for fato in fatos)

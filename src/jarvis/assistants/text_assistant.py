@@ -20,17 +20,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-
-def _plano_seguro() -> str:
-    """Plano atual para a persona; erro = tudo liberado (nunca trava)."""
-    try:
-        from jarvis import planos
-
-        return planos.plano_atual()
-    except Exception:  # noqa: BLE001
-        return "legado"
-
-
 MAX_ATTEMPTS = 4
 SWITCH_MODEL_AT = 1  # na 2a falha troca para o modelo reserva
 BUSY_MESSAGE = "O servidor do Google esta ocupado, senhor. Tente de novo em instantes."
@@ -61,7 +50,6 @@ class TextAssistant:
                 settings.user_name,
                 modo_youtube=settings.modo_youtube,
                 memoria=memoria.fatos_para_prompt(),
-                plano=_plano_seguro(),
             ),
             tools=list(registry.functions),  # a SDK chama a funcao e devolve a resposta final
         )

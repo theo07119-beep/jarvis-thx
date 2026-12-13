@@ -23,6 +23,12 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.20.1:** a atualização 0.20.0 foi retirada e o Jarvis voltou a ser
+> exatamente como na 0.19.0 — sem IA local, sem planos e sem painel de
+> Admin. Se você atualizou para a 0.20.0, clique em "Atualizar agora"
+> para receber esta reversão; seus dados continuam salvos.
+
+
 O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto, com licença MIT (veja o arquivo [LICENSE](LICENSE)).
 
 - **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
@@ -96,18 +102,6 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   seguros (ctrl+s, alt+tab, win+d...), move e clica com o mouse e rola a
   página — tudo atrás da permissão de programas, desligada por padrão.
   Agora são **126 ferramentas**.
-- **A IA do Jarvis + Plano Grátis/Pro** (a partir da 0.20.0): o Jarvis ganhou
-  um cérebro próprio que roda 100% no seu PC, **grátis e sem chave de API**
-  (engrenagem › IA do Jarvis: instale o Ollama, baixe o modelo leve
-  recomendado e converse por texto usando as funções, sem mandar nada para a
-  internet). Instalação nova começa no **Plano Grátis** (IA local, conversa,
-  memória, diversão, utilidades, tempo, lembretes e YouTube básico); o
-  **Plano Pro** libera tudo (controle do PC, câmera, Alexa, finanças,
-  tradutor ao vivo, e-mail, agenda, aparelhos e arquivos avançados) com um
-  código de ativação offline pedido ao criador no Instagram @thx31637 — sem
-  pagamento dentro do app. **Quem já usava o Jarvis continua com tudo
-  liberado.** O criador tem um **Painel de Admin** protegido por senha, só no
-  PC dele, para gerar e revogar os códigos Pro.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

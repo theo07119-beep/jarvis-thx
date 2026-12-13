@@ -1080,9 +1080,6 @@
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
       <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
-      <button id="cfg-aba-ia" type="button" role="tab" aria-controls="cfg-painel-ia" aria-selected="false" tabindex="-1" data-aba="ia">IA do Jarvis</button>
-      <button id="cfg-aba-plano" type="button" role="tab" aria-controls="cfg-painel-plano" aria-selected="false" tabindex="-1" data-aba="plano">Plano</button>
-      <button id="cfg-aba-admin" type="button" role="tab" aria-controls="cfg-painel-admin" aria-selected="false" tabindex="-1" data-aba="admin">Admin</button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre">Sobre</button>
     </div>
     <div class="config-corpo">
@@ -1324,102 +1321,6 @@
           <textarea id="cfg-favoritos" autocomplete="off" spellcheck="false" placeholder="youtube = endereço do site"></textarea>
         </div>
         <p class="nota">Tudo nesta aba começa desligado/vazio e só funciona com a permissão certa ligada na aba Permissões. Suas chaves e links secretos ficam só neste computador.</p>
-      </section>
-
-
-      <section id="cfg-painel-ia" role="tabpanel" aria-labelledby="cfg-aba-ia" tabindex="0" hidden>
-        <h2>IA do Jarvis — grátis, sem chave, no seu PC</h2>
-        <p class="fraco pequeno">O Jarvis tem uma IA própria que roda 100% neste computador: conversa por texto e usa as funções sem chave de API nenhuma e sem mandar nada para a internet. É um modelo aberto leve (cerca de 2 GB, baixa uma vez só). A voz ao vivo continua podendo usar a chave grátis do Google, mas não é mais obrigatória.</p>
-        <p id="cfg-ia-estado" class="resultado" role="status" aria-live="polite">Conferindo a IA local…</p>
-        <div class="acoes">
-          <button id="cfg-ia-instalar" class="botao" type="button">1. Instalar o Ollama</button>
-          <button id="cfg-ia-baixar" class="botao primario" type="button">2. Baixar o modelo recomendado</button>
-          <button id="cfg-ia-conferir" class="botao" type="button">Conferir de novo</button>
-        </div>
-        <div class="campo">
-          <label for="cfg-ia-progresso">Download do modelo</label>
-          <progress id="cfg-ia-progresso" max="100" value="0" style="width:100%"></progress>
-        </div>
-        <p class="ajuda fraco">Passo a passo: instale o Ollama (programa grátis que roda a IA no PC), abra ele uma vez, volte aqui e clique em Baixar o modelo. Se o seu PC for fraco ou não der para instalar, use a chave grátis do Google na aba Chave do Google — o Jarvis funciona dos dois jeitos.</p>
-        <h2>Conversar por texto (IA local)</h2>
-        <div id="cfg-chat-log" class="campo" aria-live="polite" style="max-height:220px;overflow:auto;white-space:pre-wrap"></div>
-        <div class="campo">
-          <label for="cfg-chat-texto">Sua mensagem</label>
-          <input id="cfg-chat-texto" type="text" maxlength="2000" autocomplete="off" placeholder="Ex.: que horas são? conta uma piada">
-        </div>
-        <div class="acoes">
-          <button id="cfg-chat-enviar" class="botao primario" type="button">Enviar</button>
-        </div>
-        <p id="cfg-chat-res" class="resultado" role="status" aria-live="polite"></p>
-      </section>
-
-      <section id="cfg-painel-plano" role="tabpanel" aria-labelledby="cfg-aba-plano" tabindex="0" hidden>
-        <h2>Seu plano</h2>
-        <p id="cfg-plano-estado" class="resultado" role="status" aria-live="polite">Conferindo…</p>
-        <h2>Plano Grátis</h2>
-        <p class="fraco pequeno">IA do Jarvis local sem chave, conversa por texto e voz, memória, diversão e utilidades, clima, lembretes, timers, pomodoro, resumir, traduzir, anotar e YouTube básico (ideias e títulos). Quem já usava o Jarvis antes desta versão continua com tudo liberado.</p>
-        <h2>Plano Pro</h2>
-        <p class="fraco pequeno">Tudo do Grátis mais: controle do PC (digitar, mouse, atalhos), câmera, Alexa, finanças, tradutor ao vivo, e-mail e agenda, aparelhos da rede, arquivos avançados, roteiros completos e todas as funções. Não há pagamento dentro do app: peça seu código Pro ao criador no Instagram <strong>@thx31637</strong> e cole abaixo.</p>
-        <div class="campo">
-          <label for="cfg-plano-codigo">Código Pro</label>
-          <input id="cfg-plano-codigo" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="JARVIS-PRO-…">
-        </div>
-        <div class="acoes">
-          <button id="cfg-plano-ativar" class="botao primario" type="button">Ativar o Plano Pro</button>
-        </div>
-        <p id="cfg-plano-res" class="resultado" role="status" aria-live="polite"></p>
-      </section>
-
-      <section id="cfg-painel-admin" role="tabpanel" aria-labelledby="cfg-aba-admin" tabindex="0" hidden>
-        <h2>Painel de Admin — só do criador</h2>
-        <p class="fraco pequeno">Este painel é do Theo Marques Melo (Thx), criador do Jarvis, e funciona só neste computador, protegido por senha. Aqui ele gera os códigos do Plano Pro. A chave privada que assina os códigos fica só neste PC e nunca vai para a internet nem para o repositório.</p>
-        <p id="cfg-admin-estado" class="resultado" role="status" aria-live="polite">Conferindo…</p>
-        <div class="campo">
-          <label for="cfg-admin-senha">Senha do painel</label>
-          <input id="cfg-admin-senha" class="chave" type="password" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="acoes">
-          <button id="cfg-admin-entrar" class="botao primario" type="button">Entrar no painel</button>
-          <button id="cfg-admin-definir" class="botao" type="button">Definir senha</button>
-        </div>
-        <div id="cfg-admin-area" hidden>
-          <h2>Chave privada do criador</h2>
-          <p id="cfg-admin-chave-estado" class="fraco pequeno"></p>
-          <div class="campo">
-            <label for="cfg-admin-chave">Importar chave privada (uma vez só)</label>
-            <input id="cfg-admin-chave" class="chave" type="password" autocomplete="off" spellcheck="false" autocapitalize="characters">
-          </div>
-          <div class="acoes">
-            <button id="cfg-admin-importar" class="botao" type="button">Guardar chave neste PC</button>
-          </div>
-          <h2>Gerar código Pro</h2>
-          <div class="campo">
-            <label for="cfg-admin-nome">Nome de quem vai receber (opcional)</label>
-            <input id="cfg-admin-nome" type="text" maxlength="60" autocomplete="off">
-          </div>
-          <div class="campo">
-            <label for="cfg-admin-dias">Validade</label>
-            <select id="cfg-admin-dias">
-              <option value="30">30 dias</option>
-              <option value="90">90 dias</option>
-              <option value="365" selected>1 ano</option>
-              <option value="0">Sem validade</option>
-            </select>
-          </div>
-          <div class="acoes">
-            <button id="cfg-admin-gerar" class="botao primario" type="button">Gerar código Pro</button>
-          </div>
-          <div class="campo">
-            <label for="cfg-admin-codigo">Código gerado (copie e mande para a pessoa)</label>
-            <textarea id="cfg-admin-codigo" class="selecionavel" readonly rows="3"></textarea>
-          </div>
-          <h2>Códigos gerados neste PC</h2>
-          <div id="cfg-admin-lista" class="campo" style="max-height:220px;overflow:auto"></div>
-          <p class="ajuda fraco">Revogar vale neste PC e para códigos ainda não usados conferidos com esta lista. Sem servidor, quem já ativou em outro PC continua com o Pro até o código vencer — por isso prefira códigos com validade.</p>
-          <h2>Estatísticas desta instalação</h2>
-          <p id="cfg-admin-stats" class="fraco pequeno"></p>
-        </div>
-        <p id="cfg-admin-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
 
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
@@ -2534,7 +2435,7 @@
     const f = pv && pv.api && pv.api[nome];
     if (typeof f !== "function") return Promise.resolve({ ok: false, mensagem: FORA_DO_APP });
     let timer = 0;
-    const limiteMs = (nome === "atualizar_agora" || nome === "conversar_texto") ? 300000 : LIMITE_API_MS;
+    const limiteMs = nome === "atualizar_agora" ? 300000 : LIMITE_API_MS;
     const limite = new Promise((resolver) => {
       timer = setTimeout(() => resolver({ ok: false, mensagem: "O Jarvis demorou demais para responder. Tente de novo." }), limiteMs);
     });
@@ -3212,7 +3113,7 @@
     testarEmail: $("cfg-testar-email"), emailRes: $("cfg-email-res"),
     aparelhos: $("cfg-aparelhos"), favoritos: $("cfg-favoritos"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "ia", "plano", "admin", "sobre"];
+  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
@@ -3292,9 +3193,6 @@
     preencherConexoes();
     for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
-    atualizarIaLocal();
-    atualizarPlano();
-    atualizarAdmin();
     painel.sujo = false;
     painel.avisouSujo = false;
     preencherResumo();
@@ -3417,158 +3315,6 @@
     mostrarResultado(saida, deuCerto(r) ? "ok" : "erro",
       mensagemDe(r, deuCerto(r) ? "Funcionou." : "Não funcionou. Confira e tente de novo."));
   }
-
-  // ---------------- IA do Jarvis local, Plano e Admin (0.20.0)
-  const iaEl = {
-    estado: $("cfg-ia-estado"), instalar: $("cfg-ia-instalar"), baixar: $("cfg-ia-baixar"),
-    conferir: $("cfg-ia-conferir"), progresso: $("cfg-ia-progresso"),
-    chatLog: $("cfg-chat-log"), chatTexto: $("cfg-chat-texto"),
-    chatEnviar: $("cfg-chat-enviar"), chatRes: $("cfg-chat-res"),
-  };
-  let iaTimer = 0;
-  async function atualizarIaLocal() {
-    const r = await api("ia_local_estado");
-    if (!r || r.ok !== true) { mostrarResultado(iaEl.estado, "neutro", mensagemDe(r, "IA local indisponível fora do app.")); return r; }
-    iaEl.progresso.value = Number(r.progresso || 0);
-    const texto = r.baixando
-      ? "Baixando o modelo… " + Number(r.progresso || 0) + "%"
-      : (r.download_mensagem && r.pronto ? r.download_mensagem : (r.mensagem || ""));
-    mostrarResultado(iaEl.estado, r.pronto ? "ok" : "neutro", texto);
-    iaEl.baixar.disabled = !!r.baixando || !!r.pronto;
-    iaEl.baixar.textContent = r.pronto ? "Modelo já baixado" : "2. Baixar o modelo recomendado";
-    if (r.baixando && !iaTimer) {
-      iaTimer = setInterval(async () => {
-        const e = await atualizarIaLocal();
-        if (!e || !e.baixando) { clearInterval(iaTimer); iaTimer = 0; }
-      }, 2000);
-    }
-    return r;
-  }
-  iaEl.instalar.addEventListener("click", () => { api("abrir_link", "ollama"); });
-  iaEl.conferir.addEventListener("click", () => { atualizarIaLocal(); });
-  iaEl.baixar.addEventListener("click", async () => {
-    const r = await api("ia_local_baixar");
-    mostrarResultado(iaEl.estado, deuCerto(r) ? "neutro" : "erro", mensagemDe(r, ""));
-    atualizarIaLocal();
-  });
-  async function enviarChatLocal() {
-    const texto = iaEl.chatTexto.value.trim();
-    if (!texto) return;
-    iaEl.chatTexto.value = "";
-    iaEl.chatLog.textContent += "Você: " + texto + "\n";
-    mostrarResultado(iaEl.chatRes, "neutro", "A IA local está pensando… (em PC simples pode demorar)");
-    iaEl.chatEnviar.disabled = true;
-    const r = await api("conversar_texto", texto);
-    iaEl.chatEnviar.disabled = false;
-    if (deuCerto(r) && r.resposta) {
-      iaEl.chatLog.textContent += "Jarvis: " + r.resposta + "\n";
-      mostrarResultado(iaEl.chatRes, "ok", "");
-    } else {
-      mostrarResultado(iaEl.chatRes, "erro", mensagemDe(r, "A IA local não respondeu."));
-    }
-    iaEl.chatLog.scrollTop = iaEl.chatLog.scrollHeight;
-  }
-  iaEl.chatEnviar.addEventListener("click", enviarChatLocal);
-  iaEl.chatTexto.addEventListener("keydown", (ev) => { if (ev.key === "Enter") enviarChatLocal(); });
-
-  const planoEl = {
-    estado: $("cfg-plano-estado"), codigo: $("cfg-plano-codigo"),
-    ativar: $("cfg-plano-ativar"), res: $("cfg-plano-res"),
-  };
-  async function atualizarPlano() {
-    const r = await api("plano_estado");
-    if (!r || r.ok !== true) { mostrarResultado(planoEl.estado, "neutro", "Plano indisponível fora do app."); return; }
-    let texto = "Plano Grátis ativo neste PC.";
-    if (r.plano === "pro") {
-      texto = "Plano Pro ativo neste PC — todas as funções liberadas. 🎉";
-      if (r.pro_expira) texto += " Válido até " + new Date(r.pro_expira * 1000).toLocaleDateString("pt-BR") + ".";
-    } else if (r.plano === "legado") {
-      texto = "Tudo liberado neste PC (você já usava o Jarvis antes dos planos). 🎉";
-    }
-    mostrarResultado(planoEl.estado, r.tudo_liberado ? "ok" : "neutro", texto);
-  }
-  planoEl.ativar.addEventListener("click", async () => {
-    const r = await api("plano_ativar", planoEl.codigo.value);
-    mostrarResultado(planoEl.res, deuCerto(r) ? "ok" : "erro", mensagemDe(r, ""));
-    if (deuCerto(r)) planoEl.codigo.value = "";
-    atualizarPlano();
-  });
-
-  const admEl = {
-    estado: $("cfg-admin-estado"), senha: $("cfg-admin-senha"),
-    entrar: $("cfg-admin-entrar"), definir: $("cfg-admin-definir"),
-    area: $("cfg-admin-area"), chaveEstado: $("cfg-admin-chave-estado"),
-    chave: $("cfg-admin-chave"), importar: $("cfg-admin-importar"),
-    nome: $("cfg-admin-nome"), dias: $("cfg-admin-dias"), gerar: $("cfg-admin-gerar"),
-    codigo: $("cfg-admin-codigo"), lista: $("cfg-admin-lista"),
-    stats: $("cfg-admin-stats"), res: $("cfg-admin-res"),
-  };
-  async function atualizarAdmin() {
-    const r = await api("admin_estado");
-    if (!r || r.ok !== true) { mostrarResultado(admEl.estado, "neutro", "Painel indisponível fora do app."); return; }
-    admEl.area.hidden = !r.liberado;
-    mostrarResultado(admEl.estado, r.liberado ? "ok" : "neutro",
-      r.liberado ? "Painel liberado neste PC."
-        : r.senha_definida ? "Painel protegido por senha. Entre para gerar códigos."
-        : "Primeira vez: defina a senha do painel do criador.");
-    admEl.definir.textContent = r.senha_definida ? "Trocar senha" : "Definir senha";
-    if (r.liberado) {
-      admEl.chaveEstado.textContent = r.chave_configurada
-        ? (r.chave_confere_com_app ? "Chave do criador guardada neste PC e conferindo com esta versão. ✅"
-          : "Chave guardada, mas ela não é a desta versão: códigos dela não ativam aqui.")
-        : "Nenhuma chave importada ainda: cole a chave privada do criador abaixo (uma vez só).";
-      const st = r.estatisticas || {};
-      admEl.stats.textContent = "Versão " + (st.versao || "—") + " · plano deste PC: " + (st.plano_deste_pc || "—")
-        + " · códigos gerados: " + (st.codigos_gerados || 0)
-        + " · ativos: " + (st.codigos_ativos || 0)
-        + " · revogados: " + (st.codigos_revogados || 0) + ".";
-      const lista = await api("admin_listar_codigos");
-      admEl.lista.replaceChildren();
-      const codigos = lista && Array.isArray(lista.codigos) ? lista.codigos : [];
-      if (!codigos.length) admEl.lista.textContent = "Nenhum código gerado ainda.";
-      for (const item of codigos) {
-        const linha = document.createElement("div");
-        const quando = item.expira ? "vence " + new Date(item.expira * 1000).toLocaleDateString("pt-BR") : "sem validade";
-        linha.textContent = (item.nome || "sem nome") + " · " + quando + (item.revogado ? " · REVOGADO" : "") + " ";
-        if (!item.revogado) {
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "botao"; btn.textContent = "Revogar";
-          btn.addEventListener("click", async () => {
-            const rr = await api("admin_revogar", item.id);
-            mostrarResultado(admEl.res, deuCerto(rr) ? "ok" : "erro", mensagemDe(rr, ""));
-            atualizarAdmin();
-          });
-          linha.appendChild(btn);
-        }
-        admEl.lista.appendChild(linha);
-      }
-    }
-  }
-  admEl.entrar.addEventListener("click", async () => {
-    const r = await api("admin_entrar", admEl.senha.value);
-    mostrarResultado(admEl.res, deuCerto(r) ? "ok" : "erro", mensagemDe(r, ""));
-    if (deuCerto(r)) admEl.senha.value = "";
-    atualizarAdmin();
-  });
-  admEl.definir.addEventListener("click", async () => {
-    const r = await api("admin_definir_senha", admEl.senha.value);
-    mostrarResultado(admEl.res, deuCerto(r) ? "ok" : "erro", mensagemDe(r, ""));
-    if (deuCerto(r)) admEl.senha.value = "";
-    atualizarAdmin();
-  });
-  admEl.importar.addEventListener("click", async () => {
-    const r = await api("admin_importar_chave", admEl.chave.value);
-    mostrarResultado(admEl.res, deuCerto(r) ? "ok" : "erro", mensagemDe(r, ""));
-    if (deuCerto(r)) admEl.chave.value = "";
-    atualizarAdmin();
-  });
-  admEl.gerar.addEventListener("click", async () => {
-    const r = await api("admin_gerar_codigo", Number(admEl.dias.value), admEl.nome.value);
-    mostrarResultado(admEl.res, deuCerto(r) ? "ok" : "erro", mensagemDe(r, ""));
-    admEl.codigo.value = (r && r.codigo) || "";
-    if (admEl.codigo.value) { admEl.codigo.focus(); admEl.codigo.select(); }
-    atualizarAdmin();
-  });
   cx.testarProvedor.addEventListener("click", () =>
     testarConexao(cx.provedor.value, cx.testarProvedor, cx.provedorRes, "Testando…"));
   cx.testarAgenda.addEventListener("click", () =>

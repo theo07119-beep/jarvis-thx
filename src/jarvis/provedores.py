@@ -62,12 +62,11 @@ PROVEDORES: dict[str, dict[str, Any]] = {
         "precisa_chave": True,
     },
     "ollama": {
-        "nome": "IA do Jarvis (no seu PC)",
+        "nome": "Ollama (no seu PC)",
         "tipo": "local",
-        "modelo_padrao": "qwen2.5:3b",
-        "descricao": "A IA própria do Jarvis: roda no seu computador, grátis, sem chave "
-        "e sem internet. Configure na aba IA do Jarvis.",
-        "onde_pegar": "Aba IA do Jarvis: instalar o Ollama e baixar o modelo recomendado",
+        "modelo_padrao": "llama3.1:8b",
+        "descricao": "Roda no seu computador, sem chave e sem internet. Precisa do Ollama aberto.",
+        "onde_pegar": "Instale o Ollama (ollama.com) e baixe um modelo (ollama pull llama3.1:8b)",
         "precisa_chave": False,
     },
     "openai": {
@@ -258,16 +257,6 @@ def gerar_texto(
     """
     provedor = settings.provedor_texto if settings.provedor_texto in PROVEDORES else "gemini"
     texto = _gerar_um(settings, provedor, prompt, transporte)
-    if texto is None and provedor != "ollama":
-        # Reserva sem chave: a IA do Jarvis local, se ja estiver instalada.
-        try:
-            from jarvis import ia_local
-
-            if ia_local.pronto(transporte=transporte):
-                logger.info("provedor %s falhou; usando a IA local do Jarvis", provedor)
-                texto = ia_local.gerar_texto_local(prompt, transporte=transporte)
-        except Exception:  # noqa: BLE001 - reserva nunca quebra a principal
-            logger.debug("IA local indisponivel como reserva", exc_info=True)
     if texto is None and provedor != "gemini":
         logger.info("provedor %s falhou; tentando o Gemini (gratis)", provedor)
         texto = _gerar_gemini(settings, prompt)  # modelo_texto e do outro provedor
