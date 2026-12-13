@@ -23,6 +23,11 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.21.0:** agora são **150 funções** (rotinas por voz, saúde do PC,
+> limpar temporários, velocidade da internet, música, WhatsApp, Maps, quiz,
+> fase da lua e mais) e a **câmera ficou leve para PC fraco** (modo Leve é o
+> padrão; Normal opcional nas configurações).
+>
 > **0.20.1:** a atualização 0.20.0 foi retirada e o Jarvis voltou a ser
 > exatamente como na 0.19.0 — sem IA local, sem planos e sem painel de
 > Admin. Se você atualizou para a 0.20.0, clique em "Atualizar agora"
@@ -102,6 +107,14 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   seguros (ctrl+s, alt+tab, win+d...), move e clica com o mouse e rola a
   página — tudo atrás da permissão de programas, desligada por padrão.
   Agora são **126 ferramentas**.
+- **150 funções e câmera leve** (a partir da 0.21.0): rotinas de bom dia,
+  modo estudo, modo jogo e boa noite; saúde do PC, limpar temporários,
+  velocidade da internet, programas pesados; manchetes de tecnologia, Selic,
+  música no Spotify, WhatsApp Web, Gmail, Maps, nascer do sol, qualidade do
+  ar; quiz, fato do espaço, desafio fitness leve, receita rápida, ideia de
+  desenho, fase da lua e gerador de nick. A câmera agora começa no modo
+  **Leve** (ideal para PC fraco) e só melhora se o computador aguentar.
+  Agora são **150 ferramentas**.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

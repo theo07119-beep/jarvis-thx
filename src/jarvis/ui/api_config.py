@@ -229,6 +229,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "palmas_sensibilidade": settings.palmas_sensibilidade,
         "iniciar_com_windows": settings.iniciar_com_windows,
         "camera": settings.camera,
+        "camera_qualidade": settings.camera_qualidade,
         "camera_ativa": False,
         "microfone_mutado": False,
         "visual": visual,
@@ -275,6 +276,7 @@ def _estado_conexoes(settings: Settings) -> dict[str, Any]:
         "provedores": provedores,
         "cidade": settings.cidade,
         "camera_indice": settings.camera_indice,
+        "camera_qualidade": settings.camera_qualidade,
         "alexa_comandos": sorted(cfg["alexa_comandos"]),
         "agenda_configurada": bool(cfg["agenda_ics_url"]),
         "email": {
@@ -851,7 +853,7 @@ class ApiJs:
         """Salva a aba Conexoes: provedores de IA, Alexa, agenda, e-mail e aparelhos.
 
         ``dados`` pode trazer qualquer subconjunto de: ``provedor_texto``,
-        ``modelo_texto``, ``cidade``, ``camera_indice``, ``chaves`` (dict
+        ``modelo_texto``, ``cidade``, ``camera_indice``, ``camera_qualidade``, ``chaves`` (dict
         provedor -> chave nova; vazio mantem, ``"-"`` apaga), ``alexa_comandos``
         (dict nome -> URL do gatilho), ``agenda_ics_url`` (vazio mantem,
         ``"-"`` apaga), ``email`` ({servidor, porta, usuario, senha_app}),
@@ -890,6 +892,11 @@ class ApiJs:
             if not isinstance(indice, int) or isinstance(indice, bool) or not 0 <= indice <= 9:
                 return {"ok": False, "mensagem": "Confira qual câmera usar."}
             prefs[preferencias.CHAVE_CAMERA_INDICE] = indice
+        if "camera_qualidade" in dados:
+            qualidade = _texto(dados["camera_qualidade"]).lower()
+            if qualidade not in ("leve", "normal"):
+                return {"ok": False, "mensagem": "Confira a qualidade da câmera."}
+            prefs[preferencias.CHAVE_CAMERA_QUALIDADE] = qualidade
 
         segredos: dict[str, str | None] = {}
         chaves = dados.get("chaves")

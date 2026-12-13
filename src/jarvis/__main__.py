@@ -185,6 +185,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
         ao_previa=window.on_camera_previa,
         ao_estado=window.on_camera_estado,
         indice=settings.camera_indice,
+        qualidade=settings.camera_qualidade,
     )
     mute = GerenciadorMute()
     controlador = Controlador(window, _carregar_settings_orb, camera=camera, mute=mute)

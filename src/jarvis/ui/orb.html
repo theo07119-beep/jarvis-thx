@@ -1264,6 +1264,14 @@
             <option value="2">Terceira câmera</option>
           </select>
         </div>
+        <div class="campo">
+          <label for="cfg-camera-qualidade">Qualidade da câmera</label>
+          <select id="cfg-camera-qualidade">
+            <option value="leve">Leve — para PC fraco (recomendado)</option>
+            <option value="normal">Normal — imagem maior, usa mais o PC</option>
+          </select>
+          <p class="fraco pequeno">No modo Leve a câmera começa pequena e rápida e só melhora se o PC aguentar, para não travar. Vale ao religar a câmera.</p>
+        </div>
 
         <h2>Alexa</h2>
         <p class="ajuda fraco">O Jarvis não fala direto com a Alexa: ele aperta um "gatilho" da internet que dispara uma rotina sua. Passo a passo (uma vez só): 1) crie uma conta grátis no Voice Monkey e conecte sua Alexa; 2) crie um gatilho (trigger) para cada coisa, ex.: "ligar a luz do quarto"; 3) no app Alexa, crie uma Rotina: quando o gatilho acontecer, a Alexa faz a ação; 4) monte a URL do gatilho juntando o endereço do Voice Monkey, o seu token e o ID do gatilho (o console mostra os dois) e cole aqui, uma por linha, no formato <strong>nome do comando = URL completa</strong>. No plano grátis são até 3 gatilhos e 200 disparos por mês. Depois é só falar: "Jarvis, pede para a Alexa ligar a luz do quarto".</p>
@@ -2579,6 +2587,7 @@
         : [],
       cidade: typeof c.cidade === "string" ? c.cidade : "",
       camera_indice: Number.isInteger(c.camera_indice) ? c.camera_indice : 0,
+      camera_qualidade: c.camera_qualidade === "normal" ? "normal" : "leve",
       alexa_comandos: Array.isArray(c.alexa_comandos)
         ? c.alexa_comandos.filter((x) => typeof x === "string" && x) : [],
       agenda_configurada: c.agenda_configurada === true,
@@ -3104,7 +3113,7 @@
     chavesProvedores: $("cfg-chaves-provedores"), testarProvedor: $("cfg-testar-provedor"),
     provedorRes: $("cfg-provedor-res"),
     tradutorDe: $("cfg-tradutor-de"), tradutorPara: $("cfg-tradutor-para"),
-    cidade: $("cfg-cidade"), cameraIndice: $("cfg-camera-indice"),
+    cidade: $("cfg-cidade"), cameraIndice: $("cfg-camera-indice"), cameraQualidade: $("cfg-camera-qualidade"),
     alexa: $("cfg-alexa"), alexaSalvos: $("cfg-alexa-salvos"),
     agendaUrl: $("cfg-agenda-url"), agendaEstado: $("cfg-agenda-estado"),
     testarAgenda: $("cfg-testar-agenda"), agendaRes: $("cfg-agenda-res"),
@@ -3245,6 +3254,7 @@
     cx.tradutorPara.value = cfgEstado.tradutor_para || "inglês";
     cx.cidade.value = c.cidade || "";
     cx.cameraIndice.value = String(c.camera_indice || 0);
+    cx.cameraQualidade.value = c.camera_qualidade === "normal" ? "normal" : "leve";
     cx.alexa.value = "";
     cx.alexaSalvos.textContent = c.alexa_comandos.length
       ? "Comandos já salvos: " + c.alexa_comandos.join(", ") + ". Cole de novo só para trocar a lista inteira."
@@ -3279,6 +3289,7 @@
       modelo_texto: cx.modeloTexto.value.trim(),
       cidade: cx.cidade.value.trim(),
       camera_indice: Number(cx.cameraIndice.value) || 0,
+      camera_qualidade: cx.cameraQualidade.value === "normal" ? "normal" : "leve",
       chaves: {},
       email: {
         servidor: cx.emailServidor.value.trim(),
@@ -3324,7 +3335,7 @@
   $("cfg-abrir-voicemonkey").addEventListener("click", () => { api("abrir_link", "voice_monkey"); });
   $("cfg-abrir-senha-app").addEventListener("click", () => { api("abrir_link", "senha_app_google"); });
   for (const no of [cx.provedor, cx.modeloTexto, cx.tradutorDe, cx.tradutorPara, cx.cidade,
-    cx.cameraIndice, cx.alexa, cx.agendaUrl, cx.emailServidor, cx.emailUsuario,
+    cx.cameraIndice, cx.cameraQualidade, cx.alexa, cx.agendaUrl, cx.emailServidor, cx.emailUsuario,
     cx.emailSenha, cx.aparelhos, cx.favoritos]) {
     no.addEventListener("input", marcarSujo);
     no.addEventListener("change", marcarSujo);
@@ -3387,6 +3398,7 @@
   const cameraAviso = $("camera-aviso");
   let cameraAtiva = cfgEstado.camera_ativa === true;
   let cameraOcupada = false;
+  let previaPendente = null, previaUltima = 0, previaTimer = null;
   let timerCameraAviso = null;
   function mostrarAvisoCamera(texto) {
     if (!texto) { cameraAviso.hidden = true; return; }
@@ -3792,6 +3804,7 @@
       || conexoes.modelo_texto !== (antes.modelo_texto || "")
       || conexoes.cidade !== (antes.cidade || "")
       || conexoes.camera_indice !== (antes.camera_indice || 0)
+      || conexoes.camera_qualidade !== (antes.camera_qualidade || "leve")
       || Object.keys(conexoes.chaves).length > 0
       || "alexa_comandos" in conexoes || "agenda_ics_url" in conexoes
       || conexoes.email.servidor !== (antes.email.servidor || "")
@@ -4048,9 +4061,25 @@
     // Previa da camera: imagem local (data URI JPEG) ou "" para esconder.
     setCameraPreview(uri) {
       if (typeof uri === "string" && uri.startsWith("data:image/jpeg;base64,")) {
+        // Throttle: a janela desenha no maximo ~10x/s; quadro que chega no meio
+        // substitui o pendente (nunca enfileira), para nao travar PC fraco.
+        previaPendente = uri;
+        const agora = performance.now();
+        if (agora - previaUltima < 100) {
+          if (!previaTimer) {
+            previaTimer = setTimeout(() => {
+              previaTimer = null;
+              if (previaPendente) { cameraPrevia.src = previaPendente; previaPendente = null; previaUltima = performance.now(); }
+            }, 100 - (agora - previaUltima));
+          }
+          return;
+        }
+        previaUltima = agora;
         cameraPrevia.src = uri;
+        previaPendente = null;
         cameraCaixa.hidden = false;
       } else {
+        previaPendente = null;
         cameraCaixa.hidden = true;
         cameraPrevia.removeAttribute("src");
       }

@@ -256,6 +256,7 @@ class Settings:
     email_senha_app: str = field(default="", repr=False)
     cidade: str = ""  # para clima/bom dia; vazio = pergunta quando precisar
     camera_indice: int = 0  # qual webcam usar (0 = primeira)
+    camera_qualidade: str = "leve"  # "leve" (padrao, PC fraco) | "normal"
     tool_timeout_s: float = 20.0
     # Depois que o senhor termina de falar: sem NADA do modelo nesse tempo = aviso de internet
     # e reconexao (acao em andamento nao conta como silencio).
@@ -378,6 +379,11 @@ class Settings:
                 if isinstance(prefs.get(preferencias.CHAVE_CAMERA_INDICE), int)
                 and 0 <= prefs.get(preferencias.CHAVE_CAMERA_INDICE) <= 9
                 else 0
+            ),
+            camera_qualidade=(
+                prefs.get(preferencias.CHAVE_CAMERA_QUALIDADE)
+                if prefs.get(preferencias.CHAVE_CAMERA_QUALIDADE) in ("leve", "normal")
+                else cls.camera_qualidade
             ),
             resposta_timeout_s=fontes.decimal(
                 "JARVIS_RESPOSTA_TIMEOUT_S", cls.resposta_timeout_s, 3.0, 120.0

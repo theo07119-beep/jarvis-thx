@@ -8,6 +8,33 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.21.0] - 2026-12-13
+
+### Adicionado
+
+- **150 funções!** 24 funções novas: rotinas por voz (bom dia completo, modo
+  estudo com bloco de notas + pomodoro, modo jogo que abre a plataforma e
+  confere o PC, boa noite com os lembretes de amanhã), saúde do PC
+  (processador, memória, disco e bateria), uso de disco, limpar temporários
+  (só pastas temporárias, dizendo quanto liberou), medir a velocidade da
+  internet de verdade, programas que mais usam memória, manchetes de
+  tecnologia, taxa Selic do Banco Central, tocar música (busca no Spotify),
+  abrir WhatsApp Web, Gmail e Maps, nascer/pôr do sol, qualidade do ar,
+  quiz rápido, fato do espaço, desafio fitness leve, receita rápida com o
+  que tem em casa, ideia de desenho, fase da lua e gerador de nick.
+  Agora são **150 ferramentas** na lista fechada, com as mesmas permissões
+  (tudo começa desligado).
+
+### Corrigido
+
+- **Câmera leve para PC fraco**: o padrão agora é o modo **Leve** (captura
+  640x480, prévia pequena a ~10 quadros por segundo, envio de 512 px), que só
+  melhora a qualidade se o computador aguentar e reduz na hora se começar a
+  travar. Quadro atrasado é descartado em vez de enfileirar, e a prévia na
+  janela tem limite de desenho. Quem tem PC forte pode trocar para **Normal**
+  na engrenagem › Conexões › Qualidade da câmera. Mesma privacidade: nada é
+  gravado nem salvo.
+
 ## [0.20.1] - 2026-12-13
 
 ### Revertido

@@ -7,6 +7,7 @@ Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``palmas_sensibilidade`` ("baixa"|"media"|"alta"),
 ``iniciar_com_windows`` (bool, padrao desligado),
 ``camera`` (bool, padrao desligado: o Jarvis enxerga pela webcam),
+``camera_qualidade`` ("leve" padrao | "normal": peso da webcam),
 ``configurado`` (bool), ``elevenlabs_voz_nome``, ``fonte_voz`` e ``permissoes`` (veja
 ``jarvis.tools.permissoes``).
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
@@ -80,6 +81,7 @@ CHAVE_PROVEDOR_TEXTO = "provedor_texto"
 CHAVE_MODELO_TEXTO = "modelo_texto"
 CHAVE_CIDADE = "cidade"
 CHAVE_CAMERA_INDICE = "camera_indice"
+CHAVE_CAMERA_QUALIDADE = "camera_qualidade"  # "leve" (padrao, PC fraco) | "normal"
 CHAVE_TRADUTOR_DE = "tradutor_de"
 CHAVE_TRADUTOR_PARA = "tradutor_para"
 NOME_MAX = 40

@@ -29,6 +29,7 @@ from jarvis.tools.financas_tools import FinancasTools
 from jarvis.tools.geral_tools import GeralTools
 from jarvis.tools.internet_tools import InternetTools
 from jarvis.tools.memoria_tools import MemoriaTools
+from jarvis.tools.novidades_tools import NovidadesTools
 from jarvis.tools.office_tools import OfficeTools
 from jarvis.tools.security import PathGuard
 from jarvis.tools.system_tools import SystemTools
@@ -141,6 +142,7 @@ class ToolRegistry:
         files = FileTools(
             self._guard, confirm=confirm, confirm_timeout_s=confirm_timeout_for(settings)
         )
+        tempo = TempoTools()
         providers: tuple[Any, ...] = (
             SystemTools(),
             self._apps,
@@ -149,7 +151,7 @@ class ToolRegistry:
             GeralTools(self._settings, self._guard),
             MemoriaTools(),
             FinancasTools(self._settings),
-            TempoTools(),
+            tempo,
             InternetTools(self._settings),
             UtilTools(self._settings, self._guard),
             AlexaTools(),
@@ -158,6 +160,11 @@ class ToolRegistry:
             TradutorTools(),
             DiversaoTools(),
             ControleTools(),
+            NovidadesTools(
+                self._settings,
+                abrir_app=self._apps.open_app,
+                iniciar_pomodoro=tempo.iniciar_pomodoro,
+            ),
             files,
             OfficeTools(self._guard),
         )
