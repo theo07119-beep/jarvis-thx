@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-thx"
-version = "0.21.0"
+version = "0.22.0"
 description = "Jarvis: assistente de voz em português com Gemini Live e uma lista fechada de ações seguras no Windows."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -33,6 +33,7 @@ dependencies = [
     "pypdf>=6,<8",
     "python-docx>=1.1,<2",
     "openpyxl>=3.1,<4",
+    "segno>=1.6,<2",
 ]
 
 [project.urls]

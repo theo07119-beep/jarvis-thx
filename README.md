@@ -23,6 +23,12 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.22.0:** chegou o **Plano Comércios** (extra pago de R$ 19,90/mês para
+> lojas: catálogo, agenda de clientes, vendas, caixa do dia, estoque e
+> respostas prontas para o WhatsApp), com tutorial e QR Code Pix na
+> engrenagem › Comércios. As **150 funções de sempre continuam grátis**;
+> agora são 163 ferramentas no total.
+>
 > **0.21.0:** agora são **150 funções** (rotinas por voz, saúde do PC,
 > limpar temporários, velocidade da internet, música, WhatsApp, Maps, quiz,
 > fase da lua e mais) e a **câmera ficou leve para PC fraco** (modo Leve é o
@@ -115,6 +121,15 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   desenho, fase da lua e gerador de nick. A câmera agora começa no modo
   **Leve** (ideal para PC fraco) e só melhora se o computador aguentar.
   Agora são **150 ferramentas**.
+- **Plano Comércios** (a partir da 0.22.0, extra pago de R$ 19,90/mês):
+  para barbearia, lanchonete, loja e qualquer comércio pequeno. Por voz:
+  "cadastra corte, 35 reais", "quanto custa o corte?", "agenda o João amanhã
+  às 15h", "quem está agendado hoje?", "registra uma venda de 2 cortes",
+  "quanto vendi hoje?", "como está meu estoque?" e "gera a resposta do
+  WhatsApp com o catálogo". Assinatura e tutorial completo na engrenagem ›
+  **Comércios**: pague pelo QR Code Pix e cole o código de ativação recebido
+  após a confirmação do pagamento para liberar 30 dias. Os dados da loja
+  ficam só no seu computador. Todo o resto do Jarvis continua grátis.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

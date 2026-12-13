@@ -27,8 +27,10 @@ from urllib.parse import urlsplit
 
 from jarvis import (
     __version__,
+    admin_comercio,
     armazenamento,
     atualizacao,
+    comercio,
     palmas,
     verificacao,
     vozes,
@@ -81,10 +83,17 @@ PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 # Nomes exatos do contrato (um teste garante que sao os unicos metodos publicos).
 METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
+    "admin_bloquear",
+    "admin_definir_senha",
+    "admin_desbloquear",
+    "admin_estado",
+    "admin_gerar_codigo",
     "amostra_voz",
     "aplicar_configuracao",
     "atualizar_agora",
     "camera_alternar",
+    "comercio_ativar",
+    "comercio_estado",
     "concluir_configuracao",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
@@ -252,6 +261,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         # favoritos e tradutor. Nunca inclui chaves nem URLs secretas inteiras:
         # so finais de chave e nomes cadastrados (veja _estado_conexoes).
         "conexoes": _estado_conexoes(settings),
+        "comercio": {**comercio.status_plano(), **comercio.dados_assinatura()},
         "tradutor_ativo": False,
         "tradutor_de": "português",
         "tradutor_para": "inglês",
@@ -354,6 +364,7 @@ class ApiJs:
         self._ao_mudar_prontidao: Callable[[], Any] | None = None
         self._camera = camera
         self._mute = mute
+        self._admin_desbloqueado = False
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -419,6 +430,63 @@ class ApiJs:
         except Exception:  # noqa: BLE001 - estado do tradutor nunca quebra a tela
             logger.debug("falha ao ler o estado do tradutor", exc_info=True)
         return estado
+
+    # ------------------------------------------------------------------ comercio
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def comercio_estado(self) -> dict[str, Any]:
+        """Status do Plano Comércios + dados do Pix para a aba Comércios."""
+        return {"ok": True, **comercio.status_plano(), **comercio.dados_assinatura()}
+
+    @_seguro(_falha)
+    def comercio_ativar(self, codigo: object) -> dict[str, Any]:
+        """Ativa o Plano Comércios com o código recebido após o pagamento."""
+        return comercio.ativar_com_codigo(codigo)
+
+    # ------------------------------------------------- painel do administrador
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def admin_estado(self) -> dict[str, Any]:
+        """Estado do painel: configurado/desbloqueado e, se aberto, as vendas."""
+        estado: dict[str, Any] = {
+            "ok": True,
+            "configurado": admin_comercio.configurado(),
+            "desbloqueado": self._admin_desbloqueado,
+        }
+        if self._admin_desbloqueado:
+            estado.update(admin_comercio.resumo())
+        return estado
+
+    @_seguro(_falha)
+    def admin_definir_senha(self, senha: object, chave_privada: object) -> dict[str, Any]:
+        """Primeira configuração do painel (senha + chave do criador, só neste PC)."""
+        resultado = admin_comercio.definir_senha(senha, chave_privada)
+        if resultado.get("ok"):
+            self._admin_desbloqueado = True
+            resultado.update(admin_comercio.resumo())
+        resultado["configurado"] = admin_comercio.configurado()
+        resultado["desbloqueado"] = self._admin_desbloqueado
+        return resultado
+
+    @_seguro(_falha)
+    def admin_desbloquear(self, senha: object) -> dict[str, Any]:
+        """Abre o painel com a senha do criador (só nesta sessão da janela)."""
+        if not admin_comercio.conferir_senha(senha):
+            return {"ok": False, "mensagem": "Senha do painel incorreta.", "desbloqueado": False}
+        self._admin_desbloqueado = True
+        return {"ok": True, "mensagem": "Painel aberto.", "desbloqueado": True,
+                **admin_comercio.resumo()}
+
+    @_seguro(_falha)
+    def admin_bloquear(self) -> dict[str, Any]:
+        """Fecha o painel do administrador nesta sessão."""
+        self._admin_desbloqueado = False
+        return {"ok": True, "mensagem": "Painel fechado.", "desbloqueado": False}
+
+    @_seguro(_falha)
+    def admin_gerar_codigo(self, nome_empresa: object) -> dict[str, Any]:
+        """Gera código de 30 dias e registra a venda (painel precisa estar aberto)."""
+        if not self._admin_desbloqueado:
+            return {"ok": False, "mensagem": "Abra o painel com a senha primeiro."}
+        return admin_comercio.gerar_codigo(nome_empresa)
 
     # ------------------------------------------------------------------ camera
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "camera": False, "camera_ativa": False})

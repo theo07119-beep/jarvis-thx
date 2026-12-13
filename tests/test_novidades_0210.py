@@ -45,13 +45,13 @@ def test_sao_24_funcoes_novas_todas_na_lista_fechada() -> None:
         assert nome in permissoes.NOMES_AMIGAVEIS, nome
 
 
-def test_total_de_funcoes_e_150() -> None:
+def test_total_de_funcoes_e_163_com_o_plano_comercios() -> None:
     from jarvis.config import Settings
     from jarvis.tools import ToolRegistry
 
     registro = ToolRegistry(Settings(api_key="teste"), permissoes_atuais=lambda: {})
-    assert len(registro.names) == 150
-    assert len(set(registro.names)) == 150
+    assert len(registro.names) == 163
+    assert len(set(registro.names)) == 163
     for nome in NovidadesTools.TOOL_NAMES:
         assert nome in registro.names
 

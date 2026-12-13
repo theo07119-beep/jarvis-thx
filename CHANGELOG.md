@@ -8,6 +8,25 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.22.0] - 2026-12-13
+
+### Adicionado
+
+- **Plano Comércios (extra pago, R$ 19,90/mês)**: nova aba **Comércios** na
+  engrenagem com tutorial completo, QR Code Pix e código de ativação. Para
+  quem tem loja: catálogo com preços, horário e endereço da loja, agenda de
+  clientes, registro de vendas/pedidos, caixa do dia, estoque com aviso de
+  estoque baixo e respostas prontas para copiar no WhatsApp — 13 funções de
+  comércio, tudo por voz e com os dados só neste computador
+  (`%APPDATA%\Jarvis\comercio.json`, preservados em atualização). As **150
+  funções de sempre continuam grátis** e intactas; agora são **163
+  ferramentas** no total. A ativação é por código assinado recebido após a
+  confirmação do pagamento (a confirmação automática do Pix ainda não existe
+  nesta versão — o app não finge que o pagamento caiu). A aba também tem o
+  **painel do administrador** (senha definida pelo criador, só no computador
+  dele): quem comprou, quantos códigos estão válidos e geração de códigos de
+  30 dias, com registro local em `admin_comercio.json`.
+
 ## [0.21.0] - 2026-12-13
 
 ### Adicionado

@@ -177,6 +177,19 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "ideia_de_desenho": None,
     "fase_da_lua": None,
     "gerador_nome_usuario": None,
+    "comercio_status_plano": None,
+    "comercio_cadastrar_produto": None,
+    "comercio_listar_produtos": None,
+    "comercio_preco_produto": None,
+    "comercio_definir_loja": None,
+    "comercio_info_loja": None,
+    "comercio_agendar_cliente": None,
+    "comercio_listar_agenda": None,
+    "comercio_cancelar_agendamento": None,
+    "comercio_registrar_venda": None,
+    "comercio_caixa_do_dia": None,
+    "comercio_estoque": None,
+    "comercio_resposta_whatsapp": None,
     "list_folder": ("arquivos", "ler"),
     "find_file": ("arquivos", "ler"),
     "open_file": ("arquivos", "ler"),
@@ -772,7 +785,7 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"]
+    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "comercios", "sobre"]
     assert ">Permissões</button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
 
