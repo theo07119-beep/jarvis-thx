@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import queue
 import threading
 import time
 from pathlib import Path
@@ -16,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 from google import genai
 from google.genai import types
 
-from jarvis import avisos, memoria
+from jarvis import avisos, memoria, vozes
 from jarvis import camera as modulo_camera
 from jarvis.assistants.audio import MIC_MIME_TYPE, AudioIO
 from jarvis.assistants.elevenlabs_voice import ElevenLabsVoice
@@ -88,6 +89,8 @@ MUTE_DESLIGADO_NOTICE = (
     "(Aviso do sistema: o senhor desmutou o microfone. Você voltou a ouvir normalmente.)"
 )
 MUTE_POLL_S = 0.3  # de quanto em quanto tempo conferir o botao de mute
+TEXTO_POLL_S = 0.15  # de quanto em quanto tempo conferir a fila do chat por texto
+TEXTO_FILA_MAX = 20  # mensagens de texto esperando a sessao; alem disso, recusa
 TRADUTOR_LIGADO_NOTICE = (
     "(Aviso do sistema: o Modo Tradutor foi LIGADO, de {de} para {para}. A partir de "
     "agora traduza TUDO o que ouvir, nos dois sentidos entre esses idiomas, sem "
@@ -149,6 +152,11 @@ class LiveAssistant:
         # Estado do mute (GerenciadorMute, ligado pelo controlador no modo
         # janela). None = sem botao (terminal): microfone sempre aberto.
         self._fonte_mute: Any = None
+        # Chat por texto da janela: fila thread-safe (quem enfileira e a thread
+        # da janela, via controlador; quem envia e a tarefa _enviar_textos no
+        # loop da sessao). Sobrevive a reconexoes: texto digitado com a sessao
+        # caindo espera a proxima e vai nela.
+        self._textos: queue.Queue[str] = queue.Queue(maxsize=TEXTO_FILA_MAX)
 
     # -------------------------------------------------------------- configuracao
     def _build_elevenlabs(self) -> ElevenLabsVoice | None:
@@ -177,6 +185,15 @@ class LiveAssistant:
             modo_youtube=self.settings.modo_youtube,
             memoria=memoria.fatos_para_prompt(),
         )
+        perfil = vozes.perfil_por_id(getattr(self.settings, "perfil_voz", ""))
+        if perfil is not None:
+            # Perfil de voz: o estilo entra aqui (persona.py nao muda). So o
+            # jeito de falar; regras, ferramentas e personalidade ficam iguais.
+            system_prompt += (
+                f'\n\nEstilo de fala (perfil de voz "{perfil["nome"]}"): '
+                f"{perfil['estilo']} Siga esse estilo ao falar, sem mudar suas "
+                "regras nem deixar de ser o Jarvis."
+            )
         declarations = [
             types.FunctionDeclaration.from_callable(client=self.client, callable=func)
             for func in self.registry.functions
@@ -397,6 +414,7 @@ class LiveAssistant:
             tasks.create_task(self._enviar_camera(session))
             tasks.create_task(self._avisar_mute(session))
             tasks.create_task(self._avisar_tradutor(session))
+            tasks.create_task(self._enviar_textos(session))
 
     # ------------------------------------------------------- tempo limite de resposta
     def _arm_reply_deadline(self) -> None:
@@ -525,6 +543,64 @@ class LiveAssistant:
                 except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
                     logger.debug("nao consegui avisar o tradutor ao modelo", exc_info=True)
             await asyncio.sleep(MUTE_POLL_S)
+
+    # ---------------------------------------------------------------- chat por texto
+    def enfileirar_texto(self, texto: object) -> bool:
+        """Enfileira uma mensagem digitada na janela para a sessao Live.
+
+        Pode ser chamado de qualquer thread (a da janela). A mensagem vai na
+        sessao ativa (ou na proxima, se estiver reconectando) como turno do
+        usuario, igual ao aviso de reconexao; a resposta vem falada e em
+        legenda, como na conversa por voz.
+
+        Returns:
+            True se entrou na fila; False se o texto for vazio/invalido ou a
+            fila estiver cheia.
+        """
+        if not isinstance(texto, str):
+            return False
+        limpo = texto.strip()
+        if not limpo:
+            return False
+        try:
+            self._textos.put_nowait(limpo)
+        except queue.Full:
+            logger.warning("fila de textos cheia: mensagem nao enfileirada")
+            return False
+        return True
+
+    async def _enviar_textos(self, session: Any) -> None:
+        """Envia as mensagens digitadas na sessao ativa, uma de cada vez.
+
+        Arma o prazo de resposta igual a fala ouvida: se o modelo ficar mudo,
+        a sessao reconecta como sempre. Se o envio falhar (sessao caindo), a
+        mensagem volta para a fila e vai na proxima sessao — nunca se perde
+        em silencio nem derruba a conversa.
+        """
+        while True:
+            try:
+                texto = self._textos.get_nowait()
+            except queue.Empty:
+                await asyncio.sleep(TEXTO_POLL_S)
+                continue
+            try:
+                await session.send_client_content(
+                    turns=types.Content(role="user", parts=[types.Part(text=texto)]),
+                    turn_complete=True,
+                )
+            except Exception:  # noqa: BLE001 - sessao caindo: devolve e espera a proxima
+                logger.warning(
+                    "nao consegui enviar o texto agora; vai na proxima sessao", exc_info=True
+                )
+                try:
+                    self._textos.put_nowait(texto)
+                except queue.Full:
+                    logger.warning("fila de textos cheia ao devolver a mensagem")
+                return
+            self._heard_at, self._answer_logged = time.monotonic(), False
+            self._turn_answered = False
+            self._arm_reply_deadline()  # texto enviado: espera a resposta dele
+            logger.info("texto da janela enviado na sessao (%d caracteres)", len(texto))
 
     # --------------------------------------------------------------------- tarefas
     async def _listen(self, session: Any) -> None:

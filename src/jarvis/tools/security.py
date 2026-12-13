@@ -51,6 +51,22 @@ PROTECTED_PROCESSES: frozenset[str] = frozenset(
         "securityhealthsystray.exe",
         # o proprio Jarvis (instalado ou pelo codigo) e o terminal dele
         "jarvis.exe",
+        "jarvis",
+        "python",
+        "python3",
+        # nucleo do Linux
+        "systemd",
+        "init",
+        "gnome-shell",
+        "plasmashell",
+        "kwin_wayland",
+        "kwin_x11",
+        "xorg",
+        "xwayland",
+        "dbus-daemon",
+        "pipewire",
+        "wireplumber",
+        "pulseaudio",
         "python.exe",
         "pythonw.exe",
         "py.exe",
@@ -212,6 +228,9 @@ SECRET_EXTENSIONS: frozenset[str] = frozenset(
 # Pastas dentro do home que guardam chaves ou sao executadas pelo Windows/apps.
 _HOME_PROTECTED: tuple[str, ...] = (
     "AppData",  # Menu Iniciar, Inicializar, configuracoes e programas do usuario
+    ".config/jarvis",  # dados e chaves do Jarvis no Linux
+    ".local/share/applications",  # atalhos do menu (executados ao clicar)
+    ".config/autostart",  # programas que abrem ao ligar (Linux)
     ".ssh",
     ".aws",
     ".azure",

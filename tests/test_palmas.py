@@ -486,7 +486,7 @@ def test_orb_tem_os_interruptores_das_palmas() -> None:
         'id="cfg-palmas-sensibilidade"',
         'id="cfg-iniciar-com-windows"',
         "Acordar com duas palmas",
-        "Iniciar com o Windows",
+        "Iniciar com o sistema",
         "Nada é gravado, salvo ou enviado",
     ):
         assert trecho in html

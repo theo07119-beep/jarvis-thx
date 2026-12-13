@@ -1,8 +1,10 @@
-"""Ferramentas de aplicativos: listar, abrir e fechar apps do Windows.
+"""Ferramentas de aplicativos: listar, abrir e fechar apps (Windows e Linux).
 
-Abrir: so os apps conhecidos (``APPS``) ou atalhos ``.lnk`` do Menu Iniciar, pelo nome que
-aparece no menu. Nunca um executavel do PATH, da pasta atual ou por caminho, e nunca
-ferramentas de sistema perigosas (``BLOCKED_PROGRAMS``), mesmo que tenham atalho.
+Abrir: so os apps conhecidos (``APPS``/``APPS_LINUX``) ou atalhos do menu pelo
+nome que aparece nele (``.lnk`` do Menu Iniciar no Windows; ``.desktop`` de
+``/usr/share/applications`` e ``~/.local/share/applications`` no Linux).
+Nunca um executavel por caminho, nunca shell, e nunca ferramentas de sistema
+perigosas (``BLOCKED_PROGRAMS``/``BLOCKED_PROGRAMS_LINUX``), mesmo com atalho.
 
 Fechar: nome com pelo menos 3 letras, casado por palavra inteira; fechar a forca so um
 programa por vez; processos do sistema e do proprio Jarvis nunca.
@@ -13,11 +15,14 @@ from __future__ import annotations
 import logging
 import os
 import re
+import shlex
+import shutil
 import struct
 import webbrowser
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 
+from jarvis.os_integration import linux as linux_os
 from jarvis.os_integration import windows
 from jarvis.tools.security import PROTECTED_PROCESSES, normalize
 
@@ -43,6 +48,97 @@ APP_NAMES: tuple[str, ...] = tuple(APPS)
 
 BROWSERS: frozenset[str] = frozenset(
     {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe"}
+)
+
+# Linux: nome falado -> (candidatos de comando, processos da janela).
+# O primeiro candidato instalado (shutil.which) e o que abre.
+APPS_LINUX: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "calculadora": (
+        ("gnome-calculator", "kcalc", "galculator", "qalculate-gtk"),
+        ("gnome-calculator", "kcalc", "galculator"),
+    ),
+    "bloco de notas": (
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+    ),
+    "paint": (("gimp", "kolourpaint", "drawing"), ("gimp", "kolourpaint", "drawing")),
+    "explorador de arquivos": (
+        ("nautilus", "dolphin", "thunar", "nemo", "pcmanfm"),
+        ("nautilus", "dolphin", "thunar", "nemo", "pcmanfm"),
+    ),
+    "navegador": ((), ("chrome", "chromium", "firefox", "brave", "opera", "msedge")),
+    "chrome": (
+        ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
+        ("chrome", "chromium"),
+    ),
+    "edge": (("microsoft-edge", "microsoft-edge-stable"), ("msedge",)),
+    "firefox": (("firefox",), ("firefox",)),
+    "word": (("libreoffice",), ("soffice.bin", "libreoffice")),
+    "excel": (("libreoffice",), ("soffice.bin", "libreoffice")),
+    "powerpoint": (("libreoffice",), ("soffice.bin", "libreoffice")),
+    "vs code": (("code",), ("code",)),
+    "spotify": (("spotify",), ("spotify",)),
+    "whatsapp": ((), ()),  # sem app oficial: abre o WhatsApp Web no navegador
+}
+# Argumentos fixos por app conhecido (nunca vem da IA).
+_ARGS_LINUX: dict[str, tuple[str, ...]] = {
+    "word": ("--writer",),
+    "excel": ("--calc",),
+    "powerpoint": ("--impress",),
+}
+BROWSERS_LINUX: frozenset[str] = frozenset(
+    {"chrome", "chromium", "firefox", "brave", "opera", "msedge"}
+)
+# Programas que o Jarvis nunca abre no Linux (terminal, shell, privilegio...).
+BLOCKED_PROGRAMS_LINUX: frozenset[str] = frozenset(
+    {
+        "bash",
+        "sh",
+        "zsh",
+        "fish",
+        "dash",
+        "sudo",
+        "su",
+        "pkexec",
+        "doas",
+        "gnome-terminal",
+        "konsole",
+        "xfce4-terminal",
+        "xterm",
+        "tilix",
+        "alacritty",
+        "kitty",
+        "wezterm",
+        "terminator",
+        "st",
+        "foot",
+        "python",
+        "python3",
+        "perl",
+        "ruby",
+        "node",
+        "php",
+        "rm",
+        "dd",
+        "mkfs",
+        "shutdown",
+        "reboot",
+        "poweroff",
+        "halt",
+        "systemctl",
+        "service",
+        "mount",
+        "umount",
+        "chmod",
+        "chown",
+        "env",
+        "xargs",
+        "eval",
+        "exec",
+        "nohup",
+        "setsid",
+        "dbus-launch",
+    }
 )
 
 # Programas que o Jarvis nunca abre (nem por nome, nem por atalho do Menu Iniciar).
@@ -127,9 +223,9 @@ MIN_NAME_CHARS = 3
 START_MENU_MAX_DEPTH = 4
 START_MENU_MAX_FILES = 3000
 
-ONLY_WINDOWS = "Esta acao so funciona no Windows."
+ONLY_WINDOWS = "Esta acao so funciona no Windows e no Linux."
 MSG_BLOQUEADO = "Senhor, esse programa eu nao abro por seguranca."
-MSG_CAMINHO = "Senhor, abro apps pelo nome do Menu Iniciar, nao por caminho."
+MSG_CAMINHO = "Senhor, abro apps pelo nome do menu, nao por caminho."
 MSG_NOME_CURTO = "Senhor, diga o nome do aplicativo, com pelo menos 3 letras."
 MSG_FORCA_VARIOS = (
     "Senhor, isso fecharia a forca mais de um programa ({nomes}). Diga qual deles, por favor."
@@ -157,9 +253,10 @@ def _stem(nome: str) -> str:
 def is_blocked_name(nome: str) -> bool:
     """True se o nome pedido/exibido e de um programa perigoso (cmd, regedit, logoff...)."""
     norm = normalize(nome).removesuffix(".exe")
-    if norm in BLOCKED_PROGRAMS:
+    bloqueados = BLOCKED_PROGRAMS | BLOCKED_PROGRAMS_LINUX
+    if norm in bloqueados:
         return True
-    if any(p.removesuffix(".exe") in BLOCKED_PROGRAMS for p in _palavras(nome)):
+    if any(p.removesuffix(".exe") in bloqueados for p in _palavras(nome)):
         return True
     return any(_contem_frase(nome, frase) for frase in BLOCKED_SHORTCUT_WORDS)
 
@@ -325,18 +422,149 @@ def find_shortcut(nome: str, atalhos: list[Shortcut]) -> Shortcut | list[Shortcu
     return None
 
 
+# ------------------------------------------------------------------ Linux (.desktop)
+def pastas_aplicativos_linux() -> list[Path]:
+    """Pastas dos atalhos do menu no Linux (sistema + usuario, XDG)."""
+    pastas: list[Path] = []
+    dados = os.environ.get("XDG_DATA_HOME", "").strip()
+    pastas.append((Path(dados) if dados else Path.home() / ".local" / "share") / "applications")
+    for base in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"):
+        if base.strip():
+            pastas.append(Path(base.strip()) / "applications")
+    return pastas
+
+
+@dataclass(frozen=True)
+class DesktopApp:
+    """Um atalho .desktop do menu do Linux."""
+
+    name: str
+    path: Path
+    exec_argv: tuple[str, ...]
+
+
+def ler_desktop(caminho: Path) -> DesktopApp | None:
+    """Le nome e Exec de um .desktop. None se nao for app visivel/executavel.
+
+    O Exec e dividido com shlex (sem shell) e os codigos de campo (%f, %u...)
+    sao removidos. Terminal=true e recusado: o Jarvis nao abre terminal.
+    """
+    try:
+        texto = caminho.read_text(encoding="utf-8", errors="ignore")[:200_000]
+    except OSError:
+        return None
+    nome = ""
+    exec_linha = ""
+    na_secao = False
+    for linha in texto.splitlines():
+        linha = linha.strip()
+        if linha.startswith("["):
+            na_secao = linha == "[Desktop Entry]"
+            continue
+        if not na_secao or "=" not in linha:
+            continue
+        chave, _, valor = linha.partition("=")
+        chave, valor = chave.strip(), valor.strip()
+        if chave == "Name" and not nome:
+            nome = valor
+        elif chave == "Exec" and not exec_linha:
+            exec_linha = valor
+        elif chave in ("NoDisplay", "Hidden") and valor.lower() == "true":
+            return None
+        elif chave == "Terminal" and valor.lower() == "true":
+            return None
+        elif chave == "Type" and valor != "Application":
+            return None
+    if not nome or not exec_linha:
+        return None
+    try:
+        argv = shlex.split(exec_linha)
+    except ValueError:
+        return None
+    argv = tuple(a for a in argv if not re.fullmatch(r"%[fFuUdDnNickvm]", a))
+    if not argv:
+        return None
+    return DesktopApp(name=nome, path=caminho, exec_argv=argv)
+
+
+def desktop_is_safe(app: DesktopApp) -> bool:
+    """True se o .desktop pode ser aberto (programa conhecido do sistema, nao perigoso)."""
+    if is_blocked_name(app.name):
+        return False
+    programa = Path(app.exec_argv[0]).name
+    if programa.lower() in BLOCKED_PROGRAMS_LINUX or is_blocked_name(programa):
+        return False
+    # So programa instalado no sistema (PATH ou caminho de sistema): nunca um
+    # executavel solto na pasta pessoal/baixado.
+    if "/" in app.exec_argv[0]:
+        caminho = Path(app.exec_argv[0])
+        if not any(
+            caminho.is_relative_to(base)
+            for base in (Path("/usr"), Path("/opt"), Path("/snap"), Path("/var/lib/flatpak"))
+        ):
+            return False
+        return caminho.is_file()
+    return shutil.which(programa) is not None
+
+
+def list_desktop_apps(pastas: list[Path] | None = None) -> list[DesktopApp]:
+    """Apps do menu do Linux (primeira pasta vence, como o XDG manda)."""
+    vistos: set[str] = set()
+    apps: list[DesktopApp] = []
+    for pasta in pastas if pastas is not None else pastas_aplicativos_linux():
+        if not pasta.is_dir():
+            continue
+        for arquivo in sorted(pasta.glob("*.desktop")):
+            if arquivo.name in vistos:
+                continue
+            vistos.add(arquivo.name)
+            app = ler_desktop(arquivo)
+            if app is not None:
+                apps.append(app)
+            if len(apps) >= START_MENU_MAX_FILES:
+                return apps
+    return apps
+
+
+def find_desktop_app(nome: str, apps: list[DesktopApp]) -> DesktopApp | list[DesktopApp] | None:
+    """Mesma busca do Menu Iniciar: exato > comeca com > contem (palavras inteiras)."""
+    chave = normalize(nome)
+    exatos = [a for a in apps if normalize(a.name) == chave]
+    if exatos:
+        return exatos[0]
+    comeca = [a for a in apps if _palavras(a.name)[: len(_palavras(chave))] == _palavras(chave)]
+    contem = [a for a in apps if _contem_frase(a.name, chave)]
+    for grupo in (comeca, contem):
+        if not grupo:
+            continue
+        nomes = {normalize(a.name) for a in grupo}
+        if len(nomes) == 1:
+            return grupo[0]
+        return sorted(grupo, key=lambda a: (len(a.name), a.name))[:5]
+    return None
+
+
 class AppTools:
     """Abre e fecha aplicativos pelo nome, nunca por caminho, nunca processos do sistema."""
 
     TOOL_NAMES: tuple[str, ...] = ("list_open_apps", "open_app", "close_app")
 
-    def __init__(self, start_menu: list[Path] | None = None) -> None:
+    def __init__(
+        self,
+        start_menu: list[Path] | None = None,
+        pastas_linux: list[Path] | None = None,
+        eh_linux: bool | None = None,
+    ) -> None:
         """Cria as ferramentas de apps.
 
         Args:
             start_menu: pastas do Menu Iniciar (testes); None usa as do Windows.
+            pastas_linux: pastas de .desktop (testes); None usa as do XDG.
+            eh_linux: forca a plataforma (testes); None detecta.
         """
         self._start_menu = start_menu
+        self._pastas_linux = pastas_linux
+        self._eh_linux = windows.IS_LINUX if eh_linux is None else eh_linux
 
     @property
     def app_names(self) -> list[str]:
@@ -350,7 +578,7 @@ class AppTools:
         """Lista os aplicativos abertos na tela (processo e titulo da janela)."""
         apps = self._windows()
         if not apps:
-            return "Nao encontrei janelas abertas (ou nao estou no Windows)."
+            return "Nao encontrei janelas abertas."
         return " | ".join(f"{w.process}: {w.title[:60]}" for w in apps[:25])
 
     def open_app(self, nome: str) -> str:
@@ -360,9 +588,11 @@ class AppTools:
         Args:
             nome: nome do app.
         """
+        texto = str(nome).strip()
+        if self._eh_linux:
+            return self._open_app_linux(texto)
         if not windows.IS_WINDOWS:
             return ONLY_WINDOWS
-        texto = str(nome).strip()
         key = normalize(texto)
         if any(sep in texto for sep in ("\\", "/", ":")):
             logger.warning("abertura por caminho recusada: %s", texto)
@@ -410,17 +640,23 @@ class AppTools:
             nome: ex.: "navegador", "calculadora", "firefox", ou parte do titulo da janela.
             forcar: True so se o senhor pedir para fechar a forca (perde o que nao foi salvo).
         """
-        if not windows.IS_WINDOWS:
+        if not windows.IS_WINDOWS and not self._eh_linux:
             return ONLY_WINDOWS
         key = normalize(str(nome)).removesuffix(".exe").strip()
         if len(key.replace(" ", "")) < MIN_NAME_CHARS:
             return MSG_NOME_CURTO
         open_windows = [w for w in self._windows() if w.process.lower() not in PROTECTED_PROCESSES]
-        conhecido = key in APPS
-        known = {p.lower() for p in APPS.get(key, (None, ()))[1]}
+        if self._eh_linux:
+            conhecido = key in APPS_LINUX
+            known = {p.lower() for p in APPS_LINUX.get(key, ((), ()))[1]}
+            navegadores = BROWSERS_LINUX
+        else:
+            conhecido = key in APPS
+            known = {p.lower() for p in APPS.get(key, (None, ()))[1]}
+            navegadores = BROWSERS
         targets = [w for w in open_windows if w.process.lower() in known]
-        if not targets and (known & BROWSERS or key == "navegador"):
-            targets = [w for w in open_windows if w.process.lower() in BROWSERS]
+        if not targets and (known & navegadores or key == "navegador"):
+            targets = [w for w in open_windows if w.process.lower() in navegadores]
         if not targets:
             compact = key.replace(" ", "")
             targets = [
@@ -444,3 +680,41 @@ class AppTools:
         for w in targets:
             windows.close_window(w.hwnd)
         return "Fechei: " + " | ".join(f"{w.process} ({w.title[:40]})" for w in targets)
+
+    def _open_app_linux(self, texto: str) -> str:
+        """Abre app no Linux: conhecido, WhatsApp Web ou atalho .desktop do menu."""
+        key = normalize(texto)
+        if any(sep in texto for sep in ("\\", "/", ":")):
+            logger.warning("abertura por caminho recusada: %s", texto)
+            return MSG_CAMINHO
+        key = key.removesuffix(".exe").strip()
+        if is_blocked_name(key):
+            logger.warning("app bloqueado recusado: %s", texto)
+            return MSG_BLOQUEADO
+        if len(key.replace(" ", "")) < MIN_NAME_CHARS:
+            return MSG_NOME_CURTO
+        if key == "navegador":
+            webbrowser.open("about:blank")
+            return "Navegador aberto."
+        if key == "whatsapp":
+            webbrowser.open("https://web.whatsapp.com")
+            return "WhatsApp Web aberto no navegador."
+        candidatos = APPS_LINUX.get(key, ((), ()))[0]
+        for comando in candidatos:
+            if shutil.which(comando) and linux_os.abrir_programa(
+                [comando, *_ARGS_LINUX.get(key, ())]
+            ):
+                return f"{texto} aberto."
+        achado = find_desktop_app(key, list_desktop_apps(self._pastas_linux))
+        if achado is None:
+            return f"Senhor, nao encontrei o app '{texto}' no menu de aplicativos."
+        if isinstance(achado, list):
+            nomes = ", ".join(a.name for a in achado)
+            return f"Senhor, achei mais de um: {nomes}. Qual deles?"
+        if not desktop_is_safe(achado):
+            logger.warning("atalho perigoso recusado: %s", achado.path)
+            return MSG_BLOQUEADO
+        if not linux_os.abrir_programa(list(achado.exec_argv)):
+            return f"Senhor, o Linux nao conseguiu abrir '{achado.name}'."
+        logger.info("app do menu aberto: %s", achado.path)
+        return f"{achado.name} aberto."

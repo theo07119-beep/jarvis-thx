@@ -32,6 +32,7 @@ MSG_CHAVE_PAROU = (
 )
 MSG_FALHA = "Senhor, algo deu errado e precisei parar. Os detalhes ficaram no log."
 ESPERA_PARAR_S = 5.0
+ESPERA_PRONTO_S = 5.0  # tempo maximo esperando o assistente existir (chat por texto)
 ESPERA_EXECUTOR_S = 3.0  # tempo maximo esperando as threads do to_thread ao fechar o loop
 
 
@@ -58,6 +59,7 @@ class _Execucao:
     thread: threading.Thread | None = None
     loop: asyncio.AbstractEventLoop | None = None
     tarefa: asyncio.Task[None] | None = None
+    assistente: Assistente | None = None  # para o chat por texto enfileirar
     parar_pedido: bool = False
     pronto: threading.Event = field(default_factory=threading.Event)
 
@@ -126,6 +128,41 @@ class Controlador:
         with self._comando:
             return self._parar(espera_s)
 
+    def enviar_texto(self, texto: str) -> bool:
+        """Manda uma mensagem digitada na janela para a conversa (chat por texto).
+
+        Se o assistente estiver parado e houver chave, inicia primeiro; a
+        mensagem fica na fila dele e vai na sessao assim que conectar (ou na
+        ativa, se ja estiver conversando). A resposta vem falada e em legenda.
+
+        Returns:
+            True se a mensagem entrou na fila; False sem chave, se o
+            assistente nao iniciou a tempo ou nao aceita texto.
+        """
+        if not self.rodando and not self.iniciar():
+            return False
+        with self._estado:
+            execucao = self._atual
+        if execucao is None:
+            return False
+        # A fabrica roda na thread do assistente: espera ele existir (pouco
+        # tempo; se a rodada ja morreu, "pronto" tambem e marcado no finally).
+        execucao.pronto.wait(ESPERA_PRONTO_S)
+        with self._estado:
+            assistente = execucao.assistente
+            parado = execucao.parar_pedido or self._atual is not execucao
+        if assistente is None or parado:
+            logger.warning("texto nao enviado: assistente nao esta pronto")
+            return False
+        enfileirar = getattr(assistente, "enfileirar_texto", None)
+        if not callable(enfileirar):
+            return False
+        try:
+            return bool(enfileirar(texto))
+        except Exception:  # noqa: BLE001 - chat nunca derruba a janela
+            logger.warning("falha ao enfileirar o texto", exc_info=True)
+            return False
+
     def reiniciar(self) -> bool:
         """Para e inicia de novo com as configuracoes atuais (voz, chave, ElevenLabs)."""
         with self._comando:
@@ -193,6 +230,8 @@ class Controlador:
         try:
             asyncio.set_event_loop(loop)
             assistente = self._fabrica(settings, self._observer)
+            with self._estado:
+                execucao.assistente = assistente
             definir_camera = getattr(assistente, "definir_fonte_camera", None)
             if self._camera is not None and callable(definir_camera):
                 definir_camera(self._camera)

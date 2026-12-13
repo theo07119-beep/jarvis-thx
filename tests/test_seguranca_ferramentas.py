@@ -51,6 +51,7 @@ def shell(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Finge ser Windows (disco interno) e anota o que iria para o os.startfile."""
     chamados: list[str] = []
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "open_with_shell", lambda alvo: chamados.append(str(alvo)))
     monkeypatch.setattr(windows, "drive_type", lambda _p: windows.DRIVE_FIXED)
     return chamados
@@ -535,6 +536,7 @@ def janelas(monkeypatch: pytest.MonkeyPatch) -> tuple[list[int], list[str]]:
     fechadas: list[int] = []
     mortos: list[str] = []
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "list_windows", lambda excl=(): list(_JANELAS))
     monkeypatch.setattr(windows, "close_window", fechadas.append)
     monkeypatch.setattr(windows, "kill_process", lambda p: mortos.append(p) or True)
@@ -590,6 +592,7 @@ def menu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[st
     monkeypatch.setenv("APPDATA", str(usuario))
     monkeypatch.setenv("ProgramData", str(todos))
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "open_with_shell", lambda alvo: abertos.append(str(alvo)))
     raiz = todos / "Microsoft" / "Windows" / "Start Menu" / "Programs"
     raiz.mkdir(parents=True)
@@ -833,6 +836,8 @@ def test_m2_subpastas_continuam_livres(guarda: PathGuard, home: Path, lixeira: l
 def test_m5_sem_lixeira_nao_apaga(
     guarda: PathGuard, home: Path, lixeira: list, monkeypatch: pytest.MonkeyPatch, tipo: int
 ) -> None:
+    monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "drive_type", lambda _p: tipo)
     perguntas: list[str] = []
     alvo = home / "Desktop" / "a.txt"
@@ -845,6 +850,7 @@ def test_m5_sem_lixeira_nao_apaga(
 def test_m5_has_recycle_bin(monkeypatch: pytest.MonkeyPatch) -> None:
     assert windows.has_recycle_bin(r"\\servidor\pasta\a.txt") is False
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "drive_type", lambda _p: windows.DRIVE_FIXED)
     assert windows.has_recycle_bin("C:\\a.txt") is True
 

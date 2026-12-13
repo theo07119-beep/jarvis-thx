@@ -449,7 +449,7 @@ def test_mensagens_visiveis_tem_acento() -> None:
 
     assert "Não encontrei" in config._MISSING_KEY_MESSAGE
     assert "está errada" in live.INVALID_KEY_MESSAGE
-    if not shortcut.sys.platform.startswith("win"):
+    if not shortcut.sys.platform.startswith(("win", "linux")):
         assert shortcut.create_desktop_shortcut(Path("."), None) == (
             "O atalho na Área de Trabalho só pode ser criado no Windows."
         )
@@ -463,6 +463,7 @@ def test_jarvis_ja_aberto_explica_onde_esta(monkeypatch: pytest.MonkeyPatch) -> 
     avisos: list[str] = []
     monkeypatch.setattr(cli, "_tell_user", avisos.append)
     monkeypatch.setattr(windows, "acquire_single_instance", lambda nome: False)
+    monkeypatch.setattr(windows, "sinalizar_mostrar", lambda: False)
     cli._run_orb(Settings(api_key=""))
     assert avisos == [
         "O Jarvis já está aberto, senhor. Procure a janela dele na barra de tarefas "

@@ -22,9 +22,9 @@ from jarvis.tools.agenda_tools import AgendaTools
 from jarvis.tools.alexa_tools import AlexaTools
 from jarvis.tools.aparelhos_tools import AparelhosTools
 from jarvis.tools.app_tools import AppTools
-from jarvis.tools.comercio_tools import ComercioTools
 from jarvis.tools.controle_tools import ControleTools
 from jarvis.tools.diversao_tools import DiversaoTools
+from jarvis.tools.extras_tools import ExtrasTools
 from jarvis.tools.file_tools import FileTools
 from jarvis.tools.financas_tools import FinancasTools
 from jarvis.tools.geral_tools import GeralTools
@@ -166,7 +166,7 @@ class ToolRegistry:
                 abrir_app=self._apps.open_app,
                 iniciar_pomodoro=tempo.iniciar_pomodoro,
             ),
-            ComercioTools(),
+            ExtrasTools(self._settings, self._guard),
             files,
             OfficeTools(self._guard),
         )

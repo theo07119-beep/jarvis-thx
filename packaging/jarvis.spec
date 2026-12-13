@@ -1,7 +1,8 @@
-# PyInstaller spec do Jarvis (pasta "onedir", sem console).
+# PyInstaller spec do Jarvis (pasta "onedir", sem console) — Windows e Linux.
 #
 # Gerar (na raiz do projeto):  pyinstaller --noconfirm --clean packaging/jarvis.spec
-# Resultado: dist/Jarvis/Jarvis.exe (+ dist/Jarvis/_internal/). O build.ps1 faz tudo isso.
+# Resultado: dist/Jarvis/Jarvis.exe (Windows) ou dist/Jarvis/Jarvis (Linux),
+# + dist/Jarvis/_internal/. O build.ps1 (Windows) e o build-linux.sh fazem tudo.
 #
 # Os arquivos da interface vao para jarvis/ui/ dentro do pacote: o codigo os acha pelo
 # __file__ dos modulos (sys._MEIPASS/jarvis/ui/...), igual em desenvolvimento.
@@ -60,7 +61,8 @@ for pacote in (
     "PIL",  # Pillow: imagem do icone da bandeja e JPEG da camera
     "pygrabber",  # webcam via DirectShow (o Jarvis enxerga)
     "comtypes",  # COM do DirectShow usado pelo pygrabber
-    "numpy",  # exigencia do pygrabber (quadros da camera)
+    "numpy",  # exigencia do pygrabber/OpenCV (quadros da camera)
+    "cv2",  # webcam no Linux (OpenCV/V4L2)
 ):
     try:
         d, b, h = collect_all(pacote)
@@ -91,6 +93,13 @@ hiddenimports += [
 ]
 if sys.platform == "win32":
     hiddenimports += ["clr"]  # pythonnet: o backend WinForms/EdgeChromium do pywebview
+elif sys.platform.startswith("linux"):
+    hiddenimports += [
+        "webview.platforms.gtk",  # janela no Linux (WebKitGTK do sistema)
+        "pystray._appindicator",  # bandeja no Linux (quando o ambiente suporta)
+        "pystray._xorg",
+        "gi",
+    ]
 
 a = Analysis(
     [str(Path(SPECPATH) / "jarvis_entry.py")],
@@ -112,7 +121,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="Jarvis",
-    icon=str(ICONE),
+    icon=str(ICONE) if sys.platform == "win32" else None,
     console=False,
     debug=False,
     strip=False,

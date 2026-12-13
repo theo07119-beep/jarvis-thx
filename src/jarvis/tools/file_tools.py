@@ -80,7 +80,7 @@ MSG_SEM_LIXEIRA = (
     "Senhor, esse item esta num pendrive ou na rede, onde nao ha Lixeira; ele seria apagado "
     "de vez. Nao apago; se quiser, apague pelo Explorer."
 )
-ONLY_WINDOWS = "Esta acao so funciona no Windows."
+ONLY_WINDOWS = "Esta acao so funciona no Windows e no Linux."
 
 # ---- leitura (read_file)
 READABLE_TEXT_EXTENSIONS = (".txt", ".md", ".csv", ".log", ".json")
@@ -174,8 +174,8 @@ def _limite_resposta(max_chars: int) -> Callable[[_F], _F]:
 
 
 def _abrir_no_windows(alvo: Path) -> bool:
-    """Abre com o programa padrao (so no Windows). False = nao abriu (outro sistema)."""
-    if not windows.IS_WINDOWS:
+    """Abre com o programa padrao (Windows/Linux). False = nao abriu."""
+    if not (windows.IS_WINDOWS or windows.IS_LINUX):
         return False
     windows.open_with_shell(alvo)
     return True
@@ -407,7 +407,7 @@ class FileTools:
             ):
                 logger.warning("open_file recusou o tipo: %s", target)
                 return MSG_ABRIR_TIPO
-        if not windows.IS_WINDOWS:
+        if not (windows.IS_WINDOWS or windows.IS_LINUX):
             return ONLY_WINDOWS
         windows.open_with_shell(target)
         logger.info("aberto: %s", target)
@@ -520,8 +520,8 @@ class FileTools:
             caminho: caminho completo (use find_file antes).
         """
         target = self._guard.resolve(caminho)
-        # A janela real so existe no Windows; com confirm injetado (testes), segue.
-        if self._confirm is None and not windows.IS_WINDOWS:
+        # A janela real existe no Windows/Linux; com confirm injetado (testes), segue.
+        if self._confirm is None and not (windows.IS_WINDOWS or windows.IS_LINUX):
             return ONLY_WINDOWS
         if self._confirmando.is_set() or not self._lock.acquire(timeout=LOCK_WAIT_S):
             return MSG_OCUPADO

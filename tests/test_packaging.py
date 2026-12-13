@@ -435,7 +435,6 @@ def test_iss_atualizacao_silenciosa_nao_aborta_com_app_aberto() -> None:
     assert not re.search(r"^Filename:.*skipifsilent", run, re.MULTILINE)
 
 
-
 def test_atualizar_preserva_todos_os_dados_do_usuario() -> None:
     """0.18.0: memoria, preferencias, financas e conexoes sobrevivem a atualizacao.
 

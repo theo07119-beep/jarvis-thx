@@ -107,7 +107,9 @@ def test_estudos_e_canal() -> None:
 def test_bloquear_tela_fora_do_windows() -> None:
     import sys
 
-    if sys.platform != "win32":
+    if sys.platform.startswith("linux"):
+        assert "Linux" in _ferramentas().bloquear_tela()
+    elif sys.platform != "win32":
         assert "Windows" in _ferramentas().bloquear_tela()
 
 

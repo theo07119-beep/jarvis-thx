@@ -129,8 +129,12 @@ def test_digitar_recusa_vazio_ou_gigante(texto: str) -> None:
 
 def test_fora_do_windows_responde_amigavel() -> None:
     f = ControleTools(
-        entrada=EntradaFalsa(), clipboard=ClipboardFalso(),
-        abrir=lambda c: None, dormir=lambda s: None, eh_windows=False,
+        entrada=EntradaFalsa(),
+        clipboard=ClipboardFalso(),
+        abrir=lambda c: None,
+        dormir=lambda s: None,
+        eh_windows=False,
+        eh_linux=False,
     )
     for resposta in (
         f.digitar_texto("oi"),
@@ -140,7 +144,7 @@ def test_fora_do_windows_responde_amigavel() -> None:
         f.mover_mouse("centro"),
         f.rolar_pagina(),
     ):
-        assert "Windows" in resposta
+        assert "xdotool" in resposta
 
 
 # ----------------------------------------------------------- abrir e digitar

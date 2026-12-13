@@ -8,6 +8,8 @@ Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``iniciar_com_windows`` (bool, padrao desligado),
 ``camera`` (bool, padrao desligado: o Jarvis enxerga pela webcam),
 ``camera_qualidade`` ("leve" padrao | "normal": peso da webcam),
+``tema_cor`` (um de ``TEMAS_COR``; padrao "azul"), ``perfil_voz`` (id de
+``jarvis.vozes.PERFIS_VOZ`` ou "" = voz avulsa, sem perfil),
 ``configurado`` (bool), ``elevenlabs_voz_nome``, ``fonte_voz`` e ``permissoes`` (veja
 ``jarvis.tools.permissoes``).
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
@@ -56,8 +58,25 @@ VISUAIS: tuple[str, ...] = (
     "nebula",
     "cristal",
     "mar",
+    "cometa",
+    "prisma",
+    "duplo",
+    "estrelas",
 )
 VISUAL_PADRAO = "galaxia"
+
+# Temas de cor da janela (lista fechada; a ferramenta de voz mudar_tema_cor so
+# salva um destes ids e a janela aplica). "azul" e o padrao Jarvis.
+TEMAS_COR: tuple[str, ...] = (
+    "azul",
+    "verde",
+    "roxo",
+    "vermelho",
+    "dourado",
+    "rosa",
+    "claro",
+)
+TEMA_COR_PADRAO = "azul"
 
 ARQUIVO = "preferencias.json"
 ARQUIVO_MAX_BYTES = 256 * 1024  # o normal e menos de 1 KB
@@ -84,6 +103,8 @@ CHAVE_CAMERA_INDICE = "camera_indice"
 CHAVE_CAMERA_QUALIDADE = "camera_qualidade"  # "leve" (padrao, PC fraco) | "normal"
 CHAVE_TRADUTOR_DE = "tradutor_de"
 CHAVE_TRADUTOR_PARA = "tradutor_para"
+CHAVE_TEMA_COR = "tema_cor"
+CHAVE_PERFIL_VOZ = "perfil_voz"
 NOME_MAX = 40
 
 
@@ -93,12 +114,40 @@ def caminho_preferencias() -> Path:
         appdata = os.getenv("APPDATA", "").strip()
         base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
         return base / "Jarvis" / ARQUIVO
-    return Path.home() / ".config" / "jarvis" / ARQUIVO
+    xdg = os.getenv("XDG_CONFIG_HOME", "").strip()
+    base = Path(xdg) if xdg else Path.home() / ".config"
+    return base / "jarvis" / ARQUIVO
 
 
 def visual_valido(id_visual: object) -> bool:
     """Diz se ``id_visual`` e um dos ids de ``VISUAIS``."""
     return isinstance(id_visual, str) and id_visual in VISUAIS
+
+
+def tema_cor_valido(id_tema: object) -> bool:
+    """Diz se ``id_tema`` e um dos ids de ``TEMAS_COR``."""
+    return isinstance(id_tema, str) and id_tema in TEMAS_COR
+
+
+def salvar_tema_cor(id_tema: object, caminho: Path | None = None) -> bool:
+    """Salva o tema de cor escolhido, preservando as outras chaves do arquivo.
+
+    Returns:
+        True se salvou; False se o id for invalido ou a gravacao falhar.
+    """
+    if not tema_cor_valido(id_tema):
+        logger.warning("tema de cor desconhecido, nao salvei: %r", id_tema)
+        return False
+    if not atualizar({CHAVE_TEMA_COR: id_tema}, caminho):
+        return False
+    logger.info("tema de cor salvo: %s", id_tema)
+    return True
+
+
+def tema_cor_inicial(caminho: Path | None = None) -> str:
+    """Tema de cor ao abrir a janela: o salvo, se valido; senao ``TEMA_COR_PADRAO``."""
+    salvo = carregar(caminho).get(CHAVE_TEMA_COR)
+    return salvo if tema_cor_valido(salvo) else TEMA_COR_PADRAO
 
 
 def carregar(caminho: Path | None = None) -> dict[str, Any]:

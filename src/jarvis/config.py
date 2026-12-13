@@ -217,6 +217,10 @@ class Settings:
     text_fallback_model: str = "gemini-flash-lite-latest"
     live_model: str = "gemini-3.1-flash-live-preview"
     voice: str = "Charon"
+    # Perfil de voz pronto (jarvis.vozes.PERFIS_VOZ): voz + estilo de fala.
+    # "" = voz avulsa, sem estilo extra. Com perfil, a voz dele manda (salvo
+    # JARVIS_VOZ no .env, que continua ganhando da janela).
+    perfil_voz: str = ""
     user_name: str = ""  # opcional: "assistente pessoal do <nome>"; vazio = generico
     # Voz opcional do ElevenLabs: com chave + voz preenchidas, o Jarvis fala com ela.
     elevenlabs_api_key: str = field(default="", repr=False)
@@ -308,10 +312,15 @@ class Settings:
         if not api_key and exigir_chave:
             raise ConfigError(_MISSING_KEY_MESSAGE)
 
+        perfil_salvo = prefs.get(preferencias.CHAVE_PERFIL_VOZ)
+        perfil_voz = perfil_salvo if vozes.perfil_valido(perfil_salvo) else ""
         voz = fontes.valor("JARVIS_VOZ")
         if not voz:
             salva = prefs.get(preferencias.CHAVE_VOZ)
             voz = salva if vozes.voz_valida(salva) else cls.voice
+            perfil = vozes.perfil_por_id(perfil_voz)
+            if perfil is not None:
+                voz = perfil["voz"]  # o perfil define a voz (e o estilo, no Live)
         nome = fontes.valor("JARVIS_NOME_USUARIO")
         if not nome:
             salvo = prefs.get(preferencias.CHAVE_NOME)
@@ -330,6 +339,7 @@ class Settings:
             text_fallback_model=fontes.valor("GEMINI_MODEL_RESERVA", cls.text_fallback_model),
             live_model=fontes.valor("GEMINI_LIVE_MODEL", cls.live_model),
             voice=voz,
+            perfil_voz=perfil_voz,
             user_name=nome,
             elevenlabs_api_key=fontes.valor("ELEVENLABS_API_KEY"),
             elevenlabs_voice_id=fontes.valor("ELEVENLABS_VOICE_ID"),

@@ -1,8 +1,8 @@
-# Jarvis — assistente de IA por voz (grátis, em português)
+# Jarvis — assistente de IA por voz e texto (grátis, em português)
 
 ![Python 3.12](https://img.shields.io/badge/python-3.12%20recomendado-blue)
 ![Gemini](https://img.shields.io/badge/IA-Google%20Gemini-4285F4)
-![Windows](https://img.shields.io/badge/sistema-Windows%2010%2F11-0078D6)
+![Windows e Linux](https://img.shields.io/badge/sistema-Windows%2010%2F11%20e%20Linux-0078D6)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 Um assistente pessoal que **ouve, conversa e age** no seu computador. Você fala
@@ -23,11 +23,15 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
-> **0.23.0:** as funções de **Comércios ficaram grátis** para todo mundo
-> (catálogo, agenda de clientes, vendas, caixa do dia, estoque e respostas
-> prontas para o WhatsApp), sem ativação nenhuma — é só falar. A aba
-> Comércios mostra o tutorial e quantos downloads o instalador já teve.
-> Agora são **163 ferramentas**, todas grátis.
+> **0.24.0:** agora são **200 funções**, todas grátis, e o Jarvis funciona
+> também no **Linux** (pacote portátil nas Releases), além do Windows. Novo:
+> **chat por texto** na janela (para quem não pode ou não quer falar),
+> **WhatsApp** honesto (abre a conversa com a mensagem pronta para você
+> enviar; nada de envio automático), **temas de cores** (azul, verde, roxo,
+> vermelho, dourado, rosa e claro — troque nas configurações ou falando
+> "muda a cor pra roxo"), mais visuais do orbe, perfis de voz e 50 funções
+> novas de utilidades, estudo, produtividade, PC e diversão. As funções de
+> comércio saíram.
 >
 > **0.21.0:** agora são **150 funções** (rotinas por voz, saúde do PC,
 > limpar temporários, velocidade da internet, música, WhatsApp, Maps, quiz,
@@ -121,13 +125,11 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   desenho, fase da lua e gerador de nick. A câmera agora começa no modo
   **Leve** (ideal para PC fraco) e só melhora se o computador aguentar.
   Agora são **150 ferramentas**.
-- **Comércios** (grátis): para barbearia, lanchonete, loja e qualquer
-  comércio pequeno. Por voz: "cadastra corte, 35 reais", "quanto custa o
-  corte?", "agenda o João amanhã às 15h", "quem está agendado hoje?",
-  "registra uma venda de 2 cortes", "quanto vendi hoje?", "como está meu
-  estoque?" e "gera a resposta do WhatsApp com o catálogo". Tutorial
-  completo na engrenagem › **Comércios**, junto com a contagem pública de
-  downloads do instalador. Os dados da loja ficam só no seu computador.
+- **200 funções, Linux, chat por texto, WhatsApp e temas** (a partir da
+  0.24.0): veja o resumo no topo. No WhatsApp, o Jarvis abre a conversa com
+  a mensagem já escrita (link oficial wa.me) ou prepara a resposta para você
+  colar — **ele não envia nada sozinho**, para não violar as regras do
+  WhatsApp nem arriscar o seu número. Agora são **200 ferramentas**.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 
@@ -241,13 +243,36 @@ de configuração. Você **não** precisa criar nem editar arquivo `.env`.
 5. Abra o Jarvis pelo atalho. Na primeira vez aparece o **assistente de configuração**
    (veja [Primeira abertura](#primeira-abertura-o-assistente-de-configuração)).
 
+### Caminho 1B — Pacote para Linux
+
+1. Baixe o arquivo `Jarvis-Linux-<versão>.tar.gz` na página de
+   [Releases](https://github.com/theo07119-beep/jarvis-thx/releases) e extraia
+   numa pasta sua (ex.: `~/Jarvis`).
+2. Dentro da pasta, rode `./Jarvis`. Quer atalho no menu e na Área de
+   Trabalho? Rode uma vez `bash instalar.sh` (só cria atalhos na sua pasta
+   pessoal, sem senha de administrador).
+3. Na primeira vez aparece o assistente de configuração para colar a chave
+   grátis do Gemini, igual no Windows.
+
+Dependências do sistema (a maioria das distros já tem; o `LEIA-ME-LINUX.txt`
+dentro do pacote explica tudo): janela usa **WebKitGTK**
+(Ubuntu/Debian: `gir1.2-webkit2-4.1`; Fedora: `webkit2gtk4.1`) — sem ele,
+use `./Jarvis --modo texto` no terminal; microfone usa **PortAudio**
+(`libportaudio2`) com PipeWire/PulseAudio; câmera usa a webcam de
+`/dev/video*`; controlar teclado/mouse por voz usa **xdotool** em sessão
+**X11** (no Wayland o sistema bloqueia um programa controlar o outro e o
+Jarvis avisa); bandeja do sistema depende do ambiente (GNOME precisa da
+extensão AppIndicator); confirmar apagar arquivo usa **zenity** ou
+**kdialog**; copiar/colar usa **xclip** (X11) ou **wl-clipboard** (Wayland).
+Seus dados ficam em `~/.config/jarvis` e continuam lá ao atualizar.
+
 ### Atualização automática
 
 A partir da versão **0.11.0**, o programa instalado se atualiza sozinho: ao abrir, ele
 confere a release mais recente no repositório oficial
 ([theo07119-beep/jarvis-thx](https://github.com/theo07119-beep/jarvis-thx)) e, se houver
 versão nova, mostra um aviso na janela. Clicando em **Atualizar agora**, ele baixa o
-instalador, confere o **SHA-256** contra o arquivo publicado (se não bater, não executa
+instalador (Windows) ou o pacote portátil (Linux), confere o **SHA-256** contra o arquivo publicado (se não bater, não executa
 nada), instala em silêncio por cima da versão atual — suas configurações, chave e
 preferências ficam — e reabre já atualizado. Na engrenagem › **Sobre** dá para ver a
 versão atual, clicar em **Verificar atualizações** e desligar a procura ao abrir

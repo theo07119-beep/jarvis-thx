@@ -186,6 +186,7 @@ def test_word_fora_do_windows_so_cria(
     guarda: PathGuard, docs: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(windows, "IS_WINDOWS", False)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     r = FileTools(guarda).write_word_document("x", "a", "")
     assert r == f"Documento do Word criado: {docs / 'x.docx'}"
 
@@ -195,6 +196,7 @@ def test_word_no_windows_usa_o_shell(
 ) -> None:
     abertos: list[str] = []
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "open_with_shell", lambda alvo: abertos.append(str(alvo)))
     FileTools(guarda).write_word_document("x", "a", "")
     assert abertos == [str(docs / "x.docx")]
@@ -355,6 +357,7 @@ def test_email_fora_do_windows(guarda: PathGuard, monkeypatch: pytest.MonkeyPatc
 def test_email_no_windows_usa_o_shell(guarda: PathGuard, monkeypatch: pytest.MonkeyPatch) -> None:
     abertos: list[str] = []
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(windows, "open_with_shell", lambda alvo: abertos.append(str(alvo)))
     assert OfficeTools(guarda).draft_email("a@b.com", "x", "y") == MSG_PRONTO
     assert abertos == ["mailto:a@b.com?subject=x&body=y"]

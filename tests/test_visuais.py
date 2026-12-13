@@ -33,7 +33,7 @@ def pref(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return arquivo
 
 
-def test_visuais_tem_os_dezesseis_ids() -> None:
+def test_visuais_tem_os_vinte_ids() -> None:
     assert VISUAIS == (
         "galaxia",
         "globo",
@@ -51,6 +51,10 @@ def test_visuais_tem_os_dezesseis_ids() -> None:
         "nebula",
         "cristal",
         "mar",
+        "cometa",
+        "prisma",
+        "duplo",
+        "estrelas",
     )
     assert preferencias.VISUAL_PADRAO == "galaxia"
     assert VISUAIS[0] == preferencias.VISUAL_PADRAO  # primeiro cartao da tela de escolha
@@ -471,3 +475,66 @@ def test_orb_html_tem_a_paleta_nuvem_completa() -> None:
         "falando": "#F0EEE9",
     }
     assert cores == esperado
+
+
+# ------------------------------------------------------------------ temas de cor
+
+
+def test_temas_cor_lista_fechada_e_padrao_azul() -> None:
+    assert preferencias.TEMAS_COR == (
+        "azul",
+        "verde",
+        "roxo",
+        "vermelho",
+        "dourado",
+        "rosa",
+        "claro",
+    )
+    assert preferencias.TEMA_COR_PADRAO == "azul"
+
+
+def test_salvar_e_carregar_tema_cor(pref: Path) -> None:
+    assert preferencias.tema_cor_inicial() == "azul"  # sem nada salvo
+    assert preferencias.salvar_tema_cor("roxo") is True
+    assert preferencias.carregar() == {"tema_cor": "roxo"}
+    assert preferencias.tema_cor_inicial() == "roxo"
+    # invalido nao grava e nao apaga o salvo
+    for invalido in ("", "Roxo", "arco-iris", None, 3, {"id": "roxo"}):
+        assert preferencias.salvar_tema_cor(invalido) is False
+    assert preferencias.tema_cor_inicial() == "roxo"
+    # salvo invalido no arquivo cai no padrao
+    pref.write_text(json.dumps({"tema_cor": "neon"}), encoding="utf-8")
+    assert preferencias.tema_cor_inicial() == "azul"
+
+
+def test_orb_html_tem_temas_e_chat_por_texto() -> None:
+    html = ORB_HTML.read_text(encoding="utf-8")
+    for tema in preferencias.TEMAS_COR:
+        assert f'body[data-tema="{tema}"]' in html
+    achado = re.search(r"const TEMAS_COR = \[(.*?)\];", html, re.S)
+    assert achado, "orb.html sem a lista TEMAS_COR"
+    assert tuple(re.findall(r'id: "([a-z]+)"', achado.group(1))) == preferencias.TEMAS_COR
+    # chat por texto acessivel na tela principal + seletores na engrenagem
+    for trecho in (
+        'id="chat-texto"',
+        'id="chat-entrada"',
+        'id="chat-enviar"',
+        'aria-label="Enviar mensagem de texto para o Jarvis"',
+        'id="cfg-temas"',
+        'id="cfg-perfis"',
+        '"enviar_texto"',
+    ):
+        assert trecho in html, trecho
+    # tema claro: fundo claro e texto escuro (legivel)
+    bloco = re.search(r'body\[data-tema="claro"\] \{([^}]*)\}', html)
+    assert bloco and "--fundo: #EEF3F8" in bloco.group(1)
+    assert "--texto: #12263B" in bloco.group(1)
+
+
+def test_visuais_novos_reagem_ao_estado_e_usam_cores_do_tema() -> None:
+    for id_visual in ("cometa", "prisma", "duplo", "estrelas"):
+        codigo = (VISUAIS_DIR / f"{id_visual}.js").read_text(encoding="utf-8")
+        assert "q.cores" in codigo, id_visual
+        assert "q.estado" in codigo, id_visual
+        assert "q.nivel" in codigo, id_visual
+        assert "q.agitacao" in codigo, id_visual

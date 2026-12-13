@@ -22,6 +22,14 @@ SHA = hashlib.sha256(INSTALADOR).hexdigest()
 
 
 @pytest.fixture(autouse=True)
+def _windows_simulado(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Estes testes sao do instalador Windows; o Linux tem os seus."""
+    from jarvis.os_integration import windows
+
+    monkeypatch.setattr(windows, "IS_LINUX", False)
+
+
+@pytest.fixture(autouse=True)
 def _log_em_tmp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     caminho = tmp_path / "logs" / "atualizacao.log"
     monkeypatch.setattr(atualizacao, "caminho_log_atualizacao", lambda: caminho)

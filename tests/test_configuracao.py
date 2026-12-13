@@ -62,6 +62,11 @@ class _ControladorFalso:
         self.rodando = rodando
         self.resultado = resultado
         self.chamadas: list[str] = []
+        self.textos: list[str] = []
+
+    def enviar_texto(self, texto: str) -> bool:
+        self.textos.append(texto)
+        return self.resultado
 
     def iniciar(self) -> bool:
         self.chamadas.append("iniciar")
@@ -418,7 +423,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 25
+    assert len(METODOS_PUBLICOS) == 26
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -435,7 +440,9 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
         "chave_final": "",
     }
     assert estado["fonte_voz"] == "google"
-    assert estado["versao"] == "0.23.0"
+    assert estado["tema_cor"] == "azul" and estado["perfil_voz"] == ""
+    assert [p["id"] for p in estado["perfis_voz"]] == [p[0] for p in vozes.PERFIS_VOZ]
+    assert estado["versao"] == "0.24.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True
@@ -1448,3 +1455,117 @@ def test_chave_google_plausivel_recusa_formatos_ruins(chave: str) -> None:
 def test_redigir_apaga_chave_google_formato_novo() -> None:
     saida = redigir(f"erro com a chave {_CHAVE_NOVA_FALSA} no pedido")
     assert "Ab8RN6L" not in saida
+
+
+# ------------------------------------------------------------------ temas, perfis e chat
+def test_perfis_de_voz_sao_doze_e_usam_vozes_existentes() -> None:
+    """Honesto: as 30 vozes do Gemini ja sao todas; perfil = voz existente + estilo."""
+    assert len(vozes.PERFIS_VOZ) == 12
+    assert len(vozes.IDS) == 30
+    for id_perfil, nome, voz, descricao, estilo in vozes.PERFIS_VOZ:
+        assert voz in vozes.DESCRICOES, id_perfil
+        assert nome and descricao and len(estilo) > 30
+        assert vozes.perfil_valido(id_perfil)
+        perfil = vozes.perfil_por_id(id_perfil)
+        assert perfil is not None and perfil["voz"] == voz
+    assert vozes.perfil_por_id("inexistente") is None
+    assert vozes.perfil_valido("") is False
+    lista = vozes.lista_perfis_para_janela()
+    assert [p["id"] for p in lista] == [p[0] for p in vozes.PERFIS_VOZ]
+    assert all("estilo" not in p for p in lista)  # estilo nao precisa ir para a tela
+
+
+def test_salvar_tema_e_perfil_de_voz(pastas: dict[str, Path]) -> None:
+    api = _api()
+    assert api.salvar_preferencias({"tema_cor": "roxo"})["ok"] is True
+    assert api.estado_config()["tema_cor"] == "roxo"
+    assert api.salvar_preferencias({"tema_cor": "neon"})["ok"] is False
+    assert api.estado_config()["tema_cor"] == "roxo"  # invalido nao mudou nada
+
+    # Escolher o perfil define voz + estilo (a voz do perfil fica salva junto).
+    assert api.salvar_preferencias({"perfil_voz": "locutor"})["ok"] is True
+    salvo = preferencias.carregar()
+    assert salvo["perfil_voz"] == "locutor" and salvo["voz"] == "Puck"
+    estado = api.estado_config()
+    assert estado["perfil_voz"] == "locutor" and estado["voz"] == "Puck"
+    assert _settings().perfil_voz == "locutor" and _settings().voice == "Puck"
+
+    # Voz avulsa limpa o perfil.
+    assert api.salvar_preferencias({"voz": "Kore", "perfil_voz": ""})["ok"] is True
+    assert preferencias.carregar()["perfil_voz"] == ""
+    assert _settings().perfil_voz == "" and _settings().voice == "Kore"
+
+    assert api.salvar_preferencias({"perfil_voz": "hacker"})["ok"] is False
+    assert preferencias.carregar()["voz"] == "Kore"
+
+
+def test_enviar_texto_validacao_e_sem_chave(pastas: dict[str, Path]) -> None:
+    controlador = _ControladorFalso()
+    api = _api(controlador=controlador)
+    # Sem chave: mensagem amigavel, nada enviado.
+    resultado = api.enviar_texto("oi, Jarvis")
+    assert resultado["ok"] is False and "chave do Google" in resultado["mensagem"]
+    assert controlador.textos == []
+    # Invalidos recusam antes de qualquer coisa.
+    for ruim in ("", "   ", "x" * 2001, 123, None, ["oi"]):
+        assert api.enviar_texto(ruim)["ok"] is False
+    assert controlador.textos == []
+
+    armazenamento.salvar_segredos({"GEMINI_API_KEY": CHAVE})
+    assert api.enviar_texto("  que horas sao?  ") == {"ok": True, "mensagem": ""}
+    assert controlador.textos == ["que horas sao?"]  # espacos das pontas tirados
+    assert api.enviar_texto("x" * 2000)["ok"] is True  # limite exato passa
+    controlador.resultado = False
+    assert api.enviar_texto("oi")["ok"] is False
+    # Sem controlador ligado: nao levanta.
+    assert _api().enviar_texto("oi")["ok"] is False
+
+
+def test_enviar_texto_uma_mensagem_por_vez(pastas: dict[str, Path]) -> None:
+    armazenamento.salvar_segredos({"GEMINI_API_KEY": CHAVE})
+    api = _api(controlador=_ControladorFalso())
+    assert api._trava_texto.acquire(blocking=False)
+    try:
+        resultado = api.enviar_texto("oi")
+        assert resultado["ok"] is False
+        assert "anterior" in resultado["mensagem"]
+    finally:
+        api._trava_texto.release()
+
+
+def test_controlador_enviar_texto_inicia_e_enfileira(pastas: dict[str, Path]) -> None:
+    """Controlador de verdade com assistente falso: parado + chave = inicia e enfileira."""
+    armazenamento.salvar_segredos({"GEMINI_API_KEY": CHAVE})
+    recebidos: list[str] = []
+    pronto = threading.Event()
+
+    class AssistenteFalso:
+        async def run(self) -> None:
+            pronto.set()
+            await asyncio.sleep(30)
+
+        def enfileirar_texto(self, texto: str) -> bool:
+            recebidos.append(texto)
+            return True
+
+    controlador = Controlador(
+        _Janela(), _settings, fabrica=lambda settings, observer: AssistenteFalso()
+    )
+    try:
+        assert controlador.enviar_texto("oi por texto") is True
+        assert recebidos == ["oi por texto"]
+        assert controlador.rodando
+        # Ja rodando: enfileira direto, sem reiniciar.
+        assert controlador.enviar_texto("de novo") is True
+        assert recebidos == ["oi por texto", "de novo"]
+    finally:
+        controlador.parar()
+
+
+def test_controlador_enviar_texto_sem_chave_recusa(pastas: dict[str, Path]) -> None:
+    controlador = Controlador(
+        _Janela(),
+        _settings,
+        fabrica=lambda settings, observer: (_ for _ in ()).throw(AssertionError("nao inicia")),
+    )
+    assert controlador.enviar_texto("oi") is False

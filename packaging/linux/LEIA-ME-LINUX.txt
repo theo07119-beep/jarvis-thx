@@ -1,0 +1,34 @@
+Jarvis para Linux — como usar
+==============================
+
+Jeito simples (sem instalar nada no sistema):
+1. Extraia o arquivo Jarvis-Linux-*.tar.gz numa pasta sua (ex.: ~/Jarvis).
+2. Abra a pasta e rode o programa:  ./Jarvis
+   (ou dê dois cliques em "Jarvis", se o seu gerenciador de arquivos deixar)
+3. Na primeira vez ele pede sua chave grátis do Gemini (Google AI Studio).
+
+Quer atalho no menu e na Área de Trabalho? Rode uma vez:
+   bash instalar.sh
+Isso só cria atalhos na sua pasta pessoal (não pede senha de administrador).
+
+Dependências do sistema (a maioria das distros já tem):
+- Interface gráfica: WebKitGTK (Ubuntu/Debian: gir1.2-webkit2-4.1 ou
+  libwebkit2gtk-4.1-0; Fedora: webkit2gtk4.1). Sem ele a janela não abre,
+  mas dá para usar pelo terminal: ./Jarvis --modo texto
+- Microfone/alto-falante: PortAudio (libportaudio2) + PipeWire/PulseAudio.
+- Câmera: já vem no pacote (OpenCV); sua webcam precisa aparecer em /dev/video*.
+- Controlar teclado/mouse por voz: xdotool (sessão X11). No Wayland o
+  sistema não deixa um programa controlar o outro — o Jarvis avisa.
+- Bandeja do sistema: depende do ambiente (GNOME precisa da extensão
+  AppIndicator). Sem bandeja, fechar a janela fecha o Jarvis normalmente.
+- Abrir arquivos/programas: xdg-utils (xdg-open), já vem nas distros.
+- Confirmar apagar arquivo: zenity (GNOME) ou kdialog (KDE).
+- Copiar/colar por voz: xclip (X11) ou wl-clipboard (Wayland).
+- Print da tela: gnome-screenshot, scrot ou grim (um deles).
+
+Seus dados (chave, memória, preferências) ficam em ~/.config/jarvis e
+continuam lá quando você atualizar. Atualização: botão "Atualizar agora"
+na aba Sobre, igual no Windows.
+
+Criado por Theo Marques Melo (Thx). Grátis, código aberto no GitHub:
+github.com/theo07119-beep/jarvis-thx

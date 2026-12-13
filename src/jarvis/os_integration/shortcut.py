@@ -1,18 +1,21 @@
-"""Cria o atalho "Jarvis" na Area de Trabalho do Windows.
+"""Cria o atalho "Jarvis" na Area de Trabalho (Windows: .lnk; Linux: .desktop).
 
-O atalho abre o Jarvis no modo orb usando o ``pythonw.exe`` do ambiente virtual
-(sem janela de terminal). Nunca sobrescreve um atalho que ja existe.
+O atalho abre o Jarvis no modo orb sem janela de terminal. Nunca sobrescreve
+um atalho que ja existe. No Linux o mesmo .desktop tambem vai para o menu de
+aplicativos (``~/.local/share/applications``).
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import shlex
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
-from jarvis.os_integration.windows import IS_WINDOWS
+from jarvis.os_integration.windows import IS_LINUX, IS_WINDOWS
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +56,10 @@ def create_desktop_shortcut(project_root: Path, icon: Path | None = None) -> str
     Returns:
         Mensagem em portugues dizendo onde o atalho ficou ou por que nao foi criado.
     """
+    if IS_LINUX:
+        return _create_desktop_shortcut_linux(project_root, icon)
     if not IS_WINDOWS:
-        return "O atalho na Área de Trabalho só pode ser criado no Windows."
+        return "O atalho na Área de Trabalho só pode ser criado no Windows e no Linux."
     env = os.environ | {
         "JARVIS_LNK_NAME": SHORTCUT_NAME,
         "JARVIS_LNK_TARGET": str(gui_python()),
@@ -81,3 +86,62 @@ def create_desktop_shortcut(project_root: Path, icon: Path | None = None) -> str
         )
     logger.error("falha ao criar atalho: %s %s", result.stdout, result.stderr)
     return "Não consegui criar o atalho. Os detalhes ficaram no log do Jarvis."
+
+
+def conteudo_desktop_linux(comando: str, icone: str = "") -> str:
+    """Arquivo .desktop do Jarvis (puro, para testes)."""
+    linhas = [
+        "[Desktop Entry]",
+        "Type=Application",
+        "Name=Jarvis",
+        "Comment=Jarvis - assistente de voz",
+        f"Exec={comando}",
+        "Terminal=false",
+        "Categories=Utility;",
+    ]
+    if icone:
+        linhas.append(f"Icon={icone}")
+    return "\n".join(linhas) + "\n"
+
+
+def _pasta_area_trabalho_linux() -> Path:
+    for nome in ("Desktop", "Área de Trabalho"):
+        pasta = Path.home() / nome
+        if pasta.is_dir():
+            return pasta
+    return Path.home() / "Desktop"
+
+
+def _create_desktop_shortcut_linux(project_root: Path, icon: Path | None = None) -> str:
+    """Atalho .desktop na Area de Trabalho e no menu de aplicativos."""
+    if getattr(sys, "frozen", False):
+        comando = shlex.quote(sys.executable)
+    else:
+        comando = f"{shlex.quote(sys.executable)} -m jarvis --modo orb"
+    # O .ico do Windows nao serve de icone no Linux; sem icone, o tema decide.
+    conteudo = conteudo_desktop_linux(comando)
+    destinos = [
+        _pasta_area_trabalho_linux() / "jarvis.desktop",
+        Path.home() / ".local" / "share" / "applications" / "jarvis.desktop",
+    ]
+    criados: list[Path] = []
+    for destino in destinos:
+        if destino.exists():
+            continue
+        try:
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_text(conteudo, encoding="utf-8")
+            destino.chmod(destino.stat().st_mode | stat.S_IXUSR)
+            criados.append(destino)
+        except OSError:
+            logger.warning("nao consegui criar o atalho %s", destino, exc_info=True)
+    if criados:
+        logger.info("atalho criado em %s", criados[0])
+        return (
+            f"Atalho criado: {criados[0]}. Dê dois cliques nele para abrir o Jarvis "
+            '(se o sistema perguntar, escolha "Permitir lançamento").'
+        )
+    return (
+        "Já existe um atalho do Jarvis. Não sobrescrevi. "
+        "Se quiser recriar, apague o antigo e rode o comando de novo."
+    )

@@ -146,9 +146,9 @@ def test_memoria_so_muda_por_voz_sem_gerenciamento_na_tela(
 
     assert "apagar_memoria" not in METODOS_PUBLICOS
     assert not hasattr(memoria, "apagar_fato_exato")
-    orb = (
-        Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.html"
-    ).read_text(encoding="utf-8")
+    orb = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.html").read_text(
+        encoding="utf-8"
+    )
     assert "cfg-memoria" not in orb and "apagar_memoria" not in orb
     # As ferramentas de voz continuam guardando, listando e esquecendo.
     ferramentas = MemoriaTools(arquivo)

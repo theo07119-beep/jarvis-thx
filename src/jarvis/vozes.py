@@ -1,6 +1,10 @@
 """Vozes prontas do Google (Gemini Live) que a janela de configuracao oferece.
 
-A lista e fixa (30 vozes): so estes ids podem ser salvos pela janela. O botao "Ouvir"
+A lista e fixa (30 vozes — sao TODAS as vozes prontas do Gemini; nao existem
+outras para adicionar). Para variar mais, ``PERFIS_VOZ`` traz 12 perfis prontos:
+cada um combina uma dessas vozes com um estilo de fala, que entra na instrucao
+do sistema da sessao Live (veja ``assistants/live_assistant.py``).
+So estes ids podem ser salvos pela janela. O botao "Ouvir"
 toca uma amostra curta da voz (``FRASE_AMOSTRA``). As 8 primeiras vozes ja vem com a amostra no
 pacote (``ui/amostras/<Voz>.wav``); as demais geram a amostra na hora do primeiro clique,
 com o TTS do Gemini e a chave do proprio usuario, e guardam em
@@ -59,6 +63,108 @@ VOZES: tuple[tuple[str, str], ...] = (
     ("Sadachbia", "Masculina, viva"),
 )
 VOZ_PADRAO = "Charon"
+
+# Perfis de voz prontos: (id, nome amigavel, voz do Gemini, descricao curta, estilo de fala).
+# O estilo e uma instrucao curta para o modelo (nao e uma voz nova: a voz e sempre
+# uma das 30 acima). Escolher um perfil define voz + estilo; escolher uma voz
+# avulsa limpa o perfil (preferencia "perfil_voz" vazia).
+PERFIS_VOZ: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "mordomo",
+        "Mordomo clássico",
+        "Charon",
+        "Formal e cordial, como um mordomo britânico",
+        "Fale como um mordomo clássico: educado, formal e cordial, com frases "
+        "curtas e elegantes, sem exagerar no personagem.",
+    ),
+    (
+        "locutor",
+        "Locutor animado",
+        "Puck",
+        "Energia de locutor de rádio",
+        "Fale como um locutor animado: energia alta, ritmo vivo e entusiasmo, "
+        "sem gritar e sem virar propaganda.",
+    ),
+    (
+        "professora",
+        "Professora calma",
+        "Kore",
+        "Explica com paciência, passo a passo",
+        "Fale como uma professora calma: paciente, clara e organizada, "
+        "explicando passo a passo e confirmando se ficou claro.",
+    ),
+    (
+        "narrador",
+        "Narrador de documentário",
+        "Sadaltager",
+        "Tom grave e pausado de documentário",
+        "Fale como um narrador de documentário: tom pausado e envolvente, "
+        "frases bem construídas, sem dramatizar demais.",
+    ),
+    (
+        "amiga",
+        "Amiga acolhedora",
+        "Sulafat",
+        "Calorosa e próxima, como uma amiga",
+        "Fale como uma amiga acolhedora: calorosa, próxima e bem-humorada, "
+        "com linguagem simples do dia a dia.",
+    ),
+    (
+        "parceiro",
+        "Parceiro empolgado",
+        "Fenrir",
+        "Empolgado com cada ideia",
+        "Fale como um parceiro empolgado: animado com as ideias, incentivando "
+        "e comemorando as conquistas, sem ser cansativo.",
+    ),
+    (
+        "serena",
+        "Voz serena",
+        "Achernar",
+        "Suave e tranquila, para relaxar",
+        "Fale de forma serena: suave, tranquila e sem pressa, com frases curtas e tom acolhedor.",
+    ),
+    (
+        "professor",
+        "Professor explicativo",
+        "Rasalgethi",
+        "Didático, com exemplos do dia a dia",
+        "Fale como um professor explicativo: didático, usando exemplos "
+        "simples do dia a dia antes dos detalhes técnicos.",
+    ),
+    (
+        "jovem",
+        "Amigo jovem e casual",
+        "Zubenelgenubi",
+        "Descontraído, linguagem informal",
+        "Fale como um amigo jovem e casual: descontraído e informal, com "
+        "gírias leves e sem forçar a barra.",
+    ),
+    (
+        "apresentadora",
+        "Apresentadora confiante",
+        "Pulcherrima",
+        "Segura e direta, como na TV",
+        "Fale como uma apresentadora confiante: segura, direta e clara, indo ao ponto sem rodeios.",
+    ),
+    (
+        "tranquila",
+        "Companheira tranquila",
+        "Callirhoe",
+        "Calma e boa de conversar",
+        "Fale como uma companheira tranquila: calma, atenciosa e boa de "
+        "conversar, sem pressa nas respostas.",
+    ),
+    (
+        "contador",
+        "Contador de histórias",
+        "Gacrux",
+        "Madura e envolvente, conta como história",
+        "Fale como um contador de histórias: envolvente e expressivo, "
+        "transformando explicações em pequenas histórias quando ajudar.",
+    ),
+)
+PERFIS_POR_ID: dict[str, tuple[str, str, str, str, str]] = {p[0]: p for p in PERFIS_VOZ}
 IDS: tuple[str, ...] = tuple(id_voz for id_voz, _ in VOZES)
 DESCRICOES: dict[str, str] = dict(VOZES)
 
@@ -269,4 +375,25 @@ def lista_para_janela() -> list[dict[str, object]]:
     """
     return [
         {"id": id_voz, "descricao": descricao, "tem_amostra": True} for id_voz, descricao in VOZES
+    ]
+
+
+def perfil_valido(id_perfil: object) -> TypeGuard[str]:
+    """Diz se ``id_perfil`` e um dos ids de ``PERFIS_VOZ`` (com a mesma grafia)."""
+    return isinstance(id_perfil, str) and id_perfil in PERFIS_POR_ID
+
+
+def perfil_por_id(id_perfil: object) -> dict[str, str] | None:
+    """Perfil como ``{id, nome, voz, descricao, estilo}``, ou None se nao existir."""
+    if not perfil_valido(id_perfil):
+        return None
+    id_, nome, voz, descricao, estilo = PERFIS_POR_ID[id_perfil]
+    return {"id": id_, "nome": nome, "voz": voz, "descricao": descricao, "estilo": estilo}
+
+
+def lista_perfis_para_janela() -> list[dict[str, str]]:
+    """Perfis de voz para a engrenagem, na ordem dos cartoes (sem o estilo inteiro)."""
+    return [
+        {"id": id_, "nome": nome, "voz": voz, "descricao": descricao}
+        for id_, nome, voz, descricao, _estilo in PERFIS_VOZ
     ]

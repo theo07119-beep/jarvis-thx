@@ -6,9 +6,9 @@ Tudo em lista fechada e atras da permissao "apps" (desligada por padrao):
 - digitar usa colagem (area de transferencia, restaurando o que estava la) para
   acentos funcionarem, com digitação tecla a tecla como reserva.
 
-O "como" falar com o Windows mora em ``os_integration/entrada.py`` (ctypes puro,
-sem biblioteca nova). Fora do Windows as ferramentas respondem com uma frase
-amigavel e nao quebram nada.
+O "como" falar com o sistema mora em ``os_integration/entrada.py`` (Windows:
+ctypes puro; Linux: xdotool no X11). Sem xdotool (ou no Wayland puro) as
+ferramentas respondem com uma frase amigavel explicando e nao quebram nada.
 """
 
 from __future__ import annotations
@@ -24,11 +24,14 @@ from typing import Any, Protocol
 from jarvis.os_integration import entrada as entrada_windows
 from jarvis.os_integration import windows
 from jarvis.tools.app_tools import BROWSERS
-from jarvis.tools.util_tools import Clipboard, _ClipboardWindows
+from jarvis.tools.util_tools import Clipboard, _ClipboardLinux, _ClipboardWindows
 
 logger = logging.getLogger(__name__)
 
-ONLY_WINDOWS = "Senhor, controlar o PC assim so funciona no Windows."
+ONLY_WINDOWS = (
+    "Senhor, para controlar o teclado e o mouse no Linux instale o xdotool "
+    "e use uma sessao X11 (no Wayland o sistema nao deixa)."
+)
 MAX_TEXTO = 5000
 _ESPERA_JANELA_S = 0.25
 _TENTATIVAS_JANELA = 24  # ~6 segundos esperando o programa abrir
@@ -44,6 +47,37 @@ PROGRAMAS: dict[str, tuple[str | None, tuple[str, ...], bool, bool]] = {
     "chrome": ("chrome", ("chrome.exe",), False, True),
     "edge": ("msedge", ("msedge.exe",), False, True),
     "firefox": ("firefox", ("firefox.exe",), False, True),
+}
+# Linux: nome falado -> (candidatos de comando, processos, clicar centro, Ctrl+L)
+PROGRAMAS_LINUX: dict[str, tuple[tuple[str, ...], tuple[str, ...], bool, bool]] = {
+    "bloco de notas": (
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+        True,
+        False,
+    ),
+    "notepad": (
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+        ("gedit", "gnome-text-editor", "kate", "mousepad", "xed"),
+        True,
+        False,
+    ),
+    "wordpad": (("libreoffice",), ("soffice.bin", "libreoffice"), True, False),
+    "calculadora": (
+        ("gnome-calculator", "kcalc", "galculator"),
+        ("gnome-calculator", "kcalc", "galculator"),
+        False,
+        False,
+    ),
+    "navegador": ((), ("chrome", "chromium", "firefox", "brave", "msedge"), False, True),
+    "chrome": (
+        ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"),
+        ("chrome", "chromium"),
+        False,
+        True,
+    ),
+    "edge": (("microsoft-edge", "microsoft-edge-stable"), ("msedge",), False, True),
+    "firefox": (("firefox",), ("firefox",), False, True),
 }
 # Programas conhecidos onde digitar nao faz sentido do jeito simples.
 SEM_DIGITAR = {"paint", "explorador de arquivos", "explorador"}
@@ -75,11 +109,38 @@ _VK.update({f"f{n}": 0x70 + n - 1 for n in range(1, 13)})
 # Atalhos permitidos (lista fechada): teclas simples uteis + combinacoes seguras.
 ATALHOS: frozenset[str] = frozenset(
     {
-        "enter", "esc", "tab", "espaco", "backspace", "delete", "home", "end",
-        "pageup", "pagedown", "esquerda", "cima", "direita", "baixo",
-        "ctrl+a", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+s",
-        "ctrl+f", "ctrl+n", "ctrl+o", "ctrl+p", "ctrl+t", "ctrl+w", "ctrl+enter",
-        "shift+tab", "alt+tab", "win+d", "win+e",
+        "enter",
+        "esc",
+        "tab",
+        "espaco",
+        "backspace",
+        "delete",
+        "home",
+        "end",
+        "pageup",
+        "pagedown",
+        "esquerda",
+        "cima",
+        "direita",
+        "baixo",
+        "ctrl+a",
+        "ctrl+c",
+        "ctrl+v",
+        "ctrl+x",
+        "ctrl+z",
+        "ctrl+y",
+        "ctrl+s",
+        "ctrl+f",
+        "ctrl+n",
+        "ctrl+o",
+        "ctrl+p",
+        "ctrl+t",
+        "ctrl+w",
+        "ctrl+enter",
+        "shift+tab",
+        "alt+tab",
+        "win+d",
+        "win+e",
     }
 )
 _ALIASES_TECLA = {
@@ -187,6 +248,7 @@ class ControleTools:
         abrir: Callable[[Any], Any] | None = None,
         dormir: Callable[[float], None] | None = None,
         eh_windows: bool | None = None,
+        eh_linux: bool | None = None,
     ) -> None:
         """Cria as ferramentas de controle.
 
@@ -202,12 +264,19 @@ class ControleTools:
         self._abrir = abrir
         self._dormir = dormir if dormir is not None else time.sleep
         self._eh_windows = windows.IS_WINDOWS if eh_windows is None else eh_windows
+        self._eh_linux = windows.IS_LINUX if eh_linux is None else eh_linux
 
     # ------------------------------------------------------------- internos
     def _clip(self) -> Clipboard | None:
         if self._clipboard is not None:
             return self._clipboard
-        return _ClipboardWindows() if self._eh_windows else None
+        if self._eh_windows:
+            return _ClipboardWindows()
+        return _ClipboardLinux() if self._eh_linux else None
+
+    @property
+    def _suportado(self) -> bool:
+        return self._eh_windows or self._eh_linux
 
     def _validar_texto(self, texto: object) -> str | None:
         """Texto pronto para digitar, ou None (vazio/grande demais)."""
@@ -260,7 +329,7 @@ class ControleTools:
         Args:
             texto: o texto exato para digitar (com acentos, pode ter quebras de linha).
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         valor = self._validar_texto(texto)
         if valor is None:
@@ -279,7 +348,7 @@ class ControleTools:
             programa: nome do programa, ex.: "bloco de notas".
             texto: o texto exato para digitar nele.
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         nome = _normalizar(programa)
         if nome in SEM_DIGITAR:
@@ -287,16 +356,32 @@ class ControleTools:
                 f"Senhor, no {programa} eu nao consigo digitar direito. "
                 "Posso abrir o bloco de notas e digitar la, se quiser."
             )
-        dados = PROGRAMAS.get(nome)
-        if dados is None:
-            opcoes = "bloco de notas, wordpad, calculadora ou navegador"
-            return f"Senhor, consigo abrir e digitar nestes: {opcoes}."
         valor = self._validar_texto(texto)
         if valor is None:
             return "Senhor, me diga o texto para digitar (ate 5000 caracteres)."
-        comando, processos, clicar_centro, ctrl_l = dados
-        if not self._abrir_programa(comando):
-            return f"Senhor, o Windows nao conseguiu abrir o {programa}."
+        if self._eh_linux and not self._eh_windows:
+            dados_linux = PROGRAMAS_LINUX.get(nome)
+            if dados_linux is None:
+                opcoes = "bloco de notas, wordpad, calculadora ou navegador"
+                return f"Senhor, consigo abrir e digitar nestes: {opcoes}."
+            candidatos, processos, clicar_centro, ctrl_l = dados_linux
+            abriu = nome == "navegador" and self._abrir_programa(None)
+            if not abriu:
+                import shutil
+
+                from jarvis.os_integration import linux as linux_os
+
+                abriu = any(shutil.which(c) and linux_os.abrir_programa([c]) for c in candidatos)
+            if not abriu:
+                return f"Senhor, o Linux nao conseguiu abrir o {programa} (ele esta instalado?)."
+        else:
+            dados = PROGRAMAS.get(nome)
+            if dados is None:
+                opcoes = "bloco de notas, wordpad, calculadora ou navegador"
+                return f"Senhor, consigo abrir e digitar nestes: {opcoes}."
+            comando, processos, clicar_centro, ctrl_l = dados
+            if not self._abrir_programa(comando):
+                return f"Senhor, o Windows nao conseguiu abrir o {programa}."
         # Espera a janela aparecer e traz para a frente antes de digitar.
         focou = False
         for _ in range(_TENTATIVAS_JANELA):
@@ -326,7 +411,7 @@ class ControleTools:
         Args:
             atalho: a tecla ou combinacao, ex.: "ctrl+s".
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         normalizado = normalizar_atalho(atalho)
         if normalizado is None:
@@ -346,7 +431,7 @@ class ControleTools:
             botao: "esquerdo", "direito" ou "meio".
             duplo: True para clique duplo.
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         nome = _normalizar(botao) or "esquerdo"
         if nome not in ("esquerdo", "direito", "meio"):
@@ -366,7 +451,7 @@ class ControleTools:
         Args:
             posicao: onde deixar o ponteiro.
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         nome = _normalizar(posicao)
         fracao = _POSICOES.get(nome)
@@ -395,7 +480,7 @@ class ControleTools:
             direcao: "baixo" ou "cima".
             quantidade: quantos cliques da rodinha (1 a 20; padrao 3).
         """
-        if not self._eh_windows:
+        if not self._suportado:
             return ONLY_WINDOWS
         nome = _normalizar(direcao) or "baixo"
         if nome not in ("baixo", "cima"):

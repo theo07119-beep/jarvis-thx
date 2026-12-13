@@ -8,6 +8,41 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.24.0] - 2026-12-13
+
+### Adicionado
+
+- **200 funções!** 50 funções novas e reais: WhatsApp honesto (abrir conversa
+  com mensagem pronta pelo link oficial wa.me, gerar link, preparar resposta
+  para colar e modelos de mensagem — sem envio automático), mudar tema de cor
+  e visual por voz, utilidades (validar CPF/CNPJ, número romano, juros
+  compostos, parcela, dividir conta), estudo (flashcards, plano de estudo,
+  tabela periódica), produtividade (lista de tarefas), PC, acessibilidade
+  (respiração e alongamento guiados, descrever imagem), internet (CEP, DDD,
+  feriados, cotação de cripto, chuva nas próximas horas) e diversão (forca,
+  quiz de capitais). Agora são **200 ferramentas**, todas grátis.
+- **Linux**: o Jarvis funciona no Linux além do Windows — pacote portátil
+  `Jarvis-Linux-<versão>.tar.gz` nas Releases (extrair e rodar, sem root),
+  dados em `~/.config/jarvis`, câmera via OpenCV, abrir apps pelo menu
+  (.desktop) e xdg-open, teclado/mouse via xdotool (X11; no Wayland ele
+  explica o limite), bandeja, iniciar com o sistema, atalhos, lixeira
+  freedesktop, confirmações com zenity/kdialog e atualização automática
+  pelo pacote Linux com SHA-256.
+- **Chat por texto** na janela principal: escreva para o Jarvis e leia a
+  resposta na tela, sem precisar falar (acessibilidade para quem é mudo ou
+  está sem microfone). As respostas também aparecem em texto sempre.
+- **Temas de cores** da interface (azul Jarvis, verde, roxo, vermelho,
+  dourado, rosa e claro) nas configurações ou por voz ("muda a cor pra
+  roxo"), com a preferência salva.
+- **Mais visuais do orbe e perfis de voz**: novos visuais e 12 perfis de voz
+  prontos (voz do Gemini + estilo de fala), além das 30 vozes.
+
+### Removido
+
+- **Funções de comércio**: as 13 ferramentas de loja, a aba Comércios e o
+  tutorial saíram. O contador de downloads foi para a aba Sobre. Dados
+  antigos de `comercio.json` não são apagados, só não são mais usados.
+
 ## [0.23.0] - 2026-12-13
 
 ### Alterado

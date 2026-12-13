@@ -87,6 +87,7 @@ def test_cli_padrao_e_orb_e_aceita_atalho() -> None:
 
 def test_atalho_fora_do_windows_so_avisa(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(shortcut, "IS_WINDOWS", False)
+    monkeypatch.setattr(shortcut, "IS_LINUX", False)
     assert "Windows" in shortcut.create_desktop_shortcut(tmp_path)
 
 
@@ -315,3 +316,59 @@ def test_orb_envia_acoes_e_latencia(orb) -> None:
     assert 'window.jarvis.addTool("abre \\"isso\\"", true)' in fake.window.js
     assert 'window.jarvis.addTool("delete_to_trash", false)' in fake.window.js
     assert sum(code.startswith("window.jarvis.setLatency") for code in fake.window.js) == 1
+
+
+def test_live_fila_de_textos_envia_na_sessao_e_arma_prazo(live) -> None:
+    """Chat por texto: enfileirar de outra thread e enviar como turno do usuario."""
+    assistant, _observer = live
+    assert assistant.enfileirar_texto("  que horas sao?  ") is True
+    assert assistant.enfileirar_texto("") is False
+    assert assistant.enfileirar_texto("   ") is False
+    assert assistant.enfileirar_texto(123) is False  # type: ignore[arg-type]
+
+    enviados: list = []
+
+    class SessaoFalsa:
+        async def send_client_content(self, turns, turn_complete) -> None:
+            enviados.append((turns.parts[0].text, turn_complete))
+
+    async def cenario() -> None:
+        tarefa = asyncio.create_task(assistant._enviar_textos(SessaoFalsa()))
+        for _ in range(100):
+            if enviados:
+                break
+            await asyncio.sleep(0.02)
+        tarefa.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await tarefa
+
+    asyncio.run(cenario())
+    assert enviados == [("que horas sao?", True)]
+    assert assistant._reply_deadline is not None  # prazo de resposta armado
+
+
+def test_live_texto_volta_para_fila_se_sessao_cair(live) -> None:
+    assistant, _observer = live
+    assert assistant.enfileirar_texto("oi") is True
+
+    class SessaoCaida:
+        async def send_client_content(self, turns, turn_complete) -> None:
+            raise ConnectionError("sessao caiu")
+
+    asyncio.run(assistant._enviar_textos(SessaoCaida()))
+    # nao perdeu: continua na fila para a proxima sessao
+    assert assistant._textos.get_nowait() == "oi"
+
+
+def test_live_estilo_do_perfil_entra_no_prompt(tmp_path: Path) -> None:
+    pytest.importorskip("google.genai")
+    from jarvis.assistants.live_assistant import LiveAssistant
+
+    settings = Settings(api_key="x", project_root=tmp_path, perfil_voz="mordomo", voice="Charon")
+    registry = ToolRegistry(settings, confirm=lambda title, message: False)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        assistant = LiveAssistant(settings, registry, observer=FakeObserver())
+    prompt = str(assistant.config.system_instruction)
+    assert "Mordomo clássico" in prompt
+    assert "mordomo clássico" in prompt

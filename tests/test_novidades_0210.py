@@ -45,20 +45,25 @@ def test_sao_24_funcoes_novas_todas_na_lista_fechada() -> None:
         assert nome in permissoes.NOMES_AMIGAVEIS, nome
 
 
-def test_total_de_funcoes_e_163_com_o_comercio_gratis() -> None:
+def test_total_de_funcoes_e_200() -> None:
     from jarvis.config import Settings
     from jarvis.tools import ToolRegistry
 
     registro = ToolRegistry(Settings(api_key="teste"), permissoes_atuais=lambda: {})
-    assert len(registro.names) == 163
-    assert len(set(registro.names)) == 163
+    assert len(registro.names) == 200
+    assert len(set(registro.names)) == 200
     for nome in NovidadesTools.TOOL_NAMES:
         assert nome in registro.names
 
 
 def test_permissoes_das_novidades() -> None:
-    tudo = {"arquivos": "ler_gravar_excluir", "apps": True, "internet": True,
-            "email": True, "outros_drives": False}
+    tudo = {
+        "arquivos": "ler_gravar_excluir",
+        "apps": True,
+        "internet": True,
+        "email": True,
+        "outros_drives": False,
+    }
     nada: dict[str, object] = {}
     assert permissoes.permitido("rotina_modo_jogo", tudo)
     assert not permissoes.permitido("rotina_modo_jogo", nada)
@@ -80,17 +85,29 @@ def test_rotinas_estudo_jogo_e_boa_noite(tmp_path: Path) -> None:
     jogo = tools.rotina_modo_jogo("steam")
     assert "Modo jogo" in jogo and "Saúde do PC" in jogo
     assert abertos == ["bloco de notas", "steam"]
-    (tmp_path / "lembretes.json").write_text(json.dumps({"lembretes": [
-        {"texto": "prova de história", "vence_em": "2026-12-14T08:00:00"},
-    ]}), encoding="utf-8")
+    (tmp_path / "lembretes.json").write_text(
+        json.dumps(
+            {
+                "lembretes": [
+                    {"texto": "prova de história", "vence_em": "2026-12-14T08:00:00"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     assert "prova de história" in tools.rotina_boa_noite()
 
 
 def test_saude_disco_e_processos_com_mock(tmp_path: Path) -> None:
     tools = _tools(
         disco=tmp_path,
-        sistema=lambda: {"cpu_pct": 35.0, "ram_usada": 4e9, "ram_total": 8e9,
-                         "bateria_pct": 80, "na_tomada": True},
+        sistema=lambda: {
+            "cpu_pct": 35.0,
+            "ram_usada": 4e9,
+            "ram_total": 8e9,
+            "bateria_pct": 80,
+            "na_tomada": True,
+        },
         processos=lambda: [("chrome.exe", 500.0), ("chrome.exe", 300.0), ("code.exe", 900.0)],
     )
     saude = tools.saude_do_pc()
@@ -119,18 +136,26 @@ def test_limpar_temporarios_so_na_pasta_temp(tmp_path: Path) -> None:
 
 
 def test_rede_com_mock_e_falha_honesta() -> None:
-    rss = ("<rss><channel><item><title>IA nova chega ao Brasil</title></item>"
-           "<item><title>Chip mais rápido é lançado</title></item></channel></rss>")
-    transporte = _transporte({
-        "tecnologia": httpx.Response(200, text=rss),
-        "bcb.gov.br": httpx.Response(200, json=[{"data": "12/12/2026", "valor": "15,00"}]),
-        "cloudflare": httpx.Response(200, content=b"x" * 2_000_000),
-        "geocoding": httpx.Response(200, json={"results": [
-            {"name": "Goiânia", "latitude": -16.68, "longitude": -49.25}]}),
-        "forecast": httpx.Response(200, json={"daily": {
-            "sunrise": ["2026-12-13T05:40"], "sunset": ["2026-12-13T18:55"]}}),
-        "air-quality": httpx.Response(200, json={"current": {"european_aqi": 35}}),
-    })
+    rss = (
+        "<rss><channel><item><title>IA nova chega ao Brasil</title></item>"
+        "<item><title>Chip mais rápido é lançado</title></item></channel></rss>"
+    )
+    transporte = _transporte(
+        {
+            "tecnologia": httpx.Response(200, text=rss),
+            "bcb.gov.br": httpx.Response(200, json=[{"data": "12/12/2026", "valor": "15,00"}]),
+            "cloudflare": httpx.Response(200, content=b"x" * 2_000_000),
+            "geocoding": httpx.Response(
+                200,
+                json={"results": [{"name": "Goiânia", "latitude": -16.68, "longitude": -49.25}]},
+            ),
+            "forecast": httpx.Response(
+                200,
+                json={"daily": {"sunrise": ["2026-12-13T05:40"], "sunset": ["2026-12-13T18:55"]}},
+            ),
+            "air-quality": httpx.Response(200, json={"current": {"european_aqi": 35}}),
+        }
+    )
     relogio = iter([0.0, 1.0])
     tools = _tools(transporte=transporte, relogio=lambda: next(relogio))
     assert "IA nova" in tools.manchetes_tecnologia()

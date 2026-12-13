@@ -2,9 +2,13 @@
 
 O repositorio e fixo no codigo (``theo07119-beep/jarvis-thx``): nenhuma outra origem e
 aceita. A verificacao le a release mais recente, compara a versao e so aceita os assets
-``Jarvis-Setup-<versao>.exe`` e ``Jarvis-Setup-<versao>.exe.sha256.txt`` daquela release.
-Antes de executar qualquer coisa, o SHA-256 do instalador baixado e conferido contra o
-arquivo publicado; se nao bater, o download e apagado e nada roda.
+da plataforma: ``Jarvis-Setup-<versao>.exe`` no Windows e
+``Jarvis-Linux-<versao>.tar.gz`` no Linux (cada um com seu ``.sha256.txt``).
+Antes de executar qualquer coisa, o SHA-256 do pacote baixado e conferido contra o
+arquivo publicado; se nao bater, o download e apagado e nada roda. No Linux o
+pacote e conferido por dentro tambem (so arquivos ``Jarvis/...``, sem caminho
+absoluto nem ``..``) e um ajudante troca os arquivos depois que o app fecha;
+os dados do usuario (``~/.config/jarvis``) nao sao tocados.
 
 Isto e uma funcao interna do app (botao na aba Sobre e aviso ao abrir), nao uma
 ferramenta do Jarvis: nao entra na lista fechada de ferramentas nem nas permissoes.
@@ -25,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from collections.abc import Callable, Iterable
@@ -80,9 +85,12 @@ class Atualizacao:
     versao: str  # sem o "v" da tag, ex.: "0.11.0"
     url_instalador: str
     url_sha256: str
+    plataforma: str = "win32"  # "win32" ou "linux"
 
     @property
     def nome_instalador(self) -> str:
+        if self.plataforma.startswith("linux"):
+            return f"Jarvis-Linux-{self.versao}.tar.gz"
         return f"Jarvis-Setup-{self.versao}.exe"
 
 
@@ -151,7 +159,9 @@ def _url_do_asset(url: object, versao: str, nome: str) -> bool:
     )
 
 
-def analisar_release(dados: object, versao_atual: str = __version__) -> Atualizacao | None:
+def analisar_release(
+    dados: object, versao_atual: str = __version__, plataforma: str | None = None
+) -> Atualizacao | None:
     """Release do GitHub (JSON ja lido) -> ``Atualizacao``, ou None se nao serve.
 
     None cobre: formato inesperado, versao igual/menor/invalida, asset faltando, asset
@@ -164,7 +174,17 @@ def analisar_release(dados: object, versao_atual: str = __version__) -> Atualiza
     if versao is None or not versao_mais_nova(tag, versao_atual):
         return None
     texto_versao = ".".join(str(parte) for parte in versao)
-    nome_instalador = f"Jarvis-Setup-{texto_versao}.exe"
+    if plataforma is not None:
+        plat = plataforma
+    else:
+        from jarvis.os_integration import windows as _sistema
+
+        plat = "linux" if _sistema.IS_LINUX else "win32"
+    nome_instalador = (
+        f"Jarvis-Linux-{texto_versao}.tar.gz"
+        if plat.startswith("linux")
+        else f"Jarvis-Setup-{texto_versao}.exe"
+    )
     nome_sha = f"{nome_instalador}.sha256.txt"
     assets = dados.get("assets")
     if not isinstance(assets, list):
@@ -183,6 +203,7 @@ def analisar_release(dados: object, versao_atual: str = __version__) -> Atualiza
         versao=texto_versao,
         url_instalador=urls[nome_instalador],
         url_sha256=urls[nome_sha],
+        plataforma="linux" if plat.startswith("linux") else "win32",
     )
 
 
@@ -366,6 +387,95 @@ def _lancar_ajudante(
     return script
 
 
+def _pacote_linux_seguro(caminho: Path) -> bool:
+    """True se o .tar.gz so tem arquivos ``Jarvis/...`` (sem absoluto, ``..`` ou link)."""
+    try:
+        with tarfile.open(caminho, "r:gz") as pacote:
+            membros = pacote.getmembers()
+    except (OSError, tarfile.TarError):
+        return False
+    if not membros or len(membros) > 5000:
+        return False
+    for membro in membros:
+        nome = membro.name
+        if nome.startswith(("/", "\\")) or ".." in Path(nome).parts:
+            return False
+        if not (nome == "Jarvis" or nome.startswith("Jarvis/")):
+            return False
+        if membro.issym() or membro.islnk() or membro.isdev():
+            return False
+    return any(m.name in ("Jarvis/Jarvis", "./Jarvis/Jarvis") for m in membros)
+
+
+def _conteudo_ajudante_linux(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) -> str:
+    """Script sh destacado: espera o Jarvis fechar, troca os arquivos e reabre.
+
+    Caminhos vao por variaveis de ambiente (sem embutir no script). So copia
+    por cima da pasta do programa; os dados em ~/.config/jarvis nao sao tocados.
+    """
+    lista = " ".join(str(int(pid)) for pid in pids if int(pid) > 0)
+    limite = max(1, int(espera_s))
+    return (
+        "#!/bin/sh\n"
+        "tentativas=0\n"
+        "while [ $tentativas -lt " + str(limite) + " ]; do\n"
+        "  rodando=\n"
+        f"  for pid in {lista}; do\n"
+        '    if kill -0 "$pid" 2>/dev/null; then rodando=1; fi\n'
+        "  done\n"
+        '  [ -z "$rodando" ] && break\n'
+        "  tentativas=$((tentativas + 1))\n"
+        "  sleep 1\n"
+        "done\n"
+        "extraido=$(mktemp -d)\n"
+        'tar -xzf "$JARVIS_PACOTE_ATUALIZACAO" -C "$extraido" || exit 1\n'
+        'mkdir -p "$JARVIS_PASTA_PROGRAMA"\n'
+        'cp -a "$extraido/Jarvis/." "$JARVIS_PASTA_PROGRAMA/" || exit 1\n'
+        'chmod +x "$JARVIS_PASTA_PROGRAMA/Jarvis"\n'
+        'rm -rf "$extraido"\n'
+        'echo "$(date) Jarvis atualizado e reabrindo." >> "$JARVIS_LOG_ATUALIZACAO"\n'
+        'nohup "$JARVIS_PASTA_PROGRAMA/Jarvis" >/dev/null 2>&1 &\n'
+    )
+
+
+def _lancar_ajudante_linux(
+    caminho: Path,
+    caminho_log: Path,
+    *,
+    pids: Iterable[int] | None = None,
+    espera_s: int = _ESPERA_FECHAR_S,
+    pasta_programa: Path | None = None,
+    popen: Callable[..., Any] | None = None,
+) -> Path:
+    """Grava e lanca o ajudante sh destacado; devolve o caminho do script."""
+    if not _pacote_linux_seguro(caminho):
+        raise ValueError("pacote Linux com conteudo inesperado; nada foi instalado")
+    script = caminho.parent / "aplicar-atualizacao.sh"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text(
+        _conteudo_ajudante_linux(_pids_para_esperar() if pids is None else pids, espera_s),
+        encoding="utf-8",
+        newline="\n",
+    )
+    script.chmod(0o755)
+    caminho_log.parent.mkdir(parents=True, exist_ok=True)
+    ambiente = dict(os.environ)
+    ambiente["JARVIS_PACOTE_ATUALIZACAO"] = str(caminho)
+    ambiente["JARVIS_LOG_ATUALIZACAO"] = str(caminho_log)
+    ambiente["JARVIS_PASTA_PROGRAMA"] = str(pasta_programa or Path(sys.executable).resolve().parent)
+    (popen or subprocess.Popen)(  # noqa: S603 - script nosso, pacote conferido por SHA
+        ["/bin/sh", str(script)],
+        close_fds=True,
+        cwd=str(caminho.parent),
+        env=ambiente,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    return script
+
+
 def _executar_instalador(
     caminho: Path,
     caminho_log: Path | None = None,
@@ -382,10 +492,10 @@ def _executar_instalador(
     if sys.platform == "win32":
         _lancar_ajudante(caminho, caminho_log or caminho_log_atualizacao(), pids=pids)
         return
-    subprocess.Popen(  # noqa: S603 - caminho nosso, conferido pelo SHA-256
-        [str(caminho), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
-        close_fds=True,
-    )
+    if sys.platform.startswith("linux"):
+        _lancar_ajudante_linux(caminho, caminho_log or caminho_log_atualizacao(), pids=pids)
+        return
+    raise NotImplementedError("atualizacao automatica so no Windows e no Linux")
 
 
 def baixar_e_instalar(

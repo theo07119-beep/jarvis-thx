@@ -2,8 +2,9 @@
 
 Calculadora segura via ``ast`` (so numeros e ``+ - * / // % **`` com parenteses;
 nada de nomes, chamadas ou atributos). Area de transferência e print usam APIs
-do Windows (ctypes/PIL) protegidas: fora do Windows a resposta e uma frase
-simples. Resumo/quiz/explicacao pedem texto ao provedor configurado
+do Windows (ctypes/PIL) ou ferramentas do Linux (xclip/xsel/wl-clipboard,
+gnome-screenshot/scrot/grim) protegidas: sem elas a resposta e uma frase
+simples explicando o que instalar. Resumo/quiz/explicacao pedem texto ao provedor configurado
 (``jarvis.provedores.gerar_texto``, importado tarde); sem IA, frase simples.
 Nenhuma ferramenta levanta excecao.
 """
@@ -37,7 +38,10 @@ MSG_MEDIDA = (
 MSG_MEDIDA_INCOMPATIVEL = "Essas medidas não combinam, senhor (ex.: quilos não viram litros)."
 MSG_VALOR = "Diga um valor válido para converter, senhor."
 MSG_COPIAR_VAZIO = "Diga o texto para copiar, senhor."
-MSG_CLIPBOARD_WINDOWS = "A área de transferência só funciona no Windows, senhor."
+MSG_CLIPBOARD_WINDOWS = (
+    "Senhor, para a área de transferência no Linux instale o xclip "
+    "(X11) ou o wl-clipboard (Wayland)."
+)
 MSG_CLIPBOARD_FALHOU = "Senhor, não consegui usar a área de transferência agora."
 MSG_CLIPBOARD_VAZIO = "Não há texto copiado agora, senhor."
 MSG_SEM_IA = (
@@ -45,7 +49,7 @@ MSG_SEM_IA = (
 )
 MSG_DITADO_VAZIO = "Diga o ditado, senhor."
 MSG_DITADO_FALHOU = "Senhor, não consegui salvar o ditado. Tente de novo."
-MSG_PRINT_WINDOWS = "Tirar print só funciona no Windows, senhor."
+MSG_PRINT_WINDOWS = "Tirar print só funciona no Windows e no Linux, senhor."
 MSG_PRINT_FALHOU = "Senhor, não consegui tirar o print agora."
 MSG_TELA_SEM_CHAVE = "Para descrever a tela eu preciso da chave do Google configurada, senhor."
 MSG_TELA_FALHOU = "Senhor, não consegui olhar a tela agora. Tente de novo em instantes."
@@ -243,6 +247,66 @@ class _ClipboardWindows:
             user32.CloseClipboard()
 
 
+class _ClipboardLinux:
+    """Area de transferencia do Linux: wl-copy/wl-paste (Wayland) ou xclip/xsel (X11)."""
+
+    def _comandos(self) -> tuple[list[str], list[str]] | None:
+        import os
+        import shutil
+
+        if os.environ.get("WAYLAND_DISPLAY") and shutil.which("wl-copy"):
+            return ["wl-copy"], ["wl-paste", "--no-newline"]
+        if shutil.which("xclip"):
+            return (
+                ["xclip", "-selection", "clipboard"],
+                ["xclip", "-selection", "clipboard", "-o"],
+            )
+        if shutil.which("xsel"):
+            return ["xsel", "--clipboard", "--input"], ["xsel", "--clipboard", "--output"]
+        if shutil.which("wl-copy"):
+            return ["wl-copy"], ["wl-paste", "--no-newline"]
+        return None
+
+    def copiar(self, texto: str) -> bool:
+        import subprocess
+
+        comandos = self._comandos()
+        if comandos is None:
+            return False
+        try:
+            resultado = subprocess.run(  # noqa: S603 - comando de lista fechada
+                comandos[0],
+                input=texto,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            logger.warning("falha ao copiar no Linux", exc_info=True)
+            return False
+        return resultado.returncode == 0
+
+    def ler(self) -> str:
+        import subprocess
+
+        comandos = self._comandos()
+        if comandos is None:
+            return ""
+        try:
+            resultado = subprocess.run(  # noqa: S603
+                comandos[1],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            logger.warning("falha ao ler a area de transferencia no Linux", exc_info=True)
+            return ""
+        return resultado.stdout if resultado.returncode == 0 else ""
+
+
 def _avaliar(no: ast.AST) -> float:
     """Avalia a arvore da conta; qualquer no fora da lista levanta ValueError."""
     if isinstance(no, ast.Expression):
@@ -419,6 +483,8 @@ class UtilTools:
             return self._clipboard
         if sys.platform.startswith("win"):
             return _ClipboardWindows()
+        if sys.platform.startswith("linux"):
+            return _ClipboardLinux()
         return None
 
     def copiar_texto(self, texto: str) -> str:
@@ -523,22 +589,51 @@ class UtilTools:
         return "Ditado salvo em Documentos/Jarvis/ditados.md, senhor."
 
     def _capturar_tela(self) -> Any | None:
-        """Imagem da tela (PIL) ou None fora do Windows/sem PIL."""
-        if not sys.platform.startswith("win"):
-            return None
+        """Imagem da tela (PIL): ImageGrab no Windows/X11; ferramenta do Linux se preciso."""
         try:
             from PIL import ImageGrab
 
             return ImageGrab.grab()
-        except Exception:  # noqa: BLE001 - sem PIL/tela vira frase simples
-            logger.warning("falha ao capturar a tela", exc_info=True)
+        except Exception:  # noqa: BLE001 - tenta o caminho do Linux abaixo
+            logger.debug("ImageGrab indisponivel; tentando ferramenta do Linux", exc_info=True)
+        if not sys.platform.startswith("linux"):
             return None
+        import shutil
+        import subprocess
+        import tempfile
+
+        for comando in (
+            ["gnome-screenshot", "-f", "{arquivo}"],
+            ["scrot", "{arquivo}"],
+            ["grim", "{arquivo}"],
+            ["import", "-window", "root", "{arquivo}"],
+        ):
+            if shutil.which(comando[0]) is None:
+                continue
+            try:
+                with tempfile.TemporaryDirectory(prefix="jarvis-print-") as pasta:
+                    arquivo = str(Path(pasta) / "tela.png")
+                    resultado = subprocess.run(  # noqa: S603 - comando de lista fechada
+                        [parte.format(arquivo=arquivo) for parte in comando],
+                        capture_output=True,
+                        timeout=20,
+                        check=False,
+                    )
+                    if resultado.returncode != 0 or not Path(arquivo).exists():
+                        continue
+                    from PIL import Image
+
+                    with Image.open(arquivo) as imagem:
+                        return imagem.copy()
+            except Exception:  # noqa: BLE001 - proxima ferramenta ou frase simples
+                logger.debug("print com %s falhou", comando[0], exc_info=True)
+        return None
 
     def tirar_print(self) -> str:
         """Tira um print da tela e salva em Imagens/Jarvis como PNG."""
         imagem = self._capturar_tela()
         if imagem is None:
-            return MSG_PRINT_WINDOWS if not sys.platform.startswith("win") else MSG_PRINT_FALHOU
+            return MSG_PRINT_FALHOU
         nome = datetime.now().strftime("print-%Y-%m-%d-%H%M%S.png")
         try:
             alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
@@ -557,7 +652,7 @@ class UtilTools:
             return MSG_TELA_SEM_CHAVE
         imagem = self._capturar_tela()
         if imagem is None:
-            return MSG_PRINT_WINDOWS if not sys.platform.startswith("win") else MSG_TELA_FALHOU
+            return MSG_TELA_FALHOU
         try:
             import io
 

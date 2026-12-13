@@ -29,7 +29,7 @@ from jarvis import (
     __version__,
     armazenamento,
     atualizacao,
-    comercio,
+    downloads,
     palmas,
     verificacao,
     vozes,
@@ -86,12 +86,13 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "aplicar_configuracao",
     "atualizar_agora",
     "camera_alternar",
-    "comercio_estado",
     "concluir_configuracao",
+    "downloads_estado",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
     "elevenlabs_salvar",
     "elevenlabs_testar",
+    "enviar_texto",
     "estado_config",
     "microfone_iniciar",
     "microfone_mutar",
@@ -128,11 +129,11 @@ MSG_MODO_YOUTUBE = "Opção de Modo YouTube inválida."
 MSG_ATUALIZACAO_AUTOMATICA = "Opção de atualização automática inválida."
 MSG_PALMAS = "Opção de acordar com duas palmas inválida."
 MSG_PALMAS_SENSIBILIDADE = "Escolha a sensibilidade das palmas: baixa, média ou alta."
-MSG_INICIAR_COM_WINDOWS = "Opção de iniciar com o Windows inválida."
+MSG_INICIAR_COM_WINDOWS = "Opção de iniciar com o sistema inválida."
 MSG_CAMERA = "Opção de câmera inválida."
 MSG_MUTE = "Opção de mute inválida."
 MSG_INICIAR_COM_WINDOWS_FALHOU = (
-    "Não consegui mudar a inicialização com o Windows. Tente de novo; se continuar, veja o log."
+    "Não consegui mudar a inicialização com o sistema. Tente de novo; se continuar, veja o log."
 )
 MSG_CANAL_YOUTUBE = "Confira o endereço do canal: use @seucanal ou o link completo do YouTube."
 MSG_FONTE = "Escolha a voz do Google ou a voz do ElevenLabs."
@@ -152,6 +153,17 @@ MSG_EL_PRESA = (
 MSG_NAO_INICIOU = "Não consegui iniciar o Jarvis. Veja o log."
 MSG_PERMISSOES = "Permissões inválidas. Feche e abra a engrenagem de novo."
 MSG_PERMISSOES_OK = "Permissões salvas. Já valem agora."
+MSG_TEMA_COR = "Escolha um tema de cor da lista."
+MSG_PERFIL_VOZ = "Escolha um perfil de voz da lista."
+TEXTO_CHAT_MAX = 2000
+MSG_TEXTO_VAZIO = "Escreva uma mensagem antes de enviar."
+MSG_TEXTO_LONGO = "A mensagem ficou longa demais (máximo de 2000 letras). Encurte um pouco."
+MSG_TEXTO_SEM_CHAVE = (
+    "Para conversar por texto, primeiro cole sua chave do Google na engrenagem "
+    "(aba Chave do Google). Depois é só escrever aqui de novo."
+)
+MSG_TEXTO_OCUPADO = "Um instante: ainda estou enviando a mensagem anterior."
+MSG_TEXTO_FALHOU = "Não consegui enviar a mensagem agora. Confira a conexão e tente de novo."
 
 
 class _Janela(Protocol):
@@ -235,6 +247,14 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "camera_ativa": False,
         "microfone_mutado": False,
         "visual": visual,
+        # Tema de cor da janela (lista fechada) e perfil de voz ("" = voz avulsa).
+        "tema_cor": (
+            prefs.get(preferencias.CHAVE_TEMA_COR)
+            if preferencias.tema_cor_valido(prefs.get(preferencias.CHAVE_TEMA_COR))
+            else preferencias.TEMA_COR_PADRAO
+        ),
+        "perfil_voz": settings.perfil_voz,
+        "perfis_voz": vozes.lista_perfis_para_janela(),
         # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
         "elevenlabs": {
@@ -254,7 +274,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         # favoritos e tradutor. Nunca inclui chaves nem URLs secretas inteiras:
         # so finais de chave e nomes cadastrados (veja _estado_conexoes).
         "conexoes": _estado_conexoes(settings),
-        "comercio": comercio.estado_para_tela(),
+        "downloads": downloads.estado_para_tela(),
         "tradutor_ativo": False,
         "tradutor_de": "português",
         "tradutor_para": "inglês",
@@ -357,6 +377,7 @@ class ApiJs:
         self._ao_mudar_prontidao: Callable[[], Any] | None = None
         self._camera = camera
         self._mute = mute
+        self._trava_texto = threading.Lock()  # chat por texto: uma mensagem por vez
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
 
     def _ligar(
@@ -423,15 +444,46 @@ class ApiJs:
             logger.debug("falha ao ler o estado do tradutor", exc_info=True)
         return estado
 
-    # ------------------------------------------------------------------ comercio
+    # ------------------------------------------------------------- chat por texto
+    @_seguro(_falha)
+    def enviar_texto(self, texto: object) -> dict[str, Any]:
+        """Envia uma mensagem digitada na janela para a conversa com o Jarvis.
+
+        Valida 1..2000 caracteres (depois de tirar os espacos das pontas) e
+        aceita uma mensagem por vez. Sem chave do Google, devolve a mensagem
+        amigavel explicando o que falta; com chave, o controlador inicia o
+        assistente se ele estiver parado e enfileira o texto na sessao Live.
+        A resposta aparece em legenda e falada, como na conversa por voz.
+        """
+        if not isinstance(texto, str) or not texto.strip():
+            return {"ok": False, "mensagem": MSG_TEXTO_VAZIO}
+        limpo = texto.strip()
+        if len(limpo) > TEXTO_CHAT_MAX:
+            return {"ok": False, "mensagem": MSG_TEXTO_LONGO}
+        if not self._carregar().has_api_key:
+            return {"ok": False, "mensagem": MSG_TEXTO_SEM_CHAVE}
+        controlador = self._controlador
+        if controlador is None:
+            return {"ok": False, "mensagem": MSG_TEXTO_FALHOU}
+        if not self._trava_texto.acquire(blocking=False):
+            return {"ok": False, "mensagem": MSG_TEXTO_OCUPADO}
+        try:
+            enviado = controlador.enviar_texto(limpo)
+        finally:
+            self._trava_texto.release()
+        if not enviado:
+            return {"ok": False, "mensagem": MSG_TEXTO_FALHOU}
+        return {"ok": True, "mensagem": ""}
+
+    # ----------------------------------------------------------------- downloads
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
-    def comercio_estado(self) -> dict[str, Any]:
-        """Aba Comércios: funções grátis + downloads do instalador (GitHub).
+    def downloads_estado(self) -> dict[str, Any]:
+        """Aba Sobre: downloads do instalador (contagem pública do GitHub).
 
         Consulta a API pública das releases e atualiza o cache local; sem
         internet, devolve o último número conhecido ou None (a tela esconde).
         """
-        return {"ok": True, **comercio.estado_para_tela(buscar_rede=True)}
+        return {"ok": True, **downloads.estado_para_tela(buscar_rede=True)}
 
     # ------------------------------------------------------------------ camera
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "camera": False, "camera_ativa": False})
@@ -531,7 +583,8 @@ class ApiJs:
     @_seguro(_falha)
     def salvar_preferencias(self, dados: object) -> dict[str, Any]:
         """Salva ``{nome, voz, fone, modo_youtube, canal_youtube, atualizacao_automatica,
-        palmas, palmas_sensibilidade, iniciar_com_windows, fonte_voz}`` no
+        palmas, palmas_sensibilidade, iniciar_com_windows, fonte_voz, tema_cor,
+        perfil_voz}`` no
         preferencias.json (qualquer subconjunto).
 
         ``iniciar_com_windows`` tambem grava/apaga a chave Run do usuario na hora;
@@ -586,6 +639,22 @@ class ApiJs:
             if canal is None:
                 return {"ok": False, "mensagem": MSG_CANAL_YOUTUBE}
             alteracoes[preferencias.CHAVE_CANAL_YOUTUBE] = canal
+        if "tema_cor" in dados:
+            if not preferencias.tema_cor_valido(dados["tema_cor"]):
+                return {"ok": False, "mensagem": MSG_TEMA_COR}
+            alteracoes[preferencias.CHAVE_TEMA_COR] = dados["tema_cor"]
+        if "perfil_voz" in dados:
+            perfil = dados["perfil_voz"]
+            if perfil is None:
+                perfil = ""
+            if perfil != "" and not vozes.perfil_valido(perfil):
+                return {"ok": False, "mensagem": MSG_PERFIL_VOZ}
+            alteracoes[preferencias.CHAVE_PERFIL_VOZ] = perfil
+            if perfil:
+                # Escolher o perfil define a voz dele junto (voz + estilo).
+                escolhido = vozes.perfil_por_id(perfil)
+                if escolhido is not None:
+                    alteracoes[preferencias.CHAVE_VOZ] = escolhido["voz"]
         if "fonte_voz" in dados:
             fonte = dados["fonte_voz"]
             if fonte not in preferencias.FONTES_VOZ:
@@ -629,7 +698,7 @@ class ApiJs:
                 resposta["palmas_pronto"] = True
             elif estado_palmas is not None:
                 resposta["mensagem"] = (
-                    "Liguei a opção, mas a bandeja do Windows não subiu neste computador"
+                    "Liguei a opção, mas a bandeja do sistema não subiu neste computador"
                     + (f" ({estado_palmas.get('motivo')})" if estado_palmas.get("motivo") else "")
                     + ". Fechar a janela vai encerrar o Jarvis. "
                     "Os detalhes ficaram em logs\\palmas.log."

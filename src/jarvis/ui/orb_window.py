@@ -51,7 +51,6 @@ ABAS_CONFIG: tuple[str, ...] = (
     "chave",
     "elevenlabs",
     "conexoes",
-    "comercios",
     "sobre",
 )
 
@@ -93,6 +92,7 @@ def montar_config(settings: Settings | None = None) -> dict[str, Any]:
             logger.warning("nao consegui montar o estado da configuracao", exc_info=True)
     return {
         "visual": visual,
+        "tema_cor": preferencias.tema_cor_inicial(),
         "primeiraVez": escolhido is None,
         "info": info,
         "config": config,

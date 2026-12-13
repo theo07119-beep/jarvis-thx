@@ -1,4 +1,4 @@
-"""Iniciar com o Windows: chave ``Run`` do usuario atual (sem administrador).
+"""Iniciar com o sistema: chave ``Run`` no Windows, ``.desktop`` de autostart no Linux.
 
 Ligar grava ``HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`` -> ``Jarvis``
 com o comando que abre o Jarvis escondido na bandeja (``--bandeja``), de
@@ -14,8 +14,10 @@ para os testes usarem um registro falso, sem tocar no Windows de verdade.
 from __future__ import annotations
 
 import logging
+import os
+import shlex
 import sys
-from pathlib import PureWindowsPath
+from pathlib import Path, PureWindowsPath
 from typing import Protocol
 
 logger = logging.getLogger(__name__)
@@ -78,6 +80,59 @@ def _registro_padrao() -> Registro | None:
     return _RegistroWindows() if sys.platform == "win32" else None
 
 
+# --------------------------------------------------------------------- Linux
+def caminho_autostart_linux() -> Path:
+    """``~/.config/autostart/jarvis.desktop`` (respeita ``XDG_CONFIG_HOME``)."""
+    base = os.environ.get("XDG_CONFIG_HOME", "").strip()
+    raiz = Path(base) if base else Path.home() / ".config"
+    return raiz / "autostart" / "jarvis.desktop"
+
+
+def conteudo_autostart_linux(comando: str) -> str:
+    """Arquivo .desktop de autostart (puro, para testes)."""
+    return (
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Jarvis\n"
+        "Comment=Jarvis de prontidão (duas palmas para acordar)\n"
+        f"Exec={comando}\n"
+        "Terminal=false\n"
+        "X-GNOME-Autostart-enabled=true\n"
+    )
+
+
+def comando_inicializacao_linux(
+    executavel: str | None = None, congelado: bool | None = None
+) -> str:
+    """Comando do autostart no Linux: o Jarvis escondido na bandeja."""
+    exe = executavel or sys.executable
+    eh_congelado = congelado if congelado is not None else bool(getattr(sys, "frozen", False))
+    if eh_congelado:
+        return f"{shlex.quote(exe)} --bandeja"
+    return f"{shlex.quote(exe)} -m jarvis --bandeja"
+
+
+def _ligado_linux(caminho: Path | None = None) -> bool:
+    return (caminho or caminho_autostart_linux()).is_file()
+
+
+def _definir_linux(ligar: bool, caminho: Path | None = None, comando: str | None = None) -> bool:
+    arquivo = caminho or caminho_autostart_linux()
+    try:
+        if ligar:
+            arquivo.parent.mkdir(parents=True, exist_ok=True)
+            arquivo.write_text(
+                conteudo_autostart_linux(comando or comando_inicializacao_linux()),
+                encoding="utf-8",
+            )
+        else:
+            arquivo.unlink(missing_ok=True)
+    except OSError:
+        logger.warning("falha ao mudar o autostart do Linux", exc_info=True)
+        return False
+    return True
+
+
 def comando_inicializacao(executavel: str | None = None, congelado: bool | None = None) -> str:
     """Comando que o Windows roda ao ligar: o Jarvis escondido na bandeja.
 
@@ -95,7 +150,9 @@ def comando_inicializacao(executavel: str | None = None, congelado: bool | None 
 
 
 def ligado(registro: Registro | None = None) -> bool:
-    """True se o Jarvis esta na inicializacao do Windows."""
+    """True se o Jarvis esta na inicializacao do sistema."""
+    if registro is None and sys.platform.startswith("linux"):
+        return _ligado_linux()
     reg = registro if registro is not None else _registro_padrao()
     if reg is None:
         return False
@@ -112,11 +169,16 @@ def definir(
     registro: Registro | None = None,
     comando: str | None = None,
 ) -> bool:
-    """Liga/desliga a inicializacao com o Windows. True se ficou como pedido."""
+    """Liga/desliga a inicializacao com o sistema. True se ficou como pedido."""
+    if registro is None and sys.platform.startswith("linux"):
+        ok_linux = _definir_linux(ligar, comando=comando)
+        if ok_linux:
+            logger.info("iniciar com o Linux: %s", "ligado" if ligar else "desligado")
+        return ok_linux
     reg = registro if registro is not None else _registro_padrao()
     if reg is None:
         if ligar:
-            logger.info("iniciar com o Windows so existe no Windows")
+            logger.info("iniciar com o sistema nao existe neste sistema")
         return not ligar
     try:
         ok = (
@@ -133,5 +195,5 @@ def definir(
 
 
 def disponivel() -> bool:
-    """True onde da para iniciar com o sistema (Windows)."""
-    return sys.platform == "win32"
+    """True onde da para iniciar com o sistema (Windows e Linux)."""
+    return sys.platform == "win32" or sys.platform.startswith("linux")

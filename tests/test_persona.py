@@ -66,14 +66,12 @@ def test_persona_criador_e_o_theo_marcos_melo() -> None:
     assert "QI 128" in texto
 
 
-
 def test_frase_do_dono_igual_para_todas_as_pessoas() -> None:
     """0.18.0: quem e o dono/criador tem UMA resposta canonica, identica sempre."""
     from jarvis.persona import FRASE_DONO
 
     assert FRASE_DONO == (
-        "Meu dono e criador é o Theo Marques Melo, o Thx, "
-        "um programador de 13 anos que me criou."
+        "Meu dono e criador é o Theo Marques Melo, o Thx, um programador de 13 anos que me criou."
     )
     variantes = (
         build_system_prompt(FOLDERS, ["calculadora"]),

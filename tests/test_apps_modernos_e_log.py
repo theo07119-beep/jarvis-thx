@@ -22,6 +22,7 @@ def _janelas(monkeypatch: pytest.MonkeyPatch, lista: list[windows.Window]):
     fechadas: list[int] = []
     mortos: list[str] = []
     monkeypatch.setattr(windows, "IS_WINDOWS", True)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     monkeypatch.setattr(
         windows,
         "list_windows",

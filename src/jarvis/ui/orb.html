@@ -35,6 +35,49 @@
     --texto2: #6FBF87; --primaria: #2EE66B; --escura: #0E7A3A; --destaque: #B6FFCE;
     --erro: #FF5C5C; --vidro: rgba(4, 20, 10, 0.62); --vidro-forte: rgba(1, 5, 2, 0.94);
   }
+  /* Temas de cor (engrenagem > Geral): vencem a paleta do visual. O JS aplica
+     data-tema no body e passa as mesmas cores aos visuais (q.cores). */
+  body[data-tema="azul"] {
+    --fundo: #02060F; --superficie: #081226; --linha: #17335E; --texto: #DCEEFF;
+    --texto2: #7FA8D9; --primaria: #2EA8FF; --escura: #1450A0; --destaque: #8FE3FF;
+    --erro: #FF5C7A; --vidro: rgba(8, 18, 38, 0.62); --vidro-forte: rgba(2, 6, 15, 0.94);
+  }
+  body[data-tema="verde"] {
+    --fundo: #020A05; --superficie: #071A0F; --linha: #14402A; --texto: #D9F7E3;
+    --texto2: #7FC79B; --primaria: #2EE66B; --escura: #0E7A3A; --destaque: #B6FFCE;
+    --erro: #FF5C5C; --vidro: rgba(7, 26, 15, 0.62); --vidro-forte: rgba(2, 10, 5, 0.94);
+  }
+  body[data-tema="roxo"] {
+    --fundo: #0A0416; --superficie: #170B2E; --linha: #38205E; --texto: #EBDFFF;
+    --texto2: #B79FE0; --primaria: #A06BFF; --escura: #5B2EA6; --destaque: #FF8FE3;
+    --erro: #FF5C7A; --vidro: rgba(23, 11, 46, 0.62); --vidro-forte: rgba(10, 4, 22, 0.94);
+  }
+  body[data-tema="vermelho"] {
+    --fundo: #120303; --superficie: #240808; --linha: #521616; --texto: #FFE3DE;
+    --texto2: #E09A8F; --primaria: #FF4D3D; --escura: #A01818; --destaque: #FFB23F;
+    --erro: #FFD25A; --vidro: rgba(36, 8, 8, 0.62); --vidro-forte: rgba(18, 3, 3, 0.94);
+  }
+  body[data-tema="dourado"] {
+    --fundo: #0F0A02; --superficie: #211806; --linha: #4A360F; --texto: #FFF2D6;
+    --texto2: #D9B87F; --primaria: #F2B632; --escura: #9A6B12; --destaque: #FFE08A;
+    --erro: #FF5C5C; --vidro: rgba(33, 24, 6, 0.62); --vidro-forte: rgba(15, 10, 2, 0.94);
+  }
+  body[data-tema="rosa"] {
+    --fundo: #120410; --superficie: #260A22; --linha: #52184A; --texto: #FFE0F4;
+    --texto2: #E09ACB; --primaria: #FF5FBF; --escura: #A61E7E; --destaque: #FFC2E4;
+    --erro: #FFD25A; --vidro: rgba(38, 10, 34, 0.62); --vidro-forte: rgba(18, 4, 16, 0.94);
+  }
+  /* Claro: fundo claro, texto escuro legivel (contraste alto nos dois sentidos). */
+  body[data-tema="claro"] {
+    --fundo: #EEF3F8; --superficie: #FFFFFF; --linha: #B9C9DA; --texto: #12263B;
+    --texto2: #41617F; --primaria: #0067C8; --escura: #004A8F; --destaque: #B25E00;
+    --erro: #B3261E; --vidro: rgba(255, 255, 255, 0.72); --vidro-forte: rgba(238, 243, 248, 0.96);
+  }
+  body[data-tema="claro"] #escolha {
+    --primaria: #0067C8; --linha: #B9C9DA; --texto: #12263B; --texto2: #41617F;
+  }
+  body[data-tema="claro"] .cartao { background: #FFFFFF; }
+  body[data-tema="claro"] .cartao .selo { color: #FFFFFF; }
   body {
     --col: 280px;
     --f-titulo: "Bahnschrift", "Segoe UI", sans-serif;
@@ -213,7 +256,7 @@
   #lista-atividade li.falhou .res { color: var(--erro); }
 
   #rodape {
-    position: absolute; bottom: 14px; height: 140px;
+    position: absolute; bottom: 66px; height: 140px;
     left: calc(var(--col) + 32px); right: calc(var(--col) + 32px);
     display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
   }
@@ -238,11 +281,11 @@
   }
   #min-status { color: var(--estado) !important; }
   #cv-min-tempo { width: 100%; height: 6px; margin-top: 10px; border-radius: 2px; }
-  #letreiro { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; }
+  #letreiro { position: absolute; left: 0; right: 0; bottom: 126px; text-align: center; }
   #letreiro .grande { font-family: var(--f-titulo); font-size: 26px; letter-spacing: 0.45em; color: var(--texto); padding-left: 0.45em; }
   #letreiro .rotulo { margin-top: 6px; letter-spacing: 0.4em; }
   #linha-min {
-    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%);
     max-width: min(760px, 80%); text-align: center; font-size: 14px; line-height: 1.4;
     color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -253,12 +296,12 @@
   /* ---------- sem HUD (globo): como no orb original ---------- */
   #hud-simples { position: absolute; inset: 0; pointer-events: none; }
   #simples-status {
-    position: absolute; bottom: 70px; left: 0; right: 0; text-align: center;
+    position: absolute; bottom: 122px; left: 0; right: 0; text-align: center;
     font-family: var(--f-dados); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
     color: var(--estado); transition: color 0.4s;
   }
   #simples-legenda {
-    position: absolute; bottom: 18px; left: 24px; right: 24px; text-align: center;
+    position: absolute; bottom: 70px; left: 24px; right: 24px; text-align: center;
     font-family: var(--f-dados); font-size: 13px; line-height: 1.4; min-height: 34px;
     opacity: 0; transition: opacity 0.6s;
   }
@@ -345,7 +388,7 @@
   #btn-tradutor.ligado { border-color: var(--primaria); color: var(--primaria); }
   #btn-mute.mutado .risco-mute { display: block; }
   #camera-previa-caixa {
-    position: absolute; right: 18px; bottom: 18px; z-index: 11; width: 224px;
+    position: absolute; right: 18px; bottom: 70px; z-index: 11; width: 224px;
     padding: 8px; border: 1px solid var(--linha); border-radius: 14px;
     background: var(--vidro-forte); box-shadow: var(--sombra, 0 18px 50px rgba(0, 0, 0, 0.55));
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -360,7 +403,7 @@
     box-shadow: 0 0 7px var(--erro);
   }
   #camera-aviso {
-    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 13;
+    position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 13;
     max-width: min(620px, calc(100% - 32px)); padding: 9px 14px; border-radius: 999px;
     border: 1px solid var(--linha); background: var(--vidro-forte); color: var(--texto);
     font-size: 13px; line-height: 1.35; text-align: center;
@@ -766,6 +809,46 @@
     clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   #cfg-painel-conexoes textarea { width: 100%; min-height: 64px; resize: vertical; }
+  /* ---------- chat por texto (tela principal, todos os visuais) ---------- */
+  #chat-texto {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    z-index: 10; width: min(680px, calc(100% - 32px));
+    display: flex; gap: 8px; align-items: center;
+    padding: 7px; border: 1px solid var(--linha); border-radius: 999px;
+    background: var(--vidro-forte); box-shadow: var(--sombra, 0 18px 50px rgba(0, 0, 0, 0.55));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  #chat-entrada {
+    flex: 1; min-width: 0; height: 36px; padding: 0 14px;
+    font: inherit; font-size: 14px; color: var(--texto);
+    background: var(--superficie); border: 1px solid var(--linha); border-radius: 999px;
+    user-select: text; outline: none;
+  }
+  #chat-entrada::placeholder { color: var(--texto2); }
+  #chat-entrada:focus { border-color: var(--primaria); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaria) 25%, transparent); }
+  #chat-enviar {
+    flex: none; height: 36px; padding: 0 18px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600;
+    background: var(--primaria); border-color: var(--primaria); color: var(--fundo);
+  }
+  #chat-enviar:hover { filter: brightness(1.12); }
+  #chat-enviar:disabled { opacity: 0.55; cursor: not-allowed; }
+  body.configurando #chat-texto { display: none; }
+  /* ---------- seletor de tema de cor (engrenagem > Geral) ---------- */
+  .cartoes-tema { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .cartao-tema {
+    display: flex; align-items: center; gap: 8px; padding: 9px 10px; cursor: pointer;
+    border: 1px solid var(--linha); border-radius: 12px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 78%, transparent), var(--vidro));
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  .cartao-tema:hover { border-color: var(--escura); transform: translateY(-1px); }
+  .cartao-tema:has(input:checked) {
+    border-color: var(--primaria); box-shadow: 0 0 0 1px var(--primaria) inset, 0 8px 24px var(--brilho);
+  }
+  .cartao-tema .amostras { display: flex; gap: 3px; flex: none; }
+  .cartao-tema .amostras i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--linha); }
+  .cartao-tema .nome { font-size: 13.5px; font-weight: 600; color: var(--texto); }
   #cfg-painel-conexoes .ajuda { font-size: 12.5px; line-height: 1.55; }
 </style>
 
@@ -801,7 +884,7 @@
 /*JARVIS_CONFIG*/
 </script>
 </head>
-<body data-paleta="petroleo" data-hud="false">
+<body data-paleta="petroleo" data-tema="azul" data-hud="false">
 <canvas id="cena" aria-hidden="true"></canvas>
 
 <header id="topo">
@@ -944,6 +1027,18 @@
   <div id="simples-legenda" aria-live="polite"><span class="quem"></span><span class="txt"></span></div>
 </div>
 
+<!-- Chat por texto: escrever e apertar Enter (ou Enviar) conversa com o Jarvis
+     sem microfone; a resposta aparece em legenda e continua falada. -->
+<div id="chat-texto" role="group" aria-label="Conversar por texto">
+  <label class="sr-only" for="chat-entrada">Escreva uma mensagem para o Jarvis</label>
+  <input id="chat-entrada" type="text" maxlength="2000" autocomplete="off"
+         placeholder="Escreva para o Jarvis… (Enter envia)"
+         aria-label="Escreva uma mensagem para o Jarvis">
+  <button id="chat-enviar" type="button"
+          aria-label="Enviar mensagem de texto para o Jarvis">Enviar</button>
+  <span id="chat-status" class="sr-only" role="status" aria-live="polite"></span>
+</div>
+
 <!-- Previa da camera: o que o Jarvis esta vendo agora (nada fica gravado) -->
 <div id="camera-previa-caixa" hidden>
   <img id="camera-previa" alt="Prévia da câmera: o que o Jarvis está vendo">
@@ -1080,7 +1175,6 @@
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
       <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
-      <button id="cfg-aba-comercios" type="button" role="tab" aria-controls="cfg-painel-comercios" aria-selected="false" tabindex="-1" data-aba="comercios">Comércios</button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre">Sobre</button>
     </div>
     <div class="config-corpo">
@@ -1096,6 +1190,11 @@
           <p id="cfg-fonte-dica" class="fraco pequeno" hidden>Para usar uma voz sua, configure primeiro na aba Voz personalizada.</p>
         </fieldset>
         <p id="cfg-nota-eleven" class="nota" hidden>Agora eu falo com a voz do ElevenLabs. Escolher uma voz abaixo troca para a voz do Google.</p>
+        <fieldset>
+          <legend>Perfis de voz prontos</legend>
+          <p class="fraco pequeno">O Google tem 30 vozes prontas — são todas as da lista abaixo, não existem outras. Os perfis combinam uma dessas vozes com um jeito de falar (mordomo, locutor, professora…). Escolher um perfil define a voz e o estilo; escolher uma voz avulsa abaixo limpa o perfil.</p>
+          <div id="cfg-perfis" class="cartoes-voz"></div>
+        </fieldset>
         <fieldset>
           <legend>Voz do Google <span class="fraco">— clique em Ouvir para escutar</span></legend>
           <div id="cfg-vozes" class="cartoes-voz"></div>
@@ -1117,7 +1216,7 @@
         <p class="fraco pequeno">Privacidade: a câmera só liga quando você quer e começa desligada. As imagens vão só para a conversa com o Gemini, igual à sua voz — nada é gravado nem salvo no computador. Escondido na bandeja ou fechado, a câmera desliga.</p>
         <h2>Acordar com duas palmas</h2>
         <label class="check"><input id="cfg-palmas" type="checkbox" role="switch"> Acordar com duas palmas</label>
-        <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Jarvis na bandeja do Windows, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
+        <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Jarvis na bandeja do sistema, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
         <p class="fraco pequeno">Privacidade: a escuta das palmas é 100% neste computador. Nada é gravado, salvo ou enviado — ele só reconhece o padrão das duas palmas, e o assistente de voz fica desligado enquanto a janela está escondida.</p>
         <div class="campo">
           <label for="cfg-palmas-sensibilidade">Sensibilidade das palmas</label>
@@ -1128,7 +1227,7 @@
           </select>
           <p class="fraco pequeno">Se ele acordar sozinho com barulhos, baixe. Se não acordar com as suas palmas, suba.</p>
         </div>
-        <label class="check"><input id="cfg-iniciar-com-windows" type="checkbox" role="switch"> Iniciar com o Windows</label>
+        <label class="check"><input id="cfg-iniciar-com-windows" type="checkbox" role="switch"> Iniciar com o sistema</label>
         <p class="fraco pequeno">Quando o computador liga, o Jarvis já fica escondido na bandeja, de prontidão para as duas palmas. Não precisa de administrador e dá para desligar aqui quando quiser.</p>
         <h2>Visual</h2>
         <div class="linha-visual">
@@ -1136,6 +1235,11 @@
           <button id="cfg-escolher-visual" class="botao" type="button">Escolher visual</button>
           <span class="fraco pequeno">muda na hora</span>
         </div>
+        <fieldset>
+          <legend>Tema de cor <span class="fraco">— muda na hora, sem reiniciar</span></legend>
+          <div id="cfg-temas" class="cartoes-tema"></div>
+          <p class="fraco pequeno">O tema pinta a janela e o visual. Também dá para pedir por voz: "Jarvis, muda o tema para roxo".</p>
+        </fieldset>
       </section>
 
       <section id="cfg-painel-permissoes" role="tabpanel" aria-labelledby="cfg-aba-permissoes" tabindex="0" hidden>
@@ -1332,29 +1436,6 @@
         <p class="nota">Tudo nesta aba começa desligado/vazio e só funciona com a permissão certa ligada na aba Permissões. Suas chaves e links secretos ficam só neste computador.</p>
       </section>
 
-
-      <section id="cfg-painel-comercios" role="tabpanel" aria-labelledby="cfg-aba-comercios" tabindex="0" hidden>
-        <h2>Comércios (grátis)</h2>
-        <p class="ajuda">Funções para quem tem loja, grátis como todo o Jarvis:
-        catálogo com preços, agenda de clientes, pedidos, caixa do dia, estoque
-        e respostas prontas para o WhatsApp — tudo por voz, com os dados
-        guardados só neste computador. Não precisa ativar nada: é só falar.</p>
-        <p id="cfg-comercio-downloads" class="resultado" role="status" aria-live="polite" hidden></p>
-        <h3>Tutorial: como usar cada função</h3>
-        <p class="ajuda">É só falar com o Jarvis. Exemplos:</p>
-        <ul class="ajuda">
-          <li><strong>Catálogo:</strong> "Jarvis, cadastra corte de cabelo, 35 reais" e "quais produtos eu tenho?"</li>
-          <li><strong>Preço:</strong> "Jarvis, quanto custa o corte?"</li>
-          <li><strong>Dados da loja:</strong> "salva o horário da loja: segunda a sábado, das 9h às 19h" e "qual o horário da loja?"</li>
-          <li><strong>Agenda:</strong> "agenda o João amanhã às 15h para corte", "quem está agendado hoje?" e "cancela o agendamento do João amanhã às 15h"</li>
-          <li><strong>Venda/pedido:</strong> "registra uma venda de 2 cortes" (baixa o estoque sozinho)</li>
-          <li><strong>Caixa:</strong> "quanto vendi hoje?"</li>
-          <li><strong>Estoque:</strong> "como está meu estoque?" (ele avisa o que está acabando)</li>
-          <li><strong>WhatsApp:</strong> "gera a resposta do WhatsApp com o catálogo" — ele monta o texto pronto para copiar e colar para o cliente</li>
-        </ul>
-        <p class="nota">Os dados da loja ficam no arquivo comercio.json da pasta de dados do
-        Jarvis e são preservados quando você atualiza o programa.</p>
-      </section>
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
           <span class="rotulo">Criado por</span>
@@ -1370,6 +1451,7 @@
           <dt class="rotulo">Logs</dt>
           <dd><span id="cfg-pasta-logs" class="dado selecionavel">—</span><button id="cfg-abrir-logs" class="botao" type="button">Abrir pasta</button></dd>
         </dl>
+        <p id="cfg-downloads" class="resultado" role="status" aria-live="polite" hidden></p>
         <h2>Atualizações</h2>
         <label class="check"><input id="cfg-atualizacao-automatica" type="checkbox" role="switch"> Procurar atualizações ao abrir</label>
         <p class="fraco pequeno">Ao abrir, o Jarvis confere se saiu uma versão nova e avisa aqui na janela. Atualizar é um clique: ele baixa do repositório oficial, confere o arquivo (SHA-256) e instala sozinho, sem apagar suas configurações.</p>
@@ -1453,17 +1535,80 @@
     },
   };
 
+  // Temas de cor (engrenagem > Geral; lista fechada igual a preferencias.TEMAS_COR).
+  // O tema vence a paleta do visual: CSS (data-tema) e q.cores dos visuais.
+  // Cada tema traz TODOS os campos que os visuais leem (clara/ouvindo/...).
+  const TEMAS_COR = [
+    { id: "azul", nome: "Azul Jarvis" },
+    { id: "verde", nome: "Verde" },
+    { id: "roxo", nome: "Roxo" },
+    { id: "vermelho", nome: "Vermelho" },
+    { id: "dourado", nome: "Dourado" },
+    { id: "rosa", nome: "Rosa" },
+    { id: "claro", nome: "Claro" },
+  ];
+  const TEMAS = {
+    azul: {
+      fundo: "#02060F", superficie: "#081226", linha: "#17335E", texto: "#DCEEFF", texto2: "#7FA8D9",
+      primaria: "#2EA8FF", escura: "#1450A0", clara: "#8FE3FF", gelo: "#DCEEFF",
+      destaque: "#8FE3FF", nucleo: "#8FE3FF", ouro: "#FFD25A", erro: "#FF5C7A",
+      ouvindo: "#2EA8FF", pensando: "#7C6BFF", falando: "#8FE3FF",
+    },
+    verde: {
+      fundo: "#020A05", superficie: "#071A0F", linha: "#14402A", texto: "#D9F7E3", texto2: "#7FC79B",
+      primaria: "#2EE66B", escura: "#0E7A3A", clara: "#B6FFCE", gelo: "#D9F7E3",
+      destaque: "#B6FFCE", nucleo: "#B6FFCE", ouro: "#FFD25A", erro: "#FF5C5C",
+      ouvindo: "#2EE66B", pensando: "#8CFFB0", falando: "#E4FFE9",
+    },
+    roxo: {
+      fundo: "#0A0416", superficie: "#170B2E", linha: "#38205E", texto: "#EBDFFF", texto2: "#B79FE0",
+      primaria: "#A06BFF", escura: "#5B2EA6", clara: "#D3B8FF", gelo: "#EBDFFF",
+      destaque: "#FF8FE3", nucleo: "#FF8FE3", ouro: "#FFD25A", erro: "#FF5C7A",
+      ouvindo: "#A06BFF", pensando: "#FF8FE3", falando: "#D3B8FF",
+    },
+    vermelho: {
+      fundo: "#120303", superficie: "#240808", linha: "#521616", texto: "#FFE3DE", texto2: "#E09A8F",
+      primaria: "#FF4D3D", escura: "#A01818", clara: "#FFB3A3", gelo: "#FFE3DE",
+      destaque: "#FFB23F", nucleo: "#FFB23F", ouro: "#FFB23F", erro: "#FFD25A",
+      ouvindo: "#FF4D3D", pensando: "#FF8A3D", falando: "#FFB23F",
+    },
+    dourado: {
+      fundo: "#0F0A02", superficie: "#211806", linha: "#4A360F", texto: "#FFF2D6", texto2: "#D9B87F",
+      primaria: "#F2B632", escura: "#9A6B12", clara: "#FFE08A", gelo: "#FFF2D6",
+      destaque: "#FFE08A", nucleo: "#FFE08A", ouro: "#F2B632", erro: "#FF5C5C",
+      ouvindo: "#F2B632", pensando: "#FF8A3D", falando: "#FFE08A",
+    },
+    rosa: {
+      fundo: "#120410", superficie: "#260A22", linha: "#52184A", texto: "#FFE0F4", texto2: "#E09ACB",
+      primaria: "#FF5FBF", escura: "#A61E7E", clara: "#FFC2E4", gelo: "#FFE0F4",
+      destaque: "#FFC2E4", nucleo: "#FFC2E4", ouro: "#FFD25A", erro: "#FFD25A",
+      ouvindo: "#FF5FBF", pensando: "#B45FFF", falando: "#FFC2E4",
+    },
+    claro: {
+      fundo: "#EEF3F8", superficie: "#FFFFFF", linha: "#B9C9DA", texto: "#12263B", texto2: "#41617F",
+      primaria: "#0067C8", escura: "#004A8F", clara: "#3D8FD1", gelo: "#12263B",
+      destaque: "#B25E00", nucleo: "#B25E00", ouro: "#B25E00", erro: "#B3261E",
+      ouvindo: "#0067C8", pensando: "#6B3FA0", falando: "#B25E00",
+    },
+  };
+  let temaAtual = "azul";
+  const temaValido = (id) => TEMAS_COR.some((t) => t.id === id);
+  // Aplica o tema na hora: variaveis CSS (data-tema) + cores dos visuais (q.cores).
+  function aplicarTema(id) {
+    temaAtual = temaValido(id) ? id : "azul";
+    corpo.dataset.tema = temaAtual;
+    q.cores = TEMAS[temaAtual];
+    atualizarCorEstado();
+    atualizarCamadas(performance.now());
+    if (!el.escolha.hidden) criarCartoes(); // previas ja nas cores novas
+  }
+
   // Cor de cada estado por paleta (indicadores do HUD).
   function corEstado(nomePaleta, est) {
-    const p = PALETAS[nomePaleta] || PALETAS.petroleo;
+    // O tema de cor manda nos indicadores (a paleta do visual fica de reserva).
+    const p = TEMAS[temaAtual] || PALETAS[nomePaleta] || PALETAS.petroleo;
     if (est === "offline") return p.erro;
-    if (nomePaleta === "aurora" || nomePaleta === "nuvem" || nomePaleta === "matriz") {
-      return { listening: p.ouvindo, thinking: p.pensando, speaking: p.falando }[est] || p.texto2;
-    }
-    if (nomePaleta === "aura") {
-      return { listening: p.clara, thinking: p.primaria, speaking: p.ouro }[est] || p.texto2;
-    }
-    return { listening: p.primaria, thinking: p.primaria, speaking: p.destaque }[est] || p.texto2;
+    return { listening: p.ouvindo, thinking: p.pensando, speaking: p.falando }[est] || p.texto2;
   }
 
   const ESTADOS = {
@@ -1473,7 +1618,7 @@
     speaking: { texto: "falando", mistura: 1, agitacao: 0.6 },
     offline: { texto: "sem conexão", mistura: 0, agitacao: 0.05 },
   };
-  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis", "nebula", "cristal", "mar"];
+  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis", "nebula", "cristal", "mar", "cometa", "prisma", "duplo", "estrelas"];
   // Visual de entrada (sem escolha salva ou id desconhecido). Se ele falhar, cai no "globo",
   // o mais simples; se o globo falhar, cai no circulo de RESERVA.
   const PADRAO = "galaxia";
@@ -1577,7 +1722,7 @@
 
   const q = {
     t: 0, dt: 0, x: 0, y: 0, w: 1, h: 1, estado: "idle", nivel: 0, mistura: 0,
-    agitacao: 0.15, previa: false, cores: PALETAS.petroleo,
+    agitacao: 0.15, previa: false, cores: TEMAS.azul,
   };
 
   // ------------------------------------------------------------------ utilitarios
@@ -1655,11 +1800,11 @@
       const lateral = 16 + col + 16;
       area.x = lateral; area.y = 56;
       area.w = Math.max(1, W - lateral * 2);
-      area.h = Math.max(1, H - 56 - 156);
+      area.h = Math.max(1, H - 56 - 208);
     } else if (modo === "minimo") {
       area.x = 0; area.y = 0; area.w = W; area.h = H;
     } else {
-      area.x = 0; area.y = 52; area.w = W; area.h = Math.max(1, H - 52 - 100);
+      area.x = 0; area.y = 52; area.w = W; area.h = Math.max(1, H - 52 - 152);
     }
   }
 
@@ -1703,7 +1848,7 @@
     defAtual = r.def;
     instAtual = r.inst;
     const paleta = paletaDe(defAtual);
-    q.cores = PALETAS[paleta];
+    q.cores = TEMAS[temaAtual]; // o tema de cor vence a paleta do visual
     corpo.dataset.paleta = paleta;
     const modo = modoHud(defAtual);
     corpo.dataset.hud = modo;
@@ -1859,7 +2004,7 @@
 
   function atualizarCamadas(agora) {
     const p = paletaDe(defAtual || RESERVA);
-    const pal = PALETAS[p];
+    const pal = TEMAS[temaAtual];
     const acaoAtiva = agora < acaoAte;
     const regras = {
       ouvido: [estado === "listening", corEstado(p, "listening"), estado === "listening" ? "ouvindo" : estado === "offline" ? "sem conexão" : "em espera"],
@@ -1890,8 +2035,7 @@
   // Cor de cada estado nos graficos: no petroleo "ouvindo" e "pensando" usam a mesma
   // primaria nos indicadores, entao "pensando" usa o texto claro para se distinguir.
   function corGrafico(pal, est) {
-    if (est === "idle") return PALETAS[pal].texto2;
-    if (pal === "petroleo" && est === "thinking") return PALETAS[pal].texto;
+    if (est === "idle") return TEMAS[temaAtual].texto2;
     return corEstado(pal, est);
   }
 
@@ -2049,7 +2193,7 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
     const pal = paletaDe(defAtual || RESERVA);
-    const cores = PALETAS[pal];
+    const cores = TEMAS[temaAtual];
     const alt = comMarcas ? 8 : H;
     const ini = agora - JANELA_LINHA_MS;
     const xDe = (ms) => ((ms - ini) / JANELA_LINHA_MS) * W;
@@ -2223,7 +2367,7 @@
       amostras.className = "amostras";
       amostras.setAttribute("aria-hidden", "true");
       if (def.id === PADRAO) btn.setAttribute("aria-label", "Usar o visual " + nome + " (padrão)");
-      const pal = PALETAS[paletaDe(def)];
+      const pal = TEMAS[temaAtual];
       for (const chave of ["primaria", "escura", "destaque"]) {
         const a = document.createElement("i");
         a.style.background = pal[chave];
@@ -2501,6 +2645,23 @@
     ["Sulafat", "Feminina, acolhedora"], ["Umbriel", "Masculina, tranquila"],
   ].map(([id, descricao]) => ({ id, descricao, tem_amostra: true }));
 
+  // Perfis de voz prontos (contrato com vozes.PERFIS_VOZ); so usados se o
+  // Python nao mandar config.perfis_voz. A amostra "Ouvir" e a da voz do perfil.
+  const PERFIS_PADRAO = [
+    ["mordomo", "Mordomo clássico", "Charon", "Formal e cordial, como um mordomo britânico"],
+    ["locutor", "Locutor animado", "Puck", "Energia de locutor de rádio"],
+    ["professora", "Professora calma", "Kore", "Explica com paciência, passo a passo"],
+    ["narrador", "Narrador de documentário", "Sadaltager", "Tom grave e pausado de documentário"],
+    ["amiga", "Amiga acolhedora", "Sulafat", "Calorosa e próxima, como uma amiga"],
+    ["parceiro", "Parceiro empolgado", "Fenrir", "Empolgado com cada ideia"],
+    ["serena", "Voz serena", "Achernar", "Suave e tranquila, para relaxar"],
+    ["professor", "Professor explicativo", "Rasalgethi", "Didático, com exemplos do dia a dia"],
+    ["jovem", "Amigo jovem e casual", "Zubenelgenubi", "Descontraído, linguagem informal"],
+    ["apresentadora", "Apresentadora confiante", "Pulcherrima", "Segura e direta, como na TV"],
+    ["tranquila", "Companheira tranquila", "Callirhoe", "Calma e boa de conversar"],
+    ["contador", "Contador de histórias", "Gacrux", "Madura e envolvente, conta como história"],
+  ].map(([id, nome, voz, descricao]) => ({ id, nome, voz, descricao }));
+
   // So os 4 ultimos caracteres, sempre como "…abcd" (mesmo se vier mais do que isso).
   function mascara(valor) {
     const s = String(valor == null ? "" : valor).replace(/^[.…\s]+/, "").trim();
@@ -2565,6 +2726,15 @@
       }))
       : [];
     const info = CONFIG.info;
+    const perfis = Array.isArray(b.perfis_voz)
+      ? b.perfis_voz.filter((x) => x && typeof x.id === "string" && x.id
+          && typeof x.voz === "string" && x.voz)
+        .map((x) => ({
+          id: x.id, nome: textoOu(x.nome, x.id), voz: x.voz,
+          descricao: typeof x.descricao === "string" ? x.descricao : "",
+        }))
+      : [];
+    const listaPerfis = perfis.length ? perfis : PERFIS_PADRAO;
     return {
       configurado: b.configurado === true,
       tem_chave: b.tem_chave === true,
@@ -2594,11 +2764,15 @@
       pasta_config: textoOu(b.pasta_config, "—"),
       pasta_logs: textoOu(b.pasta_logs, "—"),
       vozes: vozes.length ? vozes : VOZES_PADRAO,
+      tema_cor: temaValido(b.tema_cor) ? b.tema_cor
+        : temaValido(cfgBruta.tema_cor) ? cfgBruta.tema_cor : "azul",
+      perfil_voz: listaPerfis.some((x) => x.id === b.perfil_voz) ? b.perfil_voz : "",
+      perfis_voz: listaPerfis,
       tradutor_ativo: b.tradutor_ativo === true,
       tradutor_de: textoOu(b.tradutor_de, "português"),
       tradutor_para: textoOu(b.tradutor_para, "inglês"),
       conexoes: normalizarConexoes(b.conexoes),
-      comercio: normalizarComercio(b.comercio),
+      downloads: normalizarDownloads(b.downloads),
     };
   }
   function normalizarConexoes(bruto) {
@@ -2628,14 +2802,12 @@
         ? c.favoritos.filter((x) => x && typeof x.nome === "string") : [],
     };
   }
-  function normalizarComercio(bruto) {
-    const c = bruto && typeof bruto === "object" ? bruto : {};
-    return {
-      gratis: c.gratis !== false,
-      downloads: Number.isInteger(c.downloads) && c.downloads >= 0 ? c.downloads : null,
-    };
+  function normalizarDownloads(bruto) {
+    const d = bruto && typeof bruto === "object" ? bruto : {};
+    return Number.isInteger(d.downloads) && d.downloads >= 0 ? d.downloads : null;
   }
   let cfgEstado = normalizarEstado(CONFIG.config);
+  aplicarTema(cfgEstado.tema_cor); // tema salvo vale desde a abertura
 
   // Resultado de teste (verde/vermelho/neutro), sempre por textContent.
   function mostrarResultado(no, tipo, texto) {
@@ -2817,6 +2989,91 @@
     return sel;
   }
 
+  // Cartoes dos perfis de voz (radio + Ouvir a amostra da voz do perfil).
+  // Nenhum marcado = voz avulsa (sem perfil).
+  function montarPerfis(container, selecionado, aoMudar) {
+    container.replaceChildren();
+    for (const perfil of cfgEstado.perfis_voz) {
+      const cartao = document.createElement("div");
+      cartao.className = "cartao-voz";
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "cfg-perfil";
+      radio.value = perfil.id;
+      radio.checked = perfil.id === selecionado;
+      radio.addEventListener("change", () => { if (radio.checked) aoMudar(perfil); });
+      const nome = document.createElement("span");
+      nome.className = "nome";
+      nome.textContent = perfil.nome;
+      const desc = document.createElement("span");
+      desc.className = "desc";
+      desc.textContent = (perfil.descricao ? perfil.descricao + " · " : "") + "voz " + perfil.voz;
+      label.append(radio, nome, desc);
+      cartao.appendChild(label);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "botao";
+      btn.textContent = "Ouvir";
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "Ouvir o perfil " + perfil.nome + " (voz " + perfil.voz + ")");
+      btn.addEventListener("click", () => { tocarAmostra(perfil.voz, btn); });
+      cartao.appendChild(btn);
+      container.appendChild(cartao);
+    }
+  }
+
+  // Amostras clicaveis do tema de cor: aplica na hora e salva na hora
+  // (igual palmas/camera), sem precisar do botao Salvar nem reiniciar.
+  function montarTemas(container) {
+    container.replaceChildren();
+    for (const tema of TEMAS_COR) {
+      const cores = TEMAS[tema.id];
+      const label = document.createElement("label");
+      label.className = "cartao-tema";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "cfg-tema";
+      radio.value = tema.id;
+      radio.checked = tema.id === temaAtual;
+      radio.setAttribute("aria-label", "Tema de cor " + tema.nome);
+      radio.addEventListener("change", async () => {
+        if (!radio.checked) return;
+        const anterior = temaAtual;
+        aplicarTema(tema.id);
+        cfgEstado.tema_cor = tema.id;
+        const r = await api("salvar_preferencias", { tema_cor: tema.id });
+        if (!deuCerto(r)) {
+          aplicarTema(anterior);
+          cfgEstado.tema_cor = anterior;
+          refletirTemaSelecionado();
+          mostrarResultado(cx.status, "erro",
+            mensagemDe(r, "Não consegui salvar o tema de cor."));
+        } else {
+          mostrarResultado(cx.status, "ok", "Tema " + tema.nome + " aplicado.");
+        }
+      });
+      const amostras = document.createElement("span");
+      amostras.className = "amostras";
+      amostras.setAttribute("aria-hidden", "true");
+      for (const chave of ["fundo", "primaria", "destaque"]) {
+        const bolinha = document.createElement("i");
+        bolinha.style.background = cores[chave];
+        amostras.appendChild(bolinha);
+      }
+      const nome = document.createElement("span");
+      nome.className = "nome";
+      nome.textContent = tema.nome;
+      label.append(radio, amostras, nome);
+      container.appendChild(label);
+    }
+  }
+  function refletirTemaSelecionado() {
+    for (const radio of document.querySelectorAll('input[name="cfg-tema"]')) {
+      radio.checked = radio.value === temaAtual;
+    }
+  }
+
   function nomeVisualAtual() {
     return defAtual ? defAtual.nome || defAtual.id : "—";
   }
@@ -2900,7 +3157,7 @@
 
   // Bloqueia (inert) tudo que fica embaixo da camada modal de cima.
   function atualizarInert() {
-    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha];
+    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha, $("chat-texto")];
     const modal = !el.escolha.hidden ? el.escolha : !el.config.hidden ? el.config : !el.assistente.hidden ? el.assistente : null;
     for (const no of camadasTopo) {
       const bloquear = !!modal && no !== modal;
@@ -3087,7 +3344,7 @@
     const chave = ax.chave.value.trim();
     let r = await api("salvar_chave", chave);
     if (!deuCerto(r)) { falhar(mensagemDe(r, "Não consegui salvar a chave.") + " Volte ao passo 2 e tente de novo."); return; }
-    const prefs = { nome: limparNome(ax.nome.value), voz: assist.voz, fone: ax.fone.checked };
+    const prefs = { nome: limparNome(ax.nome.value), voz: assist.voz, perfil_voz: "", fone: ax.fone.checked };
     r = await api("salvar_preferencias", prefs);
     if (!deuCerto(r)) { falhar(mensagemDe(r, "Não consegui salvar as preferências.")); return; }
     const perms = permAssist.ler();
@@ -3124,7 +3381,8 @@
     abas: [...el.config.querySelectorAll('[role="tab"]')],
     corpo: el.config.querySelector(".config-corpo"),
     status: $("config-status"), salvar: $("config-salvar"), fechar: $("config-fechar"), x: $("config-x"),
-    nome: $("cfg-nome"), vozes: $("cfg-vozes"), fone: $("cfg-fone"), notaEleven: $("cfg-nota-eleven"),
+    nome: $("cfg-nome"), vozes: $("cfg-vozes"), perfis: $("cfg-perfis"), temas: $("cfg-temas"),
+    fone: $("cfg-fone"), notaEleven: $("cfg-nota-eleven"),
     modoYoutube: $("cfg-modo-youtube"), canalYoutube: $("cfg-canal-youtube"),
     palmas: $("cfg-palmas"), palmasSensibilidade: $("cfg-palmas-sensibilidade"),
     camera: $("cfg-camera"),
@@ -3154,8 +3412,8 @@
     testarEmail: $("cfg-testar-email"), emailRes: $("cfg-email-res"),
     aparelhos: $("cfg-aparelhos"), favoritos: $("cfg-favoritos"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "comercios", "sobre"];
-  const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
+  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"];
+  const painel = { aba: "geral", voz: cfgEstado.voz, perfil: cfgEstado.perfil_voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
   let permCfg = montarPermissoes($("cfg-permissoes"), "cfg-perm", () => marcarSujo());
@@ -3171,7 +3429,7 @@
       if (ativa && focar) tab.focus();
     }
     cx.corpo.scrollTop = 0;
-    if (id === "comercios") atualizarDownloadsComercio();
+    if (id === "sobre") atualizarDownloads();
   }
   cx.abas.forEach((tab, i) => {
     tab.addEventListener("click", () => selecionarAba(tab.dataset.aba, true));
@@ -3217,11 +3475,26 @@
     cx.palmas.checked = e.palmas === true;
     cx.palmasSensibilidade.value = e.palmas_sensibilidade || "media";
     cx.iniciarComWindows.checked = e.iniciar_com_windows === true;
-    painel.voz = montarVozes(cx.vozes, "cfg-voz", e.voz, (id) => {
-      painel.voz = id;
+    painel.perfil = e.perfil_voz || "";
+    montarPerfis(cx.perfis, painel.perfil, (perfil) => {
+      painel.perfil = perfil.id;
+      painel.voz = perfil.voz; // o perfil define voz + estilo
+      for (const radio of cx.vozes.querySelectorAll('input[name="cfg-voz"]')) {
+        radio.checked = radio.value === perfil.voz;
+      }
       if (painel.fonte !== "google") definirFonte("google");
       marcarSujo();
     });
+    painel.voz = montarVozes(cx.vozes, "cfg-voz", e.voz, (id) => {
+      painel.voz = id;
+      painel.perfil = ""; // voz avulsa limpa o perfil
+      for (const radio of cx.perfis.querySelectorAll('input[name="cfg-perfil"]')) {
+        radio.checked = false;
+      }
+      if (painel.fonte !== "google") definirFonte("google");
+      marcarSujo();
+    });
+    montarTemas(cx.temas);
     definirFonte(e.fonte_voz);
     testeCfg.limpar();
     cx.elChave.value = "";
@@ -3233,7 +3506,7 @@
     painel.vozesEl = [];
     cx.elConfirmar.hidden = true;
     preencherConexoes();
-    preencherComercio();
+    preencherDownloads();
     for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
@@ -3243,35 +3516,33 @@
 
   // ---------------- Conexoes (provedores, Alexa, agenda, e-mail, aparelhos)
 
-  function preencherComercio() {
-    const c = cfgEstado.comercio;
-    const el = $("cfg-comercio-downloads");
+  function preencherDownloads() {
+    const el = $("cfg-downloads");
     if (!el) return;
-    if (c && Number.isInteger(c.downloads)) {
+    if (Number.isInteger(cfgEstado.downloads)) {
       // Numero publico e honesto: downloads do instalador no GitHub.
       // Nao e "pessoas online agora" (isso o Jarvis nao tem como saber).
       el.hidden = false;
       mostrarResultado(el, "ok",
-        "Downloads do Jarvis: " + c.downloads.toLocaleString("pt-BR") +
-        " (contagem pública do instalador no GitHub).");
+        "Downloads do Jarvis: " + cfgEstado.downloads.toLocaleString("pt-BR"));
     } else {
       el.hidden = true;
       mostrarResultado(el, null, "");
     }
   }
-  // Ao abrir a aba, busca o numero atualizado (com cache no Python);
+  // Ao abrir a aba Sobre, busca o numero atualizado (com cache no Python);
   // sem internet, o indicador simplesmente nao aparece.
-  let comercioBuscando = false;
-  async function atualizarDownloadsComercio() {
-    if (comercioBuscando) return;
-    comercioBuscando = true;
+  let downloadsBuscando = false;
+  async function atualizarDownloads() {
+    if (downloadsBuscando) return;
+    downloadsBuscando = true;
     try {
-      const r = await api("comercio_estado");
+      const r = await api("downloads_estado");
       if (r && typeof r === "object" && r.ok) {
-        cfgEstado.comercio = normalizarComercio(r);
-        preencherComercio();
+        cfgEstado.downloads = normalizarDownloads(r);
+        preencherDownloads();
       }
-    } finally { comercioBuscando = false; }
+    } finally { downloadsBuscando = false; }
   }
   function preencherConexoes() {
     const c = cfgEstado.conexoes;
@@ -3632,6 +3903,7 @@
       const r = await api("estado_config");
       if (r && typeof r === "object" && r.ok !== false && !el.config.hidden) {
         cfgEstado = normalizarEstado(r);
+        aplicarTema(cfgEstado.tema_cor);
         if (!painel.sujo) {
           const foco = document.activeElement;
           preencherPainel();
@@ -3850,10 +4122,10 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked };
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");
@@ -4170,6 +4442,67 @@
       return true;
     },
   };
+
+  // ------------------------------------------------------------------ chat por texto
+  // Escrever + Enter (ou Enviar): a mensagem aparece na conversa como "Você"
+  // e vai para a sessao Live; a resposta vem em legenda e falada (addLine).
+  // Uma mensagem por vez; sem chave, aviso amigavel na tela e o texto fica
+  // na caixa para tentar de novo depois de colar a chave.
+  const chatEntrada = $("chat-entrada");
+  const chatEnviar = $("chat-enviar");
+  const chatStatus = $("chat-status");
+  let chatEnviando = false;
+  async function enviarTextoChat() {
+    if (chatEnviando) return;
+    const texto = chatEntrada.value.trim();
+    if (!texto) { chatEntrada.focus(); return; }
+    chatEnviando = true;
+    chatEnviar.disabled = true;
+    chatEnviar.setAttribute("aria-busy", "true");
+    chatStatus.textContent = "Enviando a mensagem…";
+    const r = await api("enviar_texto", texto);
+    chatEnviando = false;
+    chatEnviar.disabled = false;
+    chatEnviar.removeAttribute("aria-busy");
+    if (deuCerto(r)) {
+      chatEntrada.value = "";
+      window.jarvis.addLine("voce", texto);
+      chatStatus.textContent = "Mensagem enviada.";
+    } else {
+      const aviso = mensagemDe(r, "Não consegui enviar a mensagem agora. Tente de novo.");
+      window.jarvis.addLine("sistema", aviso);
+      chatStatus.textContent = aviso;
+    }
+    chatEntrada.focus();
+  }
+  chatEnviar.addEventListener("click", enviarTextoChat);
+  chatEntrada.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.isComposing) {
+      ev.preventDefault();
+      enviarTextoChat();
+    }
+  });
+
+  // Tema mudado por voz (ferramenta mudar_tema_cor so salva a preferencia):
+  // polling leve do estado ja existente aplica ao vivo, sem reiniciar. So com
+  // a janela visivel e sem modal aberto; so o tema e aproveitado da resposta
+  // (nada mais e sobrescrito). Ao abrir a engrenagem o estado tambem recarrega.
+  let temaConsultando = false;
+  setInterval(async () => {
+    if (temaConsultando || document.hidden) return;
+    if (!el.config.hidden || !el.assistente.hidden || !el.escolha.hidden) return;
+    temaConsultando = true;
+    try {
+      const r = await api("estado_config");
+      if (r && typeof r === "object" && temaValido(r.tema_cor) && r.tema_cor !== temaAtual) {
+        cfgEstado.tema_cor = r.tema_cor;
+        aplicarTema(r.tema_cor);
+        refletirTemaSelecionado();
+      }
+    } finally {
+      temaConsultando = false;
+    }
+  }, 5000);
 
   // ------------------------------------------------------------------ inicio
   renderConversa();

@@ -299,6 +299,7 @@ def test_apagar_fora_do_windows_sem_confirm_injetado_recusa(
     import jarvis.os_integration.windows as windows
 
     monkeypatch.setattr(windows, "IS_WINDOWS", False)
+    monkeypatch.setattr(windows, "IS_LINUX", False)
     alvo = desktop / "rascunho.txt"
     alvo.write_text("x", encoding="utf-8")
     resultado = FileTools(guard=guard).delete_to_trash(str(alvo))

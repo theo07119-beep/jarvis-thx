@@ -51,8 +51,28 @@ def _sem_acento(texto: str) -> str:
 
 
 def _apitar_padrao() -> None:
-    """Apito no Windows; em outros sistemas (ou sem som) nao faz nada."""
+    """Apito: winsound no Windows; som do sistema (paplay/canberra) no Linux."""
     try:
+        import sys
+
+        if sys.platform.startswith("linux"):
+            import shutil
+            import subprocess
+            from pathlib import Path
+
+            som = Path("/usr/share/sounds/freedesktop/stereo/complete.oga")
+            for comando in (
+                ["paplay", str(som)] if som.exists() else None,
+                ["canberra-gtk-play", "-i", "complete"],
+                ["notify-send", "Jarvis", "O tempo acabou, senhor!"],
+            ):
+                if comando and shutil.which(comando[0]):
+                    for _ in range(3):
+                        subprocess.run(  # noqa: S603 - comando fixo, sem entrada do usuario
+                            comando, capture_output=True, timeout=10, check=False
+                        )
+                    return
+            return
         import winsound
 
         for _ in range(3):

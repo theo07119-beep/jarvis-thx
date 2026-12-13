@@ -35,6 +35,12 @@ def _normalizar(texto: object) -> str:
 
 
 def _cameras_padrao() -> list[str]:
+    import sys
+
+    if sys.platform.startswith("linux"):
+        from jarvis.camera import listar_cameras_linux
+
+        return listar_cameras_linux()
     from pygrabber.dshow_graph import FilterGraph
 
     return [str(nome) for nome in FilterGraph().get_input_devices() or []]

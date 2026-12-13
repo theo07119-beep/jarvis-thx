@@ -34,8 +34,18 @@ _DIAS_SEMANA = (
     "domingo",
 )
 _MESES = {
-    "janeiro": 1, "fevereiro": 2, "marco": 3, "abril": 4, "maio": 5, "junho": 6,
-    "julho": 7, "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12,
+    "janeiro": 1,
+    "fevereiro": 2,
+    "marco": 3,
+    "abril": 4,
+    "maio": 5,
+    "junho": 6,
+    "julho": 7,
+    "agosto": 8,
+    "setembro": 9,
+    "outubro": 10,
+    "novembro": 11,
+    "dezembro": 12,
 }
 
 _PIADAS = (
@@ -139,10 +149,18 @@ _E_SE = (
     "E se você fosse o dono do YouTube por um dia?",
 )
 _CORES = (
-    ("vermelho", "#E53935"), ("azul", "#1E88E5"), ("verde", "#43A047"),
-    ("amarelo", "#FDD835"), ("roxo", "#8E24AA"), ("laranja", "#FB8C00"),
-    ("rosa", "#EC407A"), ("turquesa", "#00ACC1"), ("lima", "#C0CA33"),
-    ("índigo", "#3949AB"), ("coral", "#FF7043"), ("menta", "#26A69A"),
+    ("vermelho", "#E53935"),
+    ("azul", "#1E88E5"),
+    ("verde", "#43A047"),
+    ("amarelo", "#FDD835"),
+    ("roxo", "#8E24AA"),
+    ("laranja", "#FB8C00"),
+    ("rosa", "#EC407A"),
+    ("turquesa", "#00ACC1"),
+    ("lima", "#C0CA33"),
+    ("índigo", "#3949AB"),
+    ("coral", "#FF7043"),
+    ("menta", "#26A69A"),
 )
 
 _HISTORIAS = (
@@ -205,12 +223,36 @@ _HOROSCOPO = (
     "Dia de recarregar as energias e descansar a cabeça.",
 )
 _SIGNOS = (
-    "aries", "touro", "gemeos", "cancer", "leao", "virgem",
-    "libra", "escorpiao", "sagitario", "capricornio", "aquario", "peixes",
+    "aries",
+    "touro",
+    "gemeos",
+    "cancer",
+    "leao",
+    "virgem",
+    "libra",
+    "escorpiao",
+    "sagitario",
+    "capricornio",
+    "aquario",
+    "peixes",
 )
 _PETS = (
-    "Biscoito", "Pipoca", "Thor", "Mel", "Fumaça", "Bolinha", "Zeca", "Luna",
-    "Simba", "Nina", "Caramelo", "Estrela", "Pingo", "Frida", "Trovão", "Cacau",
+    "Biscoito",
+    "Pipoca",
+    "Thor",
+    "Mel",
+    "Fumaça",
+    "Bolinha",
+    "Zeca",
+    "Luna",
+    "Simba",
+    "Nina",
+    "Caramelo",
+    "Estrela",
+    "Pingo",
+    "Frida",
+    "Trovão",
+    "Cacau",
 )
 _EMOJIS = ("🚀", "🎮", "🤖", "⭐", "🔥", "🎧", "⚽", "🍕", "🐱", "🌈", "💡", "🏆")
 _RIMAS = {
@@ -224,17 +266,50 @@ _RIMAS = {
     "ez": ("vez", "talvez", "xadrez", "rapidez", "timidez"),
 }
 _EXTENSO_UNIDADES = (
-    "zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
-    "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete",
-    "dezoito", "dezenove",
+    "zero",
+    "um",
+    "dois",
+    "três",
+    "quatro",
+    "cinco",
+    "seis",
+    "sete",
+    "oito",
+    "nove",
+    "dez",
+    "onze",
+    "doze",
+    "treze",
+    "quatorze",
+    "quinze",
+    "dezesseis",
+    "dezessete",
+    "dezoito",
+    "dezenove",
 )
 _EXTENSO_DEZENAS = (
-    "", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta",
-    "oitenta", "noventa",
+    "",
+    "",
+    "vinte",
+    "trinta",
+    "quarenta",
+    "cinquenta",
+    "sessenta",
+    "setenta",
+    "oitenta",
+    "noventa",
 )
 _EXTENSO_CENTENAS = (
-    "", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos",
-    "setecentos", "oitocentos", "novecentos",
+    "",
+    "cento",
+    "duzentos",
+    "trezentos",
+    "quatrocentos",
+    "quinhentos",
+    "seiscentos",
+    "setecentos",
+    "oitocentos",
+    "novecentos",
 )
 
 
@@ -259,15 +334,16 @@ def _extenso_ate_999(numero: int) -> str:
 def _sem_acento(texto: str) -> str:
     import unicodedata
 
-    return "".join(
-        c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)
-    )
+    return "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
 
 
 def _numero(valor: float | int | str) -> float | None:
     try:
-        return float(str(valor).strip().replace(".", "").replace(",", ".")
-                     if isinstance(valor, str) and "," in valor else valor)
+        return float(
+            str(valor).strip().replace(".", "").replace(",", ".")
+            if isinstance(valor, str) and "," in valor
+            else valor
+        )
     except (TypeError, ValueError):
         return None
 
@@ -538,8 +614,10 @@ class DiversaoTools:
         if nascimento is None or nascimento > date.today():
             return MSG_DATA
         hoje = date.today()
-        anos = hoje.year - nascimento.year - (
-            (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+        anos = (
+            hoje.year
+            - nascimento.year
+            - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
         )
         dias = (hoje - nascimento).days
         return (
@@ -644,9 +722,7 @@ class DiversaoTools:
         if not valores:
             return "Diga as notas, senhor. Exemplo: 8, 7 e meio, 9."
         media = sum(valores) / len(valores)
-        return (
-            f"A média de {len(valores)} nota(s) é {_fmt(round(media, 2))}, senhor."
-        )
+        return f"A média de {len(valores)} nota(s) é {_fmt(round(media, 2))}, senhor."
 
     def tabuada(self, numero: int) -> str:
         """Fala a tabuada de um número, do 1 ao 10.
@@ -665,10 +741,7 @@ class DiversaoTools:
         """Ensina a palavra em inglês do dia, com tradução e exemplo."""
         índice = date.today().toordinal() % len(_PALAVRAS_INGLES)
         palavra, tradução, exemplo = _PALAVRAS_INGLES[índice]
-        return (
-            f"Palavra do dia, senhor: {palavra}, que significa {tradução}. "
-            f"Exemplo: {exemplo}"
-        )
+        return f"Palavra do dia, senhor: {palavra}, que significa {tradução}. Exemplo: {exemplo}"
 
     def nome_de_canal(self, tema: str = "") -> str:
         """Sugere nomes criativos para um canal ou perfil.
@@ -678,9 +751,14 @@ class DiversaoTools:
         """
         base = str(tema).strip().title() or "Play"
         modelos = (
-            f"{base}verso", f"Mundo {base}", f"{base} Sem Limites",
-            f"Planeta {base}", f"{base} na Veia", f"Central {base}",
-            f"{base} em Chamas", f"Turbo {base}",
+            f"{base}verso",
+            f"Mundo {base}",
+            f"{base} Sem Limites",
+            f"Planeta {base}",
+            f"{base} na Veia",
+            f"Central {base}",
+            f"{base} em Chamas",
+            f"Turbo {base}",
         )
         escolhidos = self._rng.sample(modelos, 5)
         return "Ideias de nome, senhor: " + ", ".join(escolhidos) + "."
@@ -708,9 +786,14 @@ class DiversaoTools:
         if not base:
             return "Diga o nome para eu inventar o apelido, senhor."
         modelos = (
-            f"{base} Turbo", f"Capitão {base}", f"{base} das Galáxias",
-            f"Mestre {base}", f"{base} Relâmpago", f"Super {base}",
-            f"{base} Lendário", f"Doutor {base}",
+            f"{base} Turbo",
+            f"Capitão {base}",
+            f"{base} das Galáxias",
+            f"Mestre {base}",
+            f"{base} Relâmpago",
+            f"Super {base}",
+            f"{base} Lendário",
+            f"Doutor {base}",
         )
         escolhidos = ", ".join(self._rng.sample(modelos, 4))
         return f"Apelidos para {base}, senhor: {escolhidos}."
@@ -728,8 +811,11 @@ class DiversaoTools:
         self._rng.shuffle(embaralhados)
         meio = (len(embaralhados) + 1) // 2
         return (
-            "Times sorteados, senhor! Time 1: " + ", ".join(embaralhados[:meio])
-            + ". Time 2: " + ", ".join(embaralhados[meio:]) + ". Bom jogo!"
+            "Times sorteados, senhor! Time 1: "
+            + ", ".join(embaralhados[:meio])
+            + ". Time 2: "
+            + ", ".join(embaralhados[meio:])
+            + ". Bom jogo!"
         )
 
     def calcular_gorjeta(self, valor_conta: float, percentual: float = 10) -> str:
@@ -779,10 +865,7 @@ class DiversaoTools:
             self._segredo = self._rng.randint(1, 100)
             self._tentativas = 0
             if chute == 0:
-                return (
-                    "Pensei num número de 1 a 100, senhor. "
-                    "Diga seu primeiro palpite!"
-                )
+                return "Pensei num número de 1 a 100, senhor. Diga seu primeiro palpite!"
         if not 1 <= chute <= 100:
             return "O número secreto fica entre 1 e 100, senhor. Tente de novo."
         self._tentativas += 1
@@ -790,8 +873,7 @@ class DiversaoTools:
             tentativas = self._tentativas
             self._segredo = None
             return (
-                f"Acertou, senhor! O número era {chute}. "
-                f"Foram {tentativas} tentativa(s). Parabéns!"
+                f"Acertou, senhor! O número era {chute}. Foram {tentativas} tentativa(s). Parabéns!"
             )
         dica = "maior" if chute < self._segredo else "menor"
         return f"Não é {chute}, senhor. O número secreto é {dica} que isso. Tente de novo!"
@@ -855,9 +937,7 @@ class DiversaoTools:
             return "Diga a palavra para eu achar rimas, senhor."
         for final, rimas in _RIMAS.items():
             if limpa.endswith(final):
-                return (
-                    f"Rimas com {palavra.strip()}, senhor: " + ", ".join(rimas) + "."
-                )
+                return f"Rimas com {palavra.strip()}, senhor: " + ", ".join(rimas) + "."
         return (
             f"Não achei rima pronta para {palavra.strip()}, senhor. "
             "Tente uma palavra terminada em ão, or, eu, ia, ade, ento, ar ou ez."
@@ -872,9 +952,11 @@ class DiversaoTools:
             para: unidade de destino, mesmas opções.
         """
         fatores = {"segundo": 1, "minuto": 60, "hora": 3600, "dia": 86400}
+
         def unidade(texto: str) -> str | None:
             limpo = _sem_acento(str(texto).strip().lower()).rstrip("s")
             return limpo if limpo in fatores else None
+
         origem, destino = unidade(de), unidade(para)
         quantidade = _numero(valor)
         if origem is None or destino is None or quantidade is None:
@@ -898,12 +980,14 @@ class DiversaoTools:
             return "Diga um limite de 2 para cima, senhor. Exemplo: primos até 50."
         limite = min(limite, 500)
         primos = [
-            n for n in range(2, limite + 1)
-            if all(n % divisor for divisor in range(2, int(n ** 0.5) + 1))
+            n
+            for n in range(2, limite + 1)
+            if all(n % divisor for divisor in range(2, int(n**0.5) + 1))
         ]
         return (
             f"Números primos até {limite}, senhor ({len(primos)} no total): "
-            + ", ".join(str(p) for p in primos) + "."
+            + ", ".join(str(p) for p in primos)
+            + "."
         )
 
     def emoji_do_dia(self) -> str:
@@ -913,9 +997,15 @@ class DiversaoTools:
 
     # ------------------------------------------------------------------- pc
     def bloquear_tela(self) -> str:
-        """Bloqueia a tela do Windows (igual apertar Win+L)."""
+        """Bloqueia a tela (Win+L no Windows; loginctl no Linux)."""
+        if sys.platform.startswith("linux"):
+            from jarvis.os_integration import linux as linux_os
+
+            if linux_os.bloquear_tela():
+                return "Tela bloqueada, senhor."
+            return "Senhor, não consegui bloquear a tela neste Linux agora."
         if sys.platform != "win32":
-            return "Bloquear a tela só funciona no Windows, senhor."
+            return "Bloquear a tela só funciona no Windows e no Linux, senhor."
         try:
             import ctypes
 

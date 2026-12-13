@@ -20,9 +20,9 @@ Privacidade e regra:
   continua normal e a tela avisa "Nao encontrei uma camera neste computador".
 
 Captura no Windows: DirectShow via ``pygrabber`` (+ ``comtypes``), bibliotecas
-gratuitas e leves. O OpenCV faria o mesmo, mas a roda dele tem ~48 MB contra
-~13 MB de pygrabber+comtypes+numpy (o numpy e exigencia do pygrabber). A
-conversao para JPEG usa o Pillow, que ja vem no Jarvis (icone da bandeja).
+gratuitas e leves. No Linux: OpenCV (``opencv-python-headless``, V4L2) atras
+da mesma interface de grafo, entao o resto da captura nao muda. A conversao
+para JPEG usa o Pillow, que ja vem no Jarvis (icone da bandeja).
 Tudo e importado tarde e protegido: sem essas bibliotecas, so a camera falta.
 """
 
@@ -31,6 +31,7 @@ from __future__ import annotations
 import base64
 import io
 import logging
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -74,6 +75,8 @@ QUADRO_ATRASADO_S = 0.6  # quadro mais velho que isso e descartado (nunca enfile
 def normalizar_qualidade(valor: object) -> str:
     """Modo de qualidade valido; qualquer coisa estranha vira o padrao leve."""
     return valor if isinstance(valor, str) and valor in MODOS_CAMERA else QUALIDADE_LEVE
+
+
 CODIFICACAO_LENTA_S = 0.12  # acima disso, desce um degrau de qualidade
 CODIFICACAO_RAPIDA_S = 0.04  # abaixo disso conta como folego para subir de volta
 QUADROS_RAPIDOS_PARA_SUBIR = 8
@@ -204,8 +207,89 @@ class GrafoCaptura(Protocol):
     def grab_frame(self) -> bool: ...
 
 
+def listar_cameras_linux() -> list[str]:
+    """Cameras em ``/dev/video*`` com o nome de ``/sys/class/video4linux``."""
+    dispositivos: list[str] = []
+    for no in sorted(Path("/dev").glob("video[0-9]*")):
+        nome = ""
+        try:
+            nome = (
+                (Path("/sys/class/video4linux") / no.name / "name")
+                .read_text(encoding="utf-8", errors="ignore")
+                .strip()
+            )
+        except OSError:
+            pass
+        dispositivos.append(nome or f"Câmera {no.name}")
+    return dispositivos
+
+
+class _GrafoOpenCV:
+    """Camera do Linux (OpenCV/V4L2) com a mesma cara do grafo DirectShow.
+
+    ``grab_frame`` le um quadro na hora e entrega pelo callback, igual ao
+    pygrabber: o resto da captura (previa, qualidade adaptativa, descarte de
+    quadro atrasado) nao precisa saber o sistema.
+    """
+
+    def __init__(self, cv2: Any = None) -> None:
+        if cv2 is None:
+            import cv2 as _cv2
+
+            cv2 = _cv2
+        self._cv2 = cv2
+        self._captura: Any = None
+        self._indice = 0
+        self._callback: Callable[[Any], None] | None = None
+
+    def get_input_devices(self) -> list[str]:
+        return listar_cameras_linux()
+
+    def add_video_input_device(self, index: int) -> None:
+        self._indice = int(index)
+        # CAP_V4L2 evita o backend GStreamer (mais lento e com mais dependencias).
+        backend = getattr(self._cv2, "CAP_V4L2", 0)
+        self._captura = self._cv2.VideoCapture(self._indice, backend)
+        if not self._captura.isOpened():
+            raise RuntimeError("camera nao abriu (ocupada ou sem permissao)")
+
+    def add_sample_grabber(self, callback: Callable[[Any], None]) -> None:
+        self._callback = callback
+
+    def add_null_render(self) -> None:
+        pass
+
+    def prepare_preview_graph(self) -> None:
+        if self._captura is not None:
+            self._captura.set(self._cv2.CAP_PROP_FRAME_WIDTH, 640)
+            self._captura.set(self._cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            self._captura.set(self._cv2.CAP_PROP_BUFFERSIZE, 1)
+
+    def run(self) -> None:
+        pass
+
+    def stop(self) -> None:
+        if self._captura is not None:
+            try:
+                self._captura.release()
+            except Exception:  # noqa: BLE001
+                logger.debug("falha ao soltar a camera do Linux", exc_info=True)
+            self._captura = None
+
+    def grab_frame(self) -> bool:
+        if self._captura is None or self._callback is None:
+            return False
+        ok, quadro = self._captura.read()
+        if not ok or quadro is None:
+            return False
+        self._callback(quadro)  # OpenCV entrega BGR, igual ao DirectShow
+        return True
+
+
 def _fabrica_grafo_padrao() -> GrafoCaptura:
-    """Cria o grafo DirectShow de verdade (import tardio e protegido)."""
+    """Cria o grafo de captura de verdade (import tardio e protegido)."""
+    if sys.platform.startswith("linux"):
+        return _GrafoOpenCV()  # type: ignore[return-value]
     from pygrabber.dshow_graph import FilterGraph
 
     return FilterGraph()  # type: ignore[return-value]
@@ -364,7 +448,7 @@ class CapturaCamera:
                 grafo = self._fabrica_grafo()
             except Exception:  # noqa: BLE001 - sem pygrabber/comtypes: so falta a camera
                 logger.warning("biblioteca de captura indisponivel", exc_info=True)
-                registrar_log("biblioteca de captura indisponivel (pygrabber/comtypes)")
+                registrar_log("biblioteca de captura indisponivel (pygrabber/OpenCV)")
                 self._erro = MSG_SEM_CAMERA
                 return
             dispositivos = list(grafo.get_input_devices() or [])
@@ -526,8 +610,10 @@ class CapturaCamera:
                 return
             melhor = min(
                 candidatos,
-                key=lambda f: abs(int(f["width"]) - largura_alvo)
-                + abs(int(f["height"]) - largura_alvo * 3 // 4),
+                key=lambda f: (
+                    abs(int(f["width"]) - largura_alvo)
+                    + abs(int(f["height"]) - largura_alvo * 3 // 4)
+                ),
             )
             entrada.set_format(int(melhor["index"]))
         except Exception:  # noqa: BLE001 - formato padrao da camera serve
@@ -658,12 +744,15 @@ class GerenciadorCamera:
                 return True, ""
             try:
                 captura = self._fabrica_captura(
-                    indice=self.indice, ao_previa=self._ao_previa,
-                    ao_falha=self._captura_falhou, qualidade=self.qualidade,
+                    indice=self.indice,
+                    ao_previa=self._ao_previa,
+                    ao_falha=self._captura_falhou,
+                    qualidade=self.qualidade,
                 )
             except TypeError:  # fabrica antiga (testes): sem o parametro qualidade
                 captura = self._fabrica_captura(
-                    indice=self.indice, ao_previa=self._ao_previa,
+                    indice=self.indice,
+                    ao_previa=self._ao_previa,
                     ao_falha=self._captura_falhou,
                 )
             ok, mensagem = captura.iniciar()

@@ -1,8 +1,9 @@
-"""Chamadas nativas do Windows (ctypes) isoladas num unico modulo.
+"""Chamadas nativas do sistema (Windows via ctypes; Linux via ``linux.py``).
 
 Tudo que depende de ``ctypes.windll`` fica dentro das funcoes, para que o modulo
-importe normalmente no Linux/macOS (onde os testes rodam). Fora do Windows as
-funcoes devolvem valores neutros ou levantam ``NotImplementedError``.
+importe normalmente no Linux/macOS (onde os testes rodam). No Linux, as funcoes
+publicas delegam para ``jarvis.os_integration.linux`` (xdg-open, wmctrl, zenity,
+flock), com a mesma interface: quem chama nao precisa saber o sistema.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 IS_WINDOWS: bool = platform.system() == "Windows"
+IS_LINUX: bool = platform.system() == "Linux"
 
 # Constantes da API Win32.
 _GW_OWNER = 4
@@ -75,6 +77,13 @@ def list_windows(excluded_processes: Iterable[str] = ()) -> list[Window]:
     Returns:
         Lista de ``Window``; vazia fora do Windows.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return [
+            Window(process=j.process, title=j.title, hwnd=j.hwnd)
+            for j in linux.list_windows(excluded_processes)
+        ]
     if not IS_WINDOWS:
         return []
     import ctypes
@@ -152,8 +161,13 @@ def close_window(hwnd: int) -> None:
     Args:
         hwnd: identificador da janela.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        linux.close_window(hwnd)
+        return
     if not IS_WINDOWS:
-        raise NotImplementedError("close_window so funciona no Windows")
+        raise NotImplementedError("close_window so funciona no Windows e no Linux")
     import ctypes
 
     ctypes.windll.user32.PostMessageW(hwnd, _WM_CLOSE, 0, 0)  # type: ignore[attr-defined]
@@ -169,6 +183,10 @@ def kill_process(image_name: str) -> bool:
     Returns:
         True se o taskkill terminou com sucesso; False fora do Windows ou em falha.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.kill_process(image_name)
     if not IS_WINDOWS:
         return False
     result = subprocess.run(["taskkill", "/IM", image_name, "/F"], capture_output=True, check=False)
@@ -190,8 +208,12 @@ def confirm_dialog(title: str, message: str, timeout_s: float | None = None) -> 
     Returns:
         True somente se o usuario clicou em "Sim" a tempo; False fora do Windows.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.confirm_dialog(title, message, timeout_s)
     if not IS_WINDOWS:
-        logger.warning("confirm_dialog chamado fora do Windows; negando por seguranca")
+        logger.warning("confirm_dialog chamado fora do Windows/Linux; negando por seguranca")
         return False
     import ctypes
 
@@ -242,6 +264,11 @@ def show_message(title: str, message: str) -> None:
         title: titulo da janela.
         message: texto do aviso.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        linux.show_message(title, message)
+        return
     if not IS_WINDOWS:
         return
     import ctypes
@@ -265,6 +292,10 @@ def acquire_single_instance(name: str) -> bool:
         True se esta e a primeira instancia (ou fora do Windows); False se ja ha outra aberta.
     """
     global _single_instance_handle
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.acquire_single_instance(name)
     if not IS_WINDOWS:
         return True
     import ctypes
@@ -290,6 +321,10 @@ def criar_evento_mostrar() -> bool:
         True se o evento existe (Windows); False fora do Windows ou em falha.
     """
     global _evento_mostrar_handle
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.criar_evento_mostrar()
     if not IS_WINDOWS:
         return False
     import ctypes
@@ -304,6 +339,10 @@ def criar_evento_mostrar() -> bool:
 
 def sinalizar_mostrar() -> bool:
     """Avisa o Jarvis ja aberto (talvez escondido na bandeja) para mostrar a janela."""
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.sinalizar_mostrar()
     if not IS_WINDOWS:
         return False
     import ctypes
@@ -320,6 +359,10 @@ def sinalizar_mostrar() -> bool:
 
 def esperar_mostrar(timeout_ms: int = 500) -> bool:
     """Espera (ate ``timeout_ms``) um pedido de mostrar a janela. True se chegou."""
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        return linux.esperar_mostrar(timeout_ms)
     if not IS_WINDOWS or _evento_mostrar_handle is None:
         return False
     import ctypes
@@ -338,8 +381,13 @@ def open_with_shell(target: str | Path) -> None:
         NotImplementedError: fora do Windows.
         OSError: se o Windows nao encontrar ou recusar o alvo.
     """
+    if IS_LINUX:
+        from jarvis.os_integration import linux
+
+        linux.open_with_shell(target)
+        return
     if not IS_WINDOWS:
-        raise NotImplementedError("open_with_shell so funciona no Windows")
+        raise NotImplementedError("open_with_shell so funciona no Windows e no Linux")
     os.startfile(target)  # type: ignore[attr-defined]  # noqa: S606
     logger.info("open_with_shell: %s", target)
 
@@ -383,6 +431,11 @@ def has_recycle_bin(path: str | Path) -> bool:
     texto = str(path)
     if texto.startswith(("\\\\", "//")):
         return False
+    if IS_LINUX and not IS_WINDOWS:
+        # A Lixeira do Linux (freedesktop) e por disco e o send2trash sabe
+        # usa-la; caminho local absoluto tem lixeira. A confirmacao manual
+        # continua obrigatoria antes de qualquer apagar.
+        return Path(path).is_absolute()
     try:
         return drive_type(path) == DRIVE_FIXED
     except (OSError, AttributeError, ValueError):

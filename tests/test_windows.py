@@ -42,6 +42,7 @@ def fake_user32(monkeypatch: pytest.MonkeyPatch) -> Callable[..., FakeUser32]:
         fake_windll = type("FakeWindll", (), {"user32": user32})()
         monkeypatch.setattr(ctypes, "windll", fake_windll, raising=False)
         monkeypatch.setattr(windows, "IS_WINDOWS", True)
+        monkeypatch.setattr(windows, "IS_LINUX", False)
         return user32
 
     return install

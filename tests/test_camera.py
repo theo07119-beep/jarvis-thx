@@ -375,7 +375,7 @@ def test_preferencia_camera_padrao_desligada(tmp_path: Path) -> None:
 def test_dependencia_camera_declarada_e_leve() -> None:
     pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
     assert "pygrabber" in pyproject and "sys_platform == 'win32'" in pyproject
-    assert "opencv" not in pyproject.lower()  # pesado demais para o instalador
+    assert "opencv-python-headless" in pyproject and "linux" in pyproject  # camera no Linux (V4L2)
 
     pins = (RAIZ / "packaging" / "requirements-build.txt").read_text(encoding="utf-8")
     for pin in ("pygrabber==", "comtypes==", "numpy=="):

@@ -1,13 +1,14 @@
-"""Icone do Jarvis na bandeja do Windows (perto do relogio).
+"""Icone do Jarvis na bandeja do sistema (perto do relogio).
 
 A bandeja e o sinal de que o Jarvis esta de prontidao: janela escondida, ouvindo
 duas palmas (se a funcao estiver ligada). Menu do icone: "Abrir Jarvis",
 "Acordar com duas palmas" (liga/desliga) e "Sair de verdade".
 
-Usa o ``pystray`` (gratis, so no Windows) com o icone do proprio Jarvis
+Usa o ``pystray`` (gratis; Windows e Linux) com o icone do proprio Jarvis
 (``ui/jarvis.ico``). A importacao e tardia e protegida: sem pystray/Pillow ou
-fora do Windows, ``iniciar()`` devolve False e o resto do Jarvis funciona igual
-(sem bandeja, fechar a janela fecha o programa, como sempre foi).
+sem suporte a bandeja no ambiente (alguns Linux/Wayland), ``iniciar()`` devolve
+False e o resto do Jarvis funciona igual (sem bandeja, fechar a janela fecha
+o programa, como sempre foi).
 """
 
 from __future__ import annotations
@@ -105,7 +106,7 @@ class Bandeja:
             return False
         self._icone = icone
         self.motivo_falha = ""
-        logger.info("icone na bandeja do Windows")
+        logger.info("icone na bandeja do sistema")
         registrar_log("bandeja criada e visivel")
         return True
 
@@ -133,8 +134,8 @@ class Bandeja:
     def _criar(self) -> Any:
         if self._fabrica is not None:
             return self._fabrica(self)
-        if sys.platform != "win32":
-            raise RuntimeError("bandeja so no Windows")
+        if sys.platform != "win32" and not sys.platform.startswith("linux"):
+            raise RuntimeError("bandeja so no Windows e no Linux")
         import pystray
 
         menu = pystray.Menu(

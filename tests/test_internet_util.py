@@ -311,7 +311,11 @@ def test_clipboard_copiar_e_ler(settings: Settings) -> None:
 def test_clipboard_vazio_e_fora_do_windows(settings: Settings, util: UtilTools) -> None:
     ferramentas = UtilTools(settings, clipboard=ClipboardFalso(""))
     assert "Não há texto copiado" in ferramentas.ler_copiado()
-    if not sys.platform.startswith("win"):
+    if sys.platform.startswith("linux"):
+        # Sem xclip/wl-clipboard o Jarvis explica; com eles, funciona.
+        resposta = util.ler_copiado()
+        assert "copiado" in resposta or "xclip" in resposta
+    elif not sys.platform.startswith("win"):
         assert "só funciona no Windows" in util.ler_copiado()
         assert "só funciona no Windows" in util.copiar_texto("oi")
 
@@ -344,7 +348,9 @@ def test_salvar_ditado_acrescenta(util: UtilTools, tmp_path: Path) -> None:
 
 # ----------------------------------------------------------------- print/tela
 def test_tirar_print_fora_do_windows(util: UtilTools) -> None:
-    if not sys.platform.startswith("win"):
+    if sys.platform.startswith("linux"):
+        assert "print" in util.tirar_print().lower()
+    elif not sys.platform.startswith("win"):
         assert "só funciona no Windows" in util.tirar_print()
 
 

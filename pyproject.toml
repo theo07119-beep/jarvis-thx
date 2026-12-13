@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-thx"
-version = "0.23.0"
-description = "Jarvis: assistente de voz em português com Gemini Live e uma lista fechada de ações seguras no Windows."
+version = "0.24.0"
+description = "Jarvis: assistente de voz e texto em português com Gemini Live e uma lista fechada de ações seguras no Windows e no Linux."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -18,6 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Natural Language :: Portuguese (Brazilian)",
 ]
 dependencies = [
@@ -26,10 +27,11 @@ dependencies = [
     "pyaudio>=0.2.14",
     "send2trash>=1.8,<3",
     "httpx>=0.27,<1",
-    "pywebview>=5,<7; sys_platform == 'win32'",
-    "pystray>=0.19,<1; sys_platform == 'win32'",
-    "Pillow>=10,<13; sys_platform == 'win32'",
+    "pywebview>=5,<7; sys_platform == 'win32' or sys_platform.startswith('linux')",
+    "pystray>=0.19,<1; sys_platform == 'win32' or sys_platform.startswith('linux')",
+    "Pillow>=10,<13",
     "pygrabber>=0.2,<1; sys_platform == 'win32'",  # webcam via DirectShow (traz comtypes+numpy)
+    "opencv-python-headless>=4.8,<5; sys_platform.startswith('linux')",  # webcam V4L2
     "pypdf>=6,<8",
     "python-docx>=1.1,<2",
     "openpyxl>=3.1,<4",
