@@ -18,6 +18,15 @@ fi
 "$VENV/bin/python" -m pip install -r packaging/requirements-build-linux.txt
 "$VENV/bin/python" -m pip install --no-deps -e .
 
+# O jarvis.ico é binário e não vai para o repositório: num clone limpo (ou no
+# build da nuvem) ele não existe, e o spec do PyInstaller o exige. Gera se faltar,
+# igual ao build Windows (packaging/build.ps1).
+if [ ! -f src/jarvis/ui/jarvis.ico ]; then
+  echo "==> Ícone não encontrado; gerando com scripts/gerar_icone.py"
+  "$VENV/bin/python" scripts/gerar_icone.py
+  test -f src/jarvis/ui/jarvis.ico
+fi
+
 rm -rf dist/Jarvis build
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean packaging/jarvis.spec
 test -x dist/Jarvis/Jarvis

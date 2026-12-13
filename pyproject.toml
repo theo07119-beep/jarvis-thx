@@ -48,7 +48,7 @@ dev = ["pytest", "ruff"]
 jarvis = "jarvis.__main__:main"
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -59,3 +59,15 @@ jarvis = [
     "avisos/*.wav",
     "avisos/LEIA.md",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
