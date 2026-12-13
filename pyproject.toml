@@ -27,11 +27,11 @@ dependencies = [
     "pyaudio>=0.2.14",
     "send2trash>=1.8,<3",
     "httpx>=0.27,<1",
-    "pywebview>=5,<7; sys_platform == 'win32' or sys_platform.startswith('linux')",
-    "pystray>=0.19,<1; sys_platform == 'win32' or sys_platform.startswith('linux')",
+    "pywebview>=5,<7; sys_platform == 'win32' or sys_platform == 'linux'",
+    "pystray>=0.19,<1; sys_platform == 'win32' or sys_platform == 'linux'",
     "Pillow>=10,<13",
     "pygrabber>=0.2,<1; sys_platform == 'win32'",  # webcam via DirectShow (traz comtypes+numpy)
-    "opencv-python-headless>=4.8,<5; sys_platform.startswith('linux')",  # webcam V4L2
+    "opencv-python-headless>=4.8,<5; sys_platform == 'linux'",  # webcam V4L2
     "pypdf>=6,<8",
     "python-docx>=1.1,<2",
     "openpyxl>=3.1,<4",
@@ -48,7 +48,7 @@ dev = ["pytest", "ruff"]
 jarvis = "jarvis.__main__:main"
 
 [tool.setuptools]
-package-dir = { "" = "src" }
+package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -59,15 +59,3 @@ jarvis = [
     "avisos/*.wav",
     "avisos/LEIA.md",
 ]
-
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-src = ["src", "tests"]
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
