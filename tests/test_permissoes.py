@@ -190,6 +190,7 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "comercio_caixa_do_dia": None,
     "comercio_estoque": None,
     "comercio_resposta_whatsapp": None,
+    "comercio_area_reservada": None,
     "list_folder": ("arquivos", "ler"),
     "find_file": ("arquivos", "ler"),
     "open_file": ("arquivos", "ler"),

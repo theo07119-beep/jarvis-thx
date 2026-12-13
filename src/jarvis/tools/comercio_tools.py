@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from jarvis import comercio
+from jarvis import admin_comercio, comercio
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,7 @@ class ComercioTools:
         "comercio_caixa_do_dia",
         "comercio_estoque",
         "comercio_resposta_whatsapp",
+        "comercio_area_reservada",
     )
 
     def __init__(
@@ -115,6 +116,16 @@ class ComercioTools:
                 "Catálogo, agenda de clientes, pedidos, caixa do dia e estoque liberados."
             )
         return comercio.MSG_PLANO_INATIVO
+
+    def comercio_area_reservada(self) -> str:
+        """Abre na tela o pedido de senha da area reservada do criador.
+
+        So deve ser chamada quando a pessoa pedir explicitamente para entrar
+        no painel de admin/administrador. Nao revela nada: a tela pede a
+        senha e o painel so aparece depois da senha correta.
+        """
+        admin_comercio.solicitar_abertura()
+        return "Abrindo, senhor. Digite a senha na tela para continuar."
 
     # -- catálogo ----------------------------------------------------------
     def comercio_cadastrar_produto(self, nome: str, preco: float, estoque: int = 0) -> str:

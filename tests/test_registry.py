@@ -164,6 +164,7 @@ EXPECTED_NAMES = [
     "comercio_caixa_do_dia",
     "comercio_estoque",
     "comercio_resposta_whatsapp",
+    "comercio_area_reservada",
     "create_folder",
     "list_folder",
     "find_file",

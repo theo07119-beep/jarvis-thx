@@ -23,6 +23,8 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.22.2:** ajustes de segurança no Plano Comércios.
+>
 > **0.22.1:** a chave Pix do Plano Comércios agora é a chave aleatória do
 > criador (QR Code e copia-e-cola atualizados).
 >
@@ -30,7 +32,7 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 > lojas: catálogo, agenda de clientes, vendas, caixa do dia, estoque e
 > respostas prontas para o WhatsApp), com tutorial e QR Code Pix na
 > engrenagem › Comércios. As **150 funções de sempre continuam grátis**;
-> agora são 163 ferramentas no total.
+> agora são 164 ferramentas no total.
 >
 > **0.21.0:** agora são **150 funções** (rotinas por voz, saúde do PC,
 > limpar temporários, velocidade da internet, música, WhatsApp, Maps, quiz,

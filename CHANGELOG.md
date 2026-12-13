@@ -8,6 +8,16 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.22.2] - 2026-12-13
+
+### Alterado
+
+- **Área reservada do Plano Comércios fora da interface comum**: ela não
+  aparece mais na aba Comércios para quem abre as configurações. Só surge
+  quando o criador pede por voz/texto, e mesmo assim a senha é pedida antes
+  de qualquer conteúdo aparecer. A aba Comércios continua igual para todo
+  mundo: status do plano, tutorial e assinatura com QR Code Pix.
+
 ## [0.22.1] - 2026-12-13
 
 ### Alterado
@@ -30,10 +40,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
   funções de sempre continuam grátis** e intactas; agora são **163
   ferramentas** no total. A ativação é por código assinado recebido após a
   confirmação do pagamento (a confirmação automática do Pix ainda não existe
-  nesta versão — o app não finge que o pagamento caiu). A aba também tem o
-  **painel do administrador** (senha definida pelo criador, só no computador
-  dele): quem comprou, quantos códigos estão válidos e geração de códigos de
-  30 dias, com registro local em `admin_comercio.json`.
+  nesta versão — o app não finge que o pagamento caiu).
 
 ## [0.21.0] - 2026-12-13
 

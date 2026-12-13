@@ -1376,6 +1376,10 @@
           <li><strong>Plano:</strong> "meu Plano Comércios está ativo?"</li>
         </ul>
 
+        <!-- Area reservada: oculta na interface comum. So aparece quando o
+             criador pede por voz/texto ("entra no painel de admin") e a
+             janela consome a solicitacao; a senha vem antes do painel. -->
+        <div id="cfg-admin-secao" hidden>
         <h3>Painel do administrador</h3>
         <p class="ajuda">Só para o criador, neste computador: quem comprou, quantos
         códigos do Plano Comércios estão válidos e geração de códigos de 30 dias.
@@ -1420,6 +1424,7 @@
           <ul id="cfg-admin-vendas" class="ajuda"></ul>
         </div>
         <p id="cfg-admin-res" class="resultado" role="status" aria-live="polite"></p>
+        </div>
         <p class="nota">Os dados da loja ficam no arquivo comercio.json da pasta de dados do
         Jarvis e são preservados quando você atualiza o programa.</p>
       </section>
@@ -3305,7 +3310,6 @@
     cx.elConfirmar.hidden = true;
     preencherConexoes();
     preencherComercio();
-    atualizarAdmin();
     for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
@@ -3377,6 +3381,26 @@
     }
   }
   async function atualizarAdmin() { mostrarAdmin(await api("admin_estado")); }
+  // Area reservada: sem o comando de voz, a secao nem aparece. A janela
+  // pergunta de tempos em tempos se houve solicitacao; havendo, abre a
+  // engrenagem na aba Comercios, revela a secao e foca o campo de senha
+  // (ou o de primeira configuracao). Senha errada nao abre o painel.
+  let adminRevelado = false;
+  async function revelarAdmin(estado) {
+    adminRevelado = true;
+    await abrirConfiguracao("comercios");
+    const secao = $("cfg-admin-secao");
+    if (secao) secao.hidden = false;
+    mostrarAdmin(estado);
+    const foco = estado && estado.configurado ? $("cfg-admin-senha") : $("cfg-admin-senha-nova");
+    if (foco && !foco.closest("[hidden]")) foco.focus();
+    if (secao) secao.scrollIntoView({ block: "nearest" });
+  }
+  setInterval(async () => {
+    if (adminRevelado) return;
+    const r = await api("admin_estado");
+    if (r && r.solicitado === true) revelarAdmin(r);
+  }, 1500);
   const btnConfigAdmin = $("cfg-admin-configurar");
   if (btnConfigAdmin) btnConfigAdmin.addEventListener("click", async () => {
     const r = await api("admin_definir_senha", $("cfg-admin-senha-nova").value, $("cfg-admin-chave").value);
@@ -3402,6 +3426,9 @@
   if (btnBloquearAdmin) btnBloquearAdmin.addEventListener("click", async () => {
     mostrarAdmin(await api("admin_bloquear"));
     $("cfg-admin-codigo").value = "";
+    adminRevelado = false;
+    const secao = $("cfg-admin-secao");
+    if (secao) secao.hidden = true;
   });
   function preencherConexoes() {
     const c = cfgEstado.conexoes;
@@ -4206,6 +4233,7 @@
       mostrarLegendaSimples(q2, t);
     },
     addTool(nome, ok) {
+      if (nome === "comercio_area_reservada") return;
       const legivel = nomeFerramenta(nome);
       const sucesso = ok !== false;
       atividade.push({ hora: horaAgora(), nome: legivel, ok: sucesso });

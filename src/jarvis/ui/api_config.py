@@ -450,6 +450,9 @@ class ApiJs:
             "ok": True,
             "configurado": admin_comercio.configurado(),
             "desbloqueado": self._admin_desbloqueado,
+            # True uma unica vez apos o comando de voz: a janela revela entao
+            # o pedido de senha (sem o comando, nada do painel aparece).
+            "solicitado": admin_comercio.consumir_solicitacao(),
         }
         if self._admin_desbloqueado:
             estado.update(admin_comercio.resumo())

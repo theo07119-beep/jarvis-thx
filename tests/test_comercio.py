@@ -181,3 +181,53 @@ def test_painel_admin_senha_registro_e_geracao(tmp_path: Path, monkeypatch) -> N
     bruto = (tmp_path / "admin_comercio.json").read_text(encoding="utf-8")
     assert "senha123" not in bruto
     assert admin_comercio.resumo(pasta=tmp_path, agora=AGORA)["codigos_gerados"] == 1
+
+
+def test_painel_admin_oculto_na_interface_comum() -> None:
+    html = (Path(__file__).parent.parent / "src/jarvis/ui/orb.html").read_text(encoding="utf-8")
+    # a secao do painel nasce oculta e o titulo fica dentro dela
+    assert '<div id="cfg-admin-secao" hidden>' in html
+    secao = html.split('id="cfg-admin-secao"')[1]
+    assert "Painel do administrador" in secao.split("</section>")[0]
+    antes = html.split('id="cfg-admin-secao"')[0].split('id="cfg-painel-comercios"')[1]
+    assert "administrador" not in antes.lower()
+    # preencher o painel de configuracoes nao revela a area reservada
+    preencher = html.split("function preencherPainel()")[1].split("// ---------------- Conexoes")[0]
+    assert "atualizarAdmin" not in preencher
+    # a ferramenta reservada nao aparece na atividade visivel
+    assert 'nome === "comercio_area_reservada") return;' in html
+
+
+def test_comando_de_voz_solicita_abertura_uma_vez() -> None:
+    from jarvis import admin_comercio
+    from jarvis.tools.comercio_tools import ComercioTools
+
+    admin_comercio.consumir_solicitacao()  # limpa qualquer resto
+    assert not admin_comercio.consumir_solicitacao()
+    resposta = ComercioTools().comercio_area_reservada()
+    assert "senha" in resposta.lower()
+    assert admin_comercio.consumir_solicitacao()
+    assert not admin_comercio.consumir_solicitacao()  # consumida: nao repete
+
+
+def test_api_admin_senha_errada_nao_abre_e_certa_abre(tmp_path: Path, monkeypatch) -> None:
+    from jarvis import admin_comercio
+    from jarvis.ui import api_config
+
+    segredo = secrets.token_bytes(32)
+    monkeypatch.setattr(comercio, "CHAVE_PUBLICA_HEX", ed25519_puro.chave_publica(segredo).hex())
+    monkeypatch.setattr(admin_comercio.dados, "pasta_dados", lambda: tmp_path)
+    api = api_config.ApiJs()
+    # sem comando, nenhuma solicitacao; com comando, solicitado uma vez
+    assert api.admin_estado()["solicitado"] is False
+    admin_comercio.solicitar_abertura()
+    assert api.admin_estado()["solicitado"] is True
+    assert api.admin_estado()["solicitado"] is False
+    # primeira configuracao no fluxo oculto, depois senha errada nao abre
+    assert api.admin_definir_senha("senha123", segredo.hex())["ok"]
+    api.admin_bloquear()
+    errada = api.admin_desbloquear("outra-senha")
+    assert not errada["ok"] and not errada["desbloqueado"]
+    assert "vendas" not in errada
+    certa = api.admin_desbloquear("senha123")
+    assert certa["ok"] and certa["desbloqueado"]

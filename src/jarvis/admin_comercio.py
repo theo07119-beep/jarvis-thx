@@ -20,6 +20,7 @@ import hmac
 import json
 import logging
 import secrets
+import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,28 @@ logger = logging.getLogger(__name__)
 ARQUIVO = "admin_comercio.json"
 ITERACOES_PBKDF2 = 200_000
 PADRAO: dict[str, Any] = {"senha": None, "chave_privada_hex": "", "codigos": []}
+
+# O painel nao fica exposto na interface: ele so aparece quando o criador
+# pede por voz/texto ("entra no painel de admin"). A ferramenta de voz levanta
+# esta solicitacao e a janela, ao consumi-la, mostra o pedido de senha.
+_trava_solicitacao = threading.Lock()
+_solicitacao_abertura = False
+
+
+def solicitar_abertura() -> None:
+    """Registra o pedido de abertura feito por voz/texto (comando do criador)."""
+    global _solicitacao_abertura
+    with _trava_solicitacao:
+        _solicitacao_abertura = True
+
+
+def consumir_solicitacao() -> bool:
+    """True (uma unica vez) se houve pedido de abertura aguardando a janela."""
+    global _solicitacao_abertura
+    with _trava_solicitacao:
+        pedido = _solicitacao_abertura
+        _solicitacao_abertura = False
+        return pedido
 
 
 def carregar(pasta: Path | None = None) -> dict[str, Any]:

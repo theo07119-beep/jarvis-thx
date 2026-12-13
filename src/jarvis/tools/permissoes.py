@@ -227,6 +227,7 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "comercio_caixa_do_dia": None,
         "comercio_estoque": None,
         "comercio_resposta_whatsapp": None,
+        "comercio_area_reservada": None,
         # arquivos: ler
         "list_folder": _LER,
         "find_file": _LER,
@@ -374,6 +375,7 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "comercio_caixa_do_dia": "ver o caixa do dia",
         "comercio_estoque": "ver o estoque",
         "comercio_resposta_whatsapp": "gerar respostas para o WhatsApp",
+        "comercio_area_reservada": "abrir a área reservada",
         "list_folder": "ver o que tem nas pastas",
         "find_file": "procurar arquivos",
         "open_file": "abrir arquivos",
