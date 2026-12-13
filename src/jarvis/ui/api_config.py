@@ -81,20 +81,32 @@ PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 # Nomes exatos do contrato (um teste garante que sao os unicos metodos publicos).
 METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
+    "admin_definir_senha",
+    "admin_entrar",
+    "admin_estado",
+    "admin_gerar_codigo",
+    "admin_importar_chave",
+    "admin_listar_codigos",
+    "admin_revogar",
     "amostra_voz",
     "aplicar_configuracao",
     "atualizar_agora",
     "camera_alternar",
     "concluir_configuracao",
+    "conversar_texto",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
     "elevenlabs_salvar",
     "elevenlabs_testar",
     "estado_config",
+    "ia_local_baixar",
+    "ia_local_estado",
     "microfone_iniciar",
     "microfone_mutar",
     "microfone_parar",
     "permissoes_estado",
+    "plano_ativar",
+    "plano_estado",
     "salvar_chave",
     "salvar_conexoes",
     "salvar_permissoes",
@@ -251,10 +263,32 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         # favoritos e tradutor. Nunca inclui chaves nem URLs secretas inteiras:
         # so finais de chave e nomes cadastrados (veja _estado_conexoes).
         "conexoes": _estado_conexoes(settings),
+        "plano": _estado_plano(),
+        "ia_local": _estado_ia_local(),
         "tradutor_ativo": False,
         "tradutor_de": "português",
         "tradutor_para": "inglês",
     }
+
+
+def _estado_plano() -> dict[str, Any]:
+    try:
+        from jarvis import planos
+
+        return planos.estado_para_janela()
+    except Exception:  # noqa: BLE001 - plano nunca quebra a tela
+        logger.debug("estado do plano indisponivel", exc_info=True)
+        return {"plano": "legado", "tudo_liberado": True}
+
+
+def _estado_ia_local() -> dict[str, Any]:
+    try:
+        from jarvis import ia_local
+
+        return ia_local.estado()
+    except Exception:  # noqa: BLE001 - IA local nunca quebra a tela
+        logger.debug("estado da IA local indisponivel", exc_info=True)
+        return {"ollama_aberto": False, "pronto": False, "modelos": []}
 
 
 def _estado_conexoes(settings: Settings) -> dict[str, Any]:
@@ -353,6 +387,12 @@ class ApiJs:
         self._camera = camera
         self._mute = mute
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
+        self._admin_liberado = False
+        self._ia_baixando = False
+        self._ia_progresso = 0
+        self._ia_mensagem = ""
+        self._chat_local: list[dict[str, Any]] = []
+        self._registro_local: Any = None
 
     def _ligar(
         self,
@@ -708,11 +748,22 @@ class ApiJs:
     # --------------------------------------------------------------- assistente
     @_seguro(_falha)
     def concluir_configuracao(self) -> dict[str, Any]:
-        """Marca ``configurado=true`` e inicia o assistente de voz."""
+        """Marca ``configurado=true`` e inicia o assistente.
+
+        Sem chave do Google, conclui mesmo assim se a IA do Jarvis local
+        estiver pronta (texto + funcoes sem chave; a voz pede a chave gratis).
+        Instalacao nova comeca no Plano Gratis; quem ja usava (configurado
+        antes da 0.20.0) nao ganha chave de plano e continua legado.
+        """
         self._microfone.parar()
-        if not self._carregar().has_api_key:
+        prefs = preferencias.carregar()
+        ja_configurado = prefs.get(preferencias.CHAVE_CONFIGURADO) is True
+        if not self._carregar().has_api_key and not _estado_ia_local().get("pronto"):
             return {"ok": False, "mensagem": MSG_SEM_CHAVE}
-        if not preferencias.atualizar({preferencias.CHAVE_CONFIGURADO: True}):
+        alteracoes: dict[str, Any] = {preferencias.CHAVE_CONFIGURADO: True}
+        if not ja_configurado and "plano" not in prefs:
+            alteracoes["plano"] = "gratis"
+        if not preferencias.atualizar(alteracoes):
             return {"ok": False, "mensagem": MSG_SALVAR_FALHOU}
         controlador = self._controlador
         if controlador is None or not controlador.iniciar():
@@ -724,7 +775,7 @@ class ApiJs:
     def aplicar_configuracao(self) -> dict[str, Any]:
         """Reinicia o assistente com as configuracoes salvas (sem fechar a janela)."""
         self._microfone.parar()
-        if not self._carregar().has_api_key:
+        if not self._carregar().has_api_key and not _estado_ia_local().get("pronto"):
             return {"ok": False, "mensagem": MSG_SEM_CHAVE}
         controlador = self._controlador
         if controlador is None or not controlador.reiniciar():
@@ -826,6 +877,8 @@ class ApiJs:
         lambda: {
             "ok": False,
             "mensagem": MSG_ERRO,
+            "plano": _estado_plano(),
+            "ia_local": _estado_ia_local(),
             "tradutor_ativo": False,
             "tradutor_de": "português",
             "tradutor_para": "inglês",
@@ -1001,6 +1054,201 @@ class ApiJs:
         logger.warning("abrir_link com destino desconhecido: %r", nome[:40])
         return False
 
+    # ------------------------------------------------- IA do Jarvis (local)
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def ia_local_estado(self) -> dict[str, Any]:
+        """Estado da IA local + progresso do download do modelo."""
+        estado = _estado_ia_local()
+        estado.update(
+            {
+                "ok": True,
+                "baixando": self._ia_baixando,
+                "progresso": self._ia_progresso,
+                "download_mensagem": self._ia_mensagem,
+            }
+        )
+        return estado
+
+    @_seguro(_falha)
+    def ia_local_baixar(self) -> dict[str, Any]:
+        """Comeca o download do modelo recomendado em segundo plano."""
+        if self._ia_baixando:
+            return {"ok": True, "mensagem": "Já estou baixando o modelo, senhor."}
+        from jarvis import ia_local
+
+        if not ia_local.estado()["ollama_aberto"]:
+            return {
+                "ok": False,
+                "mensagem": (
+                    "Primeiro instale e abra o Ollama (botão Instalar o Ollama), "
+                    "depois clique em Baixar o modelo."
+                ),
+            }
+        self._ia_baixando = True
+        self._ia_progresso = 0
+        self._ia_mensagem = "Baixando o modelo da IA do Jarvis..."
+
+        def _progresso(percentual: int, _status: str) -> None:
+            self._ia_progresso = percentual
+
+        def _baixar() -> None:
+            try:
+                ok, mensagem = ia_local.baixar_modelo(progresso=_progresso)
+                self._ia_mensagem = mensagem
+                if ok:
+                    self._ia_progresso = 100
+            finally:
+                self._ia_baixando = False
+
+        threading.Thread(target=_baixar, name="ia-local-download", daemon=True).start()
+        return {"ok": True, "mensagem": "Baixando o modelo... pode levar alguns minutos."}
+
+    def _registro(self) -> Any:
+        if self._registro_local is None:
+            from jarvis.tools import ToolRegistry
+
+            self._registro_local = ToolRegistry(self._carregar())
+        return self._registro_local
+
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "resposta": ""})
+    def conversar_texto(self, texto: object) -> dict[str, Any]:
+        """Conversa por texto com a IA do Jarvis local (sem chave nenhuma)."""
+        pergunta = _texto(texto)[:2000]
+        if not pergunta:
+            return {"ok": False, "mensagem": "Escreva algo primeiro, senhor.", "resposta": ""}
+        from jarvis import ia_local, memoria
+        from jarvis.persona import build_system_prompt
+
+        estado = ia_local.estado()
+        if not estado["pronto"]:
+            return {"ok": False, "mensagem": str(estado["mensagem"]), "resposta": ""}
+        settings = self._carregar()
+        registro = self._registro()
+        if not self._chat_local:
+            from jarvis import planos
+
+            sistema = build_system_prompt(
+                registro.guard.user_folders(),
+                registro.app_names,
+                settings.user_name,
+                modo_youtube=settings.modo_youtube,
+                memoria=memoria.fatos_para_prompt(),
+                plano=planos.plano_atual(),
+            )
+            self._chat_local = [{"role": "system", "content": sistema}]
+        self._chat_local.append({"role": "user", "content": pergunta})
+        resposta = ia_local.conversar(self._chat_local, ferramentas=registro.mapa)
+        self._chat_local.append({"role": "assistant", "content": resposta})
+        self._chat_local = self._chat_local[:1] + self._chat_local[-24:]
+        return {"ok": True, "mensagem": "", "resposta": resposta}
+
+    # ------------------------------------------------------------ plano Pro
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def plano_estado(self) -> dict[str, Any]:
+        """Plano atual deste PC para a aba Plano."""
+        estado = _estado_plano()
+        estado["ok"] = True
+        return estado
+
+    @_seguro(_falha)
+    def plano_ativar(self, codigo: object) -> dict[str, Any]:
+        """Ativa o Plano Pro com um codigo assinado pelo criador."""
+        from jarvis import planos
+
+        ok, mensagem = planos.ativar_pro(codigo)
+        return {"ok": ok, "mensagem": mensagem, "plano": _estado_plano()}
+
+    # ------------------------------------------------------- painel de admin
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def admin_estado(self) -> dict[str, Any]:
+        """Estado do painel do criador (sem senha/chave): definido? liberado?"""
+        from jarvis import admin
+
+        return {
+            "ok": True,
+            "senha_definida": admin.senha_definida(),
+            "liberado": self._admin_liberado,
+            "chave_configurada": admin.chave_configurada(),
+            "chave_confere_com_app": admin.chave_confere_com_app(),
+            "estatisticas": admin.estatisticas() if self._admin_liberado else {},
+        }
+
+    @_seguro(_falha)
+    def admin_definir_senha(self, senha: object) -> dict[str, Any]:
+        """Define a senha do painel (primeira vez ou troca com painel liberado)."""
+        from jarvis import admin
+
+        if admin.senha_definida() and not self._admin_liberado:
+            return {"ok": False, "mensagem": "Entre com a senha atual para trocar a senha."}
+        ok, mensagem = admin.definir_senha(senha)
+        if ok:
+            self._admin_liberado = True
+        return {"ok": ok, "mensagem": mensagem}
+
+    @_seguro(_falha)
+    def admin_entrar(self, senha: object) -> dict[str, Any]:
+        """Libera o painel nesta sessao se a senha conferir."""
+        from jarvis import admin
+
+        if not admin.senha_definida():
+            return {"ok": False, "mensagem": "Defina a senha do painel primeiro."}
+        if not admin.senha_correta(senha):
+            return {"ok": False, "mensagem": "Senha errada. O painel é só do criador."}
+        self._admin_liberado = True
+        return {"ok": True, "mensagem": "Painel de admin liberado, senhor criador."}
+
+    def _admin_exigir(self) -> dict[str, Any] | None:
+        if self._admin_liberado:
+            return None
+        return {"ok": False, "mensagem": "Entre no painel de admin com a senha primeiro."}
+
+    @_seguro(_falha)
+    def admin_importar_chave(self, chave: object) -> dict[str, Any]:
+        """Guarda a chave privada do criador neste PC (painel liberado)."""
+        bloqueio = self._admin_exigir()
+        if bloqueio is not None:
+            return bloqueio
+        from jarvis import admin
+
+        ok, mensagem = admin.importar_chave_privada(chave)
+        return {"ok": ok, "mensagem": mensagem}
+
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "codigo": ""})
+    def admin_gerar_codigo(self, dias: object = 365, nome: object = "") -> dict[str, Any]:
+        """Gera um codigo Pro assinado (painel liberado)."""
+        bloqueio = self._admin_exigir()
+        if bloqueio is not None:
+            return {**bloqueio, "codigo": ""}
+        from jarvis import admin
+
+        try:
+            dias_int = int(dias)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return {"ok": False, "mensagem": "Validade inválida.", "codigo": ""}
+        ok, mensagem, codigo = admin.gerar_codigo_pro(dias=dias_int, nome=_texto(nome))
+        return {"ok": ok, "mensagem": mensagem, "codigo": codigo}
+
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "codigos": []})
+    def admin_listar_codigos(self) -> dict[str, Any]:
+        """Codigos gerados neste PC (painel liberado)."""
+        bloqueio = self._admin_exigir()
+        if bloqueio is not None:
+            return {**bloqueio, "codigos": []}
+        from jarvis import admin
+
+        return {"ok": True, "mensagem": "", "codigos": admin.listar_codigos()}
+
+    @_seguro(_falha)
+    def admin_revogar(self, id_codigo: object) -> dict[str, Any]:
+        """Revoga um codigo neste PC (painel liberado)."""
+        bloqueio = self._admin_exigir()
+        if bloqueio is not None:
+            return bloqueio
+        from jarvis import admin
+
+        ok, mensagem = admin.revogar_codigo(id_codigo)
+        return {"ok": ok, "mensagem": mensagem}
+
 
 # Fabrica das funcoes da ponte, compilada num espaco de nomes VAZIO (sem modulos, sem
 # builtins). O pywebview resolve o nome pedido pela pagina com getattr encadeado ("a.b.c",
@@ -1008,6 +1256,8 @@ class ApiJs:
 # os globais deste modulo (LINKS, os, webbrowser...). A funcao gerada nao le nenhum global:
 # o metodo da ApiJs fica so na closure, que o getattr nao alcanca.
 _FABRICA_FONTE = """
+
+
 def fabrica(metodo):
     def chamar(*args):
         return metodo(*args)

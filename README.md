@@ -96,6 +96,18 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   seguros (ctrl+s, alt+tab, win+d...), move e clica com o mouse e rola a
   página — tudo atrás da permissão de programas, desligada por padrão.
   Agora são **126 ferramentas**.
+- **A IA do Jarvis + Plano Grátis/Pro** (a partir da 0.20.0): o Jarvis ganhou
+  um cérebro próprio que roda 100% no seu PC, **grátis e sem chave de API**
+  (engrenagem › IA do Jarvis: instale o Ollama, baixe o modelo leve
+  recomendado e converse por texto usando as funções, sem mandar nada para a
+  internet). Instalação nova começa no **Plano Grátis** (IA local, conversa,
+  memória, diversão, utilidades, tempo, lembretes e YouTube básico); o
+  **Plano Pro** libera tudo (controle do PC, câmera, Alexa, finanças,
+  tradutor ao vivo, e-mail, agenda, aparelhos e arquivos avançados) com um
+  código de ativação offline pedido ao criador no Instagram @thx31637 — sem
+  pagamento dentro do app. **Quem já usava o Jarvis continua com tudo
+  liberado.** O criador tem um **Painel de Admin** protegido por senha, só no
+  PC dele, para gerar e revogar os códigos Pro.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

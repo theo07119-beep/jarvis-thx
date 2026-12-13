@@ -82,12 +82,23 @@ def _ler_permissoes(fonte: Callable[[], Mapping[str, Any]]) -> dict[str, Any]:
         return permissoes.normalizar(None)
 
 
+def _plano_salvo() -> str:
+    """Plano atual (gratis/pro/legado); erro libera tudo (nunca trava quem ja usa)."""
+    from jarvis import planos
+
+    return planos.plano_atual()
+
+
 def _com_permissao(
-    nome: str, func: Callable[..., str], fonte: Callable[[], Mapping[str, Any]]
+    nome: str,
+    func: Callable[..., str],
+    fonte: Callable[[], Mapping[str, Any]],
+    fonte_plano: Callable[[], str] | None = None,
 ) -> Callable[..., str]:
     """Embrulha a ferramenta: bloqueada devolve a frase do contrato SEM executar.
 
     Mantem nome, docstring e assinatura (a SDK do Gemini monta o schema com eles).
+    Duas travas: permissao (engrenagem) e plano (Gratis x Pro, 0.20.0).
     """
 
     @functools.wraps(func)
@@ -95,6 +106,16 @@ def _com_permissao(
         if not permissoes.permitido(nome, _ler_permissoes(fonte)):
             logger.info("ferramenta bloqueada pelas permissoes: %s", nome)
             return permissoes.mensagem_bloqueio(nome)
+        if fonte_plano is not None:
+            from jarvis import planos
+
+            try:
+                plano = fonte_plano()
+            except Exception:  # noqa: BLE001 - erro de plano nunca trava o Jarvis
+                plano = planos.LEGADO
+            if not planos.ferramenta_liberada(nome, plano):
+                logger.info("ferramenta do Plano Pro chamada no gratis: %s", nome)
+                return planos.MSG_PRO
         return func(*args, **kwargs)
 
     return checar
@@ -108,6 +129,7 @@ class ToolRegistry:
         settings: Settings,
         confirm: Callable[[str, str], bool] | None = None,
         permissoes_atuais: Callable[[], Mapping[str, Any]] | None = None,
+        plano_atual: Callable[[], str] | None = None,
     ) -> None:
         """Cria o registro.
 
@@ -119,6 +141,7 @@ class ToolRegistry:
         """
         self._settings = settings
         self._permissoes_atuais = permissoes_atuais or _permissoes_salvas
+        self._plano_atual = plano_atual or _plano_salvo
         # O log apaga o valor exato das chaves em uso, qualquer que seja o formato delas.
         registrar_segredos(
             settings.api_key,
@@ -168,7 +191,10 @@ class ToolRegistry:
                 if name in self._tools:
                     raise ValueError(f"ferramenta duplicada: {name}")
                 self._tools[name] = _com_permissao(
-                    name, safe_tool(getattr(provider, name)), self._permissoes_atuais
+                    name,
+                    safe_tool(getattr(provider, name)),
+                    self._permissoes_atuais,
+                    self._plano_atual,
                 )
         logger.info("ferramentas registradas: %s", ", ".join(self._tools))
 
@@ -183,6 +209,11 @@ class ToolRegistry:
     def functions(self) -> list[Callable[..., str]]:
         """Funcoes embrulhadas, na ordem: system, apps, web, youtube, files."""
         return list(self._tools.values())
+
+    @property
+    def mapa(self) -> dict[str, Callable[..., str]]:
+        """Nome -> ferramenta embrulhada (a IA local usa para chamar)."""
+        return dict(self._tools)
 
     @property
     def names(self) -> list[str]:
