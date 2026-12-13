@@ -23,16 +23,11 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
-> **0.22.2:** ajustes de segurança no Plano Comércios.
->
-> **0.22.1:** a chave Pix do Plano Comércios agora é a chave aleatória do
-> criador (QR Code e copia-e-cola atualizados).
->
-> **0.22.0:** chegou o **Plano Comércios** (extra pago de R$ 19,90/mês para
-> lojas: catálogo, agenda de clientes, vendas, caixa do dia, estoque e
-> respostas prontas para o WhatsApp), com tutorial e QR Code Pix na
-> engrenagem › Comércios. As **150 funções de sempre continuam grátis**;
-> agora são 164 ferramentas no total.
+> **0.23.0:** as funções de **Comércios ficaram grátis** para todo mundo
+> (catálogo, agenda de clientes, vendas, caixa do dia, estoque e respostas
+> prontas para o WhatsApp), sem ativação nenhuma — é só falar. A aba
+> Comércios mostra o tutorial e quantos downloads o instalador já teve.
+> Agora são **163 ferramentas**, todas grátis.
 >
 > **0.21.0:** agora são **150 funções** (rotinas por voz, saúde do PC,
 > limpar temporários, velocidade da internet, música, WhatsApp, Maps, quiz,
@@ -40,8 +35,8 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 > padrão; Normal opcional nas configurações).
 >
 > **0.20.1:** a atualização 0.20.0 foi retirada e o Jarvis voltou a ser
-> exatamente como na 0.19.0 — sem IA local, sem planos e sem painel de
-> Admin. Se você atualizou para a 0.20.0, clique em "Atualizar agora"
+> exatamente como na 0.19.0 — sem IA local e sem planos. Se você
+> atualizou para a 0.20.0, clique em "Atualizar agora"
 > para receber esta reversão; seus dados continuam salvos.
 
 
@@ -126,15 +121,13 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   desenho, fase da lua e gerador de nick. A câmera agora começa no modo
   **Leve** (ideal para PC fraco) e só melhora se o computador aguentar.
   Agora são **150 ferramentas**.
-- **Plano Comércios** (a partir da 0.22.0, extra pago de R$ 19,90/mês):
-  para barbearia, lanchonete, loja e qualquer comércio pequeno. Por voz:
-  "cadastra corte, 35 reais", "quanto custa o corte?", "agenda o João amanhã
-  às 15h", "quem está agendado hoje?", "registra uma venda de 2 cortes",
-  "quanto vendi hoje?", "como está meu estoque?" e "gera a resposta do
-  WhatsApp com o catálogo". Assinatura e tutorial completo na engrenagem ›
-  **Comércios**: pague pelo QR Code Pix e cole o código de ativação recebido
-  após a confirmação do pagamento para liberar 30 dias. Os dados da loja
-  ficam só no seu computador. Todo o resto do Jarvis continua grátis.
+- **Comércios** (grátis): para barbearia, lanchonete, loja e qualquer
+  comércio pequeno. Por voz: "cadastra corte, 35 reais", "quanto custa o
+  corte?", "agenda o João amanhã às 15h", "quem está agendado hoje?",
+  "registra uma venda de 2 cortes", "quanto vendi hoje?", "como está meu
+  estoque?" e "gera a resposta do WhatsApp com o catálogo". Tutorial
+  completo na engrenagem › **Comércios**, junto com a contagem pública de
+  downloads do instalador. Os dados da loja ficam só no seu computador.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

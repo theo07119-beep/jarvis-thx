@@ -1,10 +1,8 @@
-"""Ferramentas do Plano Comércios: catálogo, agenda, pedidos, caixa e estoque.
+"""Ferramentas de comércio: catálogo, agenda, pedidos, caixa e estoque.
 
-Tudo fica no ``comercio.json`` da pasta de dados do app. As funções de loja só
-executam com o Plano Comércios ativo (R$ 19,90/mês, código de ativação na
-engrenagem › Comércios); sem plano, devolvem a explicação de como assinar e não
-mexem em nada. ``comercio_status_plano`` é sempre liberada. Nenhuma função de
-comércio apaga as funções grátis: o resto do Jarvis continua igual.
+Tudo fica no ``comercio.json`` da pasta de dados do app e é GRÁTIS para todo
+mundo: sem ativação, sem código, sem assinatura. ``comercio_status_plano``
+apenas confirma isso para quem perguntar.
 """
 
 from __future__ import annotations
@@ -17,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from jarvis import admin_comercio, comercio
+from jarvis import comercio
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +48,7 @@ def _numero(valor: object) -> float | None:
 
 
 class ComercioTools:
-    """Funções de loja do Plano Comércios (voz), com dados locais."""
+    """Funções de loja (voz), grátis, com dados locais."""
 
     TOOL_NAMES: tuple[str, ...] = (
         "comercio_status_plano",
@@ -66,7 +64,6 @@ class ComercioTools:
         "comercio_caixa_do_dia",
         "comercio_estoque",
         "comercio_resposta_whatsapp",
-        "comercio_area_reservada",
     )
 
     def __init__(
@@ -84,12 +81,9 @@ class ComercioTools:
         self._agora = agora or datetime.now
 
     # -- base ------------------------------------------------------------
-    def _estado(self) -> dict[str, Any] | None:
-        """Estado carregado se o plano estiver ativo; None se estiver inativo."""
-        estado = comercio.carregar(self._pasta)
-        if not comercio.plano_ativo(estado, agora=self._agora()):
-            return None
-        return estado
+    def _estado(self) -> dict[str, Any]:
+        """Estado da loja carregado (as funções de comércio são grátis)."""
+        return comercio.carregar(self._pasta)
 
     def _salvar(self, estado: dict[str, Any]) -> bool:
         return comercio.salvar(estado, self._pasta)
@@ -106,26 +100,14 @@ class ComercioTools:
                 return produto
         return None
 
-    # -- plano -------------------------------------------------------------
+    # -- comércio grátis ---------------------------------------------------
     def comercio_status_plano(self) -> str:
-        """Diz se o Plano Comércios está ativo, até quando, e como assinar."""
-        status = comercio.status_plano(pasta=self._pasta, agora=self._agora())
-        if status["ativo"]:
-            return (
-                f"O Plano Comércios está ativo, senhor, até {status['ativo_ate_texto']}. "
-                "Catálogo, agenda de clientes, pedidos, caixa do dia e estoque liberados."
-            )
-        return comercio.MSG_PLANO_INATIVO
-
-    def comercio_area_reservada(self) -> str:
-        """Abre na tela o pedido de senha da area reservada do criador.
-
-        So deve ser chamada quando a pessoa pedir explicitamente para entrar
-        no painel de admin/administrador. Nao revela nada: a tela pede a
-        senha e o painel so aparece depois da senha correta.
-        """
-        admin_comercio.solicitar_abertura()
-        return "Abrindo, senhor. Digite a senha na tela para continuar."
+        """Confirma que as funções de comércio são grátis e já estão liberadas."""
+        return (
+            "As funções de comércio são grátis, senhor, e já estão liberadas: "
+            "catálogo, agenda de clientes, pedidos, caixa do dia, estoque e "
+            "respostas prontas para o WhatsApp. É só pedir."
+        )
 
     # -- catálogo ----------------------------------------------------------
     def comercio_cadastrar_produto(self, nome: str, preco: float, estoque: int = 0) -> str:
@@ -137,8 +119,6 @@ class ComercioTools:
             estoque: quantas unidades tem; 0 para serviço ou sem controle.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         nome_limpo = _texto(nome, 80)
         valor = _numero(preco)
         if not nome_limpo:
@@ -165,8 +145,6 @@ class ComercioTools:
     def comercio_listar_produtos(self) -> str:
         """Lista o catálogo da loja com preços."""
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         if not estado["produtos"]:
             return "O catálogo está vazio, senhor. Me diga um produto e o preço para cadastrar."
         itens = "; ".join(
@@ -181,8 +159,6 @@ class ComercioTools:
             nome: produto procurado, ex.: "corte".
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         produto = self._achar_produto(estado, nome)
         if produto is None:
             return f"Não achei {(_texto(nome, 60) or 'esse produto')} no catálogo, senhor."
@@ -200,8 +176,6 @@ class ComercioTools:
             endereco: endereço da loja.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         mudou = False
         for chave, valor in (("nome", nome_loja), ("horario", horario), ("endereco", endereco)):
             texto = _texto(valor, 160)
@@ -217,8 +191,6 @@ class ComercioTools:
     def comercio_info_loja(self) -> str:
         """Diz nome, horário de funcionamento e endereço salvos da loja."""
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         loja = estado["loja"]
         partes = []
         if loja.get("nome"):
@@ -244,8 +216,6 @@ class ComercioTools:
             servico: o que o cliente vai fazer, ex.: "corte".
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         nome = _texto(cliente, 80)
         dia = _texto(data, 10)
         horario = _texto(hora, 5)
@@ -274,8 +244,6 @@ class ComercioTools:
             data: dia no formato AAAA-MM-DD; vazio = hoje.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         dia = _texto(data, 10) or self._agora().date().isoformat()
         itens = [i for i in estado["agenda"] if i.get("data") == dia]
         if not itens:
@@ -296,8 +264,6 @@ class ComercioTools:
             hora: horário HH:MM.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         alvo = _normalizar(cliente)
         antes = len(estado["agenda"])
         estado["agenda"] = [
@@ -327,8 +293,6 @@ class ComercioTools:
             valor_unitario: preço de cada unidade; 0 usa o preço do catálogo.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         nome = _texto(produto, 80)
         try:
             qtd = int(quantidade)
@@ -364,8 +328,6 @@ class ComercioTools:
     def comercio_caixa_do_dia(self) -> str:
         """Diz quanto a loja vendeu hoje e quantas vendas foram."""
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         hoje = self._agora().date().isoformat()
         vendas = [v for v in estado["vendas"] if str(v.get("data", "")).startswith(hoje)]
         total = round(sum(float(v.get("total", 0)) for v in vendas), 2)
@@ -376,8 +338,6 @@ class ComercioTools:
     def comercio_estoque(self) -> str:
         """Lista o estoque dos produtos e avisa o que está acabando."""
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         com_estoque = [p for p in estado["produtos"] if int(p.get("estoque", 0)) > 0]
         if not com_estoque:
             return "Nenhum produto com estoque controlado, senhor. Cadastre com a quantidade."
@@ -396,8 +356,6 @@ class ComercioTools:
             assunto: "catalogo", "horario", "endereco" ou o nome de um produto.
         """
         estado = self._estado()
-        if estado is None:
-            return comercio.MSG_PLANO_INATIVO
         loja = estado["loja"]
         nome_loja = loja.get("nome") or "nossa loja"
         chave = _normalizar(assunto)

@@ -8,39 +8,20 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
-## [0.22.2] - 2026-12-13
+## [0.23.0] - 2026-12-13
 
 ### Alterado
 
-- **Área reservada do Plano Comércios fora da interface comum**: ela não
-  aparece mais na aba Comércios para quem abre as configurações. Só surge
-  quando o criador pede por voz/texto, e mesmo assim a senha é pedida antes
-  de qualquer conteúdo aparecer. A aba Comércios continua igual para todo
-  mundo: status do plano, tutorial e assinatura com QR Code Pix.
-
-## [0.22.1] - 2026-12-13
-
-### Alterado
-
-- **Chave Pix do Plano Comércios trocada** para a chave aleatória do
-  criador (o QR Code e o copia-e-cola da aba Comércios já usam a chave
-  nova). Nada mais mudou: preço, funções e tutorial iguais.
-
-## [0.22.0] - 2026-12-13
-
-### Adicionado
-
-- **Plano Comércios (extra pago, R$ 19,90/mês)**: nova aba **Comércios** na
-  engrenagem com tutorial completo, QR Code Pix e código de ativação. Para
-  quem tem loja: catálogo com preços, horário e endereço da loja, agenda de
-  clientes, registro de vendas/pedidos, caixa do dia, estoque com aviso de
-  estoque baixo e respostas prontas para copiar no WhatsApp — 13 funções de
-  comércio, tudo por voz e com os dados só neste computador
-  (`%APPDATA%\Jarvis\comercio.json`, preservados em atualização). As **150
-  funções de sempre continuam grátis** e intactas; agora são **163
-  ferramentas** no total. A ativação é por código assinado recebido após a
-  confirmação do pagamento (a confirmação automática do Pix ainda não existe
-  nesta versão — o app não finge que o pagamento caiu).
+- **Comércio ficou grátis**: as 13 funções de loja (catálogo com preços,
+  dados da loja, agenda de clientes, vendas/pedidos, caixa do dia, estoque
+  com aviso de estoque baixo e respostas prontas para o WhatsApp) agora são
+  gratuitas para todo mundo, sem ativação nenhuma — é só falar. Os dados já
+  salvos em `%APPDATA%\Jarvis\comercio.json` continuam valendo. A aba
+  **Comércios** da engrenagem virou a tela dessas funções, com o tutorial
+  completo e um indicador simples e honesto de uso: quantos downloads o
+  instalador já teve (contagem pública das releases no GitHub, com cache
+  local; sem internet, o número some em vez de ser inventado). Agora são
+  **163 ferramentas**, todas grátis.
 
 ## [0.21.0] - 2026-12-13
 
@@ -75,7 +56,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 - **A atualização 0.20.0 foi retirada** por decisão do criador: esta versão
   volta a ser exatamente como a 0.19.0 (126 ferramentas, controle do PC),
-  sem IA local, sem planos Grátis/Pro e sem painel de Admin. O número é
+  sem IA local e sem planos Grátis/Pro. O número é
   0.20.1 só para quem já tinha atualizado receber a reversão pelo botão
   "Atualizar agora". Nada dos seus dados é apagado.
 

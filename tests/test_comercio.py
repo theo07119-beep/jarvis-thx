@@ -1,111 +1,37 @@
-"""0.22.0: Plano Comércios (R$ 19,90/mês) sem tocar nas 150 funções grátis."""
+"""0.23.0: comércio grátis para todo mundo, sem pagamento nem ativação.
+
+As 13 funções de loja funcionam direto, os dados antigos de ``comercio.json``
+continuam valendo e a aba Comércios mostra o indicador honesto de downloads
+do instalador (contagem pública do GitHub, com cache e falha silenciosa).
+"""
 
 from __future__ import annotations
 
-import secrets
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
-from jarvis import comercio, ed25519_puro
+import httpx
+
+from jarvis import comercio
 from jarvis.tools.comercio_tools import ComercioTools
 
-AGORA = datetime(2026, 12, 13, 10, 0, 0)
+AGORA = datetime(2026, 12, 13, 12, 0)
 
 
 def _ferramentas(pasta: Path) -> ComercioTools:
     return ComercioTools(pasta=pasta, agora=lambda: AGORA)
 
 
-def _ativar(pasta: Path, dias: int = 30) -> str:
-    segredo = secrets.token_bytes(32)
-    codigo = comercio.gerar_codigo(segredo, dias=dias, agora=AGORA)
-    publica = ed25519_puro.chave_publica(segredo).hex()
-    resultado = comercio.ativar_com_codigo(
-        codigo, pasta=pasta, agora=AGORA, chave_publica_hex=publica
-    )
-    assert resultado["ok"], resultado
-    return codigo
-
-
-def test_ed25519_vetor_da_rfc8032() -> None:
-    segredo = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
-    publica = ed25519_puro.chave_publica(segredo)
-    assert publica.hex() == ("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
-    assinatura = ed25519_puro.assinar(segredo, b"")
-    assert ed25519_puro.conferir(publica, b"", assinatura)
-    assert not ed25519_puro.conferir(publica, b"outra", assinatura)
-
-
-def test_payload_pix_tem_crc_valido_e_valor() -> None:
-    payload = comercio.payload_pix()
-    assert "br.gov.bcb.pix" in payload
-    assert comercio.CHAVE_PIX in payload
-    assert "19.90" in payload
-    assert payload[-8:-4] == "6304"
-    assert comercio._crc16(payload[:-4]) == payload[-4:]
-
-
-def test_qr_svg_desenha_sem_url_externa() -> None:
-    svg = comercio.qr_svg(comercio.payload_pix())
-    if svg:  # segno instalado no ambiente de build/testes
-        assert svg.startswith("<svg")
-        assert "http://" not in svg and "https://" not in svg
-
-
-def test_plano_inativo_bloqueia_so_comercio(tmp_path: Path) -> None:
+def test_comercio_funciona_sem_ativacao_nenhuma(tmp_path: Path) -> None:
     ferramentas = _ferramentas(tmp_path)
-    resposta = ferramentas.comercio_cadastrar_produto("corte", 35.0)
-    assert "Plano Comércios" in resposta
-    assert "19,90" in resposta
-    assert ferramentas.comercio_listar_produtos() == comercio.MSG_PLANO_INATIVO
-    assert "inativo" in ferramentas.comercio_status_plano() or "Plano" in (
-        ferramentas.comercio_status_plano()
-    )
-    # nada foi gravado
-    assert comercio.carregar(tmp_path)["produtos"] == []
-
-
-def test_codigo_valido_ativa_30_dias_e_nao_reusa(tmp_path: Path) -> None:
-    segredo = secrets.token_bytes(32)
-    publica = ed25519_puro.chave_publica(segredo).hex()
-    codigo = comercio.gerar_codigo(segredo, agora=AGORA)
-    resultado = comercio.ativar_com_codigo(
-        codigo, pasta=tmp_path, agora=AGORA, chave_publica_hex=publica
-    )
-    assert resultado["ok"] and resultado["ativo"]
-    assert comercio.plano_ativo_ate(pasta=tmp_path) == AGORA + timedelta(days=30)
-    de_novo = comercio.ativar_com_codigo(
-        codigo, pasta=tmp_path, agora=AGORA, chave_publica_hex=publica
-    )
-    assert not de_novo["ok"]
-
-
-def test_codigo_invalido_e_expirado_nao_ativam(tmp_path: Path) -> None:
-    segredo = secrets.token_bytes(32)
-    publica = ed25519_puro.chave_publica(segredo).hex()
-    assert not comercio.ativar_com_codigo(
-        "JARVIS-COMERCIO-XXXX.YYYY", pasta=tmp_path, agora=AGORA, chave_publica_hex=publica
-    )["ok"]
-    outro = comercio.gerar_codigo(secrets.token_bytes(32), agora=AGORA)
-    assert not comercio.ativar_com_codigo(
-        outro, pasta=tmp_path, agora=AGORA, chave_publica_hex=publica
-    )["ok"]
-    vencido = comercio.gerar_codigo(segredo, validade_dias=1, agora=AGORA - timedelta(days=5))
-    resultado = comercio.ativar_com_codigo(
-        vencido, pasta=tmp_path, agora=AGORA, chave_publica_hex=publica
-    )
-    assert not resultado["ok"] and "venceu" in resultado["mensagem"]
-    assert not comercio.plano_ativo(pasta=tmp_path, agora=AGORA)
-
-
-def test_funcoes_de_loja_com_plano_ativo(tmp_path: Path) -> None:
-    _ativar(tmp_path)
-    ferramentas = _ferramentas(tmp_path)
+    assert "grátis" in ferramentas.comercio_status_plano()
     assert "cadastrado" in ferramentas.comercio_cadastrar_produto("corte de cabelo", 35.0, 10)
     assert "R$ 35,00" in ferramentas.comercio_preco_produto("corte")
     assert "corte de cabelo" in ferramentas.comercio_listar_produtos()
     ferramentas.comercio_definir_loja(
-        "Barbearia do Zé", "segunda a sábado, das 9h às 19h", "Rua A, 123"
+        nome_loja="Barbearia do Zé", horario="segunda a sábado, das 9h às 19h"
     )
     assert "9h" in ferramentas.comercio_info_loja()
     assert "Agendado" in ferramentas.comercio_agendar_cliente(
@@ -117,117 +43,148 @@ def test_funcoes_de_loja_com_plano_ativo(tmp_path: Path) -> None:
     assert "R$ 70,00" in ferramentas.comercio_caixa_do_dia()
     assert "corte de cabelo: 8" in ferramentas.comercio_estoque()
     resposta = ferramentas.comercio_resposta_whatsapp("catalogo")
-    assert "Barbearia do Zé" in resposta and "R$ 35,00" in resposta
+    assert "corte de cabelo: R$ 35,00" in resposta
     assert "cancelado" in ferramentas.comercio_cancelar_agendamento("João", "2026-12-13", "15:30")
-    assert "ativo" in ferramentas.comercio_status_plano()
 
 
 def test_estoque_baixo_avisa(tmp_path: Path) -> None:
-    _ativar(tmp_path)
     ferramentas = _ferramentas(tmp_path)
     ferramentas.comercio_cadastrar_produto("pomada", 25.0, 4)
     resposta = ferramentas.comercio_registrar_venda("pomada", 2)
-    assert "estoque" in resposta.lower() and "2" in resposta
+    assert "estoque de pomada baixo" in resposta
     assert "Estoque baixo" in ferramentas.comercio_estoque()
 
 
-def test_dados_preservados_ao_recarregar(tmp_path: Path) -> None:
-    _ativar(tmp_path)
+def test_dados_antigos_com_plano_sao_preservados(tmp_path: Path) -> None:
+    antigo = {
+        "loja": {"nome": "Loja Antiga", "horario": "9h às 18h", "endereco": "Rua A"},
+        "produtos": [{"nome": "barba", "preco": 20.0, "estoque": 5}],
+        "agenda": [],
+        "vendas": [],
+        "plano": {"ativo_ate": "2020-01-01T00:00:00", "codigos_usados": ["x"]},
+    }
+    (tmp_path / "comercio.json").write_text(json.dumps(antigo), encoding="utf-8")
     ferramentas = _ferramentas(tmp_path)
-    ferramentas.comercio_cadastrar_produto("barba", 20.0, 5)
+    # Plano vencido não bloqueia mais nada: é grátis.
+    assert "R$ 20,00" in ferramentas.comercio_preco_produto("barba")
+    assert "Loja Antiga" in ferramentas.comercio_info_loja()
     estado = comercio.carregar(tmp_path)
     assert estado["produtos"][0]["nome"] == "barba"
-    assert comercio.plano_ativo(estado, agora=AGORA)
-    assert (tmp_path / "comercio.json").exists()
+    assert "plano" not in estado
 
 
-def test_tutorial_e_assinatura_na_tela() -> None:
-    html = (Path(__file__).parent.parent / "src/jarvis/ui/orb.html").read_text(encoding="utf-8")
-    assert "Plano Comércios" in html
-    assert "R$ 19,90/mês" in html
-    assert "Tutorial: como usar cada função" in html
-    assert "cfg-comercio-codigo" in html
-    assert "não é automática" in html
-    assert "http://" not in html.split("cfg-painel-comercios")[1].split("</section>")[0]
+def test_sem_pagamento_na_interface_nem_no_codigo() -> None:
+    raiz = Path(__file__).resolve().parent.parent
+    html = (raiz / "src/jarvis/ui/orb.html").read_text(encoding="utf-8")
+    secao = html.split('id="cfg-painel-comercios"')[1].split("</section>")[0]
+    assert "Comércios (grátis)" in secao
+    assert "Tutorial" in secao
+    assert "cfg-comercio-downloads" in secao
+    for termo in (" Pix", "19,90", "ativação", "assinatura", "cfg-admin", "Plano Comércios"):
+        assert termo not in secao, termo
+        assert termo not in html, termo
+    for caminho in (
+        "src/jarvis/comercio.py",
+        "src/jarvis/tools/comercio_tools.py",
+        "src/jarvis/persona.py",
+        "src/jarvis/ui/api_config.py",
+        "pyproject.toml",
+        "requirements.txt",
+        "packaging/requirements-build.txt",
+    ):
+        texto = (raiz / caminho).read_text(encoding="utf-8")
+        for termo in ("segno", "CHAVE_PIX", "payload_pix", "admin_comercio", "area_reservada"):
+            assert termo not in texto, (caminho, termo)
+    assert not (raiz / "src/jarvis/admin_comercio.py").exists()
+    assert not (raiz / "src/jarvis/ed25519_puro.py").exists()
 
 
-def test_painel_admin_senha_registro_e_geracao(tmp_path: Path, monkeypatch) -> None:
-    from jarvis import admin_comercio
+def _releases() -> list[dict[str, Any]]:
+    return [
+        {
+            "tag_name": "v0.23.0",
+            "assets": [
+                {"name": "Jarvis-Setup-0.23.0.exe", "download_count": 40},
+                {"name": "Jarvis-Setup-0.23.0.exe.sha256.txt", "download_count": 40},
+            ],
+        },
+        {
+            "tag_name": "v0.22.2",
+            "assets": [{"name": "Jarvis-Setup-0.22.2.exe", "download_count": 2}],
+        },
+    ]
 
-    segredo = secrets.token_bytes(32)
-    monkeypatch.setattr(comercio, "CHAVE_PUBLICA_HEX", ed25519_puro.chave_publica(segredo).hex())
-    assert not admin_comercio.configurado(tmp_path)
-    # chave errada nao configura
-    errada = admin_comercio.definir_senha("senha123", secrets.token_bytes(32).hex(), pasta=tmp_path)
-    assert not errada["ok"]
-    assert admin_comercio.definir_senha("senha123", segredo.hex(), pasta=tmp_path)["ok"]
-    assert admin_comercio.conferir_senha("senha123", pasta=tmp_path)
-    assert not admin_comercio.conferir_senha("outra", pasta=tmp_path)
-    gerado = admin_comercio.gerar_codigo("Barbearia do Zé", pasta=tmp_path, agora=AGORA)
-    assert gerado["ok"] and gerado["codigo"].startswith("JARVIS-COMERCIO-")
-    assert gerado["codigos_validos"] == 1
-    assert gerado["vendas"][0]["nome"] == "Barbearia do Zé"
-    # o codigo gerado no painel ativa o plano do cliente
-    cliente = tmp_path / "cliente"
-    cliente.mkdir()
-    ativacao = comercio.ativar_com_codigo(
-        gerado["codigo"],
-        pasta=cliente,
-        agora=AGORA,
-        chave_publica_hex=ed25519_puro.chave_publica(segredo).hex(),
+
+def _cliente(resposta: httpx.Response | Exception) -> httpx.Client:
+    def responder(request: httpx.Request) -> httpx.Response:
+        assert "api.github.com/repos/theo07119-beep/jarvis-thx/releases" in str(request.url)
+        if isinstance(resposta, Exception):
+            raise resposta
+        return resposta
+
+    return httpx.Client(transport=httpx.MockTransport(responder))
+
+
+def test_downloads_soma_instaladores_e_usa_cache(tmp_path: Path) -> None:
+    cliente = _cliente(httpx.Response(200, json=_releases()))
+    total = comercio.downloads_instalador(pasta=tmp_path, cliente=cliente, agora=AGORA)
+    assert total == 42  # só os .exe, sem o .sha256.txt
+    cache = json.loads((tmp_path / "downloads_cache.json").read_text(encoding="utf-8"))
+    assert cache["downloads"] == 42
+    # Cache fresco: nem chama a API (cliente que explode não é usado).
+    explosivo = _cliente(httpx.ConnectError("sem internet"))
+    assert (
+        comercio.downloads_instalador(
+            pasta=tmp_path, cliente=explosivo, agora=AGORA + timedelta(hours=1)
+        )
+        == 42
     )
-    assert ativacao["ok"] and ativacao["ativo"]
-    # registro preservado ao recarregar; senha nunca em texto puro no arquivo
-    bruto = (tmp_path / "admin_comercio.json").read_text(encoding="utf-8")
-    assert "senha123" not in bruto
-    assert admin_comercio.resumo(pasta=tmp_path, agora=AGORA)["codigos_gerados"] == 1
+    # estado_para_tela sem rede usa só o cache.
+    assert comercio.estado_para_tela(pasta=tmp_path) == {"gratis": True, "downloads": 42}
 
 
-def test_painel_admin_oculto_na_interface_comum() -> None:
-    html = (Path(__file__).parent.parent / "src/jarvis/ui/orb.html").read_text(encoding="utf-8")
-    # a secao do painel nasce oculta e o titulo fica dentro dela
-    assert '<div id="cfg-admin-secao" hidden>' in html
-    secao = html.split('id="cfg-admin-secao"')[1]
-    assert "Painel do administrador" in secao.split("</section>")[0]
-    antes = html.split('id="cfg-admin-secao"')[0].split('id="cfg-painel-comercios"')[1]
-    assert "administrador" not in antes.lower()
-    # preencher o painel de configuracoes nao revela a area reservada
-    preencher = html.split("function preencherPainel()")[1].split("// ---------------- Conexoes")[0]
-    assert "atualizarAdmin" not in preencher
-    # a ferramenta reservada nao aparece na atividade visivel
-    assert 'nome === "comercio_area_reservada") return;' in html
+def test_downloads_falha_silenciosa_sem_internet(tmp_path: Path) -> None:
+    sem_rede = _cliente(httpx.ConnectError("sem internet"))
+    # Sem cache e sem internet: None (a tela esconde), sem exceção nem número inventado.
+    assert comercio.downloads_instalador(pasta=tmp_path, cliente=sem_rede, agora=AGORA) is None
+    assert comercio.estado_para_tela(pasta=tmp_path, cliente=sem_rede, buscar_rede=True) == {
+        "gratis": True,
+        "downloads": None,
+    }
+    # API fora do ar também não quebra.
+    fora = _cliente(httpx.Response(503, json={"message": "indisponível"}))
+    assert comercio.downloads_instalador(pasta=tmp_path, cliente=fora, agora=AGORA) is None
+    # Formato estranho também não.
+    estranho = _cliente(httpx.Response(200, json={"nada": True}))
+    assert comercio.downloads_instalador(pasta=tmp_path, cliente=estranho, agora=AGORA) is None
 
 
-def test_comando_de_voz_solicita_abertura_uma_vez() -> None:
-    from jarvis import admin_comercio
-    from jarvis.tools.comercio_tools import ComercioTools
+def test_downloads_cache_velho_e_renovado(tmp_path: Path) -> None:
+    (tmp_path / "downloads_cache.json").write_text(
+        json.dumps({"downloads": 7, "atualizado_em": (AGORA - timedelta(days=2)).isoformat()}),
+        encoding="utf-8",
+    )
+    cliente = _cliente(httpx.Response(200, json=_releases()))
+    assert comercio.downloads_instalador(pasta=tmp_path, cliente=cliente, agora=AGORA) == 42
+    # Se a renovação falhar, vale o último número conhecido do cache.
+    (tmp_path / "downloads_cache.json").write_text(
+        json.dumps({"downloads": 7, "atualizado_em": (AGORA - timedelta(days=2)).isoformat()}),
+        encoding="utf-8",
+    )
+    sem_rede = _cliente(httpx.ConnectError("sem internet"))
+    assert comercio.downloads_instalador(pasta=tmp_path, cliente=sem_rede, agora=AGORA) == 7
 
-    admin_comercio.consumir_solicitacao()  # limpa qualquer resto
-    assert not admin_comercio.consumir_solicitacao()
-    resposta = ComercioTools().comercio_area_reservada()
-    assert "senha" in resposta.lower()
-    assert admin_comercio.consumir_solicitacao()
-    assert not admin_comercio.consumir_solicitacao()  # consumida: nao repete
 
-
-def test_api_admin_senha_errada_nao_abre_e_certa_abre(tmp_path: Path, monkeypatch) -> None:
-    from jarvis import admin_comercio
-    from jarvis.ui import api_config
-
-    segredo = secrets.token_bytes(32)
-    monkeypatch.setattr(comercio, "CHAVE_PUBLICA_HEX", ed25519_puro.chave_publica(segredo).hex())
-    monkeypatch.setattr(admin_comercio.dados, "pasta_dados", lambda: tmp_path)
-    api = api_config.ApiJs()
-    # sem comando, nenhuma solicitacao; com comando, solicitado uma vez
-    assert api.admin_estado()["solicitado"] is False
-    admin_comercio.solicitar_abertura()
-    assert api.admin_estado()["solicitado"] is True
-    assert api.admin_estado()["solicitado"] is False
-    # primeira configuracao no fluxo oculto, depois senha errada nao abre
-    assert api.admin_definir_senha("senha123", segredo.hex())["ok"]
-    api.admin_bloquear()
-    errada = api.admin_desbloquear("outra-senha")
-    assert not errada["ok"] and not errada["desbloqueado"]
-    assert "vendas" not in errada
-    certa = api.admin_desbloquear("senha123")
-    assert certa["ok"] and certa["desbloqueado"]
+def test_somar_downloads_rejeita_formato_ruim() -> None:
+    assert comercio.somar_downloads(None) is None
+    assert comercio.somar_downloads([]) is None
+    assert (
+        comercio.somar_downloads([{"assets": [{"name": "outro.zip", "download_count": 9}]}])
+        is None
+    )
+    assert (
+        comercio.somar_downloads(
+            [{"assets": [{"name": "Jarvis-Setup-1.exe", "download_count": "muitos"}]}]
+        )
+        is None
+    )

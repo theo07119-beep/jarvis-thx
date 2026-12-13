@@ -212,8 +212,7 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "ideia_de_desenho": None,
         "fase_da_lua": None,
         "gerador_nome_usuario": None,
-        # plano comercios (0.22.0): dados locais da loja; o plano pago e conferido
-        # dentro das proprias ferramentas, nao e permissao da engrenagem
+        # comercio (gratis): dados locais da loja, sem permissao da engrenagem
         "comercio_status_plano": None,
         "comercio_cadastrar_produto": None,
         "comercio_listar_produtos": None,
@@ -227,7 +226,6 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "comercio_caixa_do_dia": None,
         "comercio_estoque": None,
         "comercio_resposta_whatsapp": None,
-        "comercio_area_reservada": None,
         # arquivos: ler
         "list_folder": _LER,
         "find_file": _LER,
@@ -362,7 +360,7 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "ideia_de_desenho": "sugerir ideias de desenho",
         "fase_da_lua": "dizer a fase da lua",
         "gerador_nome_usuario": "inventar nomes de usuário",
-        "comercio_status_plano": "ver o Plano Comércios",
+        "comercio_status_plano": "ver as funções de comércio",
         "comercio_cadastrar_produto": "cadastrar produtos da loja",
         "comercio_listar_produtos": "listar o catálogo da loja",
         "comercio_preco_produto": "dizer preços da loja",
@@ -375,7 +373,6 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "comercio_caixa_do_dia": "ver o caixa do dia",
         "comercio_estoque": "ver o estoque",
         "comercio_resposta_whatsapp": "gerar respostas para o WhatsApp",
-        "comercio_area_reservada": "abrir a área reservada",
         "list_folder": "ver o que tem nas pastas",
         "find_file": "procurar arquivos",
         "open_file": "abrir arquivos",

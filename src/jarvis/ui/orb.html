@@ -1334,36 +1334,14 @@
 
 
       <section id="cfg-painel-comercios" role="tabpanel" aria-labelledby="cfg-aba-comercios" tabindex="0" hidden>
-        <h2>Plano Comércios</h2>
-        <p class="ajuda">O Jarvis continua grátis com todas as funções de sempre. O Plano
-        Comércios é um extra para quem tem loja: catálogo com preços, agenda de clientes,
-        pedidos, caixa do dia, estoque e respostas prontas para o WhatsApp — tudo por voz,
-        com os dados guardados só neste computador.</p>
-        <p id="cfg-comercio-status" class="resultado" role="status" aria-live="polite"></p>
-        <h3>Assinar: R$ 19,90/mês</h3>
-        <p class="ajuda">Pague pelo QR Code Pix abaixo (ou pelo código copia-e-cola).
-        Depois que o pagamento for confirmado, você recebe um código de ativação:
-        cole ele aqui embaixo para liberar 30 dias. A liberação não é automática
-        nesta versão — o código é enviado após a confirmação do pagamento.</p>
-        <div id="cfg-comercio-qr" style="background:#fff;padding:8px;width:max-content;border-radius:8px"></div>
-        <div class="campo">
-          <label for="cfg-comercio-copia">Pix copia-e-cola</label>
-          <textarea id="cfg-comercio-copia" rows="3" readonly></textarea>
-        </div>
-        <div class="campo">
-          <label for="cfg-comercio-chave">Chave Pix</label>
-          <input id="cfg-comercio-chave" type="text" readonly>
-        </div>
-        <div class="campo">
-          <label for="cfg-comercio-codigo">Código de ativação</label>
-          <input id="cfg-comercio-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="Cole aqui o código recebido após o pagamento">
-        </div>
-        <div class="acoes">
-          <button id="cfg-comercio-ativar" class="botao primario" type="button">Ativar plano</button>
-        </div>
-        <p id="cfg-comercio-res" class="resultado" role="status" aria-live="polite"></p>
+        <h2>Comércios (grátis)</h2>
+        <p class="ajuda">Funções para quem tem loja, grátis como todo o Jarvis:
+        catálogo com preços, agenda de clientes, pedidos, caixa do dia, estoque
+        e respostas prontas para o WhatsApp — tudo por voz, com os dados
+        guardados só neste computador. Não precisa ativar nada: é só falar.</p>
+        <p id="cfg-comercio-downloads" class="resultado" role="status" aria-live="polite" hidden></p>
         <h3>Tutorial: como usar cada função</h3>
-        <p class="ajuda">Com o plano ativo, é só falar com o Jarvis. Exemplos:</p>
+        <p class="ajuda">É só falar com o Jarvis. Exemplos:</p>
         <ul class="ajuda">
           <li><strong>Catálogo:</strong> "Jarvis, cadastra corte de cabelo, 35 reais" e "quais produtos eu tenho?"</li>
           <li><strong>Preço:</strong> "Jarvis, quanto custa o corte?"</li>
@@ -1373,58 +1351,7 @@
           <li><strong>Caixa:</strong> "quanto vendi hoje?"</li>
           <li><strong>Estoque:</strong> "como está meu estoque?" (ele avisa o que está acabando)</li>
           <li><strong>WhatsApp:</strong> "gera a resposta do WhatsApp com o catálogo" — ele monta o texto pronto para copiar e colar para o cliente</li>
-          <li><strong>Plano:</strong> "meu Plano Comércios está ativo?"</li>
         </ul>
-
-        <!-- Area reservada: oculta na interface comum. So aparece quando o
-             criador pede por voz/texto ("entra no painel de admin") e a
-             janela consome a solicitacao; a senha vem antes do painel. -->
-        <div id="cfg-admin-secao" hidden>
-        <h3>Painel do administrador</h3>
-        <p class="ajuda">Só para o criador, neste computador: quem comprou, quantos
-        códigos do Plano Comércios estão válidos e geração de códigos de 30 dias.
-        Protegido por senha definida aqui; nada disso sai deste PC.</p>
-        <div id="cfg-admin-config" hidden>
-          <div class="campo">
-            <label for="cfg-admin-senha-nova">Crie a senha do painel</label>
-            <input id="cfg-admin-senha-nova" type="password" autocomplete="new-password">
-          </div>
-          <div class="campo">
-            <label for="cfg-admin-chave">Chave privada do criador</label>
-            <input id="cfg-admin-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole a chave privada (fica só neste computador)">
-          </div>
-          <div class="acoes">
-            <button id="cfg-admin-configurar" class="botao primario" type="button">Configurar painel</button>
-          </div>
-        </div>
-        <div id="cfg-admin-abrir" hidden>
-          <div class="campo">
-            <label for="cfg-admin-senha">Senha do painel</label>
-            <input id="cfg-admin-senha" type="password" autocomplete="current-password">
-          </div>
-          <div class="acoes">
-            <button id="cfg-admin-desbloquear" class="botao primario" type="button">Abrir painel</button>
-          </div>
-        </div>
-        <div id="cfg-admin-painel" hidden>
-          <p id="cfg-admin-resumo" class="resultado" role="status" aria-live="polite"></p>
-          <div class="campo">
-            <label for="cfg-admin-nome">Nome ou empresa de quem comprou</label>
-            <input id="cfg-admin-nome" type="text" autocomplete="off" placeholder="Ex.: Barbearia do Zé">
-          </div>
-          <div class="acoes">
-            <button id="cfg-admin-gerar" class="botao primario" type="button">Gerar código de 30 dias</button>
-            <button id="cfg-admin-bloquear" class="botao" type="button">Fechar painel</button>
-          </div>
-          <div class="campo">
-            <label for="cfg-admin-codigo">Código gerado (envie para quem pagou)</label>
-            <textarea id="cfg-admin-codigo" rows="3" readonly></textarea>
-          </div>
-          <h4>Quem comprou</h4>
-          <ul id="cfg-admin-vendas" class="ajuda"></ul>
-        </div>
-        <p id="cfg-admin-res" class="resultado" role="status" aria-live="polite"></p>
-        </div>
         <p class="nota">Os dados da loja ficam no arquivo comercio.json da pasta de dados do
         Jarvis e são preservados quando você atualiza o programa.</p>
       </section>
@@ -2704,12 +2631,8 @@
   function normalizarComercio(bruto) {
     const c = bruto && typeof bruto === "object" ? bruto : {};
     return {
-      ativo: c.ativo === true,
-      ativo_ate_texto: textoOu(c.ativo_ate_texto, ""),
-      preco_texto: textoOu(c.preco_texto, "R$ 19,90/mês"),
-      chave_pix: textoOu(c.chave_pix, ""),
-      pix_copia_e_cola: textoOu(c.pix_copia_e_cola, ""),
-      qr_svg: typeof c.qr_svg === "string" ? c.qr_svg : "",
+      gratis: c.gratis !== false,
+      downloads: Number.isInteger(c.downloads) && c.downloads >= 0 ? c.downloads : null,
     };
   }
   let cfgEstado = normalizarEstado(CONFIG.config);
@@ -3248,6 +3171,7 @@
       if (ativa && focar) tab.focus();
     }
     cx.corpo.scrollTop = 0;
+    if (id === "comercios") atualizarDownloadsComercio();
   }
   cx.abas.forEach((tab, i) => {
     tab.addEventListener("click", () => selecionarAba(tab.dataset.aba, true));
@@ -3321,115 +3245,34 @@
 
   function preencherComercio() {
     const c = cfgEstado.comercio;
-    const status = $("cfg-comercio-status");
-    if (status) {
-      mostrarResultado(status, c.ativo ? "ok" : "neutro",
-        c.ativo ? "Plano Comércios ativo até " + c.ativo_ate_texto + "."
-                : "Plano Comércios inativo. As funções de loja liberam após a ativação.");
+    const el = $("cfg-comercio-downloads");
+    if (!el) return;
+    if (c && Number.isInteger(c.downloads)) {
+      // Numero publico e honesto: downloads do instalador no GitHub.
+      // Nao e "pessoas online agora" (isso o Jarvis nao tem como saber).
+      el.hidden = false;
+      mostrarResultado(el, "ok",
+        "Downloads do Jarvis: " + c.downloads.toLocaleString("pt-BR") +
+        " (contagem pública do instalador no GitHub).");
+    } else {
+      el.hidden = true;
+      mostrarResultado(el, null, "");
     }
-    const qr = $("cfg-comercio-qr");
-    if (qr) { qr.innerHTML = c.qr_svg || ""; qr.hidden = !c.qr_svg; }
-    const copia = $("cfg-comercio-copia"); if (copia) copia.value = c.pix_copia_e_cola;
-    const chave = $("cfg-comercio-chave"); if (chave) chave.value = c.chave_pix;
   }
-  const btnAtivarComercio = $("cfg-comercio-ativar");
-  if (btnAtivarComercio) btnAtivarComercio.addEventListener("click", async () => {
-    const campo = $("cfg-comercio-codigo");
-    const codigo = campo ? campo.value.trim() : "";
-    const res = $("cfg-comercio-res");
-    if (!codigo) { mostrarResultado(res, "erro", "Cole o código de ativação primeiro."); return; }
-    const restaurar = ocupar(btnAtivarComercio, "Ativando...");
-    const r = await api("comercio_ativar", codigo);
-    restaurar();
-    if (r && typeof r === "object") cfgEstado.comercio = normalizarComercio(r);
-    preencherComercio();
-    mostrarResultado(res, deuCerto(r) ? "ok" : "erro",
-      mensagemDe(r, deuCerto(r) ? "Plano ativado!" : "Não consegui ativar com esse código."));
-    if (deuCerto(r) && campo) campo.value = "";
-  });
-
-  function mostrarAdmin(estado) {
-    const config = $("cfg-admin-config"), abrir = $("cfg-admin-abrir"), painelAdmin = $("cfg-admin-painel");
-    if (!config || !abrir || !painelAdmin) return;
-    const configurado = !!(estado && estado.configurado);
-    const desbloqueado = !!(estado && estado.desbloqueado);
-    config.hidden = configurado;
-    abrir.hidden = !configurado || desbloqueado;
-    painelAdmin.hidden = !desbloqueado;
-    if (desbloqueado) {
-      const resumo = $("cfg-admin-resumo");
-      if (resumo) mostrarResultado(resumo, "ok",
-        "Códigos do Plano Comércios válidos agora: " + (estado.codigos_validos || 0) +
-        " (gerados no total: " + (estado.codigos_gerados || 0) + ").");
-      const lista = $("cfg-admin-vendas");
-      if (lista) {
-        lista.replaceChildren();
-        const vendas = Array.isArray(estado.vendas) ? estado.vendas : [];
-        if (!vendas.length) {
-          const li = document.createElement("li");
-          li.textContent = "Nenhuma venda registrada ainda.";
-          lista.appendChild(li);
-        }
-        for (const venda of vendas) {
-          const li = document.createElement("li");
-          li.textContent = (venda.nome || "sem nome") + " — comprado em " +
-            String(venda.data || "").slice(0, 10) + ", válido até " +
-            String(venda.validade_ate || "").slice(0, 10) + (venda.valido ? "" : " (vencido)");
-          lista.appendChild(li);
-        }
+  // Ao abrir a aba, busca o numero atualizado (com cache no Python);
+  // sem internet, o indicador simplesmente nao aparece.
+  let comercioBuscando = false;
+  async function atualizarDownloadsComercio() {
+    if (comercioBuscando) return;
+    comercioBuscando = true;
+    try {
+      const r = await api("comercio_estado");
+      if (r && typeof r === "object" && r.ok) {
+        cfgEstado.comercio = normalizarComercio(r);
+        preencherComercio();
       }
-    }
+    } finally { comercioBuscando = false; }
   }
-  async function atualizarAdmin() { mostrarAdmin(await api("admin_estado")); }
-  // Area reservada: sem o comando de voz, a secao nem aparece. A janela
-  // pergunta de tempos em tempos se houve solicitacao; havendo, abre a
-  // engrenagem na aba Comercios, revela a secao e foca o campo de senha
-  // (ou o de primeira configuracao). Senha errada nao abre o painel.
-  let adminRevelado = false;
-  async function revelarAdmin(estado) {
-    adminRevelado = true;
-    await abrirConfiguracao("comercios");
-    const secao = $("cfg-admin-secao");
-    if (secao) secao.hidden = false;
-    mostrarAdmin(estado);
-    const foco = estado && estado.configurado ? $("cfg-admin-senha") : $("cfg-admin-senha-nova");
-    if (foco && !foco.closest("[hidden]")) foco.focus();
-    if (secao) secao.scrollIntoView({ block: "nearest" });
-  }
-  setInterval(async () => {
-    if (adminRevelado) return;
-    const r = await api("admin_estado");
-    if (r && r.solicitado === true) revelarAdmin(r);
-  }, 1500);
-  const btnConfigAdmin = $("cfg-admin-configurar");
-  if (btnConfigAdmin) btnConfigAdmin.addEventListener("click", async () => {
-    const r = await api("admin_definir_senha", $("cfg-admin-senha-nova").value, $("cfg-admin-chave").value);
-    mostrarAdmin(r);
-    mostrarResultado($("cfg-admin-res"), deuCerto(r) ? "ok" : "erro", mensagemDe(r, "Não consegui configurar o painel."));
-    if (deuCerto(r)) { $("cfg-admin-senha-nova").value = ""; $("cfg-admin-chave").value = ""; }
-  });
-  const btnAbrirAdmin = $("cfg-admin-desbloquear");
-  if (btnAbrirAdmin) btnAbrirAdmin.addEventListener("click", async () => {
-    const r = await api("admin_desbloquear", $("cfg-admin-senha").value);
-    mostrarAdmin(r);
-    mostrarResultado($("cfg-admin-res"), deuCerto(r) ? "ok" : "erro", mensagemDe(r, "Senha incorreta."));
-    if (deuCerto(r)) $("cfg-admin-senha").value = "";
-  });
-  const btnGerarAdmin = $("cfg-admin-gerar");
-  if (btnGerarAdmin) btnGerarAdmin.addEventListener("click", async () => {
-    const r = await api("admin_gerar_codigo", $("cfg-admin-nome").value);
-    if (r && typeof r.codigo === "string") $("cfg-admin-codigo").value = r.codigo;
-    mostrarAdmin(r);
-    mostrarResultado($("cfg-admin-res"), deuCerto(r) ? "ok" : "erro", mensagemDe(r, "Não consegui gerar o código."));
-  });
-  const btnBloquearAdmin = $("cfg-admin-bloquear");
-  if (btnBloquearAdmin) btnBloquearAdmin.addEventListener("click", async () => {
-    mostrarAdmin(await api("admin_bloquear"));
-    $("cfg-admin-codigo").value = "";
-    adminRevelado = false;
-    const secao = $("cfg-admin-secao");
-    if (secao) secao.hidden = true;
-  });
   function preencherConexoes() {
     const c = cfgEstado.conexoes;
     cx.provedor.replaceChildren();
@@ -4233,7 +4076,6 @@
       mostrarLegendaSimples(q2, t);
     },
     addTool(nome, ok) {
-      if (nome === "comercio_area_reservada") return;
       const legivel = nomeFerramenta(nome);
       const sucesso = ok !== false;
       atividade.push({ hora: horaAgora(), nome: legivel, ok: sucesso });
