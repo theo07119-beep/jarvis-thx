@@ -8,6 +8,14 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.22.1] - 2026-12-13
+
+### Alterado
+
+- **Chave Pix do Plano Comércios trocada** para a chave aleatória do
+  criador (o QR Code e o copia-e-cola da aba Comércios já usam a chave
+  nova). Nada mais mudou: preço, funções e tutorial iguais.
+
 ## [0.22.0] - 2026-12-13
 
 ### Adicionado

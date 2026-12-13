@@ -23,6 +23,9 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.22.1:** a chave Pix do Plano Comércios agora é a chave aleatória do
+> criador (QR Code e copia-e-cola atualizados).
+>
 > **0.22.0:** chegou o **Plano Comércios** (extra pago de R$ 19,90/mês para
 > lojas: catálogo, agenda de clientes, vendas, caixa do dia, estoque e
 > respostas prontas para o WhatsApp), com tutorial e QR Code Pix na

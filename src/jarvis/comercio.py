@@ -36,7 +36,7 @@ ARQUIVO = "comercio.json"
 PRECO_MENSAL = 19.90
 DIAS_DO_PLANO = 30
 # Chave Pix do criador (autorizada por ele, administrada pelo pai/responsável).
-CHAVE_PIX = "06429028100"
+CHAVE_PIX = "e154e683-a730-45cb-8d2e-60d92d98c87c"
 NOME_RECEBEDOR_PIX = "THEO MARQUES MELO"
 CIDADE_PIX = "BRASIL"
 # Chave pública Ed25519 do criador: só confere códigos, não gera nenhum.
