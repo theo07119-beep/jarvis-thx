@@ -10,8 +10,6 @@ JarvisVisuais.registrar({
   criar() {
     return {
       desenhar(ctx, q) {
-        const cx = q.x + q.w / 2;
-        const cy = q.y + q.h / 2 + Math.sin(q.t * 1.8) * q.h * 0.012 - (typeof pulo === 'number' ? 0 : 0);
         const r = Math.min(q.w, q.h) * 0.30;
         const falando = q.estado === "speaking";
         const ouvindo = q.estado === "listening";
@@ -24,7 +22,16 @@ JarvisVisuais.registrar({
         const roupaEstilo = cfgP.roupa_estilo || "moletom";
         const cabeloEstilo = cfgP.cabelo || "espetado";
         const gesto = cfgP.gesto || "animado";
+        // "pulo" precisa nascer ANTES do cy: usar a const antes da declaracao
+        // (mesmo com typeof) lanca ReferenceError e a pessoinha nao abria.
         const pulo = gesto === "engracado" && falando ? Math.abs(Math.sin(q.t * 7)) * r * 0.16 : 0;
+        const cx = q.x + q.w / 2;
+        const cy = q.y + q.h / 2 + Math.sin(q.t * 1.8) * q.h * 0.012 - pulo;
+        // roundRect so existe em Chromium/WebView2 mais novo: sem ele, retangulo comum.
+        const rr = (x, y, w, h, raio) => {
+          if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, w, h, raio);
+          else ctx.rect(x, y, w, h);
+        };
         const destaque = (q.cores && q.cores.destaque) || "#8FE3FF";
 
         // halo suave
@@ -64,7 +71,7 @@ JarvisVisuais.registrar({
         // corpo (roupinha editavel)
         ctx.fillStyle = roupaCor;
         ctx.beginPath();
-        ctx.roundRect(cx - r * 0.95, cy + r * 0.72 - pulo, r * 1.9, r * 1.15, r * 0.42);
+        rr(cx - r * 0.95, cy + r * 0.72 - pulo, r * 1.9, r * 1.15, r * 0.42);
         ctx.fill();
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         if (roupaEstilo === "terno") {
@@ -91,7 +98,7 @@ JarvisVisuais.registrar({
         const pele = offline ? "#C9B8A8" : (cfgP.pele || "#F2C29B");
         ctx.fillStyle = pele;
         ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 1.92, r * 0.52);
+        rr(cx - r, cy - r, r * 2, r * 1.92, r * 0.52);
         ctx.fill();
         // orelhas
         ctx.beginPath();
@@ -103,7 +110,7 @@ JarvisVisuais.registrar({
         ctx.fillStyle = "#5C3A20";
         if (cabeloEstilo !== "careca") {
           ctx.beginPath();
-          ctx.roundRect(cx - r, cy - r, r * 2, r * 0.5, r * 0.4);
+          rr(cx - r, cy - r, r * 2, r * 0.5, r * 0.4);
           ctx.fill();
         }
         if (cabeloEstilo === "espetado") {
@@ -125,7 +132,7 @@ JarvisVisuais.registrar({
         } else if (cabeloEstilo === "bone") {
           ctx.fillStyle = roupaCor;
           ctx.beginPath(); ctx.arc(cx, cy - r * 0.52, r * 1.02, Math.PI, 0); ctx.fill();
-          ctx.beginPath(); ctx.roundRect(cx - r * 0.2, cy - r * 0.62, r * 1.45, r * 0.16, r * 0.08); ctx.fill();
+          ctx.beginPath(); rr(cx - r * 0.2, cy - r * 0.62, r * 1.45, r * 0.16, r * 0.08); ctx.fill();
         }
 
         // olhos: piscam, olham pro lado pensando, arregalam ouvindo
@@ -186,7 +193,7 @@ JarvisVisuais.registrar({
           ctx.fill();
           ctx.fillStyle = "#FFFFFF";
           ctx.beginPath();
-          ctx.roundRect(cx - r * 0.27, my - abertura, r * 0.54, Math.min(r * 0.13, abertura), r * 0.05);
+          rr(cx - r * 0.27, my - abertura, r * 0.54, Math.min(r * 0.13, abertura), r * 0.05);
           ctx.fill();
           ctx.fillStyle = "#E56B7A";
           ctx.beginPath();

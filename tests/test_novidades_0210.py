@@ -201,7 +201,7 @@ def test_camera_modo_leve_e_o_padrao() -> None:
     captura = CapturaCamera(fabrica_grafo=lambda: None)  # type: ignore[arg-type,return-value]
     assert captura.qualidade == "leve"
     assert captura._nivel == 0  # comeca no degrau mais leve (512px/320px)  # noqa: SLF001
-    assert captura._intervalo_s == pytest.approx(0.1)  # previa ~10fps  # noqa: SLF001
+    assert captura._intervalo_s == pytest.approx(0.2)  # previa ~5fps (leve)  # noqa: SLF001
     gerenciador = GerenciadorCamera(carregar_preferencia=lambda: False)
     assert gerenciador.estado()["camera_qualidade"] == "leve"
 

@@ -15,7 +15,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 from jarvis.assistants.elevenlabs_voice import ElevenLabsError, ElevenLabsVoice, split_sentences
 from jarvis.assistants.observer import AssistantObserver
@@ -25,15 +25,35 @@ logger = logging.getLogger(__name__)
 _END: Final = object()  # marca o fim do audio de uma frase
 FALLBACK_NOTICE = "Senhor, a voz do ElevenLabs falhou. Vou usar a voz do Google por enquanto."
 AVISO_PEDACO_BYTES = 4_800  # ~100 ms: o aviso gravado entra na fila em pedacos (interrompivel)
+# Tetos de RAM: alto-falante travado ou modelo falando sem parar nao podem
+# encher a memoria. Fila cheia descarta o pedaco MAIS VELHO (nunca levanta
+# QueueFull no meio da sessao, que era caminho de crash).
+FRASES_FILA_MAX = 40
+RESERVA_BYTES_MAX = 2_000_000  # audio reserva do Gemini por turno (~40 s de PCM)
 
 
 def _fecha_fila(chunks: asyncio.Queue[object]) -> Callable[[asyncio.Task[None]], None]:
     """Callback que poe ``_END`` na fila da frase quando a tarefa termina (de qualquer jeito)."""
 
     def fechar(_task: asyncio.Task[None]) -> None:
-        chunks.put_nowait(_END)
+        _por_sem_travar(chunks, _END)
 
     return fechar
+
+
+def _por_sem_travar(fila: asyncio.Queue, item: Any) -> None:
+    """Poe na fila sem levantar: cheia, descarta o mais velho e poe o novo."""
+    try:
+        fila.put_nowait(item)
+    except asyncio.QueueFull:
+        try:
+            fila.get_nowait()
+        except asyncio.QueueEmpty:
+            pass
+        try:
+            fila.put_nowait(item)
+        except asyncio.QueueFull:
+            pass  # perdeu um pedaco de audio; a conversa segue
 
 
 def _print_seguro(texto: str) -> None:
@@ -67,7 +87,7 @@ class VoiceOutput:
         # Devolve o PCM do aviso gravado "minha voz personalizada esta com problemas" (ou None).
         self._aviso_elevenlabs = aviso_elevenlabs
         self._avisou_falha = False  # o aviso de falha toca UMA vez
-        self._sentences: asyncio.Queue[_Sentence] = asyncio.Queue()
+        self._sentences: asyncio.Queue[_Sentence] = asyncio.Queue(maxsize=FRASES_FILA_MAX)
         self._buffer = ""
         self._epoch = 0
         self._turn = 0
@@ -76,7 +96,7 @@ class VoiceOutput:
         self._started_turns: set[int] = set()  # turnos que ja mandaram a primeira fala
         # frases ja pedidas ao ElevenLabs, na ordem de fala: (frase, fila com o audio dela)
         self._ordered: asyncio.Queue[tuple[_Sentence, asyncio.Queue[object] | None]] = (
-            asyncio.Queue()
+            asyncio.Queue(maxsize=FRASES_FILA_MAX)
         )
         self._fetches: set[asyncio.Task[None]] = set()
 
@@ -87,11 +107,15 @@ class VoiceOutput:
 
     # ----------------------------------------------------------- eventos do Gemini
     def on_model_audio(self, data: bytes) -> None:
-        """Audio nativo do Gemini: toca direto ou guarda como reserva."""
+        """Audio nativo do Gemini: toca direto ou guarda como reserva (com teto)."""
         if self.uses_elevenlabs:
-            self._reserve.setdefault(self._turn, []).append(data)
+            reserva = self._reserve.setdefault(self._turn, [])
+            reserva.append(data)
+            total = sum(len(pedaco) for pedaco in reserva)
+            while total > RESERVA_BYTES_MAX and len(reserva) > 1:
+                total -= len(reserva.pop(0))
         else:
-            self._audio_queue.put_nowait(data)
+            _por_sem_travar(self._audio_queue, data)
 
     def on_model_text(self, text: str) -> None:
         """Texto da fala do Gemini: vira frases para o ElevenLabs."""
@@ -103,15 +127,15 @@ class VoiceOutput:
         if sentences:
             self._started_turns.add(self._turn)
         for sentence in sentences:
-            self._sentences.put_nowait(_Sentence(self._epoch, self._turn, sentence))
+            _por_sem_travar(self._sentences, _Sentence(self._epoch, self._turn, sentence))
 
     def on_turn_complete(self) -> None:
         """Fim da resposta: fala o que sobrou e fecha o turno."""
         if self.uses_elevenlabs:
             rest, self._buffer = self._buffer.strip(), ""
             if rest:
-                self._sentences.put_nowait(_Sentence(self._epoch, self._turn, rest))
-            self._sentences.put_nowait(_Sentence(self._epoch, self._turn, None))
+                _por_sem_travar(self._sentences, _Sentence(self._epoch, self._turn, rest))
+            _por_sem_travar(self._sentences, _Sentence(self._epoch, self._turn, None))
         self._turn += 1
 
     def on_interrupted(self) -> None:
@@ -139,16 +163,16 @@ class VoiceOutput:
                 if item.epoch != self._epoch:
                     continue  # frase de antes de uma interrupcao
                 if item.text is None or self._elevenlabs is None:
-                    self._ordered.put_nowait((item, None))
+                    _por_sem_travar(self._ordered, (item, None))
                     continue
-                chunks: asyncio.Queue[object] = asyncio.Queue()
+                chunks: asyncio.Queue[object] = asyncio.Queue(maxsize=120)
                 task = asyncio.create_task(self._fetch(self._elevenlabs, item.text, chunks))
                 self._fetches.add(task)
                 task.add_done_callback(self._fetches.discard)
                 # cancelada antes de comecar, a corrotina nem roda o ``finally`` do _fetch:
                 # este callback garante o _END mesmo assim (um _END a mais e inofensivo).
                 task.add_done_callback(_fecha_fila(chunks))
-                self._ordered.put_nowait((item, chunks))
+                _por_sem_travar(self._ordered, (item, chunks))
         finally:
             forwarder.cancel()
             for task in list(self._fetches):
@@ -163,16 +187,16 @@ class VoiceOutput:
         """
         try:
             async for chunk in voice.stream(text):
-                chunks.put_nowait(chunk)
+                _por_sem_travar(chunks, chunk)
         except asyncio.CancelledError:
             raise
         except ElevenLabsError as error:
-            chunks.put_nowait(error)
+            _por_sem_travar(chunks, error)
         except Exception as error:  # noqa: BLE001 - erro inesperado: cai para a voz do Gemini
             logger.exception("erro inesperado no ElevenLabs")
-            chunks.put_nowait(ElevenLabsError(f"erro inesperado: {error!r}"))
+            _por_sem_travar(chunks, ElevenLabsError(f"erro inesperado: {error!r}"))
         finally:
-            chunks.put_nowait(_END)
+            _por_sem_travar(chunks, _END)
 
     async def _forward(self) -> None:
         """Entrega o audio das frases ao alto-falante, uma frase de cada vez, na ordem."""
@@ -195,7 +219,7 @@ class VoiceOutput:
                     await self._fall_back(item, chunk)
                     break
                 assert isinstance(chunk, bytes)
-                self._audio_queue.put_nowait(chunk)
+                _por_sem_travar(self._audio_queue, chunk)
                 self._spoken_turns.add(item.turn)
 
     async def _fall_back(self, item: _Sentence, error: Exception) -> None:
@@ -212,7 +236,7 @@ class VoiceOutput:
             self._tocar_aviso_gravado()
         if item.turn not in self._spoken_turns:  # nada foi falado ainda: toca a reserva
             for data in self._reserve.pop(item.turn, []):
-                self._audio_queue.put_nowait(data)
+                _por_sem_travar(self._audio_queue, data)
         self._reserve.clear()
         self._drop_pending()
         if voice is not None:
@@ -234,7 +258,7 @@ class VoiceOutput:
             logger.warning("aviso do ElevenLabs sem audio gravado: so texto na tela")
             return
         for inicio in range(0, len(pcm), AVISO_PEDACO_BYTES):
-            self._audio_queue.put_nowait(pcm[inicio : inicio + AVISO_PEDACO_BYTES])
+            _por_sem_travar(self._audio_queue, pcm[inicio : inicio + AVISO_PEDACO_BYTES])
 
     async def close(self) -> None:
         """Fecha a conexao com o ElevenLabs, se houver."""

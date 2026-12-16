@@ -8,6 +8,25 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.31.0] - 2026-12-16
+
+- **Estabilidade e leveza**: corrigidos o erro que impedia a pessoinha de
+  abrir, loop ocupado quando a sessão caía, hover oscilando com rajada de
+  redimensionamento e filas de áudio/comandos sem teto (RAM). Animação com
+  teto de FPS por modo, DPR limitado e consultas bem mais espaçadas —
+  pensado para PC fraco.
+- **Monitor certo**: a barrinha lembra onde foi arrastada (monitor e
+  posição) e o hover expande na mesma tela; se o monitor sumir, nasce no
+  topo da tela principal.
+- **Painelzinho elegante**: passar o mouse abre um painel contido
+  (420×560) ancorado na barrinha, não uma tela gigante; janela grande só
+  quando a pessoa pede.
+- **Resumo do dia em cartões**: saudação, clima, compromissos/tarefas e
+  manchetes, um cartão por vez, com Pular/Fechar (sem rede, o cartão é
+  pulado honestamente).
+- **Barrinha configurável**: tempos de abrir/fechar no hover nas
+  Configurações; pílula mostra estado "executando" e transcrição curta.
+
 ## [0.30.0] - 2026-12-16
 
 - **FFmpeg embutido**: o instalador (Windows) e o pacote (Linux) trazem o

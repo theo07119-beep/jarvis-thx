@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 TipoAviso = Literal["internet", "elevenlabs"]
 
 VOZ_RESERVA = "Charon"
-INTERVALO_INTERNET_S = 600.0  # o aviso de internet toca no maximo 1 vez a cada 30 s
+INTERVALO_INTERNET_S = 600.0  # o aviso de internet toca no maximo 1 vez a cada 10 min
 
 TEXTO_INTERNET = (
     "Desculpe, estou tendo problemas com a sua internet. Aguarde um momento ou tente daqui a pouco."

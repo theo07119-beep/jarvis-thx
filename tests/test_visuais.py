@@ -581,7 +581,7 @@ def test_engrenagem_sem_area_de_conexoes() -> None:
 
 
 def test_modo_mini_pilula_no_canto() -> None:
-    """Botao Minimizar + pilula clicavel com estado/nivel; Esc ou clique expande."""
+    """Barrinha clicavel com estado/nivel; hover/Esc/clique abre o painelzinho."""
     from jarvis.ui.api_config import METODOS_PUBLICOS
     from jarvis.ui.orb_window import MINI_SIZE
 
@@ -592,18 +592,20 @@ def test_modo_mini_pilula_no_canto() -> None:
         'id="mini-pilula"',
         'id="mini-estado"',
         "body.mini > *:not(#mini-pilula)",
-        'api("janela_modo", mini ? "mini" : "normal")',
-        "setMini(mini)",
+        'api("janela_modo", modo)',
+        "setModoJanela(modo)",
         'corpo.classList.contains("mini")',
-        "alternarMini(false)",
+        'alternarModo("painel")',
+        'id="btn-janela-grande"',  # janela grande so a pedido explicito
+        "body.painel",
         "ouvindo você",
         "--nivel",
         "nivel-barras",
     ):
         assert trecho in html, trecho
-    # a pilula e um botao de verdade (teclado: Tab + Enter/Espaco; Esc expande)
+    # a barrinha e um botao de verdade (teclado: Tab + Enter/Espaco; Esc abre o painel)
     assert '<button id="mini-pilula" type="button"' in html
-    assert 'aria-label="Expandir o Jarvis de volta"' in html
+    assert 'aria-label="Abrir o painel do Jarvis"' in html
 
 
 def test_aba_video_so_com_criar_video_e_quiz() -> None:

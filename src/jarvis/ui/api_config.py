@@ -89,6 +89,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "amostra_voz",
     "aplicar_configuracao",
     "atualizar_agora",
+    "briefing_dia",
     "calendario_apagar",
     "calendario_listar",
     "calendario_salvar",
@@ -193,6 +194,8 @@ class _Janela(Protocol):
 
     def minimizar_canto(self) -> bool: ...
 
+    def abrir_painel(self) -> bool: ...
+
     def expandir(self) -> bool: ...
 
 
@@ -239,6 +242,13 @@ def _abrir_pasta(pasta: Path) -> bool:
 def _texto(valor: object) -> str:
     """Texto colado pela pessoa sem espacos/quebras nas pontas; nao-texto vira ``""``."""
     return valor.strip() if isinstance(valor, str) else ""
+
+
+def _tempo_barrinha(
+    prefs: dict[str, Any], chave: str, minimo: int, maximo: int, padrao: int
+) -> int:
+    valor = preferencias.tempo_barrinha_valido(prefs.get(chave), minimo, maximo)
+    return padrao if valor is None else valor
 
 
 def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -304,6 +314,13 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "tradutor_para": "inglês",
         "puxar_assunto": prefs.get("puxar_assunto", True) is not False,
         "modo_barrinha": prefs.get(preferencias.CHAVE_BARRINHA, True) is not False,
+        # Tempos do hover da barrinha (ms), ja normalizados com os padroes.
+        "barrinha_abrir_ms": _tempo_barrinha(prefs, preferencias.CHAVE_BARRINHA_ABRIR_MS,
+            preferencias.BARRINHA_ABRIR_MS_MIN, preferencias.BARRINHA_ABRIR_MS_MAX,
+            preferencias.BARRINHA_ABRIR_MS_PADRAO),
+        "barrinha_fechar_ms": _tempo_barrinha(prefs, preferencias.CHAVE_BARRINHA_FECHAR_MS,
+            preferencias.BARRINHA_FECHAR_MS_MIN, preferencias.BARRINHA_FECHAR_MS_MAX,
+            preferencias.BARRINHA_FECHAR_MS_PADRAO),
         "pessoinha": preferencias.pessoinha_valida(prefs.get(preferencias.CHAVE_PESSOINHA))
         or dict(preferencias.PESSOINHA_PADRAO),
     }
@@ -720,13 +737,16 @@ class ApiJs:
     # ------------------------------------------------------------- modo da janela
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "modo": ""})
     def janela_modo(self, modo: object) -> dict[str, Any]:
-        """Minimiza para a pilula do canto (``"mini"``) ou expande (``"normal"``).
+        """Troca o modo da janela: ``"mini"``, ``"painel"`` ou ``"normal"``.
 
-        Devolve ``{ok, mensagem, modo}``. Sem janela ligada (testes/terminal)
-        ou com modo desconhecido, ``ok`` e False e nada muda; se o sistema
-        recusar o resize, a pagina desfaz o visual da pilula.
+        ``"mini"`` e a barrinha; ``"painel"`` e o painelzinho do hover,
+        ancorado na barrinha e na mesma tela dela; ``"normal"`` e a janela
+        grande, so a pedido explicito. Devolve ``{ok, mensagem, modo}``.
+        Sem janela ligada (testes/terminal) ou com modo desconhecido, ``ok``
+        e False e nada muda; se o sistema recusar o resize, a pagina desfaz
+        o visual otimista.
         """
-        if modo not in ("mini", "normal"):
+        if modo not in ("mini", "painel", "normal"):
             return {"ok": False, "mensagem": "Modo de janela inválido.", "modo": ""}
         janela = self._janela
         if janela is None:
@@ -735,18 +755,36 @@ class ApiJs:
                 "mensagem": "A janela do Jarvis não está aberta agora.",
                 "modo": "",
             }
-        deu_certo = janela.minimizar_canto() if modo == "mini" else janela.expandir()
-        if not deu_certo:
-            return {
-                "ok": False,
-                "mensagem": (
-                    "Não consegui minimizar para o cantinho neste computador."
-                    if modo == "mini"
-                    else "Não consegui expandir a janela de volta."
-                ),
-                "modo": "",
+        acoes = {
+            "mini": janela.minimizar_canto,
+            "painel": janela.abrir_painel,
+            "normal": janela.expandir,
+        }
+        if not acoes[modo]():
+            mensagens = {
+                "mini": "Não consegui minimizar para a barrinha neste computador.",
+                "painel": "Não consegui abrir o painelzinho neste computador.",
+                "normal": "Não consegui expandir a janela de volta.",
             }
+            return {"ok": False, "mensagem": mensagens[modo], "modo": ""}
         return {"ok": True, "mensagem": "", "modo": modo}
+
+    # ------------------------------------------------------------- briefing
+    @_seguro(_falha)
+    def briefing_dia(self) -> dict[str, Any]:
+        """Cartoes do briefing do dia para o painelzinho (um por vez na tela).
+
+        Reaproveita clima/noticias/plano_do_dia (ver ``jarvis.briefing``);
+        sem permissao de internet ou sem rede, esses cartoes sao pulados.
+        Chamado pelo botao "Resumo do dia" e quando a voz roda
+        bom_dia/rotina_bom_dia/plano_do_dia -- uma vez por pedido, sem polling.
+        """
+        from jarvis import briefing
+
+        prefs = preferencias.carregar()
+        liberada = permissoes.permitido("clima", prefs.get(preferencias.CHAVE_PERMISSOES))
+        cartoes = briefing.montar_cartoes(self._carregar(), internet_liberada=liberada)
+        return {"ok": True, "mensagem": "", "cartoes": cartoes}
 
     # ------------------------------------------------------------------ estado
     @_seguro(lambda: {})
@@ -1050,6 +1088,17 @@ class ApiJs:
             if not isinstance(dados["modo_barrinha"], bool):
                 return {"ok": False, "mensagem": MSG_DADOS}
             alteracoes[preferencias.CHAVE_BARRINHA] = dados["modo_barrinha"]
+        for chave_ms, minimo_ms, maximo_ms in (
+            (preferencias.CHAVE_BARRINHA_ABRIR_MS,
+             preferencias.BARRINHA_ABRIR_MS_MIN, preferencias.BARRINHA_ABRIR_MS_MAX),
+            (preferencias.CHAVE_BARRINHA_FECHAR_MS,
+             preferencias.BARRINHA_FECHAR_MS_MIN, preferencias.BARRINHA_FECHAR_MS_MAX),
+        ):
+            if chave_ms in dados:
+                valor_ms = preferencias.tempo_barrinha_valido(dados[chave_ms], minimo_ms, maximo_ms)
+                if valor_ms is None:
+                    return {"ok": False, "mensagem": MSG_DADOS}
+                alteracoes[chave_ms] = valor_ms
         if "pessoinha" in dados:
             pessoinha = preferencias.pessoinha_valida(dados["pessoinha"])
             if pessoinha is None:

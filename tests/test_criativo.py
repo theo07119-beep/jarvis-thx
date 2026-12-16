@@ -376,9 +376,8 @@ def test_editar_video_comandos_e_capa(tmp_path: Path, guard, home: Path) -> None
 def test_editar_video_sem_ffmpeg_honesto(tmp_path: Path, guard, home: Path) -> None:
     _video(home)
     resposta = _sem_ffmpeg(tmp_path, guard).editar_video("videos/bruto.mp4", vertical=True)
-    assert "não está instalado" in resposta
-    assert "winget install Gyan.FFmpeg" in resposta
-    assert "não baixo nada sozinho" in resposta
+    assert "FFmpeg que vem embutido" in resposta
+    assert "Atualize o Jarvis" in resposta
 
 
 def test_slideshow_comandos(tmp_path: Path, guard, home: Path) -> None:
@@ -452,7 +451,7 @@ def test_editar_video_profissional_pipeline_completo(tmp_path: Path, guard, home
 def test_profissional_sem_ffmpeg_e_validacoes(tmp_path: Path, guard, home: Path) -> None:
     _video(home)
     resposta = _sem_ffmpeg(tmp_path, guard).editar_video_profissional("videos/bruto.mp4")
-    assert "FFmpeg" in resposta and "não baixo nada sozinho" in resposta
+    assert "FFmpeg que vem embutido" in resposta
     f = _ferramentas(tmp_path, guard)
     assert ".ass ou .srt" in f.editar_video_profissional(
         "videos/bruto.mp4", legenda="videos/bruto.mp4"

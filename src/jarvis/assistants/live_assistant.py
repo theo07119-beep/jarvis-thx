@@ -89,8 +89,15 @@ MUTE_LIGADO_NOTICE = (
 MUTE_DESLIGADO_NOTICE = (
     "(Aviso do sistema: o senhor desmutou o microfone. Você voltou a ouvir normalmente.)"
 )
-MUTE_POLL_S = 0.3  # de quanto em quanto tempo conferir o botao de mute
-TEXTO_POLL_S = 0.15  # de quanto em quanto tempo conferir a fila do chat por texto
+MUTE_POLL_S = 0.5  # de quanto em quanto tempo conferir o botao de mute/tradutor
+TEXTO_POLL_S = 0.25  # de quanto em quanto tempo conferir a fila do chat por texto
+# receive() vazio e instantaneo (sessao estranha/morta que nao levanta erro):
+# sem espera, o laco girava a 100% de CPU e travava o PC. Espera crescente
+# entre voltas vazias e, insistindo, derruba para reconectar com backoff.
+RECEIVE_VAZIO_ESPERA_S = 0.25
+RECEIVE_VAZIO_MAX_ESPERA_S = 2.0
+RECEIVE_VAZIOS_MAX = 20
+AUDIO_FILA_MAX = 240  # blocos de audio esperando o alto-falante (teto de RAM)
 TEXTO_FILA_MAX = 20  # mensagens de texto esperando a sessao; alem disso, recusa
 TRADUTOR_LIGADO_NOTICE = (
     "(Aviso do sistema: o Modo Tradutor foi LIGADO, de {de} para {para}. A partir de "
@@ -121,7 +128,7 @@ class LiveAssistant:
             http_options=types.HttpOptions(api_version="v1beta"),
         )
         self.config = self._build_config()
-        self.audio_queue: asyncio.Queue[bytes] = asyncio.Queue()
+        self.audio_queue: asyncio.Queue[bytes] = asyncio.Queue(maxsize=AUDIO_FILA_MAX)
         self.voice = VoiceOutput(
             self.audio_queue,
             self.observer,
@@ -663,10 +670,20 @@ class LiveAssistant:
             raise
 
     async def _receive(self, session: Any) -> None:
-        """Recebe audio, transcricoes e pedidos de ferramenta do modelo."""
+        """Recebe audio, transcricoes e pedidos de ferramenta do modelo.
+
+        O ``receive()`` do SDK acaba a cada turno e e chamado de novo; o que
+        nao pode e ele voltar VAZIO na hora, sem parar: isso era um laco
+        ocupado a 100% de CPU (PC fraco travava/crashava). Volta vazia espera
+        um pouco (crescendo) e, se insistir, derruba a sessao para o laco
+        principal reconectar com backoff.
+        """
         user_text, jarvis_text = "", ""
+        vazios_seguidos = 0
         while True:
+            recebeu_algo = False
             async for message in session.receive():
+                recebeu_algo = True
                 # Cede a vez ao loop: sem isso, mensagens que chegam em rajada seguram a voz
                 # (ElevenLabs) e o alto-falante ate o Gemini terminar a resposta inteira.
                 await asyncio.sleep(0)
@@ -708,9 +725,17 @@ class LiveAssistant:
                     self._print_turn(user_text, jarvis_text)
                     self._notify_turn(user_text, jarvis_text)
                     user_text, jarvis_text = "", ""
-            # Uma sessao estranha que termina o receive() sem mensagem nao pode girar sem
-            # ceder a vez (congelaria o loop inteiro: microfone, voz e janela).
-            await asyncio.sleep(0)
+            if recebeu_algo:
+                vazios_seguidos = 0
+                continue
+            vazios_seguidos += 1
+            if vazios_seguidos >= RECEIVE_VAZIOS_MAX:
+                raise ConnectionError("a sessao parou de responder (receive vazio demais)")
+            espera = min(
+                RECEIVE_VAZIO_ESPERA_S * (2 ** (vazios_seguidos - 1)),
+                RECEIVE_VAZIO_MAX_ESPERA_S,
+            )
+            await asyncio.sleep(espera)
 
     @staticmethod
     def _from_model(message: Any) -> bool:
@@ -855,6 +880,7 @@ class LiveAssistant:
             self._notify_tool(name, ok=False)
             return "Ação não permitida."
         inicio = time.monotonic()
+        self._notify_optional("on_tool_inicio", name)
         try:
             args = dict(args)
             if self._detalhado:

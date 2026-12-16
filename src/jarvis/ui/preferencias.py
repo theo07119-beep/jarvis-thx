@@ -10,6 +10,10 @@ Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``camera_qualidade`` ("leve" padrao | "normal": peso da webcam),
 ``tema_cor`` (um de ``TEMAS_COR``; padrao "azul"), ``perfil_voz`` (id de
 ``jarvis.vozes.PERFIS_VOZ`` ou "" = voz avulsa, sem perfil),
+``modo_barrinha`` (bool, padrao ligado), ``barrinha_abrir_ms`` /
+``barrinha_fechar_ms`` (hover da barrinha, ver ``tempos_barrinha``) e
+``posicao_barrinha`` (onde a barrinha
+foi deixada: ``{"x", "y", "tela"}`` em pixels logicos, ver ``CHAVE_POSICAO_BARRINHA``),
 ``configurado`` (bool), ``elevenlabs_voz_nome``, ``fonte_voz`` e ``permissoes`` (veja
 ``jarvis.tools.permissoes``).
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
@@ -110,6 +114,22 @@ CHAVE_TRADUTOR_PARA = "tradutor_para"
 CHAVE_TEMA_COR = "tema_cor"
 CHAVE_PERFIL_VOZ = "perfil_voz"
 CHAVE_BARRINHA = "modo_barrinha"  # padrao LIGADO: nasce barrinha no topo (estilo Kobi)
+# Onde a barrinha foi deixada (arrastada): {"x", "y", "tela": {"x","y","largura","altura"}}.
+# Coordenadas no MESMO espaco logico que o pywebview usa em screens/move/resize
+# (pixels logicos, podendo ser negativos em monitor a esquerda/acima do principal).
+# Nada de multiplicar por DPI aqui: quem le/grava usa sempre esse espaco, entao
+# escalar de novo so deslocaria a janela em telas com zoom de 125%/150%.
+CHAVE_POSICAO_BARRINHA = "posicao_barrinha"
+# Tempos do hover da barrinha (ms): quanto o mouse precisa parar nela para o
+# painelzinho abrir e quanto espera, depois que o mouse sai, para recolher.
+# Os padroes sao a histerese de sempre (130/650); os limites evitam valor que
+# pisca (abrir/fechar rapido demais) ou que parece travado.
+CHAVE_BARRINHA_ABRIR_MS = "barrinha_abrir_ms"
+CHAVE_BARRINHA_FECHAR_MS = "barrinha_fechar_ms"
+BARRINHA_ABRIR_MS_PADRAO = 130
+BARRINHA_FECHAR_MS_PADRAO = 650
+BARRINHA_ABRIR_MS_MIN, BARRINHA_ABRIR_MS_MAX = 0, 1000
+BARRINHA_FECHAR_MS_MIN, BARRINHA_FECHAR_MS_MAX = 200, 3000
 CHAVE_PESSOINHA = "pessoinha"
 PESSOINHA_PADRAO = {
     "roupa_cor": "#2363EB", "roupa_estilo": "moletom", "cabelo": "espetado",
@@ -125,6 +145,97 @@ PESSOINHA_OPCOES = {
 def barrinha_ligada(caminho: Path | None = None) -> bool:
     """Modo barrinha: ligado por padrao; so desliga se a pessoa desmarcar."""
     return carregar(caminho).get(CHAVE_BARRINHA, True) is not False
+
+
+def tempo_barrinha_valido(valor: object, minimo: int, maximo: int) -> int | None:
+    """Tempo de hover (ms) valido: inteiro dentro dos limites, ou None."""
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        return None
+    return valor if minimo <= valor <= maximo else None
+
+
+def tempos_barrinha(caminho: Path | None = None) -> dict[str, int]:
+    """Tempos do hover salvos (``{"abrir_ms", "fechar_ms"}``), com os padroes."""
+    prefs = carregar(caminho)
+    abrir = tempo_barrinha_valido(
+        prefs.get(CHAVE_BARRINHA_ABRIR_MS), BARRINHA_ABRIR_MS_MIN, BARRINHA_ABRIR_MS_MAX
+    )
+    fechar = tempo_barrinha_valido(
+        prefs.get(CHAVE_BARRINHA_FECHAR_MS), BARRINHA_FECHAR_MS_MIN, BARRINHA_FECHAR_MS_MAX
+    )
+    return {
+        "abrir_ms": BARRINHA_ABRIR_MS_PADRAO if abrir is None else abrir,
+        "fechar_ms": BARRINHA_FECHAR_MS_PADRAO if fechar is None else fechar,
+    }
+
+
+# Limites sadios da posicao salva: aceita monitor bem a esquerda/acima (negativo)
+# e telas grandes, mas recusa lixo (texto, float, bool, numero absurdo).
+_POSICAO_LIMITE = 100_000
+_TELA_LADO_MIN, _TELA_LADO_MAX = 100, 20_000
+
+
+def _inteiro_sadio(valor: object, minimo: int, maximo: int) -> int | None:
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        return None
+    return valor if minimo <= valor <= maximo else None
+
+
+def posicao_barrinha_valida(dados: object) -> dict[str, Any] | None:
+    """Normaliza a posicao salva da barrinha, ou None se nao prestar.
+
+    Formato: ``{"x": int, "y": int, "tela": {"x","y","largura","altura"} | None}``.
+    A ``tela`` e a caixa do monitor onde ela estava: serve para saber, ao abrir,
+    se aquele monitor ainda existe (senao a barrinha volta para a tela principal
+    em vez de nascer num lugar que sumiu). Sem ``tela`` valida, vale so o ponto.
+    """
+    if not isinstance(dados, dict):
+        return None
+    x = _inteiro_sadio(dados.get("x"), -_POSICAO_LIMITE, _POSICAO_LIMITE)
+    y = _inteiro_sadio(dados.get("y"), -_POSICAO_LIMITE, _POSICAO_LIMITE)
+    if x is None or y is None:
+        return None
+    tela: dict[str, int] | None = None
+    bruta = dados.get("tela")
+    if isinstance(bruta, dict):
+        tx = _inteiro_sadio(bruta.get("x"), -_POSICAO_LIMITE, _POSICAO_LIMITE)
+        ty = _inteiro_sadio(bruta.get("y"), -_POSICAO_LIMITE, _POSICAO_LIMITE)
+        largura = _inteiro_sadio(bruta.get("largura"), _TELA_LADO_MIN, _TELA_LADO_MAX)
+        altura = _inteiro_sadio(bruta.get("altura"), _TELA_LADO_MIN, _TELA_LADO_MAX)
+        if None not in (tx, ty, largura, altura):
+            tela = {"x": tx, "y": ty, "largura": largura, "altura": altura}  # type: ignore[dict-item]
+    return {"x": x, "y": y, "tela": tela}
+
+
+def posicao_barrinha_inicial(caminho: Path | None = None) -> dict[str, Any] | None:
+    """Posicao/monitor onde a barrinha foi deixada da ultima vez (ou None)."""
+    return posicao_barrinha_valida(carregar(caminho).get(CHAVE_POSICAO_BARRINHA))
+
+
+def salvar_posicao_barrinha(
+    x: object,
+    y: object,
+    tela: tuple[int, int, int, int] | None = None,
+    caminho: Path | None = None,
+) -> bool:
+    """Guarda onde a barrinha ficou (arrastada/minimizada), preservando o resto.
+
+    Args:
+        x, y: canto superior esquerdo da barrinha, em pixels logicos do
+            pywebview (negativo vale: monitor a esquerda/acima do principal).
+        tela: caixa ``(x, y, largura, altura)`` do monitor dela, se conhecida.
+        caminho: arquivo a gravar; None usa ``caminho_preferencias()``.
+    """
+    dados: dict[str, Any] = {"x": x, "y": y}
+    if tela is not None:
+        dados["tela"] = {
+            "x": tela[0], "y": tela[1], "largura": tela[2], "altura": tela[3],
+        }
+    valida = posicao_barrinha_valida(dados)
+    if valida is None:
+        logger.warning("posicao da barrinha invalida, nao salvei: %r", dados)
+        return False
+    return atualizar({CHAVE_POSICAO_BARRINHA: valida}, caminho)
 
 
 def pessoinha_valida(dados: object) -> dict[str, str] | None:

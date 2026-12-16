@@ -550,10 +550,10 @@ def test_throttle_envio_com_relogio_injetavel() -> None:
 
 
 def test_constantes_fluidez_e_qualidade_adaptativa() -> None:
-    # 0.21.0: modo Leve e o padrao (PC fraco): previa pequena a ~10fps, envio 512px,
+    # Modo Leve e o padrao (PC fraco): previa pequena a ~5fps, envio 512px,
     # sobe um degrau so com folego e desce/espaca na hora se codificar demorar.
     assert camera.INTERVALO_QUADRO_S == camera.INTERVALO_ENVIO_S == 1.0
-    assert camera.INTERVALO_PREVIA_S == 0.1
+    assert camera.INTERVALO_PREVIA_S == 0.2
     assert camera.LADO_MAX == 768 and camera.QUALIDADE_JPEG == 75
     assert camera.PREVIA_LADO_MAX == 480 and camera.PREVIA_QUALIDADE_JPEG == 70
     assert camera.NIVEIS_QUALIDADE[0] == (512, 58, 320, 55)

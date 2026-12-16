@@ -34,6 +34,9 @@ class AssistantObserver(Protocol):
     def on_transcript(self, speaker: Speaker, text: str) -> None:
         """Uma fala terminou (do senhor, do Jarvis ou um aviso do sistema)."""
 
+    def on_tool_inicio(self, name: str) -> None:
+        """Uma acao comecou a executar (pilula mostra "executando"). Opcional."""
+
     def on_tool(self, name: str, ok: bool) -> None:
         """Uma acao terminou: ``name`` e o nome tecnico da ferramenta; ``ok`` False se falhou."""
 
@@ -59,6 +62,9 @@ class NullObserver:
         """Nao faz nada."""
 
     def on_transcript(self, speaker: Speaker, text: str) -> None:
+        """Nao faz nada."""
+
+    def on_tool_inicio(self, name: str) -> None:
         """Nao faz nada."""
 
     def on_tool(self, name: str, ok: bool) -> None:

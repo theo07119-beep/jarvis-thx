@@ -254,8 +254,8 @@ def test_sessao_que_cai_logo_apos_conectar_aumenta_a_espera(
     async def sessao() -> None:
         sessoes[0] += 1
         jarvis._marcar_conectado()
-        if sessoes[0] == 5:  # esta fica estavel 60 s e cai
-            relogio[0] += 60
+        if sessoes[0] == 5:  # esta fica estavel 121 s e cai
+            relogio[0] += 121
         raise genai_errors.APIError(1011, {"error": {"message": "internal error"}})
 
     real_sleep = asyncio.sleep
@@ -274,7 +274,7 @@ def test_sessao_que_cai_logo_apos_conectar_aumenta_a_espera(
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(asyncio.wait_for(jarvis.run(), 10))
     # cresce enquanto as sessoes nao se firmam; depois de uma sessao estavel, recomeca
-    assert esperas == [2, 4, 8, 15, 2, 4]
+    assert esperas == [2, 4, 8, 16, 2, 4]
 
 
 class _AudioMudo:

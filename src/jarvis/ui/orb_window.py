@@ -42,15 +42,138 @@ ICON_FILE = UI_DIR / "jarvis.ico"
 
 WINDOW_SIZE = (1280, 760)
 MIN_SIZE = (900, 600)  # tamanho minimo do modo normal (restaurado ao expandir)
-# Modo mini: pilula flutuante no canto superior direito, sempre por cima.
+# Tres modos de janela (estilo Kobi):
+# - "mini": a barrinha flutuante (440x58), sempre por cima, onde a pessoa deixar;
+# - "painel": o hover/clicar na barrinha abre SO este painelzinho ancorado nela
+#   (420x560, rolagem interna na pagina), na MESMA tela da barrinha;
+# - "normal": a janela grande, so quando a pessoa pede de verdade (desmarcar a
+#   barrinha nas configuracoes, Ctrl+B, palmas/bandeja, engrenagem).
 # A janela nasce com min_size=MINI_SIZE porque o minimo nativo (WinForms/GTK)
 # travaria o resize para a pilula se fosse 900x600; o tamanho normal volta
-# ao expandir (minimizar_canto/expandir tambem alternam o atributo min_size,
-# que alguns backends leem na hora).
+# ao expandir (as transicoes tambem alternam o atributo min_size, que alguns
+# backends leem na hora).
 MINI_SIZE = (440, 58)
+PAINEL_SIZE = (420, 560)  # painel do hover: contido, nunca a tela gigante
 MINI_MARGEM = 16  # respiro ate a borda da tela, em pixels logicos
+MODOS_JANELA: tuple[str, ...] = ("mini", "painel", "normal")
+
+# Caixa (x, y, largura, altura) em pixels LOGICOS do pywebview: e o mesmo
+# espaco de webview.screens, window.x/y e move/resize. Monitor a esquerda ou
+# acima do principal tem x/y negativos, e o zoom (DPI) ja esta embutido nesse
+# espaco logico -- por isso nada aqui multiplica por fator de escala: fazer
+# isso deslocaria a janela justamente nas telas com zoom de 125%/150%.
+Caixa = tuple[int, int, int, int]
+
+
+def _prender_na_tela(
+    tela: Caixa, posicao: tuple[int, int], tamanho: tuple[int, int], margem: int = 0
+) -> tuple[int, int]:
+    """Prende ``posicao`` para a janela caber inteira dentro de ``tela``."""
+    x = min(max(posicao[0], tela[0] + margem), tela[0] + tela[2] - tamanho[0] - margem)
+    y = min(max(posicao[1], tela[1] + margem), tela[1] + tela[3] - tamanho[1] - margem)
+    # Tela menor que a janela+margens: encosta no canto da tela (o SO decide o resto).
+    return max(x, tela[0]), max(y, tela[1])
+
+
+def tela_principal(telas: list[Caixa]) -> Caixa | None:
+    """A tela principal: a que contem a origem (0, 0), nao a primeira da lista.
+
+    A ordem de ``webview.screens`` nao e garantida (no Windows ela segue a
+    enumeracao dos monitores, e o secundario pode vir primeiro -- era assim
+    que a barrinha nascia no monitor errado). O monitor principal e, por
+    definicao do sistema de coordenadas virtual, o que contem o (0, 0).
+    Sem nenhuma contendo a origem, cai para a primeira valida.
+    """
+    for tela in telas:
+        if tela[0] <= 0 < tela[0] + tela[2] and tela[1] <= 0 < tela[1] + tela[3]:
+            return tela
+    return telas[0] if telas else None
+
+
+def tela_da_caixa(telas: list[Caixa], caixa: Caixa) -> Caixa | None:
+    """A tela com a maior area de sobreposicao com ``caixa`` (None se nenhuma).
+
+    Maior sobreposicao (e nao o centro) porque a barrinha arrastada pode
+    ficar atravessada entre dois monitores: vale a tela onde ela mais esta.
+    """
+    melhor: Caixa | None = None
+    maior_area = 0
+    for tela in telas:
+        largura = min(caixa[0] + caixa[2], tela[0] + tela[2]) - max(caixa[0], tela[0])
+        altura = min(caixa[1] + caixa[3], tela[1] + tela[3]) - max(caixa[1], tela[1])
+        if largura > 0 and altura > 0 and largura * altura > maior_area:
+            melhor, maior_area = tela, largura * altura
+    return melhor
+
+
+def _topo_centralizado(tela: Caixa, tamanho: tuple[int, int]) -> tuple[int, int]:
+    """Posicao padrao da barrinha: topo da tela, centralizada, com respiro."""
+    return _prender_na_tela(
+        tela, (tela[0] + (tela[2] - tamanho[0]) // 2, tela[1] + MINI_MARGEM), tamanho
+    )
+
+
+def ancorar_painel(
+    tela: Caixa,
+    ancora: Caixa,
+    tamanho: tuple[int, int] = PAINEL_SIZE,
+    margem: int = MINI_MARGEM,
+) -> tuple[tuple[int, int], bool]:
+    """Onde o painel do hover abre a partir da barrinha, na tela dela.
+
+    Centralizado na barrinha na horizontal (preso dentro da tela) e crescendo
+    para baixo a partir do topo dela; se ela estiver perto da borda de baixo
+    e nao couber, cresce para cima, com a base alinhada na base da barrinha.
+    Devolve ``(posicao, cresceu_para_cima)``.
+    """
+    centro_x = ancora[0] + ancora[2] // 2
+    x = centro_x - tamanho[0] // 2
+    if ancora[1] + tamanho[1] <= tela[1] + tela[3] - margem:
+        posicao, para_cima = (x, ancora[1]), False
+    elif ancora[1] + ancora[3] - tamanho[1] >= tela[1] + margem:
+        posicao, para_cima = (x, ancora[1] + ancora[3] - tamanho[1]), True
+    else:  # tela baixa demais para os dois jeitos: prende dentro dela
+        posicao, para_cima = (x, ancora[1]), False
+    return _prender_na_tela(tela, posicao, tamanho, margem), para_cima
+
+
+def posicao_barrinha_restaurada(
+    salva: dict[str, Any] | None,
+    telas: list[Caixa],
+    tamanho: tuple[int, int] = MINI_SIZE,
+) -> tuple[int, int] | None:
+    """Onde a barrinha nasce: onde foi deixada, ou no topo da tela principal.
+
+    Com posicao salva: se o monitor salvo ainda existe (mesma caixa), volta
+    para o ponto salvo preso dentro dele; se o ponto ainda cai numa tela que
+    existe (ex.: resolucao mudou), fica nela; se o monitor sumiu, nasce no
+    topo centralizado da tela PRINCIPAL (nunca num lugar que nao existe).
+    Sem posicao salva: topo centralizado da principal. Sem lista de telas,
+    devolve o ponto salvo (ou None: o sistema posiciona).
+    """
+    if not telas:
+        return (salva["x"], salva["y"]) if salva else None
+    principal = tela_principal(telas)
+    assert principal is not None  # telas nao vazia
+    if salva:
+        ponto = (salva["x"], salva["y"])
+        tela_salva = salva.get("tela")
+        if tela_salva:
+            caixa_salva = (
+                tela_salva["x"],
+                tela_salva["y"],
+                tela_salva["largura"],
+                tela_salva["altura"],
+            )
+            if caixa_salva in telas:
+                return _prender_na_tela(caixa_salva, ponto, tamanho)
+        tela_do_ponto = tela_da_caixa(telas, (ponto[0], ponto[1], tamanho[0], tamanho[1]))
+        if tela_do_ponto is not None:
+            return _prender_na_tela(tela_do_ponto, ponto, tamanho)
+    return _topo_centralizado(principal, tamanho)
 BACKGROUND = "#030605"
-LEVEL_INTERVAL_S = 1 / 30  # no maximo 30 atualizacoes de volume por segundo
+LEVEL_INTERVAL_S = 1 / 15  # volume no maximo 15x/s (PC fraco: evaluate_js e caro)
+COMANDOS_FILA_MAX = 1000  # teto da fila de JS: janela travada nao enche a RAM
 LEVEL_MIN_CHANGE = 0.02
 ABAS_CONFIG: tuple[str, ...] = (
     "geral",
@@ -105,6 +228,7 @@ def montar_config(settings: Settings | None = None) -> dict[str, Any]:
         "config": config,
         "precisaConfigurar": settings is None or not settings.has_api_key,
         "modo_barrinha": preferencias.barrinha_ligada(),
+        "barrinha_tempos": preferencias.tempos_barrinha(),
         "pessoinha": preferencias.pessoinha_inicial(),
     }
 
@@ -171,7 +295,7 @@ def montar_html(
 
 
 class OrbWindow:
-    """Janela do orb (1280x760, minimo 900x600). Implementa o ``AssistantObserver``.
+    """Janela do orb (barrinha/painel/janela grande). Implementa o ``AssistantObserver``.
 
     Todos os metodos ``on_*`` podem ser chamados de qualquer thread, nunca levantam e
     nunca bloqueiam: eles so enfileiram o comando. Uma thread propria envia o JavaScript
@@ -200,40 +324,87 @@ class OrbWindow:
         self._state: State = "idle"
         self._last_level = 0.0
         self._last_level_at = 0.0
-        self._commands: queue.Queue[str] = queue.Queue()  # estado, legendas e acoes, em ordem
+        self._commands: queue.Queue[str] = queue.Queue(maxsize=COMANDOS_FILA_MAX)
         self._pending_level: str | None = None  # volume: so o mais recente importa
         self._pending_mic: str | None = None  # teste do microfone: so o mais recente importa
         self._pending_previa: str | None = None  # previa da camera: so a mais recente importa
         self._api = api if api is not None else ApiJs()
         self._api._ligar(janela=self)
-        # Estilo Kobi: por padrao JA nasce barrinha no topo (hover expande).
+        # Estilo Kobi: por padrao JA nasce barrinha (hover abre o painelzinho).
         # So nasce grande na primeira configuracao ou se a pessoa desligou o modo.
-        self._mini = bool(
+        nasce_mini = bool(
             not escondida
             and settings is not None
             and settings.has_api_key
             and preferencias.barrinha_ligada()
         )
+        self._modo = "mini" if nasce_mini else "normal"
         self._tamanho_normal: tuple[int, int] = WINDOW_SIZE
         self._pos_normal: tuple[int, int] | None = None
+        self._pos_barrinha: tuple[int, int] | None = None  # ancora: onde a barrinha mora
+        self._pos_painel: tuple[int, int] | None = None  # onde o painel abriu (detecta arrasto)
+        self._painel_para_cima = False
+        self._suprimir_moved_ate = 0.0  # ignora o "moved" dos nossos proprios move/resize
+        self._timer_persistir: threading.Timer | None = None
         self._oculta = escondida
         self._fechando = False  # fechar de verdade (sair/atualizar): o X nao esconde
         self._ao_fechar: Callable[[], bool] | None = None  # prontidao decide o X
         self._wake = threading.Event()
+        # Nasce ja na tela certa: onde a barrinha foi deixada (se aquele monitor
+        # ainda existe) ou na tela principal -- nunca na primeira da lista de
+        # telas, que pode ser o monitor secundario. Sem lista de telas ainda,
+        # o _on_loaded corrige assim que a janela carregar.
+        salva = preferencias.posicao_barrinha_inicial()
+        telas = self._telas()
+        if nasce_mini:
+            destino = posicao_barrinha_restaurada(salva, telas)
+            self._pos_barrinha = destino
+        else:
+            if salva:
+                self._pos_barrinha = (salva["x"], salva["y"])
+            tela = None
+            if salva and telas:
+                tela = tela_da_caixa(
+                    telas, (salva["x"], salva["y"], MINI_SIZE[0], MINI_SIZE[1])
+                )
+            tela = tela or tela_principal(telas)
+            destino = (
+                _prender_na_tela(
+                    tela,
+                    (
+                        tela[0] + (tela[2] - WINDOW_SIZE[0]) // 2,
+                        tela[1] + (tela[3] - WINDOW_SIZE[1]) // 2,
+                    ),
+                    WINDOW_SIZE,
+                )
+                if tela is not None
+                else None
+            )
+            self._pos_normal = destino
+        self._posicionado = destino is not None
         threading.Thread(target=self._dispatch_loop, name="orb-js", daemon=True).start()
+        posicao: dict[str, int] = {"x": destino[0], "y": destino[1]} if destino else {}
         self._window: Any = webview.create_window(
             title,
             html=montar_html(montar_config(settings)),
             js_api=ponte_js(self._api),
-            width=MINI_SIZE[0] if self._mini else WINDOW_SIZE[0],
-            height=MINI_SIZE[1] if self._mini else WINDOW_SIZE[1],
-            on_top=self._mini,
+            width=MINI_SIZE[0] if nasce_mini else WINDOW_SIZE[0],
+            height=MINI_SIZE[1] if nasce_mini else WINDOW_SIZE[1],
+            on_top=nasce_mini,
             min_size=MINI_SIZE,  # senao o SO nao deixa encolher para a pilula
             background_color=BACKGROUND,
             hidden=escondida,
+            **posicao,
         )
         self._window.events.loaded += self._on_loaded
         self._window.events.closing += self._ao_clicar_x
+        # Arrastar a barrinha (ou a janela grande) atualiza a ancora guardada.
+        # Nem todo backend tem o evento: sem ele, a posicao ao vivo e lida na
+        # hora do hover/minimizar, entao nada quebra.
+        try:
+            self._window.events.moved += self._ao_mover_janela
+        except Exception:  # noqa: BLE001 - evento opcional do backend
+            logger.debug("backend sem evento moved; ancora lida ao vivo", exc_info=True)
 
     # ------------------------------------------------------------------ ciclo de vida
     def start(self, worker: Callable[[], None]) -> None:
@@ -255,6 +426,7 @@ class OrbWindow:
 
     def fechar(self) -> None:
         """Fecha a janela de verdade (sair da bandeja, atualizacao automatica)."""
+        self._guardar_posicao_barrinha_ao_vivo()
         self._fechando = True
         try:
             self._window.destroy()
@@ -272,6 +444,7 @@ class OrbWindow:
 
     def _ao_clicar_x(self) -> bool:
         """Evento closing do pywebview: False cancela o fechamento (esconde na bandeja)."""
+        self._guardar_posicao_barrinha_ao_vivo()
         if self._fechando or self._ao_fechar is None:
             return True
         try:
@@ -291,10 +464,10 @@ class OrbWindow:
     def mostrar(self) -> None:
         """Mostra a janela de novo, restaurada e na frente (palmas/bandeja).
 
-        Se estava na pilula mini, expande antes: acordar o Jarvis mostra a
-        janela inteira, nao o cantinho.
+        Acordar o Jarvis e pedido explicito: mostra a janela inteira (na tela
+        da barrinha), nao o cantinho nem o painelzinho.
         """
-        if self._mini:
+        if self._modo != "normal":
             self.expandir()
         self._oculta = False
         try:
@@ -303,13 +476,23 @@ class OrbWindow:
         except Exception:  # noqa: BLE001
             logger.debug("falha ao mostrar a janela do orb", exc_info=True)
 
-    # ------------------------------------------------------- modo mini (pilula)
+    # ------------------------------------------- modos: barrinha/painel/grande
+    @property
+    def modo(self) -> str:
+        """Modo atual da janela: "mini" (barrinha), "painel" (hover) ou "normal"."""
+        return self._modo
+
     @property
     def mini(self) -> bool:
-        """True enquanto a janela esta na pilula flutuante do canto."""
-        return self._mini
+        """True enquanto a janela esta na barrinha flutuante."""
+        return self._modo == "mini"
 
-    def _geometria_atual(self) -> tuple[int, int, int, int] | None:
+    @property
+    def painel(self) -> bool:
+        """True enquanto o painelzinho do hover esta aberto."""
+        return self._modo == "painel"
+
+    def _geometria_atual(self) -> Caixa | None:
         """(x, y, largura, altura) atuais, ou None se o backend nao souber."""
         try:
             x, y = int(self._window.x), int(self._window.y)
@@ -321,20 +504,14 @@ class OrbWindow:
             return None
         return x, y, largura, altura
 
-    def _tela_da_janela(
-        self, geometria: tuple[int, int, int, int] | None
-    ) -> tuple[int, int, int, int] | None:
-        """(x, y, largura, altura) da tela da janela (``webview.screens``).
-
-        Escolhe a tela que contem o centro da janela; sem geometria ou sem
-        acerto, a primeira tela valida. None se o backend nao listar telas.
-        """
+    def _telas(self) -> list[Caixa]:
+        """Caixas dos monitores (``webview.screens``), so as validas."""
         try:
             telas = list(getattr(self._webview, "screens", None) or [])
         except Exception:  # noqa: BLE001
             logger.debug("sem lista de telas do pywebview", exc_info=True)
-            return None
-        validas: list[tuple[int, int, int, int]] = []
+            return []
+        validas: list[Caixa] = []
         for tela in telas:
             try:
                 # Screen do pywebview tem x/y/width/height; tupla tambem serve.
@@ -351,94 +528,312 @@ class OrbWindow:
                 )
             except Exception:  # noqa: BLE001 - tela estranha e ignorada
                 continue
-            if caixa[2] > 0 and caixa[3] > 0:
+            if caixa[2] > 0 and caixa[3] > 0 and caixa not in validas:
                 validas.append(caixa)
-        if not validas:
-            return None
+        return validas
+
+    def _tela_da_janela(self, geometria: Caixa | None) -> Caixa | None:
+        """A tela da janela; sem geometria/acerto, a PRINCIPAL (nunca a 1a da lista)."""
+        telas = self._telas()
         if geometria is not None:
-            centro_x = geometria[0] + geometria[2] // 2
-            centro_y = geometria[1] + geometria[3] // 2
-            for caixa in validas:
-                if caixa[0] <= centro_x < caixa[0] + caixa[2] and (
-                    caixa[1] <= centro_y < caixa[1] + caixa[3]
-                ):
-                    return caixa
-        return validas[0]
+            tela = tela_da_caixa(telas, geometria)
+            if tela is not None:
+                return tela
+        return tela_principal(telas)
 
     def _tentar(self, descricao: str, acao: Callable[[], Any]) -> bool:
-        """Roda um passo do modo mini sem levantar (o SO pode recusar)."""
+        """Roda um passo de transicao sem levantar (o SO pode recusar)."""
         try:
             acao()
         except Exception:  # noqa: BLE001 - on_top/move/resize variam por SO
-            logger.debug("modo mini: nao consegui %s", descricao, exc_info=True)
+            logger.debug("janela: nao consegui %s", descricao, exc_info=True)
             return False
+        return True
+
+    def _mexer_janela(self) -> None:
+        """Marca que os proximos eventos "moved" sao nossos, nao arrasto da pessoa."""
+        self._suprimir_moved_ate = time.monotonic() + 0.4
+
+    def _avisar_modo(self) -> None:
+        self._enqueue(f"window.jarvis.setModoJanela({json.dumps(self._modo)})")
+        # Compatibilidade: a pagina antiga (e testes) ouvem setMini.
+        self._enqueue(f"window.jarvis.setMini({json.dumps(self._modo == 'mini')})")
+
+    def _persistir_posicao_barrinha(self) -> None:
+        """Grava ancora + monitor nas preferencias (para a proxima abertura)."""
+        if self._pos_barrinha is None:
+            return
+        x, y = self._pos_barrinha
+        tela = tela_da_caixa(self._telas(), (x, y, MINI_SIZE[0], MINI_SIZE[1]))
+        preferencias.salvar_posicao_barrinha(x, y, tela)
+
+    def _guardar_posicao_barrinha_ao_vivo(self) -> None:
+        """Se esta na barrinha, guarda onde ela esta AGORA (fechar/esconder)."""
+        if self._modo != "mini":
+            return
+        geometria = self._geometria_atual()
+        if geometria is not None:
+            self._pos_barrinha = (geometria[0], geometria[1])
+        self._persistir_posicao_barrinha()
+
+    def _ao_mover_janela(self, *args: Any) -> None:
+        """Evento moved: arrastou a barrinha/janela grande, lembra onde ficou.
+
+        Na barrinha, atualiza a ancora e grava nas preferencias com um pequeno
+        atraso (arrastar gera dezenas de eventos; grava so quando parar).
+        Na janela grande, lembra a posicao para o proximo expandir/minimizar.
+        Os movimentos que nos mesmos fazemos sao ignorados (janela de 0,4 s).
+        """
+        if time.monotonic() < self._suprimir_moved_ate:
+            return
+        posicao: tuple[int, int] | None = None
+        if len(args) >= 2:
+            try:
+                posicao = (int(args[0]), int(args[1]))
+            except (TypeError, ValueError):
+                posicao = None
+        if posicao is None:
+            geometria = self._geometria_atual()
+            posicao = (geometria[0], geometria[1]) if geometria is not None else None
+        if posicao is None:
+            return
+        if self._modo == "mini":
+            self._pos_barrinha = posicao
+            if self._timer_persistir is not None:
+                self._timer_persistir.cancel()
+            timer = threading.Timer(0.6, self._persistir_posicao_barrinha)
+            timer.daemon = True
+            self._timer_persistir = timer
+            timer.start()
+        elif self._modo == "normal":
+            self._pos_normal = posicao
+
+    def abrir_painel(self) -> bool:
+        """Hover/clique na barrinha: abre o painelzinho ancorado nela, mesma tela.
+
+        NUNCA a janela gigante: 420x560 crescendo a partir da barrinha (para
+        baixo, ou para cima se ela estiver perto da borda de baixo), preso
+        dentro do monitor onde a barrinha esta agora -- mesmo que ela tenha
+        acabado de ser arrastada para outro monitor. A ancora e lida ao vivo
+        da geometria, entao funciona mesmo se o evento de arrasto nao vier.
+        """
+        if self._modo != "mini":
+            return True  # painel ja aberto, ou janela grande pedida: nao encolhe
+        geometria = self._geometria_atual()
+        ancora = (geometria[0], geometria[1]) if geometria is not None else self._pos_barrinha
+        telas = self._telas()
+        tela = None
+        if ancora is not None:
+            tela = tela_da_caixa(telas, (ancora[0], ancora[1], MINI_SIZE[0], MINI_SIZE[1]))
+        tela = tela or tela_principal(telas)
+        if ancora is None:
+            ancora = _topo_centralizado(tela, MINI_SIZE) if tela else (MINI_MARGEM, MINI_MARGEM)
+        if tela is not None:
+            destino, para_cima = ancorar_painel(
+                tela, (ancora[0], ancora[1], MINI_SIZE[0], MINI_SIZE[1])
+            )
+        else:
+            destino, para_cima = ancora, False
+        janela = self._window
+        self._mexer_janela()
+        self._tentar("ligar o sempre-por-cima", lambda: setattr(janela, "on_top", True))
+        self._tentar("baixar o tamanho minimo", lambda: setattr(janela, "min_size", MINI_SIZE))
+        # Move antes de crescer: o painel nunca vaza para o monitor vizinho.
+        self._tentar("ancorar o painel na barrinha", lambda: janela.move(destino[0], destino[1]))
+        cresceu = self._tentar(
+            "abrir o painelzinho", lambda: janela.resize(PAINEL_SIZE[0], PAINEL_SIZE[1])
+        )
+        if not cresceu:
+            self._tentar("voltar para a barrinha", lambda: janela.move(ancora[0], ancora[1]))
+            return False
+        self._modo = "painel"
+        self._pos_barrinha = ancora
+        self._pos_painel = destino
+        self._painel_para_cima = para_cima
+        self._persistir_posicao_barrinha()
+        self._avisar_modo()
         return True
 
     def minimizar_canto(self) -> bool:
-        """Vira a barrinha flutuante (440x58) no topo da tela, centralizada.
+        """Volta para a barrinha (440x58), sempre por cima, onde ela mora.
 
-        Sempre por cima (``on_top``), mostrando estado e nivel da voz na
-        pagina (``body.mini``). Guarda tamanho/posicao para o ``expandir``
-        restaurar. Devolve False so se o resize for recusado pelo backend
-        (nesse caso a janela continua normal e a pagina desfaz o visual).
+        Do painel (tirar o mouse): recolhe para a ancora exata de onde o
+        hover abriu -- ou, se a pessoa arrastou o painel, para onde o painel
+        foi deixado. Da janela grande: volta para a ancora lembrada (se o
+        monitor dela ainda existe) ou para o topo centralizado da tela atual.
+        Devolve False so se o resize for recusado pelo backend.
         """
-        if self._mini:
+        if self._modo == "mini":
             return True
         geometria = self._geometria_atual()
-        if geometria is not None:
+        telas = self._telas()
+        if self._modo == "normal" and geometria is not None:
             x, y, largura, altura = geometria
             self._tamanho_normal = (max(largura, MIN_SIZE[0]), max(altura, MIN_SIZE[1]))
             self._pos_normal = (x, y)
-        tela = self._tela_da_janela(geometria)
-        if tela is not None:
-            destino = (tela[0] + (tela[2] - MINI_SIZE[0]) // 2, tela[1] + MINI_MARGEM)
-        elif geometria is not None:
-            # Sem lista de telas: encosta na borda direita onde a janela ja esta.
-            destino = (geometria[0] + geometria[2] - MINI_SIZE[0], geometria[1])
-        else:
-            destino = (MINI_MARGEM, MINI_MARGEM)
+        ancora: tuple[int, int] | None = None
+        if (
+            self._modo == "painel"
+            and geometria is not None
+            and self._pos_painel is not None
+            and (geometria[0], geometria[1]) != self._pos_painel
+        ):
+            # Arrastou o painel: a barrinha recolhe onde o painel ficou.
+            tela = tela_da_caixa(telas, geometria) or tela_principal(telas)
+            ancora = (
+                geometria[0] + geometria[2] // 2 - MINI_SIZE[0] // 2,
+                geometria[1] + geometria[3] - MINI_SIZE[1]
+                if self._painel_para_cima
+                else geometria[1],
+            )
+            if tela is not None:
+                ancora = _prender_na_tela(tela, ancora, MINI_SIZE)
+        elif self._pos_barrinha is not None:
+            tela = tela_da_caixa(
+                telas,
+                (self._pos_barrinha[0], self._pos_barrinha[1], MINI_SIZE[0], MINI_SIZE[1]),
+            )
+            if tela is not None or not telas:
+                ancora = (
+                    _prender_na_tela(tela, self._pos_barrinha, MINI_SIZE)
+                    if tela is not None
+                    else self._pos_barrinha
+                )
+        if ancora is None:
+            tela = self._tela_da_janela(geometria)
+            if tela is not None:
+                ancora = _topo_centralizado(tela, MINI_SIZE)
+            elif geometria is not None:
+                # Sem lista de telas: encosta na borda direita onde a janela ja esta.
+                ancora = (geometria[0] + geometria[2] - MINI_SIZE[0], geometria[1])
+            else:
+                ancora = (MINI_MARGEM, MINI_MARGEM)
         janela = self._window
+        self._mexer_janela()
         self._tentar("ligar o sempre-por-cima", lambda: setattr(janela, "on_top", True))
         self._tentar("baixar o tamanho minimo", lambda: setattr(janela, "min_size", MINI_SIZE))
         encolheu = self._tentar(
-            "encolher para a pilula", lambda: janela.resize(MINI_SIZE[0], MINI_SIZE[1])
+            "encolher para a barrinha", lambda: janela.resize(MINI_SIZE[0], MINI_SIZE[1])
         )
         if not encolheu:
-            self._tentar("desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False))
+            if self._modo == "normal":
+                self._tentar(
+                    "desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False)
+                )
             return False
-        self._tentar("mover para o canto", lambda: janela.move(destino[0], destino[1]))
-        self._mini = True
-        self._enqueue("window.jarvis.setMini(true)")
+        self._tentar("mover para a ancora", lambda: janela.move(ancora[0], ancora[1]))
+        self._modo = "mini"
+        self._pos_barrinha = ancora
+        self._pos_painel = None
+        self._persistir_posicao_barrinha()
+        self._avisar_modo()
         return True
 
     def expandir(self) -> bool:
-        """Volta da pilula para o tamanho/posicao de antes, sem ficar por cima."""
-        if not self._mini:
+        """Janela grande, so a pedido explicito, na tela da barrinha/painel.
+
+        Restaura tamanho/posicao da janela grande apenas se ela morava na
+        MESMA tela onde a barrinha esta agora; se a barrinha foi arrastada
+        para outro monitor, a janela grande abre centralizada nesse monitor
+        (nunca volta sozinha para o monitor antigo).
+        """
+        if self._modo == "normal":
             return True
-        janela = self._window
+        geometria = self._geometria_atual()
+        if self._modo == "mini" and geometria is not None:
+            self._pos_barrinha = (geometria[0], geometria[1])
+        telas = self._telas()
+        tela = tela_da_caixa(telas, geometria) if geometria is not None else None
+        if tela is None and self._pos_barrinha is not None:
+            tela = tela_da_caixa(
+                telas,
+                (self._pos_barrinha[0], self._pos_barrinha[1], MINI_SIZE[0], MINI_SIZE[1]),
+            )
+        tela = tela or tela_principal(telas)
         largura, altura = self._tamanho_normal
+        if tela is not None:
+            largura = min(largura, max(MIN_SIZE[0], tela[2] - 2 * MINI_MARGEM))
+            altura = min(altura, max(MIN_SIZE[1], tela[3] - 2 * MINI_MARGEM))
+        tamanho = (largura, altura)
+        destino: tuple[int, int] | None = None
+        if tela is not None and self._pos_normal is not None:
+            caixa_normal = (self._pos_normal[0], self._pos_normal[1], largura, altura)
+            if tela_da_caixa(telas, caixa_normal) == tela:
+                destino = _prender_na_tela(tela, self._pos_normal, tamanho)
+        if destino is None and tela is not None:
+            destino = _prender_na_tela(
+                tela,
+                (tela[0] + (tela[2] - largura) // 2, tela[1] + (tela[3] - altura) // 2),
+                tamanho,
+            )
+        if destino is None:
+            destino = self._pos_normal or (
+                (geometria[0], geometria[1])
+                if geometria is not None
+                else (MINI_MARGEM, MINI_MARGEM)
+            )
+        janela = self._window
+        self._mexer_janela()
         self._tentar("restaurar o tamanho minimo", lambda: setattr(janela, "min_size", MIN_SIZE))
+        self._tentar("mover para a tela da barrinha", lambda: janela.move(destino[0], destino[1]))
         cresceu = self._tentar("expandir a janela", lambda: janela.resize(largura, altura))
-        if self._pos_normal is not None:
-            pos = self._pos_normal
-            self._tentar("voltar para a posicao", lambda: janela.move(pos[0], pos[1]))
-        self._tentar("desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False))
         if not cresceu:
+            self._tentar("baixar o tamanho minimo", lambda: setattr(janela, "min_size", MINI_SIZE))
             return False
-        self._mini = False
-        self._enqueue("window.jarvis.setMini(false)")
+        self._tentar("desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False))
+        self._modo = "normal"
+        self._pos_normal = destino
+        self._pos_painel = None
+        self._persistir_posicao_barrinha()
+        self._avisar_modo()
         return True
 
     def _on_loaded(self) -> None:
         self._ready.set()
-        if self._mini:
-            # Nasceu barrinha: encosta no topo, centralizada, e avisa a pagina.
-            tela = self._tela_da_janela(None)
-            if tela is not None:
-                destino = (tela[0] + (tela[2] - MINI_SIZE[0]) // 2, tela[1] + MINI_MARGEM)
+        if self._modo == "mini":
+            # Confirma a ancora: onde foi deixada (monitor ainda existe) ou
+            # topo da tela principal. So move se ainda nao estiver la.
+            destino = posicao_barrinha_restaurada(
+                preferencias.posicao_barrinha_inicial(), self._telas()
+            )
+            geometria = self._geometria_atual()
+            if destino is not None and (
+                geometria is None or (geometria[0], geometria[1]) != destino
+            ):
                 janela = self._window
-                self._tentar("mover barrinha pro topo", lambda: janela.move(destino[0], destino[1]))
-            self._enqueue("window.jarvis.setMini(true)")
+                self._mexer_janela()
+                self._tentar(
+                    "mover barrinha para a ancora", lambda: janela.move(destino[0], destino[1])
+                )
+                self._pos_barrinha = destino
+        elif not self._posicionado:
+            # A lista de telas so apareceu agora: centraliza na principal
+            # (ou na tela onde a barrinha mora), nao no monitor que o SO quis.
+            tela = None
+            if self._pos_barrinha is not None:
+                tela = tela_da_caixa(
+                    self._telas(),
+                    (self._pos_barrinha[0], self._pos_barrinha[1], MINI_SIZE[0], MINI_SIZE[1]),
+                )
+            tela = tela or tela_principal(self._telas())
+            if tela is not None:
+                destino = _prender_na_tela(
+                    tela,
+                    (
+                        tela[0] + (tela[2] - WINDOW_SIZE[0]) // 2,
+                        tela[1] + (tela[3] - WINDOW_SIZE[1]) // 2,
+                    ),
+                    WINDOW_SIZE,
+                )
+                janela = self._window
+                self._mexer_janela()
+                self._tentar(
+                    "centralizar na tela principal",
+                    lambda: janela.move(destino[0], destino[1]),
+                )
+                self._pos_normal = destino
+                self._posicionado = True
+        self._avisar_modo()
         self._enqueue(f"window.jarvis.setState({json.dumps(self._state)})")
 
     # ------------------------------------------------------------ AssistantObserver
@@ -464,6 +859,10 @@ class OrbWindow:
     def on_transcript(self, speaker: Speaker, text: str) -> None:
         """Mostra a ultima fala como legenda embaixo do orb."""
         self._enqueue(f"window.jarvis.addLine({json.dumps(speaker)}, {json.dumps(text)})")
+
+    def on_tool_inicio(self, name: str) -> None:
+        """Pilula mostra "executando" enquanto a acao roda (sem polling)."""
+        self._enqueue(f"window.jarvis.toolInicio({json.dumps(str(name))})")
 
     def on_tool(self, name: str, ok: bool) -> None:
         """Mostra a acao executada no log "Atividade" do HUD."""
@@ -533,8 +932,8 @@ class OrbWindow:
 
     def abrir_configuracao(self, aba: str | None = None) -> None:
         """Abre o painel da engrenagem (``aba`` em ``ABAS_CONFIG``; None = a primeira)."""
-        if self._mini:
-            self.expandir()  # a engrenagem nao cabe na pilula do canto
+        if self._modo != "normal":
+            self.expandir()  # engrenagem e pedido explicito: janela grande, mesma tela
         if aba is not None and aba not in ABAS_CONFIG:
             aba = None
         argumento = json.dumps(aba) if aba is not None else ""
@@ -542,8 +941,22 @@ class OrbWindow:
 
     # ------------------------------------------------------------------ utilitario
     def _enqueue(self, code: str) -> None:
-        """Agenda um comando para a janela (nao bloqueia quem chamou)."""
-        self._commands.put(code)
+        """Agenda um comando para a janela (nao bloqueia quem chamou).
+
+        Fila com teto: se a janela travar e os comandos acumularem, o mais
+        velho cai fora em vez de a memoria crescer sem parar.
+        """
+        try:
+            self._commands.put_nowait(code)
+        except queue.Full:
+            try:
+                self._commands.get_nowait()
+            except queue.Empty:
+                pass
+            try:
+                self._commands.put_nowait(code)
+            except queue.Full:
+                pass
         self._wake.set()
 
     def _dispatch_loop(self) -> None:

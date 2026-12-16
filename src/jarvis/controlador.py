@@ -287,7 +287,7 @@ class Controlador:
     def _vigia_proativo(self) -> None:
         """Se ficar quieto e a preferência permitir, puxa assunto (sem encher)."""
         while True:
-            time.sleep(30)
+            time.sleep(60)  # vigia leve: acorda 1x/min, nao fica lendo arquivo
             try:
                 if not self.rodando:
                     continue

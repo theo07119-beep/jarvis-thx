@@ -1167,6 +1167,91 @@
   .mini-expandir { flex: none; width: 14px; height: 14px; color: var(--texto2); }
   body.mini #mini-pilula:hover .mini-expandir { color: var(--primaria); }
 
+  /* ---------- painelzinho do hover (420x560, ancorado na barrinha) ----------
+     Passar o mouse na barrinha abre SO isto, nunca a janela gigante: topo
+     compacto, abinhas de icones, orb + legenda + chat, e as secoes/config
+     com rolagem interna. A janela grande so vem a pedido explicito
+     (botao #btn-janela-grande aqui, ou desmarcar a barrinha nas config). */
+  #btn-janela-grande { display: none; }
+  body.painel #btn-janela-grande {
+    height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 11px;
+    font-size: 12px; font-weight: 650; border-radius: 999px; white-space: nowrap;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  #btn-janela-grande svg { width: 14px; height: 14px; flex: none; }
+  #btn-janela-grande:hover {
+    border-color: var(--primaria); color: var(--primaria);
+    box-shadow: 0 0 0 1px var(--brilho), 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px);
+  }
+  body.painel #topo { gap: 6px; padding: 0 10px 0 14px; }
+  body.painel #marca { font-size: 11px; letter-spacing: 0.34em; }
+  body.painel #nome-visual, body.painel #topo .separador, body.painel #pilula,
+  body.painel #btn-tradutor, body.painel #btn-trocar { display: none; }
+  body.painel #btn-mute span, body.painel #btn-camera span:not(.ponto-camera),
+  body.painel #btn-janela-grande span { display: none; }
+  body.painel #btn-mute, body.painel #btn-camera, body.painel #btn-janela-grande { padding: 0 9px; }
+  body.painel #abas-principais { top: 54px; max-width: calc(100% - 16px); }
+  body.painel .secao-principal { inset: 102px 10px 66px; padding: 16px 14px 18px; }
+  /* HUD completo nao cabe em duas colunas: no painel fica orb + legenda + chat */
+  body.painel #col-esq, body.painel #col-dir { display: none; }
+  body.painel #rodape { left: 16px; right: 16px; bottom: 72px; height: auto; }
+  body.painel #legenda-grande { font-size: 16px; }
+  body.painel #cv-espectro, body.painel #cv-linha-tempo { display: none; }
+  body.painel #caixa-status { top: 102px; left: 12px; right: 12px; width: auto; }
+  body.painel #letreiro { bottom: 190px; }
+  body.painel #linha-min { bottom: 128px; max-width: 92%; white-space: normal; }
+  body.painel #simples-status { bottom: 150px; }
+  body.painel #simples-legenda { bottom: 96px; }
+  body.painel #chat-texto { width: calc(100% - 20px); }
+  body.painel #escolha { padding: 18px 14px 22px; overflow-y: auto; }
+  body.painel #grade { --cols: 2; --vao: 10px; }
+  body.painel #config { padding: 10px; }
+  body.painel .config-cartao { width: 100%; height: 100%; }
+  body.painel .config-corpo { overflow-y: auto; }
+  body.painel #camera-previa-caixa { max-width: calc(100% - 20px); }
+
+  /* ---------- briefing do dia em cartoes (um por vez, sem animacao pesada) ---------- */
+  #btn-resumo {
+    height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 12px;
+    font-size: 12.5px; font-weight: 600; border-radius: 999px; white-space: nowrap;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  #btn-resumo svg { width: 14px; height: 14px; flex: none; }
+  #btn-resumo:hover { border-color: var(--primaria); color: var(--primaria); transform: translateY(-1px); }
+  body.painel #btn-resumo span { display: none; }
+  body.painel #btn-resumo { padding: 0 9px; }
+  #briefing {
+    position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%);
+    z-index: 11; width: min(460px, calc(100% - 24px));
+    padding: 16px 18px 13px; border: 1px solid color-mix(in srgb, var(--primaria) 40%, var(--linha));
+    border-radius: 18px; background: var(--vidro-forte);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--primaria) 14%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  body.painel #briefing { left: 10px; right: 10px; width: auto; transform: none; }
+  #briefing .briefing-topo { display: flex; align-items: baseline; gap: 10px; }
+  #briefing-titulo { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--texto); }
+  #briefing-passo { flex: none; font-size: 11.5px; font-weight: 650; color: var(--texto2); }
+  #briefing-texto { margin: 7px 0 0; font-size: 14px; line-height: 1.55; color: var(--texto); }
+  #briefing-itens { margin: 7px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--texto); }
+  #briefing-itens li { margin: 3px 0; }
+  .briefing-acoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 13px; }
+  .briefing-acoes .botao { min-height: 34px; padding: 7px 16px; font-size: 13px; }
+  /* transcricao curta na barrinha + estado executando */
+  #mini-transcricao {
+    font-size: 11px; color: var(--texto2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #mini-transcricao:empty { display: none; }
+  #mini-pilula[data-estado="executando"] .mini-orbe,
+  #pilula[data-estado="executando"] .ponto {
+    border-color: var(--destaque);
+    box-shadow: 0 0 12px var(--destaque);
+  }
+  #mini-pilula[data-estado="executando"] #mini-estado { color: var(--destaque); }
+
   /* ---------- aba Video: dois cartoes claros, lado a lado ---------- */
   .grade-video {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
@@ -1192,7 +1277,8 @@
   @media (max-width: 900px) {
     #nome-visual, #btn-tradutor-texto, #btn-mute-texto, #btn-camera span:not(.ponto-camera),
     #btn-trocar span, #btn-minimizar span { display: none; }
-    #btn-tradutor, #btn-mute, #btn-camera, #btn-trocar, #btn-minimizar { padding: 0 10px; }
+    #btn-tradutor, #btn-mute, #btn-camera, #btn-trocar, #btn-minimizar, #btn-resumo { padding: 0 10px; }
+    #btn-resumo span { display: none; }
     #topo { gap: 7px; padding: 0 10px 0 14px; }
   }
 </style>
@@ -1242,6 +1328,13 @@
     <span id="pilula-texto" class="rotulo">em espera</span>
     <span class="nivel-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </span>
+  <button id="btn-resumo" type="button" aria-label="Ver o resumo do dia em cartões" title="Resumo do dia: saudação, clima, compromissos e manchetes, um cartão por vez">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="3"></circle>
+      <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2 3.4 12.6"></path>
+    </svg>
+    <span>Resumo do dia</span>
+  </button>
   <button id="btn-tradutor" type="button" aria-pressed="false" aria-label="Ligar o Modo Tradutor" title="Modo Tradutor (Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="8" cy="8" r="6.2"></circle>
@@ -1273,6 +1366,12 @@
       <path d="M8 1.2v2.1M8 12.7v2.1M1.2 8h2.1M12.7 8h2.1M3.2 3.2l1.5 1.5M11.3 11.3l1.5 1.5M3.2 12.8l1.5-1.5M11.3 4.7l1.5-1.5"></path>
     </svg>
   </button>
+  <button id="btn-janela-grande" type="button" aria-label="Abrir a janela grande do Jarvis" title="Janela grande">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"></path>
+    </svg>
+    <span>Janela grande</span>
+  </button>
   <button id="btn-trocar" type="button" aria-label="Trocar visual do Jarvis" title="Trocar visual">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
       <rect x="1.5" y="1.5" width="5" height="5" rx="0.8"></rect>
@@ -1284,12 +1383,13 @@
   </button>
 </header>
 
-<!-- Modo mini: pilula flutuante do canto; clicar (ou Esc) expande de volta -->
-<button id="mini-pilula" type="button" aria-label="Expandir o Jarvis de volta">
+<!-- Barrinha: passar o mouse (ou clicar/Esc) abre o painelzinho ancorado nela -->
+<button id="mini-pilula" type="button" aria-label="Abrir o painel do Jarvis">
   <span class="mini-orbe" aria-hidden="true"></span>
   <span class="mini-textos">
     <span class="mini-marca" aria-hidden="true">JARVIS</span>
     <span id="mini-estado" role="status" aria-live="polite">em espera</span>
+    <span id="mini-transcricao" aria-hidden="true"></span>
   </span>
   <span class="nivel-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   <svg class="mini-expandir" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1393,6 +1493,21 @@
   <div id="simples-status" role="status">em espera</div>
   <div id="simples-legenda" aria-live="polite"><span class="quem"></span><span class="txt"></span></div>
 </div>
+
+<!-- Briefing do dia: um cartao por vez (saudacao, clima, dia, manchetes).
+     Botao Pular/Fechar ou falar "pula"/"fecha"; um unico timer avanca. -->
+<section id="briefing" aria-label="Resumo do dia" hidden>
+  <div class="briefing-topo">
+    <span id="briefing-titulo" role="status" aria-live="polite"></span>
+    <span id="briefing-passo" aria-hidden="true"></span>
+  </div>
+  <p id="briefing-texto"></p>
+  <ul id="briefing-itens"></ul>
+  <div class="briefing-acoes">
+    <button id="briefing-fechar" class="botao" type="button">Fechar</button>
+    <button id="briefing-pular" class="botao primario" type="button">Pular</button>
+  </div>
+</section>
 
 <!-- Chat por texto: escrever e apertar Enter (ou Enviar) conversa com o Jarvis
      sem microfone; a resposta aparece em legenda e continua falada. -->
@@ -1701,7 +1816,26 @@
         <label class="check"><input id="cfg-puxar-assunto" type="checkbox" role="switch" checked> Puxar assunto quando ficar quieto</label>
         <p class="fraco pequeno">Se ninguém falar por uns minutos, o Jarvis puxa um assunto leve sozinho. Desligue se enjoar — também dá para falar "para de puxar assunto".</p>
         <label class="check"><input id="cfg-barrinha" type="checkbox" role="switch" checked> Barrinha no topo (jeito padrão)</label>
-        <p class="fraco pequeno">O Jarvis já nasce como uma barrinha lá em cima; passar o mouse faz ele crescer com todas as funções, tirar o mouse volta pra barrinha. Desmarque aqui se não quiser minimizar nunca. Atalho: Ctrl+B.</p>
+        <p class="fraco pequeno">O Jarvis já nasce como uma barrinha lá em cima, onde você deixar ela (ele lembra o monitor e o lugar). Passar o mouse abre um painelzinho a partir dela, tirar o mouse volta pra barrinha — a janela grande só abre se você pedir (botão no painel ou desmarcar aqui). Atalho: Ctrl+B.</p>
+        <div class="campo">
+          <label for="cfg-barrinha-abrir">Tempo do mouse na barrinha pra abrir o painelzinho</label>
+          <select id="cfg-barrinha-abrir">
+            <option value="0">Na hora (sem esperar)</option>
+            <option value="130">Rápido — o normal</option>
+            <option value="350">Calmo (espera um pouquinho)</option>
+            <option value="700">Devagar (só se parar nela)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="cfg-barrinha-fechar">Tempo pra voltar pra barrinha depois que o mouse sai</label>
+          <select id="cfg-barrinha-fechar">
+            <option value="350">Rápido</option>
+            <option value="650">Normal</option>
+            <option value="1200">Calmo (fica um pouco mais)</option>
+            <option value="2000">Devagar (fica bem mais)</option>
+          </select>
+          <p class="fraco pequeno">Vale na hora e fica salvo. A cor da barrinha segue o tema de cor escolhido abaixo, e o lugar onde você deixar ela continua lembrado.</p>
+        </div>
         <h2>Pessoinha</h2>
         <p class="fraco pequeno">Personalize o visual Pessoinha: roupinha, cabelo, pele e jeito de gesticular. Muda na hora e fica salvo.</p>
         <div class="campo"><label for="cfg-pess-roupa">Roupinha</label>
@@ -1979,8 +2113,15 @@
     config: cfgBruta.config && typeof cfgBruta.config === "object" ? cfgBruta.config : null,
     precisaConfigurar: cfgBruta.precisaConfigurar === true,
     modoBarrinha: cfgBruta.modo_barrinha !== false,
+    barrinhaTempos: cfgBruta.barrinha_tempos && typeof cfgBruta.barrinha_tempos === "object" ? cfgBruta.barrinha_tempos : {},
     pessoinha: cfgBruta.pessoinha && typeof cfgBruta.pessoinha === "object" ? cfgBruta.pessoinha : {},
   };
+  // Tempos do hover da barrinha (configuracoes > Geral; padroes 130/650 ms).
+  let barrinhaAbrirMs = [0, 130, 350, 700].includes(CONFIG.barrinhaTempos.abrir_ms)
+    ? CONFIG.barrinhaTempos.abrir_ms : 130;
+  let barrinhaFecharMs = [350, 650, 1200, 2000].includes(CONFIG.barrinhaTempos.fechar_ms)
+    ? CONFIG.barrinhaTempos.fechar_ms : 650;
+  let mouseDentro = false;
 
   const PALETAS = {
     petroleo: {
@@ -2204,7 +2345,9 @@
   let transicao = null;         // {fase, inicio, proximo}
   const errosLogados = new Set();
   const area = { x: 0, y: 0, w: 1, h: 1 };
-  let dpr = window.devicePixelRatio || 1;
+  // DPR com teto: zoom de 150% nao pode custar 2,25x pixels por quadro.
+  const dprLeve = () => Math.min(window.devicePixelRatio || 1, 1.25);
+  let dpr = dprLeve();
 
   const inicio = performance.now();
   let ultimoQuadro = inicio;
@@ -2299,7 +2442,7 @@
   }
 
   function redimensionar() {
-    dpr = window.devicePixelRatio || 1;
+    dpr = dprLeve();
     ajustarCanvas(cena);
     ajustarCanvas(cvEntrada);
     ajustarCanvas(cvEspectro);
@@ -2317,7 +2460,12 @@
     if (!el.escolha.hidden) ajustarPrevias();
     if (!rafId) desenharCena(0); // mantem a imagem certa mesmo pausado
   }
-  window.addEventListener("resize", redimensionar);
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    // Agrupa a rajada do arrasto/resize da janela: um redesenho so no fim.
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redimensionar, 80);
+  });
 
   // ------------------------------------------------------------------ troca de visual
   function criarInstancia(def) {
@@ -2766,6 +2914,10 @@
   function quadro(agora) {
     rafId = 0;
     if (document.hidden) return;
+    // Teto de fps por modo (PC fraco): barrinha so mexe nas barrinhas do
+    // nivel; painel/janela grande a 30fps ja e suave e custa metade de 60.
+    const intervaloMin = corpo.classList.contains("mini") ? 1000 / 12 : 1000 / 30;
+    if (agora - ultimoQuadro < intervaloMin - 1) { agendar(); return; }
     const dt = limitar((agora - ultimoQuadro) / 1000, 0, 0.1);
     ultimoQuadro = agora;
 
@@ -2785,19 +2937,20 @@
       // Pilula do canto: so as barrinhas do nivel; nada de desenhar a cena.
     } else if (!escolhaAberta) {
       desenharCena(dt);
-      if (defAtual && modoHud(defAtual) === "true") {
+      const noPainel = corpo.classList.contains("painel");
+      if (!noPainel && defAtual && modoHud(defAtual) === "true") {
         const t = q.t;
         const nivelEntrada = estado === "speaking" ? 0 : suave.nivel;
         desenharBarras(cvEntrada, 28, nivelEntrada, t, corEstado(paletaDe(defAtual), "listening"), false);
         desenharBarras(cvEspectro, 64, suave.nivel, t, estado === "speaking" ? q.cores.destaque : q.cores.primaria, true);
         if (camadas.acao.ativa && agora >= acaoAte) atualizarCamadas(agora);
       }
-      if (agora - ultimaAmostra >= 100) {
+      if (!noPainel && agora - ultimaAmostra >= 200) {
         ultimaAmostra = agora;
         amostrarNivel();
         desenharHistNivel();
       }
-      if (agora - ultimaLinha >= 100) {
+      if (!noPainel && agora - ultimaLinha >= 250) {
         ultimaLinha = agora;
         desenharLinhasDoTempo(agora);
       }
@@ -2805,7 +2958,7 @@
         ultimoTexto = agora;
         atualizarTextosPeriodicos(agora);
       }
-    } else if (agora - ultimaPrevia >= 1000 / 24) {
+    } else if (agora - ultimaPrevia >= 1000 / 10) {
       desenharPrevias(Math.min(0.1, (agora - ultimaPrevia) / 1000));
       ultimaPrevia = agora;
     }
@@ -2985,10 +3138,15 @@
 
   el.btnTrocar.addEventListener("click", () => abrirEscolha());
   el.btnVoltar.addEventListener("click", voltar);
-  // Esc: fecha a tela de escolha; senao fecha a engrenagem. O assistente da primeira vez nao fecha.
+  // Esc: barrinha abre o painelzinho, painel recolhe; senao fecha escolha/engrenagem.
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
-    if (corpo.classList.contains("mini")) { ev.preventDefault(); alternarMini(false); return; }
+    const briefingAberto = document.getElementById("briefing");
+    if (briefingAberto && !briefingAberto.hidden) { ev.preventDefault(); fecharBriefing(); return; }
+    if (corpo.classList.contains("mini")) { ev.preventDefault(); alternarModo("painel"); return; }
+    if (corpo.classList.contains("painel") && el.config.hidden && el.escolha.hidden) {
+      ev.preventDefault(); alternarModo("mini"); return;
+    }
     if (!el.escolha.hidden) { ev.preventDefault(); voltar(); return; }
     if (!el.config.hidden) { ev.preventDefault(); escConfiguracao(); }
   });
@@ -3256,6 +3414,8 @@
       palmas: b.palmas === true,
       puxar_assunto: b.puxar_assunto !== false,
       modo_barrinha: b.modo_barrinha !== false,
+      barrinha_abrir_ms: [0, 130, 350, 700].includes(b.barrinha_abrir_ms) ? b.barrinha_abrir_ms : 130,
+      barrinha_fechar_ms: [350, 650, 1200, 2000].includes(b.barrinha_fechar_ms) ? b.barrinha_fechar_ms : 650,
       pessoinha: b.pessoinha && typeof b.pessoinha === "object" ? b.pessoinha : {},
       palmas_sensibilidade: ["baixa", "media", "alta"].includes(b.palmas_sensibilidade) ? b.palmas_sensibilidade : "media",
       iniciar_com_windows: b.iniciar_com_windows === true,
@@ -3946,6 +4106,10 @@
     cx.palmas.checked = e.palmas === true;
     $("cfg-puxar-assunto").checked = e.puxar_assunto !== false;
     $("cfg-barrinha").checked = e.modo_barrinha !== false;
+    $("cfg-barrinha-abrir").value = String(e.barrinha_abrir_ms);
+    $("cfg-barrinha-fechar").value = String(e.barrinha_fechar_ms);
+    barrinhaAbrirMs = e.barrinha_abrir_ms;
+    barrinhaFecharMs = e.barrinha_fechar_ms;
     const pess = Object.assign({}, window.JARVIS_PESSOINHA || {}, e.pessoinha || {});
     if (pess.roupa_estilo) $("cfg-pess-roupa").value = pess.roupa_estilo;
     if (pess.roupa_cor) $("cfg-pess-cor").value = pess.roupa_cor;
@@ -4242,35 +4406,65 @@
   refletirTradutor(tradutorAtivo);
 
 
-  // ------------------------------------------------------------------ modo mini
-  // Botao Minimizar (topo): a janela vira a pilula flutuante do canto superior
-  // direito, sempre por cima (Python: janela_modo -> minimizar_canto/expandir).
-  // Clicar na pilula ou apertar Esc expande de volta. O visual muda na hora
-  // (otimista) e desfaz se o Python disser que o sistema recusou.
-  let miniOcupado = false;
-  function aplicarMini(mini, focar) {
-    corpo.classList.toggle("mini", mini === true);
-    if (focar && mini) el.miniPilula.focus();
-    if (!mini) redimensionar();
+  // ------------------------------------------------- barrinha/painel/grande
+  // Estilo Kobi, tres modos (Python: janela_modo -> minimizar_canto/
+  // abrir_painel/expandir): "mini" e a barrinha onde a pessoa deixar;
+  // hover/clique nela abre so o "painel" (painelzinho ancorado, mesma tela);
+  // "normal" e a janela grande, SO a pedido explicito (botao no painel,
+  // desmarcar a barrinha nas configuracoes, Ctrl+B). Tirar o mouse recolhe
+  // o painel para a barrinha. O visual muda na hora (otimista) e desfaz se
+  // o Python disser que o sistema recusou.
+  let modoJanela = "normal";
+  let modoOcupado = false;
+  let modoPendente = null;  // ultimo pedido durante uma transicao (mouse rapido)
+  let janelaGrandePedida = false;  // normal explicito nao recolhe no mouseleave
+  let painelAbertoEm = 0;
+  let barrinhaTimer = null;  // recolher (mouse saiu)
+  let hoverTimer = null;  // abrir (mouse parou na barrinha: histerese)
+  function aplicarModo(modo, focar) {
+    modoJanela = modo;
+    if (modo === "mini") {
+      const bEl = document.getElementById("briefing");
+      if (bEl && !bEl.hidden) fecharBriefing();
+    }
+    corpo.classList.toggle("mini", modo === "mini");
+    corpo.classList.toggle("painel", modo === "painel");
+    if (modo !== "normal") janelaGrandePedida = false;
+    if (modo === "painel") painelAbertoEm = performance.now();
+    if (focar && modo === "mini") el.miniPilula.focus();
+    if (modo !== "mini") redimensionar();
   }
-  async function alternarMini(mini) {
-    if (miniOcupado || corpo.classList.contains("mini") === (mini === true)) return;
-    miniOcupado = true;
-    aplicarMini(mini, true);
-    const r = await api("janela_modo", mini ? "mini" : "normal");
-    miniOcupado = false;
+  async function alternarModo(modo, explicito) {
+    if (modoJanela === modo && !modoOcupado) return;
+    if (modoOcupado) { modoPendente = { modo, explicito }; return; }
+    const anterior = modoJanela;
+    modoOcupado = true;
+    aplicarModo(modo, true);
+    if (modo === "normal" && explicito) janelaGrandePedida = true;
+    const r = await api("janela_modo", modo);
+    modoOcupado = false;
     if (!deuCerto(r)) {
-      aplicarMini(!mini, true);
-      mostrarAvisoCamera(mensagemDe(r, mini
-        ? "Não consegui minimizar para o cantinho neste computador."
-        : "Não consegui expandir a janela de volta."));
+      aplicarModo(anterior, true);
+      mostrarAvisoCamera(mensagemDe(r, modo === "mini"
+        ? "Não consegui minimizar para a barrinha neste computador."
+        : modo === "painel"
+          ? "Não consegui abrir o painelzinho neste computador."
+          : "Não consegui expandir a janela de volta."));
+    }
+    // Mouse rapido durante a transicao: vale o ULTIMO pedido, sem piscar.
+    if (modoPendente) {
+      const pendente = modoPendente;
+      modoPendente = null;
+      if (pendente.modo !== modoJanela) alternarModo(pendente.modo, pendente.explicito);
     }
   }
-  el.miniPilula.addEventListener("click", () => { alternarMini(false); });
-  // Barrinha estilo Kobi: hover cresce, tirar o mouse volta (se o modo estiver ligado).
-  // Jeito Kobi: barrinha LIGADA por padrao (nasce no topo); desligar e opcao.
+  el.miniPilula.addEventListener("click", () => {
+    clearTimeout(hoverTimer);
+    alternarModo("painel");
+  });
+  $("btn-janela-grande").addEventListener("click", () => { alternarModo("normal", true); });
+  // Barrinha LIGADA por padrao (nasce onde foi deixada); desligar e opcao.
   let barrinhaLigada = CONFIG.modoBarrinha !== false && !CONFIG.precisaConfigurar;
-  let barrinhaTimer = null;
   window.JARVIS_PESSOINHA = Object.assign(
     { roupa_cor: "#2363EB", roupa_estilo: "moletom", cabelo: "espetado",
       pele: "#F2C29B", gesto: "animado" }, CONFIG.pessoinha || {});
@@ -4281,24 +4475,53 @@
       window.JARVIS_PESSOINHA[chave] = campo.value; marcarSujo();
     });
   }
-  if (barrinhaLigada) aplicarMini(true, false);
+  if (barrinhaLigada) aplicarModo("mini", false);
+  // Histerese do hover (mouse rapido nao pisca nem trava): abrir pede o
+  // mouse parado um instante na barrinha; recolher espera bem mais, e o
+  // "mouseleave" que o proprio resize gera embaixo do cursor e ignorado.
+  // Os tempos sao configuraveis (barrinhaAbrirMs/barrinhaFecharMs), mas o
+  // piso de permanencia do painel (400 ms desde que abriu) continua valendo.
   el.miniPilula.addEventListener("mouseenter", () => {
     if (!barrinhaLigada) return;
     clearTimeout(barrinhaTimer);
-    alternarMini(false);
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      if (barrinhaLigada && modoJanela === "mini") alternarModo("painel");
+    }, barrinhaAbrirMs);
   });
+  el.miniPilula.addEventListener("mouseleave", () => { clearTimeout(hoverTimer); });
+  document.addEventListener("mouseenter", () => { mouseDentro = true; clearTimeout(barrinhaTimer); });
   document.addEventListener("mouseleave", () => {
-    if (!barrinhaLigada || corpo.classList.contains("mini")) return;
+    mouseDentro = false;
+    clearTimeout(hoverTimer);
+    if (!barrinhaLigada || modoJanela === "mini") return;
+    if (modoJanela === "normal" && janelaGrandePedida) return;
+    const espera = modoJanela === "painel"
+      ? Math.max(barrinhaFecharMs, 400 - (performance.now() - painelAbertoEm))
+      : barrinhaFecharMs;
     barrinhaTimer = setTimeout(() => {
-      const ocupado = !el.config.hidden || document.activeElement === chatEntrada;
-      if (!ocupado) alternarMini(true);
-    }, 450);
+      const ocupado = !el.config.hidden || !$("briefing").hidden
+        || document.activeElement === chatEntrada;
+      if (!ocupado && modoJanela !== "mini"
+          && !(modoJanela === "normal" && janelaGrandePedida)) alternarModo("mini");
+    }, espera);
   });
+  // Tempos do hover: valem na hora e ficam salvos (igual ao interruptor).
+  for (const [id, chave] of [["cfg-barrinha-abrir", "barrinha_abrir_ms"],
+      ["cfg-barrinha-fechar", "barrinha_fechar_ms"]]) {
+    $(id).addEventListener("change", (ev) => {
+      const valor = Number(ev.target.value);
+      if (chave === "barrinha_abrir_ms") barrinhaAbrirMs = valor;
+      else barrinhaFecharMs = valor;
+      cfgEstado[chave] = valor;
+      api("salvar_preferencias", { [chave]: valor });
+    });
+  }
   $("cfg-barrinha").addEventListener("change", (ev) => {
     barrinhaLigada = ev.target.checked;
     api("salvar_preferencias", { modo_barrinha: barrinhaLigada });
-    if (barrinhaLigada) { fecharConfiguracao(); alternarMini(true); }
-    else alternarMini(false);
+    if (barrinhaLigada) { fecharConfiguracao(); alternarModo("mini"); }
+    else alternarModo("normal", true);  // desminimizar nas configuracoes: grande
   });
   document.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "b") {
@@ -4306,14 +4529,131 @@
       barrinhaLigada = !barrinhaLigada;
       const chk = $("cfg-barrinha"); if (chk) chk.checked = barrinhaLigada;
       api("salvar_preferencias", { modo_barrinha: barrinhaLigada });
-      alternarMini(barrinhaLigada);
+      alternarModo(barrinhaLigada ? "mini" : "normal", !barrinhaLigada);
     }
   });
+  // ------------------------------------------------- pilula viva + briefing
+  // Estados na barrinha/pilula: ouvindo/pensando/falando vem do setState;
+  // "executando" entra no inicio da ferramenta (toolInicio) e sai no fim
+  // (addTool), com um timer de seguranca unico. A transcricao curta do que
+  // a pessoa disse fica na barrinha por alguns segundos. Nada de polling.
+  let executandoNome = "";
+  let executandoTimer = null;
+  let transcricaoTimer = null;
   function atualizarEstadoPilulas(texto) {
-    el.miniEstado.textContent = texto;
+    const t = executandoNome
+      ? "executando · " + executandoNome
+      : texto || ESTADOS[estado].texto;
+    el.miniEstado.textContent = t;
+    el.pilulaTexto.textContent = t;
+    const marca = executandoNome ? "executando" : estado;
+    el.miniPilula.dataset.estado = marca;
+    const pilulaTopo = $("pilula");
+    if (pilulaTopo) pilulaTopo.dataset.estado = marca;
     el.miniPilula.setAttribute("aria-label",
-      "Expandir o Jarvis de volta (agora: " + texto + ")");
+      "Abrir o painel do Jarvis (agora: " + t + ")");
   }
+  function mostrarExecutando(nome) {
+    executandoNome = nomeFerramenta(nome);
+    clearTimeout(executandoTimer);
+    executandoTimer = setTimeout(limparExecutando, 30000);
+    atualizarEstadoPilulas();
+  }
+  function limparExecutando() {
+    if (!executandoNome) return;
+    executandoNome = "";
+    clearTimeout(executandoTimer);
+    atualizarEstadoPilulas();
+  }
+  function mostrarTranscricaoCurta(texto) {
+    const curta = texto.length > 64 ? texto.slice(0, 63) + "…" : texto;
+    $("mini-transcricao").textContent = "Você: " + curta;
+    el.miniPilula.title = texto;
+    clearTimeout(transcricaoTimer);
+    transcricaoTimer = setTimeout(() => { $("mini-transcricao").textContent = ""; }, 12000);
+  }
+
+  // Briefing do dia em cartoes no painelzinho: um por vez, avanca sozinho
+  // com UM timer (9 s por cartao) ou na hora pelo botao Pular / falando
+  // "pula" ou "fecha". Quem monta e o Python (briefing_dia), reaproveitando
+  // clima/noticias/plano_do_dia; sem rede/permissao o cartao e pulado la.
+  const briefingEl = $("briefing");
+  let briefingCartoes = [];
+  let briefingIndice = 0;
+  let briefingTimer = null;
+  let briefingBuscando = false;
+  let briefingAbriuPainel = false;
+  function mostrarCartaoBriefing() {
+    const cartao = briefingCartoes[briefingIndice];
+    if (!cartao) { fecharBriefing(); return; }
+    $("briefing-titulo").textContent = cartao.titulo;
+    $("briefing-texto").textContent = cartao.texto || "";
+    $("briefing-texto").hidden = !cartao.texto;
+    const lista = $("briefing-itens");
+    lista.replaceChildren();
+    for (const item of cartao.itens || []) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      lista.appendChild(li);
+    }
+    lista.hidden = !(cartao.itens && cartao.itens.length);
+    $("briefing-passo").textContent =
+      (briefingIndice + 1) + " de " + briefingCartoes.length;
+    $("briefing-pular").textContent =
+      briefingIndice + 1 >= briefingCartoes.length ? "Terminar" : "Pular";
+    briefingEl.hidden = false;
+    clearTimeout(briefingTimer);
+    briefingTimer = setTimeout(avancarBriefing, 9000);
+  }
+  function avancarBriefing() {
+    if (briefingEl.hidden) return;
+    briefingIndice++;
+    if (briefingIndice >= briefingCartoes.length) fecharBriefing();
+    else mostrarCartaoBriefing();
+  }
+  function fecharBriefing() {
+    clearTimeout(briefingTimer);
+    briefingEl.hidden = true;
+    briefingCartoes = [];
+    briefingIndice = 0;
+    // Se o briefing abriu o painel sozinho (estava na barrinha) e o mouse
+    // nao esta aqui, recolhe de volta no tempo configurado.
+    if (briefingAbriuPainel && barrinhaLigada && modoJanela === "painel"
+        && !mouseDentro && el.config.hidden) {
+      clearTimeout(barrinhaTimer);
+      barrinhaTimer = setTimeout(() => {
+        if (!mouseDentro && modoJanela === "painel" && briefingEl.hidden
+            && el.config.hidden) alternarModo("mini");
+      }, barrinhaFecharMs);
+    }
+    briefingAbriuPainel = false;
+  }
+  async function iniciarBriefing() {
+    if (briefingBuscando || !briefingEl.hidden) return;
+    briefingBuscando = true;
+    const r = await api("briefing_dia");
+    briefingBuscando = false;
+    const cartoes = deuCerto(r) && Array.isArray(r.cartoes)
+      ? r.cartoes.filter((c) => c && typeof c.titulo === "string" && c.titulo)
+      : [];
+    if (!cartoes.length) return;  // sem cartoes, nada aparece (honesto)
+    briefingCartoes = cartoes;
+    briefingIndice = 0;
+    if (modoJanela === "mini" && barrinhaLigada) {
+      briefingAbriuPainel = true;
+      alternarModo("painel");
+    }
+    mostrarCartaoBriefing();
+  }
+  function briefingPorVoz(texto) {
+    if (briefingEl.hidden) return;
+    const limpo = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/\b(fecha|fechar|para|parar|chega)\b/.test(limpo)) fecharBriefing();
+    else if (/\b(pula|pular|proximo|continua)\b/.test(limpo)) avancarBriefing();
+  }
+  $("btn-resumo").addEventListener("click", iniciarBriefing);
+  $("briefing-pular").addEventListener("click", avancarBriefing);
+  $("briefing-fechar").addEventListener("click", fecharBriefing);
 
   async function abrirConfiguracao(aba) {
     if (assistenteAberto()) return false;
@@ -4560,13 +4900,13 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked, puxar_assunto: $("cfg-puxar-assunto").checked, modo_barrinha: $("cfg-barrinha").checked,
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked, puxar_assunto: $("cfg-puxar-assunto").checked, modo_barrinha: $("cfg-barrinha").checked, barrinha_abrir_ms: Number($("cfg-barrinha-abrir").value), barrinha_fechar_ms: Number($("cfg-barrinha-fechar").value),
       pessoinha: { roupa_estilo: $("cfg-pess-roupa").value, roupa_cor: $("cfg-pess-cor").value,
         cabelo: $("cfg-pess-cabelo").value, pele: $("cfg-pess-pele").value,
         gesto: $("cfg-pess-gesto").value } };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || prefs.modo_barrinha !== cfgEstado.modo_barrinha || JSON.stringify(prefs.pessoinha) !== JSON.stringify(cfgEstado.pessoinha || {}) || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || prefs.modo_barrinha !== cfgEstado.modo_barrinha || prefs.barrinha_abrir_ms !== cfgEstado.barrinha_abrir_ms || prefs.barrinha_fechar_ms !== cfgEstado.barrinha_fechar_ms || JSON.stringify(prefs.pessoinha) !== JSON.stringify(cfgEstado.pessoinha || {}) || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");
@@ -4738,6 +5078,7 @@
       const q2 = quem === "jarvis" || quem === "voce" ? quem : "sistema";
       const t = String(texto == null ? "" : texto).trim();
       if (!t) return;
+      if (q2 === "voce") { mostrarTranscricaoCurta(t); briefingPorVoz(t); }
       conversa.push({ quem: q2, texto: t });
       if (q2 === "voce") sessao.falasVoce++;
       else if (q2 === "jarvis") sessao.falasJarvis++;
@@ -4755,7 +5096,15 @@
       el.linhaMin.title = t;
       mostrarLegendaSimples(q2, t);
     },
+    // Ferramenta comecou a executar: a pilula mostra "executando" ate o addTool.
+    toolInicio(nome) {
+      mostrarExecutando(nome);
+    },
     addTool(nome, ok) {
+      limparExecutando();
+      if (["bom_dia", "rotina_bom_dia", "plano_do_dia"].includes(String(nome))) {
+        iniciarBriefing();
+      }
       const legivel = nomeFerramenta(nome);
       const sucesso = ok !== false;
       atividade.push({ hora: horaAgora(), nome: legivel, ok: sucesso });
@@ -4845,10 +5194,14 @@
     avisoChave(mensagem) {
       mostrarAvisoChave(mensagem);
     },
-    // Pilula do canto ligou/desligou pelo Python (palmas, bandeja, engrenagem).
+    // Modo da janela mudou pelo Python (palmas, bandeja, engrenagem, hover).
+    setModoJanela(modo) {
+      if (modo === "mini" || modo === "painel" || modo === "normal") aplicarModo(modo, true);
+    },
+    // Compatibilidade: so a barrinha liga/desliga por aqui (painel nao vira grande).
     setMini(mini) {
-      const quer = mini === true;
-      if (corpo.classList.contains("mini") !== quer) aplicarMini(quer, true);
+      if (mini === true) aplicarModo("mini", true);
+      else if (modoJanela === "mini") aplicarModo("normal", true);
     },
     // Abre a engrenagem numa aba ("geral" | "permissoes" | "chave" | "elevenlabs" | "sobre").
     abrirConfiguracao(aba) {
@@ -5407,7 +5760,8 @@
   // (nada mais e sobrescrito). Ao abrir a engrenagem o estado tambem recarrega.
   let temaConsultando = false;
   setInterval(async () => {
-    if (temaConsultando || document.hidden) return;
+    // Leve: 20s e nunca na barrinha (residente o dia todo) nem escondido.
+    if (temaConsultando || document.hidden || corpo.classList.contains("mini")) return;
     if (!el.config.hidden || !el.assistente.hidden || !el.escolha.hidden) return;
     temaConsultando = true;
     try {
@@ -5420,7 +5774,7 @@
     } finally {
       temaConsultando = false;
     }
-  }, 5000);
+  }, 20000);
 
   // ------------------------------------------------------------------ inicio
   renderConversa();

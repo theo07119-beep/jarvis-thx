@@ -2,7 +2,7 @@
 
 Como funciona: com a camera LIGADA pela pessoa (botao na janela ou engrenagem >
 Geral > "Camera"), o modo padrao e o LEVE (0.21.0, pensado para PC fraco):
-captura pedida em 640x480, previa pequena (320 px) a ~10 quadros por segundo e
+captura pedida em 640x480, previa pequena (320 px) a ~5 quadros por segundo e
 so ~1 quadro por segundo (512 px) para a sessao Gemini Live. Se codificar for
 rapido por varios quadros, a qualidade sobe um degrau (ate 640 px no Leve; o
 modo Normal, opcional nas configuracoes, chega a 768 px); se demorar, desce e
@@ -46,7 +46,7 @@ _LOG_MAX_BYTES = 512 * 1024
 
 INTERVALO_ENVIO_S = 1.0  # ~1 quadro/segundo ao Gemini: presenca sem estourar cota
 INTERVALO_QUADRO_S = INTERVALO_ENVIO_S  # nome antigo (live_assistant dorme nele)
-INTERVALO_PREVIA_S = 0.1  # previa a ~10fps no modo leve (quadro pequeno, barato)
+INTERVALO_PREVIA_S = 0.2  # previa a ~5fps no modo leve (PC fraco agradece)
 INTERVALO_MIN_ENVIO_S = 0.9  # throttle: quadro_jpeg nao entrega mais rapido que isso
 LADO_MAX = 768  # maior lado do quadro enviado ao Gemini
 PREVIA_LADO_MAX = 480  # maior lado da previa mostrada na janela
@@ -65,8 +65,8 @@ QUALIDADE_NORMAL = "normal"
 QUALIDADES_CAMERA: tuple[str, ...] = (QUALIDADE_LEVE, QUALIDADE_NORMAL)
 # modo -> (degrau inicial, degrau maximo, intervalo base da previa, largura pedida)
 MODOS_CAMERA: dict[str, tuple[int, int, float, int]] = {
-    QUALIDADE_LEVE: (0, 1, 0.1, 640),
-    QUALIDADE_NORMAL: (1, 2, 0.125, 854),
+    QUALIDADE_LEVE: (0, 1, 0.2, 640),
+    QUALIDADE_NORMAL: (1, 2, 0.16, 854),
 }
 INTERVALO_PREVIA_MAX_S = 0.34  # previa espacada ao maximo quando o PC esta sofrendo
 QUADRO_ATRASADO_S = 0.6  # quadro mais velho que isso e descartado (nunca enfileira)

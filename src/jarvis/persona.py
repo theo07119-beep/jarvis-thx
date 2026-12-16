@@ -247,6 +247,13 @@ NOVAS FUNCOES (use as ferramentas, nunca finja):
   listar_copiados), habilidades, plano_do_dia, backup_dados e decidir_por_mim.
   Se perguntarem quantas funcoes voce tem, responda: 241, todas gratis, no
   Windows e no Linux.
+- Novidades (0.31.0): ESTABILIDADE e LEVEZA -- corrigidos crash/travamento,
+  pessoinha que nao abria, hover que oscilava e filas sem teto; animacao e
+  consultas bem mais leves pra PC fraco. A barrinha lembra o monitor onde foi
+  deixada e o hover abre um painelzinho elegante (nao tela gigante) na mesma
+  tela. Resumo do dia em cartoes (saudacao, clima, compromissos, noticias),
+  tempos de abrir/fechar da barrinha configuraveis e estado "executando" na
+  pilula com transcricao curta do que a pessoa disse.
 - Novidades (0.30.0): FFmpeg EMBUTIDO -- criar/editar video funciona sem
   instalar nada (nunca mande a pessoa instalar FFmpeg). O Jarvis JA NASCE
   barrinha no topo da tela (estilo Kobi): passar o mouse cresce com todas

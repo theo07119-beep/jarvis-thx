@@ -410,7 +410,7 @@ def test_transcricao_atrasada_no_meio_da_resposta_nao_rearma(cena: Callable[...,
     _rodar(cenario)
 
 
-def test_aviso_de_internet_no_maximo_1_vez_a_cada_30_s(cena: Callable[..., Cena]) -> None:
+def test_aviso_de_internet_no_maximo_1_vez_a_cada_10_min(cena: Callable[..., Cena]) -> None:
     c = cena()
     relogio = [1_000.0]
     c.jarvis._clock = lambda: relogio[0]
@@ -423,10 +423,10 @@ def test_aviso_de_internet_no_maximo_1_vez_a_cada_30_s(cena: Callable[..., Cena]
             relogio[0] += 5
         assert c.audio.tocou(MARCA_INTERNET) == 2_400  # tocou so na primeira
         assert c.observador.sistema().count(avisos.TEXTO_INTERNET) == 1
-        relogio[0] += 31
+        relogio[0] += 601
         c.cliente.atual.por(ConnectionResetError("rede caiu de novo"))
         await c.conectou(5)
-        assert c.audio.tocou(MARCA_INTERNET) == 4_800  # passou de 30 s: toca de novo
+        assert c.audio.tocou(MARCA_INTERNET) == 4_800  # passou de 10 min: toca de novo
         await c.parar()
 
     _rodar(cenario)
