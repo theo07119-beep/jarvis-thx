@@ -49,3 +49,5 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+packaging/ffmpeg-bin/

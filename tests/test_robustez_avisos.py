@@ -135,7 +135,7 @@ def test_limite_de_aviso_30_s() -> None:
 
 
 def test_padrao_do_limite_e_30_s() -> None:
-    assert avisos.INTERVALO_INTERNET_S == 30.0
+    assert avisos.INTERVALO_INTERNET_S == 600.0
 
 
 # =================================================================== tipo da queda

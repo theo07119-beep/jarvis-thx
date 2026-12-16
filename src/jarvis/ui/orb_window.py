@@ -104,6 +104,8 @@ def montar_config(settings: Settings | None = None) -> dict[str, Any]:
         "info": info,
         "config": config,
         "precisaConfigurar": settings is None or not settings.has_api_key,
+        "modo_barrinha": preferencias.barrinha_ligada(),
+        "pessoinha": preferencias.pessoinha_inicial(),
     }
 
 
@@ -204,7 +206,14 @@ class OrbWindow:
         self._pending_previa: str | None = None  # previa da camera: so a mais recente importa
         self._api = api if api is not None else ApiJs()
         self._api._ligar(janela=self)
-        self._mini = False  # pilula flutuante no canto (minimizar_canto)
+        # Estilo Kobi: por padrao JA nasce barrinha no topo (hover expande).
+        # So nasce grande na primeira configuracao ou se a pessoa desligou o modo.
+        self._mini = bool(
+            not escondida
+            and settings is not None
+            and settings.has_api_key
+            and preferencias.barrinha_ligada()
+        )
         self._tamanho_normal: tuple[int, int] = WINDOW_SIZE
         self._pos_normal: tuple[int, int] | None = None
         self._oculta = escondida
@@ -216,8 +225,9 @@ class OrbWindow:
             title,
             html=montar_html(montar_config(settings)),
             js_api=ponte_js(self._api),
-            width=WINDOW_SIZE[0],
-            height=WINDOW_SIZE[1],
+            width=MINI_SIZE[0] if self._mini else WINDOW_SIZE[0],
+            height=MINI_SIZE[1] if self._mini else WINDOW_SIZE[1],
+            on_top=self._mini,
             min_size=MINI_SIZE,  # senao o SO nao deixa encolher para a pilula
             background_color=BACKGROUND,
             hidden=escondida,
@@ -421,6 +431,14 @@ class OrbWindow:
 
     def _on_loaded(self) -> None:
         self._ready.set()
+        if self._mini:
+            # Nasceu barrinha: encosta no topo, centralizada, e avisa a pagina.
+            tela = self._tela_da_janela(None)
+            if tela is not None:
+                destino = (tela[0] + (tela[2] - MINI_SIZE[0]) // 2, tela[1] + MINI_MARGEM)
+                janela = self._window
+                self._tentar("mover barrinha pro topo", lambda: janela.move(destino[0], destino[1]))
+            self._enqueue("window.jarvis.setMini(true)")
         self._enqueue(f"window.jarvis.setState({json.dumps(self._state)})")
 
     # ------------------------------------------------------------ AssistantObserver

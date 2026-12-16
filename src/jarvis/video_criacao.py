@@ -5,7 +5,7 @@ marca-texto palavra a palavra, música gerada local baixinha sob a voz e
 arquivo leve 720x1280/30fps com faststart. A voz vem do TTS do Gemini com a
 chave do próprio usuário (frase a frase, timing real); sem chave/internet o
 vídeo sai com legenda e música, avisando honestamente que ficou sem narração.
-Nada é baixado: só ffmpeg já instalado + Pillow do pacote.
+Usa o FFmpeg embutido no Jarvis (sem instalar nada) + Pillow do pacote.
 """
 
 from __future__ import annotations
@@ -297,9 +297,11 @@ def renderizar(
     progresso: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Renderiza o vídeo animado e devolve {ok, mensagem, roteiro, duracao, tem_voz, capa}."""
-    ffmpeg = shutil.which("ffmpeg")
+    from jarvis.ffmpeg_bin import localizar_binario
+
+    ffmpeg = localizar_binario("ffmpeg")
     if not ffmpeg:
-        return {"ok": False, "mensagem": "Falta o FFmpeg gratuito neste computador para renderizar."}
+        return {"ok": False, "mensagem": "Não achei o FFmpeg do Jarvis para renderizar. Atualize o Jarvis e tente de novo."}
     cenas = montar_roteiro(tema, roteiro, cta)
     titulo = " ".join(str(tema or "Vídeo novo").split())[:60] or "Vídeo novo"
     vozes = {

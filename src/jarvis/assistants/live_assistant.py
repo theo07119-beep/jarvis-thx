@@ -41,10 +41,10 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-MAX_BACKOFF_S = 15
+MAX_BACKOFF_S = 60
 # Sessao que durou menos que isso nao conta como "voltou": a espera entre tentativas continua
 # crescendo (conectar e cair na hora, sem parar, nao pode virar um laco de 2 em 2 s).
-SESSAO_ESTAVEL_S = 30.0
+SESSAO_ESTAVEL_S = 120.0
 # Um pedido do modelo com acoes demais de uma vez (texto injetado num PDF pode pedir 100
 # sites ou 100 e-mails) so executa as primeiras; as outras recebem esta resposta.
 MAX_ACOES_POR_PEDIDO = 8
@@ -146,6 +146,7 @@ class LiveAssistant:
         self._internet_notice = avisos.LimiteDeAviso(
             avisos.INTERVALO_INTERNET_S, lambda: self._clock()
         )
+        self._avisou_internet = False  # avisa 1x; so rearma apos sessao estavel
         self.avisos_dir: Path | None = None  # None = pasta do pacote (testes trocam)
         # Fonte de quadros da camera (GerenciadorCamera, ligado pelo controlador
         # no modo janela). None = sem camera (terminal): so voz, como sempre.
@@ -220,8 +221,8 @@ class LiveAssistant:
             realtime_input_config=types.RealtimeInputConfig(
                 automatic_activity_detection=types.AutomaticActivityDetection(
                     start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_HIGH,
-                    end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_HIGH,
-                    prefix_padding_ms=300,
+                    end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_LOW,  # espera a frase acabar
+                    prefix_padding_ms=600,  # nao corta o comeco da fala baixinha
                     silence_duration_ms=self.settings.silence_ms,
                 )
             ),
@@ -304,6 +305,7 @@ class LiveAssistant:
         conectou, self._conectou_em = self._conectou_em, None
         if conectou is not None and self._clock() - conectou >= SESSAO_ESTAVEL_S:
             self.failures = 0  # a sessao estava boa: recomeca a espera curta
+            self._avisou_internet = False  # voltou de verdade: pode avisar de novo um dia
         self.failures += 1
         wait = min(2**self.failures, MAX_BACKOFF_S)
         self._reply_deadline = None
@@ -311,11 +313,17 @@ class LiveAssistant:
         self._reset_playback()
         self.voice.on_interrupted()
         spent = 0.0
-        if kind == "rede":
+        if kind == "rede" and not self._avisou_internet:
+            self._avisou_internet = True
             spent = await self._warn_internet()
-        notice = self._disconnect_notice(kind, error).format(wait=wait)
-        _print_safe(f"(Jarvis: {notice})")
-        self._notify_optional("on_transcript", "sistema", notice)
+            notice = self._disconnect_notice(kind, error).format(wait=wait)
+            _print_safe(f"(Jarvis: {notice})")
+            self._notify_optional("on_transcript", "sistema", notice)
+        elif kind != "rede":
+            notice = self._disconnect_notice(kind, error).format(wait=wait)
+            _print_safe(f"(Jarvis: {notice})")
+            self._notify_optional("on_transcript", "sistema", notice)
+        # Queda de rede repetida: silencio total e retry discreto com backoff.
         await asyncio.sleep(max(0.0, wait - spent))
 
     @staticmethod

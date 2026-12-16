@@ -109,6 +109,44 @@ CHAVE_TRADUTOR_DE = "tradutor_de"
 CHAVE_TRADUTOR_PARA = "tradutor_para"
 CHAVE_TEMA_COR = "tema_cor"
 CHAVE_PERFIL_VOZ = "perfil_voz"
+CHAVE_BARRINHA = "modo_barrinha"  # padrao LIGADO: nasce barrinha no topo (estilo Kobi)
+CHAVE_PESSOINHA = "pessoinha"
+PESSOINHA_PADRAO = {
+    "roupa_cor": "#2363EB", "roupa_estilo": "moletom", "cabelo": "espetado",
+    "pele": "#F2C29B", "gesto": "animado",
+}
+PESSOINHA_OPCOES = {
+    "roupa_estilo": ("moletom", "camisa", "terno", "heroi"),
+    "cabelo": ("espetado", "liso", "cacheado", "bone", "careca"),
+    "gesto": ("animado", "calmo", "engracado"),
+}
+
+
+def barrinha_ligada(caminho: Path | None = None) -> bool:
+    """Modo barrinha: ligado por padrao; so desliga se a pessoa desmarcar."""
+    return carregar(caminho).get(CHAVE_BARRINHA, True) is not False
+
+
+def pessoinha_valida(dados: object) -> dict[str, str] | None:
+    if not isinstance(dados, dict):
+        return None
+    saida = dict(PESSOINHA_PADRAO)
+    for chave, opcoes in PESSOINHA_OPCOES.items():
+        if chave in dados:
+            if dados[chave] not in opcoes:
+                return None
+            saida[chave] = dados[chave]
+    for chave in ("roupa_cor", "pele"):
+        if chave in dados:
+            valor = dados[chave]
+            if not (isinstance(valor, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", valor)):
+                return None
+            saida[chave] = valor
+    return saida
+
+
+def pessoinha_inicial(caminho: Path | None = None) -> dict[str, str]:
+    return pessoinha_valida(carregar(caminho).get(CHAVE_PESSOINHA)) or dict(PESSOINHA_PADRAO)
 NOME_MAX = 40
 
 

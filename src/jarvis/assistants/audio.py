@@ -30,19 +30,19 @@ CLOSE_WAIT_S = 1.0
 # Voz baixa ou fone longe chegava fraca ao Gemini e ele "nao ouvia". O AGC mira um
 # RMS de fala confortavel: sobe o ganho (no maximo ~4x) para voz baixa, abaixa para
 # voz alta e nao amplifica o silencio/ruido de fundo sem parar (noise gate leve).
-AGC_ALVO_RMS = 4_000.0  # RMS alvo da fala (PCM16, fundo de escala 32767)
-AGC_GANHO_MAX = 4.0
+AGC_ALVO_RMS = 6_500.0  # RMS alvo da fala (PCM16, fundo de escala 32767)
+AGC_GANHO_MAX = 14.0  # mic ruim/longe: levanta MUITO (soft-limit protege)
 AGC_GANHO_MIN = 0.35  # voz muito alta e atenuada, em vez de estourar
-AGC_GATE_RMS = 120.0  # abaixo disso (ou de 2x o piso de ruido) e silencio/ruido, nao fala
+AGC_GATE_RMS = 45.0  # gate bem sensivel: voz baixinha ja conta como fala
 # Suavizacao por bloco (CHUNK a 16 kHz = 32 ms). Subir o ganho e gradual para nao
 # "puxar" o ruido entre palavras; baixar (voz alta chegando) e mais rapido para
 # nao estourar; no silencio o ganho volta ao neutro bem devagar (pausa curta entre
 # palavras nao faz o volume bombear), enquanto o gate segura o ruido.
-AGC_ATAQUE = 0.25  # fracao do caminho ate o ganho desejado ao AMPLIFICAR mais
+AGC_ATAQUE = 0.4  # sobe rapido: primeira palavra ja entra forte  # fracao do caminho ate o ganho desejado ao AMPLIFICAR mais
 AGC_RELEASE = 0.5  # idem ao ATENUAR (voz alta)
-AGC_RETORNO_SILENCIO = 0.04  # idem ao voltar ao ganho neutro no silencio
+AGC_RETORNO_SILENCIO = 0.18  # ganho cai rapido no silencio  # idem ao voltar ao ganho neutro no silencio
 AGC_GATE_ABRE = 0.4  # gate abrindo (fala comecando): rapido, nao corta o inicio
-AGC_GATE_FECHA = 0.2  # gate fechando (fala acabando): mais lento, nao corta a cauda
+AGC_GATE_FECHA = 0.45  # gate fechando (fala acabando): mais lento, nao corta a cauda
 # Soft-limiting: acima deste joelho a amostra e comprimida com tanh e nunca passa
 # do fundo de escala (sem o estalo do corte seco em 32767).
 AGC_JOELHO = 24_000.0
@@ -108,7 +108,7 @@ class GanhoAutomatico:
         """Volta ao estado inicial (microfone reaberto pode ser outro aparelho)."""
         self._ganho = 1.0
         self._gate = 1.0  # comeca aberto: a primeira fala nao e atenuada
-        self._piso_ruido = 80.0
+        self._piso_ruido = 35.0
 
     @property
     def ganho(self) -> float:
@@ -142,8 +142,8 @@ class GanhoAutomatico:
         """Acompanha o ruido de fundo so nos trechos quietos (nunca persegue a fala)."""
         if rms < self._piso_ruido:
             self._piso_ruido += 0.5 * (rms - self._piso_ruido)  # ambiente quietou: desce rapido
-        elif rms <= max(AGC_GATE_RMS, 1.5 * self._piso_ruido):
-            self._piso_ruido += 0.05 * (rms - self._piso_ruido)  # ruido subiu: sobe devagar
+        elif rms <= 300.0:
+            self._piso_ruido += 0.08 * (rms - self._piso_ruido)  # calibra o fundo (ventilador etc.)
 
 
 class AudioIO:

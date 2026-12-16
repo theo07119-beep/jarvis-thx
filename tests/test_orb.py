@@ -312,7 +312,7 @@ def test_orb_start_roda_o_assistente_em_thread(orb) -> None:
 def test_orb_janela_grande_com_api_do_visual(orb) -> None:
     _window, fake = orb
     kwargs = fake.created_with
-    assert (kwargs["width"], kwargs["height"]) == (1280, 760)
+    assert (kwargs["width"], kwargs["height"]) == (1280, 760)  # sem chave: configuracao
     assert kwargs["min_size"] == (440, 58)  # minimo da barrinha
     from jarvis.ui.api_config import METODOS_PUBLICOS
 

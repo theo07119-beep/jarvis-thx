@@ -1700,8 +1700,20 @@
         <h2>Conversa</h2>
         <label class="check"><input id="cfg-puxar-assunto" type="checkbox" role="switch" checked> Puxar assunto quando ficar quieto</label>
         <p class="fraco pequeno">Se ninguém falar por uns minutos, o Jarvis puxa um assunto leve sozinho. Desligue se enjoar — também dá para falar "para de puxar assunto".</p>
-        <label class="check"><input id="cfg-barrinha" type="checkbox" role="switch"> Modo barrinha no topo</label>
-        <p class="fraco pequeno">O Jarvis vira uma barrinha no topo da tela; passar o mouse nela faz ele crescer, tirar o mouse volta pra barrinha. Atalho: Ctrl+B.</p>
+        <label class="check"><input id="cfg-barrinha" type="checkbox" role="switch" checked> Barrinha no topo (jeito padrão)</label>
+        <p class="fraco pequeno">O Jarvis já nasce como uma barrinha lá em cima; passar o mouse faz ele crescer com todas as funções, tirar o mouse volta pra barrinha. Desmarque aqui se não quiser minimizar nunca. Atalho: Ctrl+B.</p>
+        <h2>Pessoinha</h2>
+        <p class="fraco pequeno">Personalize o visual Pessoinha: roupinha, cabelo, pele e jeito de gesticular. Muda na hora e fica salvo.</p>
+        <div class="campo"><label for="cfg-pess-roupa">Roupinha</label>
+          <select id="cfg-pess-roupa"><option value="moletom">Moletom</option><option value="camisa">Camisa</option><option value="terno">Terno</option><option value="heroi">Herói (capa)</option></select></div>
+        <div class="campo"><label for="cfg-pess-cor">Cor da roupa</label>
+          <input id="cfg-pess-cor" type="color" value="#2363EB"></div>
+        <div class="campo"><label for="cfg-pess-cabelo">Cabelo</label>
+          <select id="cfg-pess-cabelo"><option value="espetado">Espetado</option><option value="liso">Liso</option><option value="cacheado">Cacheado</option><option value="bone">Boné</option><option value="careca">Careca</option></select></div>
+        <div class="campo"><label for="cfg-pess-pele">Tom de pele</label>
+          <input id="cfg-pess-pele" type="color" value="#F2C29B"></div>
+        <div class="campo"><label for="cfg-pess-gesto">Jeito de gesticular</label>
+          <select id="cfg-pess-gesto"><option value="animado">Animado (acenando)</option><option value="calmo">Calmo</option><option value="engracado">Engraçado (pulando)</option></select></div>
         <h2>Visual</h2>
         <div class="linha-visual">
           <span id="cfg-visual-nome" class="valor">—</span>
@@ -1966,6 +1978,8 @@
     // estado_config() do Python e se falta configurar (sem chave em nenhuma fonte)
     config: cfgBruta.config && typeof cfgBruta.config === "object" ? cfgBruta.config : null,
     precisaConfigurar: cfgBruta.precisaConfigurar === true,
+    modoBarrinha: cfgBruta.modo_barrinha !== false,
+    pessoinha: cfgBruta.pessoinha && typeof cfgBruta.pessoinha === "object" ? cfgBruta.pessoinha : {},
   };
 
   const PALETAS = {
@@ -3241,6 +3255,8 @@
       atualizacao_automatica: b.atualizacao_automatica !== false,
       palmas: b.palmas === true,
       puxar_assunto: b.puxar_assunto !== false,
+      modo_barrinha: b.modo_barrinha !== false,
+      pessoinha: b.pessoinha && typeof b.pessoinha === "object" ? b.pessoinha : {},
       palmas_sensibilidade: ["baixa", "media", "alta"].includes(b.palmas_sensibilidade) ? b.palmas_sensibilidade : "media",
       iniciar_com_windows: b.iniciar_com_windows === true,
       camera: b.camera === true,
@@ -3929,6 +3945,13 @@
     cx.camera.checked = e.camera === true;
     cx.palmas.checked = e.palmas === true;
     $("cfg-puxar-assunto").checked = e.puxar_assunto !== false;
+    $("cfg-barrinha").checked = e.modo_barrinha !== false;
+    const pess = Object.assign({}, window.JARVIS_PESSOINHA || {}, e.pessoinha || {});
+    if (pess.roupa_estilo) $("cfg-pess-roupa").value = pess.roupa_estilo;
+    if (pess.roupa_cor) $("cfg-pess-cor").value = pess.roupa_cor;
+    if (pess.cabelo) $("cfg-pess-cabelo").value = pess.cabelo;
+    if (pess.pele) $("cfg-pess-pele").value = pess.pele;
+    if (pess.gesto) $("cfg-pess-gesto").value = pess.gesto;
     cx.palmasSensibilidade.value = e.palmas_sensibilidade || "media";
     cx.iniciarComWindows.checked = e.iniciar_com_windows === true;
     painel.perfil = e.perfil_voz || "";
@@ -4245,7 +4268,20 @@
   }
   el.miniPilula.addEventListener("click", () => { alternarMini(false); });
   // Barrinha estilo Kobi: hover cresce, tirar o mouse volta (se o modo estiver ligado).
-  let barrinhaLigada = false, barrinhaTimer = null;
+  // Jeito Kobi: barrinha LIGADA por padrao (nasce no topo); desligar e opcao.
+  let barrinhaLigada = CONFIG.modoBarrinha !== false && !CONFIG.precisaConfigurar;
+  let barrinhaTimer = null;
+  window.JARVIS_PESSOINHA = Object.assign(
+    { roupa_cor: "#2363EB", roupa_estilo: "moletom", cabelo: "espetado",
+      pele: "#F2C29B", gesto: "animado" }, CONFIG.pessoinha || {});
+  for (const [id, chave] of [["cfg-pess-roupa", "roupa_estilo"], ["cfg-pess-cor", "roupa_cor"],
+      ["cfg-pess-cabelo", "cabelo"], ["cfg-pess-pele", "pele"], ["cfg-pess-gesto", "gesto"]]) {
+    const campo = $(id);
+    if (campo) campo.addEventListener("input", () => {
+      window.JARVIS_PESSOINHA[chave] = campo.value; marcarSujo();
+    });
+  }
+  if (barrinhaLigada) aplicarMini(true, false);
   el.miniPilula.addEventListener("mouseenter", () => {
     if (!barrinhaLigada) return;
     clearTimeout(barrinhaTimer);
@@ -4260,13 +4296,16 @@
   });
   $("cfg-barrinha").addEventListener("change", (ev) => {
     barrinhaLigada = ev.target.checked;
+    api("salvar_preferencias", { modo_barrinha: barrinhaLigada });
     if (barrinhaLigada) { fecharConfiguracao(); alternarMini(true); }
+    else alternarMini(false);
   });
   document.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "b") {
       ev.preventDefault();
       barrinhaLigada = !barrinhaLigada;
       const chk = $("cfg-barrinha"); if (chk) chk.checked = barrinhaLigada;
+      api("salvar_preferencias", { modo_barrinha: barrinhaLigada });
       alternarMini(barrinhaLigada);
     }
   });
@@ -4521,10 +4560,13 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked, puxar_assunto: $("cfg-puxar-assunto").checked };
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked, puxar_assunto: $("cfg-puxar-assunto").checked, modo_barrinha: $("cfg-barrinha").checked,
+      pessoinha: { roupa_estilo: $("cfg-pess-roupa").value, roupa_cor: $("cfg-pess-cor").value,
+        cabelo: $("cfg-pess-cabelo").value, pele: $("cfg-pess-pele").value,
+        gesto: $("cfg-pess-gesto").value } };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
-    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || "fonte_voz" in prefs) {
+    if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || prefs.modo_barrinha !== cfgEstado.modo_barrinha || JSON.stringify(prefs.pessoinha) !== JSON.stringify(cfgEstado.pessoinha || {}) || "fonte_voz" in prefs) {
       r = await api("salvar_preferencias", prefs);
       if (!deuCerto(r)) { falhar("geral", mensagemDe(r, "Não consegui salvar as preferências.")); return; }
       avisoExtra = [avisoExtra, mensagemDe(r, "")].filter(Boolean).join(" ");

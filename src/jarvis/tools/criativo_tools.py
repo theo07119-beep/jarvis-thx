@@ -77,11 +77,9 @@ MSG_FILTRO = (
     "redimensiono, escrevo texto e monto capa com título grande."
 )
 MSG_SEM_FFMPEG = (
-    "Senhor, para mexer em vídeo eu uso o FFmpeg, que é gratuito, mas ele não está "
-    "instalado neste computador e eu não baixo nada sozinho. Para instalar: no "
-    "Windows, abra o terminal e rode 'winget install Gyan.FFmpeg'; no Linux, "
-    "'sudo apt install ffmpeg' (ou o gerenciador da sua distribuição). Depois me "
-    "peça de novo. Enquanto isso, posso montar o plano de edição e o storyboard."
+    "Senhor, não achei o FFmpeg que vem embutido no Jarvis para mexer em vídeo. "
+    "Atualize o Jarvis para a versão mais nova e me peça de novo. Enquanto isso, "
+    "posso montar o plano de edição e o storyboard."
 )
 MSG_VIDEO_FALHOU = "Senhor, o FFmpeg não conseguiu terminar esse vídeo. Tente outro arquivo."
 MSG_TEXTO_LEGENDA_VAZIO = (
@@ -1634,12 +1632,15 @@ class CriativoTools:
 
     # ------------------------------------------------------------- ffmpeg
     def _binario(self, nome: str) -> str | None:
-        localizar = self._which or shutil.which
-        try:
-            caminho = localizar(nome)
-        except Exception:  # noqa: BLE001 - sem binário vira frase honesta
-            return None
-        return str(caminho) if caminho else None
+        if self._which is not None:
+            try:
+                caminho = self._which(nome)
+            except Exception:  # noqa: BLE001 - sem binário vira frase honesta
+                return None
+            return str(caminho) if caminho else None
+        from jarvis.ffmpeg_bin import localizar_binario
+
+        return localizar_binario(nome)
 
     def _rodar(
         self, comando: list[str], timeout: int = 1800, cwd: Path | None = None
@@ -1760,7 +1761,7 @@ class CriativoTools:
     ) -> str:
         """Edição rápida com FFmpeg: cortar trecho, vertical 9:16, áudio -14 LUFS, capa.
 
-        Sem FFmpeg instalado, explico como instalar grátis — não baixo nada.
+        Usa o FFmpeg embutido no Jarvis — a pessoa não instala nada.
         Pra edição completa (legenda, cor HDR, ducking, auditoria), use
         editar_video_profissional.
 
@@ -2214,7 +2215,7 @@ class CriativoTools:
         em 2 passadas pra -14 LUFS; capa rosto + até 3 palavras com teste de
         120 px; storyboard, folha de contato e auditoria salvos junto.
         Limites ditos na entrega: sem onnxruntime + modelo de recorte, o
-        texto atrás da cabeça vira texto no topo; sem FFmpeg, explico a
+        texto atrás da cabeça vira texto no topo; sem o FFmpeg embutido, explico a
         instalação gratuita e não baixo nada.
 
         Args:

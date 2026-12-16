@@ -303,6 +303,9 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "tradutor_de": "português",
         "tradutor_para": "inglês",
         "puxar_assunto": prefs.get("puxar_assunto", True) is not False,
+        "modo_barrinha": prefs.get(preferencias.CHAVE_BARRINHA, True) is not False,
+        "pessoinha": preferencias.pessoinha_valida(prefs.get(preferencias.CHAVE_PESSOINHA))
+        or dict(preferencias.PESSOINHA_PADRAO),
     }
 
 
@@ -1043,6 +1046,15 @@ class ApiJs:
             if not isinstance(dados["puxar_assunto"], bool):
                 return {"ok": False, "mensagem": MSG_DADOS}
             alteracoes["puxar_assunto"] = dados["puxar_assunto"]
+        if "modo_barrinha" in dados:
+            if not isinstance(dados["modo_barrinha"], bool):
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes[preferencias.CHAVE_BARRINHA] = dados["modo_barrinha"]
+        if "pessoinha" in dados:
+            pessoinha = preferencias.pessoinha_valida(dados["pessoinha"])
+            if pessoinha is None:
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes[preferencias.CHAVE_PESSOINHA] = pessoinha
         if "fonte_voz" in dados:
             fonte = dados["fonte_voz"]
             if fonte not in preferencias.FONTES_VOZ:

@@ -11,7 +11,7 @@ JarvisVisuais.registrar({
     return {
       desenhar(ctx, q) {
         const cx = q.x + q.w / 2;
-        const cy = q.y + q.h / 2 + Math.sin(q.t * 1.8) * q.h * 0.012;
+        const cy = q.y + q.h / 2 + Math.sin(q.t * 1.8) * q.h * 0.012 - (typeof pulo === 'number' ? 0 : 0);
         const r = Math.min(q.w, q.h) * 0.30;
         const falando = q.estado === "speaking";
         const ouvindo = q.estado === "listening";
@@ -19,6 +19,12 @@ JarvisVisuais.registrar({
         const offline = q.estado === "offline";
         const nivel = Math.min(1, q.nivel || 0);
         const cor = (q.cores && q.cores.primaria) || "#2EA8FF";
+        const cfgP = (typeof window !== "undefined" && window.JARVIS_PESSOINHA) || {};
+        const roupaCor = cfgP.roupa_cor || "#2363EB";
+        const roupaEstilo = cfgP.roupa_estilo || "moletom";
+        const cabeloEstilo = cfgP.cabelo || "espetado";
+        const gesto = cfgP.gesto || "animado";
+        const pulo = gesto === "engracado" && falando ? Math.abs(Math.sin(q.t * 7)) * r * 0.16 : 0;
         const destaque = (q.cores && q.cores.destaque) || "#8FE3FF";
 
         // halo suave
@@ -28,19 +34,61 @@ JarvisVisuais.registrar({
         ctx.fillStyle = halo;
         ctx.fillRect(q.x, q.y, q.w, q.h);
 
-        // corpo (moletom)
-        ctx.fillStyle = "#2363EB";
+        // capa de heroi atras do corpo
+        if (roupaEstilo === "heroi") {
+          ctx.fillStyle = "#C62828";
+          ctx.beginPath();
+          ctx.moveTo(cx - r * 0.8, cy + r * 0.7);
+          ctx.quadraticCurveTo(cx - r * 1.7, cy + r * 1.6, cx - r * 1.25, cy + r * 2.05);
+          ctx.lineTo(cx + r * 1.25, cy + r * 2.05);
+          ctx.quadraticCurveTo(cx + r * 1.7, cy + r * 1.6, cx + r * 0.8, cy + r * 0.7);
+          ctx.closePath(); ctx.fill();
+        }
+        // bracos gesticulando (atras/ao lado do corpo)
+        const peleBraco = offline ? "#C9B8A8" : (cfgP.pele || "#F2C29B");
+        for (const lado of [-1, 1]) {
+          const ombroX = cx + lado * r * 0.88, ombroY = cy + r * 0.95;
+          let maoX, maoY;
+          if (gesto === "calmo") { maoX = cx + lado * r * 1.15; maoY = cy + r * 1.7 + Math.sin(q.t * 1.6 + lado) * r * 0.04; }
+          else if (falando || ouvindo) {
+            const aceno = Math.sin(q.t * (gesto === "engracado" ? 11 : 7) + (lado > 0 ? 0 : 1.4));
+            maoX = cx + lado * r * (1.25 + aceno * 0.18);
+            maoY = cy + r * (0.35 + Math.cos(q.t * 7 + lado) * 0.22);
+          } else { maoX = cx + lado * r * 1.2; maoY = cy + r * 1.55 + Math.sin(q.t * 2 + lado * 2) * r * 0.07; }
+          ctx.strokeStyle = roupaCor; ctx.lineWidth = r * 0.34; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(ombroX, ombroY);
+          ctx.quadraticCurveTo(cx + lado * r * 1.3, (ombroY + maoY) / 2, maoX, maoY); ctx.stroke();
+          ctx.fillStyle = peleBraco;
+          ctx.beginPath(); ctx.arc(maoX, maoY, r * 0.2, 0, Math.PI * 2); ctx.fill();
+        }
+        // corpo (roupinha editavel)
+        ctx.fillStyle = roupaCor;
         ctx.beginPath();
-        ctx.roundRect(cx - r * 0.95, cy + r * 0.72, r * 1.9, r * 1.15, r * 0.42);
+        ctx.roundRect(cx - r * 0.95, cy + r * 0.72 - pulo, r * 1.9, r * 1.15, r * 0.42);
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.font = "700 " + Math.round(r * 0.42) + "px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("</>", cx, cy + r * 1.22);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if (roupaEstilo === "terno") {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.moveTo(cx - r * 0.34, cy + r * 0.74 - pulo);
+          ctx.lineTo(cx + r * 0.34, cy + r * 0.74 - pulo); ctx.lineTo(cx, cy + r * 1.5 - pulo);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#C62828";
+          ctx.beginPath(); ctx.moveTo(cx - r * 0.09, cy + r * 0.82 - pulo);
+          ctx.lineTo(cx + r * 0.09, cy + r * 0.82 - pulo); ctx.lineTo(cx, cy + r * 1.42 - pulo);
+          ctx.closePath(); ctx.fill();
+        } else if (roupaEstilo === "camisa") {
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath(); ctx.arc(cx, cy + r * (1.0 + i * 0.32) - pulo, r * 0.055, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.font = "700 " + Math.round(r * 0.42) + "px 'Segoe UI', sans-serif";
+          ctx.fillText(roupaEstilo === "heroi" ? "J" : "</>", cx, cy + r * 1.22 - pulo);
+        }
 
         // cabeca
-        const pele = offline ? "#C9B8A8" : "#F2C29B";
+        const pele = offline ? "#C9B8A8" : (cfgP.pele || "#F2C29B");
         ctx.fillStyle = pele;
         ctx.beginPath();
         ctx.roundRect(cx - r, cy - r, r * 2, r * 1.92, r * 0.52);
@@ -51,19 +99,33 @@ JarvisVisuais.registrar({
         ctx.arc(cx + r, cy + r * 0.05, r * 0.17, 0, Math.PI * 2);
         ctx.fill();
 
-        // cabelo espetado
+        // cabelo editavel
         ctx.fillStyle = "#5C3A20";
-        ctx.beginPath();
-        ctx.roundRect(cx - r, cy - r, r * 2, r * 0.5, r * 0.4);
-        ctx.fill();
-        for (let i = 0; i < 7; i++) {
-          const x = cx - r * 0.88 + i * r * 0.29;
+        if (cabeloEstilo !== "careca") {
           ctx.beginPath();
-          ctx.moveTo(x, cy - r * 0.62);
-          ctx.lineTo(x + r * 0.15, cy - r * 1.28);
-          ctx.lineTo(x + r * 0.34, cy - r * 0.62);
-          ctx.closePath();
+          ctx.roundRect(cx - r, cy - r, r * 2, r * 0.5, r * 0.4);
           ctx.fill();
+        }
+        if (cabeloEstilo === "espetado") {
+          for (let i = 0; i < 7; i++) {
+            const x = cx - r * 0.88 + i * r * 0.29;
+            ctx.beginPath();
+            ctx.moveTo(x, cy - r * 0.62);
+            ctx.lineTo(x + r * 0.15, cy - r * 1.28);
+            ctx.lineTo(x + r * 0.34, cy - r * 0.62);
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (cabeloEstilo === "cacheado") {
+          for (let i = 0; i < 9; i++) {
+            const a = Math.PI * (0.05 + i * 0.11);
+            ctx.beginPath();
+            ctx.arc(cx - Math.cos(a) * r * 0.92, cy - r * 0.72 - Math.sin(a) * r * 0.34, r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (cabeloEstilo === "bone") {
+          ctx.fillStyle = roupaCor;
+          ctx.beginPath(); ctx.arc(cx, cy - r * 0.52, r * 1.02, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(cx - r * 0.2, cy - r * 0.62, r * 1.45, r * 0.16, r * 0.08); ctx.fill();
         }
 
         // olhos: piscam, olham pro lado pensando, arregalam ouvindo

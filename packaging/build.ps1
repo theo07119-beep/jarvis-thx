@@ -112,6 +112,10 @@ if (-not (Test-Path $Icone)) {
 }
 
 # --- PyInstaller ---------------------------------------------------------------------------
+Escrever "Baixando o FFmpeg que vai embutido no Jarvis (video sem instalar nada)"
+& $PyVenv (Join-Path $Raiz "scripts\baixar_ffmpeg.py")
+Conferir "O download do FFmpeg embutido"
+
 Escrever "Gerando o executavel com o PyInstaller (demora alguns minutos)"
 & $PyVenv -m PyInstaller --noconfirm --clean --distpath $Dist --workpath $Work $Spec
 Conferir "O PyInstaller"

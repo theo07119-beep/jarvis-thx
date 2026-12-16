@@ -43,6 +43,16 @@ if not avisos:
 datas += [(str(wav), "jarvis/avisos") for wav in avisos]
 
 binaries = []
+# FFmpeg embutido (scripts/baixar_ffmpeg.py roda antes, nos builds): criar/editar
+# video funciona sem a pessoa instalar nada. Licenca GPLv3 vai junto.
+FFMPEG_BIN = RAIZ / "packaging" / "ffmpeg-bin"
+_ffmpeg_arquivos = sorted(p for p in FFMPEG_BIN.glob("*") if p.is_file()) if FFMPEG_BIN.exists() else []
+if any(p.name.startswith("ffmpeg") and not p.name.endswith(".txt") for p in _ffmpeg_arquivos):
+    datas += [(str(p), "jarvis/bin") for p in _ffmpeg_arquivos]
+    print(f"FFmpeg embutido no pacote: {[p.name for p in _ffmpeg_arquivos]}")
+else:
+    print("AVISO: packaging/ffmpeg-bin sem FFmpeg (rode scripts/baixar_ffmpeg.py); "
+          "video vai depender do FFmpeg do sistema.")
 hiddenimports = collect_submodules("jarvis")
 
 # Pacotes com dados/submodulos carregados dinamicamente. Um pacote ausente (ex.: pywebview

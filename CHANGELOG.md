@@ -8,6 +8,18 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.30.0] - 2026-12-16
+
+- **FFmpeg embutido**: o instalador (Windows) e o pacote (Linux) trazem o
+  FFmpeg estático livre (GPLv3, licença junto) — criar e editar vídeo
+  funciona **sem instalar nada**.
+- **Barrinha estilo Kobi por padrão**: o Jarvis já nasce como barrinha no
+  topo; passar o mouse mostra tudo, tirar volta. Desligar é opção nas
+  Configurações (não vem ativa).
+- **Pessoinha editável**: roupinha (moletom/camisa/terno/herói + cor),
+  cabelo (espetado/liso/cacheado/boné/careca), tom de pele e jeito de
+  gesticular (animado/calmo/engraçado), com braços que acenam.
+
 ## [0.29.0] - 2026-12-16
 
 - **Criar vídeo de verdade**: a aba Vídeo renderiza o MP4 animado (boneco +

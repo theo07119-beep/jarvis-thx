@@ -27,6 +27,8 @@ if [ ! -f src/jarvis/ui/jarvis.ico ]; then
   test -f src/jarvis/ui/jarvis.ico
 fi
 
+"$VENV/bin/python" scripts/baixar_ffmpeg.py
+
 rm -rf dist/Jarvis build
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean packaging/jarvis.spec
 test -x dist/Jarvis/Jarvis

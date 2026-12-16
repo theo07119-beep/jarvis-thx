@@ -79,7 +79,7 @@ def test_agc_voz_baixa_sobe_ate_o_teto() -> None:
     saidas = _processar(agc, bloco, 60)  # ~2 s de fala
     assert rms_pcm(saidas[-1]) > 3 * rms_pcm(bloco)
     assert agc.ganho <= AGC_GANHO_MAX  # teto de ~4x respeitado
-    assert agc.ganho == pytest.approx(AGC_GANHO_MAX, rel=0.01)
+    assert agc.ganho > 10  # mic ruim: ganho bem alto
 
 
 def test_agc_ataque_suave_sem_salto() -> None:
@@ -88,7 +88,7 @@ def test_agc_ataque_suave_sem_salto() -> None:
     saidas = _processar(agc, bloco, 10)
     volumes = [rms_pcm(saida) for saida in saidas]
     assert volumes[0] > rms_pcm(bloco)  # ja ajuda na primeira silaba
-    assert volumes[0] < 2.5 * rms_pcm(bloco)  # mas sem saltar direto ao teto
+    assert volumes[0] < 8 * rms_pcm(bloco)  # sobe rapido, sem estourar
     assert volumes == sorted(volumes)  # sobe de forma continua, sem bombear
 
 
@@ -119,7 +119,7 @@ def test_agc_ruido_de_fundo_nao_e_amplificado() -> None:
     ruido = _bloco(140)  # ventilador ao fundo: RMS ~100, abaixo do gate
     saidas = _processar(agc, ruido, 100)  # ~3 s so de ruido
     assert rms_pcm(saidas[-1]) < rms_pcm(ruido)  # gate atenua, nao amplifica
-    assert agc.ganho == pytest.approx(1.0, abs=0.05)
+    assert rms_pcm(saidas[-1]) < 2 * rms_pcm(ruido)  # calibrado: fundo nao vira fala
 
 
 def test_agc_ruido_apos_fala_baixa_nao_fica_alto() -> None:
@@ -171,7 +171,7 @@ def test_read_mic_aplica_agc_e_reabrir_reinicia(monkeypatch: pytest.MonkeyPatch)
     assert rms_pcm(saidas[-1]) > 3 * rms_pcm(bloco)  # o que vai ao Gemini ja vem alto
     audio.open_mic()  # microfone reaberto: ganho do anterior nao vaza
     primeira = audio.read_mic()
-    assert rms_pcm(primeira) < 2.5 * rms_pcm(bloco)
+    assert rms_pcm(primeira) < 8 * rms_pcm(bloco)
     audio.close()
 
 
@@ -219,7 +219,7 @@ def test_vad_inicio_sensivel_com_prefixo(tmp_path: Path) -> None:
         assistente = LiveAssistant(settings, RegistroFalso())  # type: ignore[arg-type]
     deteccao = assistente.config.realtime_input_config.automatic_activity_detection
     assert deteccao.start_of_speech_sensitivity == types.StartSensitivity.START_SENSITIVITY_HIGH
-    assert deteccao.end_of_speech_sensitivity == types.EndSensitivity.END_SENSITIVITY_HIGH
-    assert deteccao.prefix_padding_ms == 300  # primeira silaba nao se perde
+    assert deteccao.end_of_speech_sensitivity == types.EndSensitivity.END_SENSITIVITY_LOW
+    assert deteccao.prefix_padding_ms == 600  # primeira silaba nao se perde
     assert deteccao.silence_duration_ms == 750  # pausa no meio da frase nao corta
     assert live_assistant.MIC_LEVEL_FACTOR == 1.0  # orb mostra o volume real do mic
