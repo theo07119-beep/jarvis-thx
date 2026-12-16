@@ -165,6 +165,20 @@ class _FakeWindow:
         self.js: list[str] = []
         self.oculta = False
         self.destruida = False
+        self.x, self.y = 100, 80
+        self.width, self.height = 1280, 760
+        self.on_top = False
+        self.min_size = (220, 72)
+        self.redimensionou: list[tuple[int, int]] = []
+        self.moveu: list[tuple[int, int]] = []
+
+    def resize(self, largura: int, altura: int) -> None:
+        self.width, self.height = largura, altura
+        self.redimensionou.append((largura, altura))
+
+    def move(self, x: int, y: int) -> None:
+        self.x, self.y = x, y
+        self.moveu.append((x, y))
 
     def evaluate_js(self, code: str) -> None:
         self.js.append(code)
@@ -187,6 +201,9 @@ class _FakeWebview:
         self.window = _FakeWindow()
         self.started_with = None
         self.created_with: dict = {}
+        tela = type("Tela", (), {})()
+        tela.x, tela.y, tela.width, tela.height = 0, 0, 1920, 1080
+        self.screens = [tela]
 
     def create_window(self, *args, **kwargs):
         self.created_with = kwargs
@@ -296,7 +313,7 @@ def test_orb_janela_grande_com_api_do_visual(orb) -> None:
     _window, fake = orb
     kwargs = fake.created_with
     assert (kwargs["width"], kwargs["height"]) == (1280, 760)
-    assert kwargs["min_size"] == (900, 600)
+    assert kwargs["min_size"] == (220, 72)  # minimo da pilula mini
     from jarvis.ui.api_config import METODOS_PUBLICOS
 
     publicos = [n for n in dir(kwargs["js_api"]) if not n.startswith("_")]
@@ -377,7 +394,7 @@ def test_live_estilo_do_perfil_entra_no_prompt(tmp_path: Path) -> None:
 def test_html_tem_abinhas_principais_e_paineis() -> None:
     html = ORB_HTML.read_text(encoding="utf-8")
     assert 'id="abas-principais" role="tablist"' in html
-    for aba in ("inicio", "calendario", "criar", "habilidades"):
+    for aba in ("inicio", "calendario", "video", "habilidades"):
         assert f'id="aba-{aba}"' in html
         assert f'id="painel-{aba}"' in html
         assert f'aria-controls="painel-{aba}"' in html
@@ -387,8 +404,8 @@ def test_html_tem_abinhas_principais_e_paineis() -> None:
                    "cal-f-lembrete", "cal-f-repeticao", "cal-dia-lista",
                    "calendario_listar", "calendario_salvar", "calendario_apagar"):
         assert trecho in html
-    # Criar (desenho/editar/vídeo) + quiz de botões do briefing de edição
-    for trecho in ("criar-img-desc", "criar-edit-mudar", "criar-video-tema",
+    # Vídeo (criar vídeo com IA) + quiz de botões do briefing de edição
+    for trecho in ("video-ia-tema", "video-ia-duracao", "video-ia-estilo",
                    "quiz-caminho", "quiz-grupos", "quiz-preset", "quiz-enviar",
                    "Editar com essas escolhas", "nível referência", "recomendado",
                    "marca-texto", "karaokê", "texto atrás da cabeça"):
@@ -489,3 +506,74 @@ def test_api_calendario_com_backend_falso(monkeypatch: pytest.MonkeyPatch) -> No
     )["ok"] is False
     assert api.calendario_apagar("ev1")["ok"] is True
     assert api.calendario_apagar("ev1")["ok"] is False
+
+
+def test_orb_minimizar_canto_e_expandir(orb) -> None:
+    """Pilula 220x72 no canto superior direito, sempre por cima; expandir restaura."""
+    window, fake = orb
+    _load(fake)
+    assert window.minimizar_canto() is True
+    assert window.mini is True
+    assert fake.window.redimensionou == [(220, 72)]
+    assert fake.window.moveu == [(1920 - 220 - 16, 16)]  # canto superior direito
+    assert fake.window.on_top is True
+    assert _wait_js(fake, lambda js: "window.jarvis.setMini(true)" in js)
+    # minimizar de novo nao mexe em nada
+    assert window.minimizar_canto() is True
+    assert fake.window.redimensionou == [(220, 72)]
+
+    assert window.expandir() is True
+    assert window.mini is False
+    assert fake.window.redimensionou[-1] == (1280, 760)  # tamanho de antes
+    assert fake.window.moveu[-1] == (100, 80)  # posicao de antes
+    assert fake.window.on_top is False
+    assert _wait_js(fake, lambda js: "window.jarvis.setMini(false)" in js)
+
+
+def test_orb_mostrar_e_abrir_configuracao_expandem_a_pilula(orb) -> None:
+    window, fake = orb
+    _load(fake)
+    assert window.minimizar_canto() is True
+    window.mostrar()  # palmas/bandeja: janela inteira, nao o cantinho
+    assert window.mini is False
+    assert window.minimizar_canto() is True
+    window.abrir_configuracao("conexoes")  # aba que nao existe mais: cai na primeira
+    assert window.mini is False
+    assert _wait_js(fake, lambda js: "window.jarvis.abrirConfiguracao()" in js)
+
+
+def test_orb_minimizar_sem_telas_usa_a_borda_da_janela(orb) -> None:
+    window, fake = orb
+    fake.screens = []
+    assert window.minimizar_canto() is True
+    assert fake.window.moveu == [(100 + 1280 - 220, 80)]
+
+
+def test_orb_minimizar_recusado_nao_quebra_nem_finge(orb) -> None:
+    window, fake = orb
+
+    def explode(*_args: object) -> None:
+        raise RuntimeError("backend recusou")
+
+    fake.window.resize = explode  # type: ignore[method-assign]
+    assert window.minimizar_canto() is False
+    assert window.mini is False
+    assert fake.window.on_top is False  # desfaz o sempre-por-cima
+
+
+def test_janela_modo_pela_api(orb) -> None:
+    from jarvis.ui.api_config import METODOS_PUBLICOS, ApiJs
+
+    window, _fake = orb
+    assert "janela_modo" in METODOS_PUBLICOS
+    api = ApiJs(janela=window)  # type: ignore[arg-type]
+    assert api.janela_modo("mini") == {"ok": True, "mensagem": "", "modo": "mini"}
+    assert window.mini is True
+    assert api.janela_modo("normal")["ok"] is True
+    assert window.mini is False
+    for invalido in ("", "pequeno", None, 3, {"modo": "mini"}):
+        resposta = api.janela_modo(invalido)
+        assert resposta["ok"] is False and resposta["mensagem"]
+    assert window.mini is False
+    # sem janela ligada: avisa, nao levanta
+    assert ApiJs().janela_modo("mini")["ok"] is False

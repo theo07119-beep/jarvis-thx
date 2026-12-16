@@ -23,6 +23,12 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.27.0:** **minimizado no canto** (orbe flutuante no canto superior,
+> clique e expande), **ouvido bem mais sensível** (ganho automático + detecção
+> de fala mais esperta), **área de Conexões removida** (calendário embutido
+> é o que vale) e aba **Vídeo** organizada — só editar vídeo e criar vídeo
+> com IA. Continuam as **238 funções**, todas grátis.
+>
 > **0.26.0:** **abinhas no topo** (Início, Calendário, Criar, Habilidades),
 > **calendário próprio embutido** editável sem login (mês/semana/dia,
 > lembretes, repetições, importar/exportar ICS), **criação para quem desenha**
@@ -663,7 +669,7 @@ prender as escolhas da janela. Tire o `#` só das linhas que quiser forçar.
 | `JARVIS_VOZ` | Voz do Google (uma das 20 de [As 20 vozes do Google](#as-20-vozes-do-google)) | escolha da janela, senão `Charon` |
 | `JARVIS_FONE` | `sim` se você usa fone: dá para interromper ele no meio da fala | escolha da janela, senão `nao` |
 | `JARVIS_VISUAL` | Força um visual da janela (veja [Visuais](#visuais)). Vazio = usa o que você escolheu | vazio |
-| `JARVIS_SILENCIO_MS` | Silêncio (ms) que encerra a sua fala, de 200 a 2000. Menor = responde mais rápido | `500` |
+| `JARVIS_SILENCIO_MS padrao 750` |
 | `GEMINI_LIVE_MODEL` | Modelo de voz em tempo real | `gemini-3.1-flash-live-preview` |
 | `GEMINI_MODEL` | Modelo do modo texto | `gemini-3.5-flash-lite` |
 | `GEMINI_MODEL_RESERVA` | Modelo reserva do modo texto (usado em erro 5xx) | `gemini-flash-lite-latest` |

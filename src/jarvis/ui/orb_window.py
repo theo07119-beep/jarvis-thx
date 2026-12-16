@@ -41,7 +41,14 @@ VISUAIS_DIR = UI_DIR / "visuais"
 ICON_FILE = UI_DIR / "jarvis.ico"
 
 WINDOW_SIZE = (1280, 760)
-MIN_SIZE = (900, 600)
+MIN_SIZE = (900, 600)  # tamanho minimo do modo normal (restaurado ao expandir)
+# Modo mini: pilula flutuante no canto superior direito, sempre por cima.
+# A janela nasce com min_size=MINI_SIZE porque o minimo nativo (WinForms/GTK)
+# travaria o resize para a pilula se fosse 900x600; o tamanho normal volta
+# ao expandir (minimizar_canto/expandir tambem alternam o atributo min_size,
+# que alguns backends leem na hora).
+MINI_SIZE = (220, 72)
+MINI_MARGEM = 16  # respiro ate a borda da tela, em pixels logicos
 BACKGROUND = "#030605"
 LEVEL_INTERVAL_S = 1 / 30  # no maximo 30 atualizacoes de volume por segundo
 LEVEL_MIN_CHANGE = 0.02
@@ -50,7 +57,6 @@ ABAS_CONFIG: tuple[str, ...] = (
     "permissoes",
     "chave",
     "elevenlabs",
-    "conexoes",
     "sobre",
 )
 
@@ -197,6 +203,9 @@ class OrbWindow:
         self._pending_previa: str | None = None  # previa da camera: so a mais recente importa
         self._api = api if api is not None else ApiJs()
         self._api._ligar(janela=self)
+        self._mini = False  # pilula flutuante no canto (minimizar_canto)
+        self._tamanho_normal: tuple[int, int] = WINDOW_SIZE
+        self._pos_normal: tuple[int, int] | None = None
         self._oculta = escondida
         self._fechando = False  # fechar de verdade (sair/atualizar): o X nao esconde
         self._ao_fechar: Callable[[], bool] | None = None  # prontidao decide o X
@@ -208,7 +217,7 @@ class OrbWindow:
             js_api=ponte_js(self._api),
             width=WINDOW_SIZE[0],
             height=WINDOW_SIZE[1],
-            min_size=MIN_SIZE,
+            min_size=MINI_SIZE,  # senao o SO nao deixa encolher para a pilula
             background_color=BACKGROUND,
             hidden=escondida,
         )
@@ -269,13 +278,145 @@ class OrbWindow:
             logger.debug("falha ao esconder a janela do orb", exc_info=True)
 
     def mostrar(self) -> None:
-        """Mostra a janela de novo, restaurada e na frente (palmas/bandeja)."""
+        """Mostra a janela de novo, restaurada e na frente (palmas/bandeja).
+
+        Se estava na pilula mini, expande antes: acordar o Jarvis mostra a
+        janela inteira, nao o cantinho.
+        """
+        if self._mini:
+            self.expandir()
         self._oculta = False
         try:
             self._window.show()
             self._window.restore()
         except Exception:  # noqa: BLE001
             logger.debug("falha ao mostrar a janela do orb", exc_info=True)
+
+    # ------------------------------------------------------- modo mini (pilula)
+    @property
+    def mini(self) -> bool:
+        """True enquanto a janela esta na pilula flutuante do canto."""
+        return self._mini
+
+    def _geometria_atual(self) -> tuple[int, int, int, int] | None:
+        """(x, y, largura, altura) atuais, ou None se o backend nao souber."""
+        try:
+            x, y = int(self._window.x), int(self._window.y)
+            largura, altura = int(self._window.width), int(self._window.height)
+        except Exception:  # noqa: BLE001 - geometria e so um capricho
+            logger.debug("sem geometria da janela do orb", exc_info=True)
+            return None
+        if largura <= 0 or altura <= 0:
+            return None
+        return x, y, largura, altura
+
+    def _tela_da_janela(
+        self, geometria: tuple[int, int, int, int] | None
+    ) -> tuple[int, int, int, int] | None:
+        """(x, y, largura, altura) da tela da janela (``webview.screens``).
+
+        Escolhe a tela que contem o centro da janela; sem geometria ou sem
+        acerto, a primeira tela valida. None se o backend nao listar telas.
+        """
+        try:
+            telas = list(getattr(self._webview, "screens", None) or [])
+        except Exception:  # noqa: BLE001
+            logger.debug("sem lista de telas do pywebview", exc_info=True)
+            return None
+        validas: list[tuple[int, int, int, int]] = []
+        for tela in telas:
+            try:
+                # Screen do pywebview tem x/y/width/height; tupla tambem serve.
+                valores = [
+                    getattr(tela, nome, None) for nome in ("x", "y", "width", "height")
+                ]
+                if any(valor is None for valor in valores):
+                    valores = [tela[0], tela[1], tela[2], tela[3]]
+                caixa = (
+                    int(valores[0]),
+                    int(valores[1]),
+                    int(valores[2]),
+                    int(valores[3]),
+                )
+            except Exception:  # noqa: BLE001 - tela estranha e ignorada
+                continue
+            if caixa[2] > 0 and caixa[3] > 0:
+                validas.append(caixa)
+        if not validas:
+            return None
+        if geometria is not None:
+            centro_x = geometria[0] + geometria[2] // 2
+            centro_y = geometria[1] + geometria[3] // 2
+            for caixa in validas:
+                if caixa[0] <= centro_x < caixa[0] + caixa[2] and (
+                    caixa[1] <= centro_y < caixa[1] + caixa[3]
+                ):
+                    return caixa
+        return validas[0]
+
+    def _tentar(self, descricao: str, acao: Callable[[], Any]) -> bool:
+        """Roda um passo do modo mini sem levantar (o SO pode recusar)."""
+        try:
+            acao()
+        except Exception:  # noqa: BLE001 - on_top/move/resize variam por SO
+            logger.debug("modo mini: nao consegui %s", descricao, exc_info=True)
+            return False
+        return True
+
+    def minimizar_canto(self) -> bool:
+        """Vira a pilula flutuante (~220x72) no canto superior direito.
+
+        Sempre por cima (``on_top``), mostrando estado e nivel da voz na
+        pagina (``body.mini``). Guarda tamanho/posicao para o ``expandir``
+        restaurar. Devolve False so se o resize for recusado pelo backend
+        (nesse caso a janela continua normal e a pagina desfaz o visual).
+        """
+        if self._mini:
+            return True
+        geometria = self._geometria_atual()
+        if geometria is not None:
+            x, y, largura, altura = geometria
+            self._tamanho_normal = (max(largura, MIN_SIZE[0]), max(altura, MIN_SIZE[1]))
+            self._pos_normal = (x, y)
+        tela = self._tela_da_janela(geometria)
+        if tela is not None:
+            destino = (tela[0] + tela[2] - MINI_SIZE[0] - MINI_MARGEM, tela[1] + MINI_MARGEM)
+        elif geometria is not None:
+            # Sem lista de telas: encosta na borda direita onde a janela ja esta.
+            destino = (geometria[0] + geometria[2] - MINI_SIZE[0], geometria[1])
+        else:
+            destino = (MINI_MARGEM, MINI_MARGEM)
+        janela = self._window
+        self._tentar("ligar o sempre-por-cima", lambda: setattr(janela, "on_top", True))
+        self._tentar("baixar o tamanho minimo", lambda: setattr(janela, "min_size", MINI_SIZE))
+        encolheu = self._tentar(
+            "encolher para a pilula", lambda: janela.resize(MINI_SIZE[0], MINI_SIZE[1])
+        )
+        if not encolheu:
+            self._tentar("desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False))
+            return False
+        self._tentar("mover para o canto", lambda: janela.move(destino[0], destino[1]))
+        self._mini = True
+        self._enqueue("window.jarvis.setMini(true)")
+        return True
+
+    def expandir(self) -> bool:
+        """Volta da pilula para o tamanho/posicao de antes, sem ficar por cima."""
+        if not self._mini:
+            return True
+        janela = self._window
+        largura, altura = self._tamanho_normal
+        self._tentar("restaurar o tamanho minimo", lambda: setattr(janela, "min_size", MIN_SIZE))
+        cresceu = self._tentar("expandir a janela", lambda: janela.resize(largura, altura))
+        if self._pos_normal is not None:
+            pos = self._pos_normal
+            self._tentar("voltar para a posicao", lambda: janela.move(pos[0], pos[1]))
+        self._tentar("desligar o sempre-por-cima", lambda: setattr(janela, "on_top", False))
+        if not cresceu:
+            return False
+        self._mini = False
+        self._enqueue("window.jarvis.setMini(false)")
+        return True
 
     def _on_loaded(self) -> None:
         self._ready.set()
@@ -360,6 +501,8 @@ class OrbWindow:
 
     def abrir_configuracao(self, aba: str | None = None) -> None:
         """Abre o painel da engrenagem (``aba`` em ``ABAS_CONFIG``; None = a primeira)."""
+        if self._mini:
+            self.expandir()  # a engrenagem nao cabe na pilula do canto
         if aba is not None and aba not in ABAS_CONFIG:
             aba = None
         argumento = json.dumps(aba) if aba is not None else ""

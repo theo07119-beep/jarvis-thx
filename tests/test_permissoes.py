@@ -860,7 +860,8 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"]
+    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "sobre"]
+    assert "Conexões" not in HTML and "cfg-painel-conexoes" not in HTML
     assert ">Permissões</span></button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
 
@@ -881,7 +882,7 @@ def test_copia_dos_textos_na_pagina_bate_com_o_python() -> None:
     """A pagina tem uma copia dos textos (fora do app); ela tem de ser igual a do Python."""
     descricao = permissoes.descricao_painel()
     textos = [
-        texto
+        texto.replace(" em Conexões", "")
         for item in descricao["niveis"] + descricao["chaves"]
         for texto in (item["rotulo"], item["descricao"])
     ] + descricao["sempre_bloqueado"]

@@ -808,7 +808,6 @@
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
-  #cfg-painel-conexoes textarea { width: 100%; min-height: 64px; resize: vertical; }
   /* ---------- chat por texto (tela principal, todos os visuais) ---------- */
   #chat-texto {
     position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
@@ -849,7 +848,6 @@
   .cartao-tema .amostras { display: flex; gap: 3px; flex: none; }
   .cartao-tema .amostras i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--linha); }
   .cartao-tema .nome { font-size: 13.5px; font-weight: 600; color: var(--texto); }
-  #cfg-painel-conexoes .ajuda { font-size: 12.5px; line-height: 1.55; }
 
   /* ---------- organizacao visual (0.25.0): grupos, cartoes e status ---------- */
   .config-cartao { width: min(880px, 100%); }
@@ -857,72 +855,6 @@
   .config-cabeca .subtitulo { font-size: 12.5px; color: var(--texto2); }
   .abas [role="tab"] { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
   .abas [role="tab"] svg { width: 15px; height: 15px; flex: none; opacity: 0.85; }
-  .grupo-cfg {
-    border: 1px solid var(--linha); border-radius: 16px; padding: 16px 18px 8px;
-    margin: 0 0 14px;
-    background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 82%, transparent), var(--vidro));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
-  }
-  body[data-tema="claro"] .grupo-cfg { background: #FFFFFF; box-shadow: 0 4px 16px rgba(18,38,59,0.08); }
-  .grupo-cabeca { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; }
-  .grupo-icone {
-    flex: none; width: 36px; height: 36px; border-radius: 11px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--primaria); border: 1px solid color-mix(in srgb, var(--primaria) 40%, transparent);
-    background: color-mix(in srgb, var(--primaria) 12%, transparent);
-  }
-  .grupo-icone svg { width: 19px; height: 19px; }
-  .grupo-titulos { flex: 1; min-width: 0; }
-  .grupo-titulos h2 { margin: 1px 0 2px; font-size: 15px; font-weight: 650; letter-spacing: 0.01em;
-    text-transform: none; color: var(--texto); }
-  .grupo-titulos h2::after { display: none; }
-  .grupo-titulos p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--texto2); }
-  .selo-estado {
-    flex: none; display: inline-flex; align-items: center; gap: 6px;
-    font-size: 11px; font-weight: 650; letter-spacing: 0.04em;
-    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto2);
-    background: color-mix(in srgb, var(--superficie) 70%, transparent); white-space: nowrap;
-  }
-  .selo-estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--texto2); opacity: 0.6; }
-  .selo-estado.ligado { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent);
-    background: color-mix(in srgb, var(--ok) 10%, transparent); }
-  .selo-estado.ligado::before { background: var(--ok); opacity: 1; box-shadow: 0 0 7px var(--ok); }
-  body[data-tema="claro"] .cfg { --ok: #137333; }
-  .grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  @media (max-width: 720px) { .grade-2 { grid-template-columns: 1fr; } }
-  .grupo-cfg .campo > label { font-weight: 600; }
-  .grupo-cfg select { width: 100%; }
-  .cfg textarea {
-    width: 100%; min-height: 64px; resize: vertical; padding: 9px 11px;
-    font: inherit; font-size: 13.5px; line-height: 1.45; color: var(--texto);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--fundo) 55%, transparent), var(--superficie));
-    border: 1px solid var(--linha); border-radius: 9px; user-select: text;
-  }
-  .cfg textarea:focus { outline: none; border-color: var(--primaria);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaria) 22%, transparent); }
-  details.ajuda-detalhes { margin: 0 0 12px; border: 1px dashed var(--linha); border-radius: 11px; padding: 9px 13px; }
-  details.ajuda-detalhes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primaria); }
-  details.ajuda-detalhes summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
-  details.ajuda-detalhes p, details.ajuda-detalhes li { font-size: 12.5px; line-height: 1.55; color: var(--texto2); }
-  details.ajuda-detalhes ol { margin: 8px 0 4px; padding-left: 20px; }
-  #cfg-chaves-provedores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
-  @media (max-width: 720px) { #cfg-chaves-provedores { grid-template-columns: 1fr; } }
-  .cartao-provedor {
-    border: 1px solid var(--linha); border-radius: 13px; padding: 12px 13px 10px; margin: 0;
-    background: color-mix(in srgb, var(--fundo) 35%, transparent);
-    display: flex; flex-direction: column; gap: 7px;
-  }
-  body[data-tema="claro"] .cartao-provedor { background: #F4F8FC; }
-  .cartao-provedor .prov-cabeca { display: flex; align-items: center; gap: 8px; }
-  .cartao-provedor .prov-nome { font-size: 14px; font-weight: 650; color: var(--texto); }
-  .cartao-provedor .prov-tipo { font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto2); }
-  .cartao-provedor .selo-estado { margin-left: auto; }
-  .cartao-provedor .prov-desc { margin: 0; font-size: 12px; line-height: 1.45; color: var(--texto2); flex: 1; }
-  .cartao-provedor label { font-size: 12px; font-weight: 600; color: var(--texto); }
-  .cartao-provedor .botao { align-self: flex-start; min-height: 30px; padding: 5px 12px; font-size: 12.5px; }
-  .vazio-bonito { border: 1px dashed var(--linha); border-radius: 11px; padding: 12px 14px;
-    font-size: 12.5px; color: var(--texto2); margin: 0 0 12px; text-align: center; }
   .intro-aba { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: var(--texto2); }
   .intro-aba b { color: var(--texto); }
   #topo { gap: 10px; }
@@ -930,7 +862,7 @@
   #chat-texto { padding: 6px; }
   #chat-enviar { display: inline-flex; align-items: center; gap: 7px; }
   #chat-enviar svg { width: 14px; height: 14px; }
-  /* ---------- abinhas principais (Início/Calendário/Criar/Habilidades) ---------- */
+  /* ---------- abinhas principais (Início/Calendário/Vídeo/Habilidades) ---------- */
   #abas-principais {
     position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 6;
     display: flex; gap: 4px; padding: 4px; max-width: calc(100% - 24px);
@@ -1062,7 +994,7 @@
   .cal-item .detalhe { display: block; margin-top: 2px; font-size: 12px; color: var(--texto2); }
   .cal-lateral { border: 1px solid var(--linha); border-radius: 16px; padding: 15px 16px;
     background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 82%, transparent), var(--vidro)); }
-  body[data-tema="claro"] .cal-lateral, body[data-tema="claro"] .cartao-criar,
+  body[data-tema="claro"] .cal-lateral, body[data-tema="claro"] .cartao-video,
   body[data-tema="claro"] .cartao-habilidade { background: #FFFFFF; box-shadow: 0 4px 16px rgba(18, 38, 59, 0.08); }
   .cal-lateral h2 { margin: 0 0 10px; font-size: 15px; font-weight: 650; text-transform: none;
     letter-spacing: 0.01em; color: var(--texto); }
@@ -1071,18 +1003,18 @@
   .cal-vazio { padding: 14px; text-align: center; font-size: 13px; color: var(--texto2);
     border: 1px dashed var(--linha); border-radius: 12px; }
 
-  /* ---------- criar + habilidades ---------- */
+  /* ---------- vídeo + habilidades ---------- */
   .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
-  .cartao-criar, .cartao-habilidade {
+  .cartao-video, .cartao-habilidade {
     border: 1px solid var(--linha); border-radius: 16px; padding: 16px 17px 14px;
     background: linear-gradient(165deg, color-mix(in srgb, var(--superficie) 82%, transparent), var(--vidro));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
-  .cartao-criar .cab, .cartao-habilidade .cab { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 12px; }
-  .cartao-criar h2, .cartao-habilidade h2 { margin: 1px 0 3px; font-size: 16px; font-weight: 650;
+  .cartao-video .cab, .cartao-habilidade .cab { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 12px; }
+  .cartao-video h2, .cartao-habilidade h2 { margin: 1px 0 3px; font-size: 16px; font-weight: 650;
     text-transform: none; letter-spacing: 0.01em; color: var(--texto); }
-  .cartao-criar h2::after, .cartao-habilidade h2::after { display: none; }
-  .cartao-criar .desc, .cartao-habilidade .desc { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--texto2); }
+  .cartao-video h2::after, .cartao-habilidade h2::after { display: none; }
+  .cartao-video .desc, .cartao-habilidade .desc { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--texto2); }
   .cartao-icone { flex: none; width: 38px; height: 38px; border-radius: 12px;
     display: flex; align-items: center; justify-content: center; color: var(--primaria);
     border: 1px solid color-mix(in srgb, var(--primaria) 40%, transparent);
@@ -1100,7 +1032,7 @@
   .frase-exemplo::after { content: "\201D"; color: var(--primaria); font-weight: 700; }
 
   /* ---------- quiz de edição de vídeo (briefing por botões) ---------- */
-  .quiz-video { margin-top: 16px; }
+  .quiz-video { margin: 0; }
   .quiz-video .cab { align-items: center; }
   .quiz-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 22px; }
   .quiz-grupo { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
@@ -1127,6 +1059,101 @@
   .quiz-resumo b { color: var(--texto); }
   .quiz-rodape { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
   .quiz-rodape .botao.primario { min-height: 40px; padding: 9px 20px; font-size: 14px; }
+
+  /* ---------- modo mini: pilula flutuante no canto + botao Minimizar ---------- */
+  body { --nivel: 0; }
+  #btn-minimizar {
+    height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 13px;
+    font-size: 12.5px; font-weight: 600; border-radius: 999px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.18s;
+  }
+  #btn-minimizar svg { width: 15px; height: 15px; flex: none; }
+  #btn-minimizar:hover {
+    border-color: var(--primaria); color: var(--primaria);
+    box-shadow: 0 0 0 1px var(--brilho), 0 6px 20px rgba(0, 0, 0, 0.4); transform: translateY(-1px);
+  }
+  /* barrinhas do nivel da voz (topo e pilula mini): sobem com --nivel (0..1) */
+  .nivel-barras { display: inline-flex; align-items: center; gap: 2.5px; height: 14px; flex: none; }
+  .nivel-barras i {
+    width: 3px; height: 14px; border-radius: 2px; background: var(--estado);
+    transform-origin: center; transition: transform 0.07s linear, background 0.4s;
+  }
+  .nivel-barras i:nth-child(1) { transform: scaleY(calc(0.22 + var(--nivel) * 0.45)); }
+  .nivel-barras i:nth-child(2) { transform: scaleY(calc(0.3 + var(--nivel) * 0.7)); }
+  .nivel-barras i:nth-child(3) { transform: scaleY(calc(0.22 + var(--nivel) * 0.55)); }
+  .nivel-barras i:nth-child(4) { transform: scaleY(calc(0.3 + var(--nivel) * 0.85)); }
+  #pilula { gap: 9px; }
+  #pilula .ponto { transform: scale(calc(1 + var(--nivel) * 0.55)); }
+  /* na pilula, some tudo o resto da janela */
+  #mini-pilula { display: none; }
+  body.mini > *:not(#mini-pilula) { display: none !important; }
+  body.mini { background: var(--fundo); }
+  body.mini #mini-pilula {
+    position: fixed; inset: 5px; z-index: 30;
+    display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 9px;
+    text-align: left; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--primaria) 45%, var(--linha));
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--superficie) 88%, transparent), var(--vidro-forte));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+      0 0 22px color-mix(in srgb, var(--estado) 26%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  }
+  body.mini #mini-pilula:hover { border-color: var(--primaria); transform: translateY(-1px); }
+  body.mini #mini-pilula:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
+  .mini-orbe {
+    flex: none; width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--estado);
+    background: radial-gradient(circle at 38% 34%,
+      color-mix(in srgb, var(--estado) 75%, transparent),
+      color-mix(in srgb, var(--estado) 16%, transparent) 62%, transparent 78%);
+    box-shadow: 0 0 calc(6px + var(--nivel) * 14px) var(--estado);
+    transform: scale(calc(1 + var(--nivel) * 0.16));
+    transition: border-color 0.4s, box-shadow 0.12s linear, transform 0.12s linear;
+  }
+  .mini-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .mini-marca {
+    font-size: 8.5px; font-weight: 700; letter-spacing: 0.34em; color: var(--primaria);
+    white-space: nowrap; overflow: hidden;
+  }
+  #mini-estado {
+    font-size: 12.5px; font-weight: 650; color: var(--texto);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mini-expandir { flex: none; width: 14px; height: 14px; color: var(--texto2); }
+  body.mini #mini-pilula:hover .mini-expandir { color: var(--primaria); }
+
+  /* ---------- aba Video: dois cartoes claros, lado a lado ---------- */
+  .grade-video {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: 14px; align-items: start;
+  }
+  .cartao-video, .cartao-habilidade {
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .cartao-video:hover, .cartao-habilidade:hover {
+    border-color: color-mix(in srgb, var(--primaria) 45%, var(--linha));
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35),
+      0 0 26px color-mix(in srgb, var(--primaria) 10%, transparent);
+  }
+  .cartao-video .botao.primario { min-height: 40px; padding: 9px 20px; font-size: 14px; }
+  .quiz-grupos { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+  .quiz-opcao:focus-visible, .frase-exemplo:focus-visible {
+    outline: 2px solid var(--primaria); outline-offset: 2px;
+  }
+
+  /* ---------- polimento geral (temas existentes, sem cor nova) ---------- */
+  #topo button { white-space: nowrap; }
+  .secao-cabeca h1 { text-shadow: 0 0 22px var(--brilho); }
+  @media (max-width: 900px) {
+    #nome-visual, #btn-tradutor-texto, #btn-mute-texto, #btn-camera span:not(.ponto-camera),
+    #btn-trocar span, #btn-minimizar span { display: none; }
+    #btn-tradutor, #btn-mute, #btn-camera, #btn-trocar, #btn-minimizar { padding: 0 10px; }
+    #topo { gap: 7px; padding: 0 10px 0 14px; }
+  }
 </style>
 
 <script>
@@ -1172,6 +1199,7 @@
   <span id="pilula" role="status" aria-live="polite">
     <span class="ponto" aria-hidden="true"></span>
     <span id="pilula-texto" class="rotulo">em espera</span>
+    <span class="nivel-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </span>
   <button id="btn-tradutor" type="button" aria-pressed="false" aria-label="Ligar o Modo Tradutor" title="Modo Tradutor (Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1213,13 +1241,35 @@
     </svg>
     <span>Trocar visual</span>
   </button>
+  <button id="btn-minimizar" type="button" aria-expanded="true"
+          aria-label="Minimizar o Jarvis para o cantinho da tela"
+          title="Minimizar: o Jarvis vira uma pílula flutuante no canto superior direito, sempre por cima. Clique nela (ou aperte Esc) para expandir de volta.">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="1.8" y="3" width="12.4" height="10" rx="2"></rect>
+      <path d="M5 10.2h6"></path>
+    </svg>
+    <span>Minimizar</span>
+  </button>
 </header>
+
+<!-- Modo mini: pilula flutuante do canto; clicar (ou Esc) expande de volta -->
+<button id="mini-pilula" type="button" aria-label="Expandir o Jarvis de volta">
+  <span class="mini-orbe" aria-hidden="true"></span>
+  <span class="mini-textos">
+    <span class="mini-marca" aria-hidden="true">JARVIS</span>
+    <span id="mini-estado" role="status" aria-live="polite">em espera</span>
+  </span>
+  <span class="nivel-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg class="mini-expandir" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"></path>
+  </svg>
+</button>
 
 <!-- Abinhas principais: organizam a janela em seções (design nosso, temas existentes) -->
 <nav id="abas-principais" role="tablist" aria-label="Seções principais do Jarvis">
   <button id="aba-inicio" type="button" role="tab" aria-controls="painel-inicio" aria-selected="true" tabindex="0" data-aba-principal="inicio"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="8" cy="8" r="6.2" stroke-dasharray="2.4 2.2"></circle></svg><span>Início</span></button>
   <button id="aba-calendario" type="button" role="tab" aria-controls="painel-calendario" aria-selected="false" tabindex="-1" data-aba-principal="calendario"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="1.6"></rect><path d="M1.8 6.4h12.4M5.2 1.6V4M10.8 1.6V4"></path><circle cx="5.4" cy="9.6" r="0.4" fill="currentColor"></circle><circle cx="8" cy="9.6" r="0.4" fill="currentColor"></circle><circle cx="10.6" cy="12" r="0.4" fill="currentColor"></circle></svg><span>Calendário</span></button>
-  <button id="aba-criar" type="button" role="tab" aria-controls="painel-criar" aria-selected="false" tabindex="-1" data-aba-principal="criar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 2.2a1.9 1.9 0 0 1 2.7 2.7L5.4 13.8 1.8 14.6l.8-3.6 9-8.8Z"></path><path d="m10 3.8 2.7 2.7"></path></svg><span>Criar</span></button>
+  <button id="aba-video" type="button" role="tab" aria-controls="painel-video" aria-selected="false" tabindex="-1" data-aba-principal="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.6"></rect><path d="M6.6 6v4l3.4-2-3.4-2Z"></path></svg><span>Vídeo</span></button>
   <button id="aba-habilidades" type="button" role="tab" aria-controls="painel-habilidades" aria-selected="false" tabindex="-1" data-aba-principal="habilidades"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.6 9.5 5.6 13.8 6.1 10.6 8.9l1 4.2L8 10.9l-3.6 2.2 1-4.2L2.2 6.1l4.3-.5L8 1.6Z"></path></svg><span>Habilidades</span></button>
 </nav>
 
@@ -1426,90 +1476,41 @@
   </div>
 </section>
 
-<!-- Criar: pedidos vão pelo chat de texto (enviar_texto); nada é renderizado nesta tela -->
-<section id="painel-criar" class="secao-principal cfg" role="tabpanel" aria-labelledby="aba-criar" tabindex="0" hidden>
+<!-- Vídeo: criar vídeo com IA + quiz de edição; pedidos vão pelo chat de texto
+     (enviar_texto), nada é renderizado nesta tela -->
+<section id="painel-video" class="secao-principal cfg" role="tabpanel" aria-labelledby="aba-video" tabindex="0" hidden>
   <div class="secao-cabeca">
     <div>
-      <h1>Criar</h1>
-      <p class="sub">Preencha e envie: o pedido vai para o Jarvis pelo chat, como se você tivesse digitado. A resposta aparece na aba Início.</p>
+      <h1>Vídeo</h1>
+      <p class="sub">Crie um vídeo animado com IA ou mande editar um vídeo seu pelo briefing de botões. O pedido vai para o Jarvis pelo chat, como se você tivesse digitado, e a resposta aparece na aba Início.</p>
     </div>
   </div>
-  <div class="grade-cartoes">
-    <article class="cartao-criar">
-      <div class="cab">
-        <span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.6"></rect><circle cx="5.4" cy="6" r="1.4"></circle><path d="m2.6 12.4 3.6-3.4 2.6 2.4 2.2-2 2.4 3"></path></svg></span>
-        <div><h2>Desenho / Imagem</h2><p class="desc">Descreva a imagem que você imagina.</p></div>
-      </div>
-      <div class="campo">
-        <label for="criar-img-desc">O que desenhar?</label>
-        <textarea id="criar-img-desc" maxlength="600" placeholder="Ex.: um robô simpático acenando numa cidade futurista"></textarea>
-      </div>
-      <div class="grade-horas">
-        <div class="campo">
-          <label for="criar-img-estilo">Estilo</label>
-          <select id="criar-img-estilo">
-            <option value="">Livre</option>
-            <option>foto realista</option>
-            <option>desenho animado</option>
-            <option>pixel art</option>
-            <option>3D fofo</option>
-            <option>aquarela</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="criar-img-formato">Formato</label>
-          <select id="criar-img-formato">
-            <option value="">Livre</option>
-            <option>quadrado</option>
-            <option>vertical (celular)</option>
-            <option>horizontal (tela larga)</option>
-          </select>
-        </div>
-      </div>
-      <button id="criar-img-enviar" class="botao primario" type="button">Pedir o desenho</button>
-      <p id="criar-img-status" class="resultado" role="status" aria-live="polite"></p>
-    </article>
-
-    <article class="cartao-criar">
-      <div class="cab">
-        <span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 2.4a1.8 1.8 0 0 1 2.8 2.8L5.2 13.6l-3.4.8.8-3.4 8.2-8.6Z"></path><path d="M2 14.6h12"></path></svg></span>
-        <div><h2>Editar imagem</h2><p class="desc">Diga o que mudar. Depois mostre a imagem ao Jarvis (câmera ou arquivo) para ele trabalhar nela.</p></div>
-      </div>
-      <div class="campo">
-        <label for="criar-edit-mudar">O que mudar?</label>
-        <textarea id="criar-edit-mudar" maxlength="600" placeholder="Ex.: trocar o fundo por uma praia ao pôr do sol"></textarea>
-      </div>
-      <div class="campo">
-        <label for="criar-edit-manter">Manter igual <span class="fraco">(se quiser)</span></label>
-        <input id="criar-edit-manter" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: o rosto e a roupa">
-      </div>
-      <button id="criar-edit-enviar" class="botao primario" type="button">Pedir a edição</button>
-      <p id="criar-edit-status" class="resultado" role="status" aria-live="polite"></p>
-    </article>
-
-    <article class="cartao-criar">
+  <div class="grade-video">
+    <article class="cartao-video">
       <div class="cab">
         <span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.6"></rect><path d="M6.6 6v4l3.4-2-3.4-2Z"></path></svg></span>
-        <div><h2>Vídeo — plano de edição</h2><p class="desc">Um plano completo (roteiro, cenas, legendas, música) para gravar e editar. O vídeo em si não é renderizado aqui.</p></div>
+        <div><h2>Criar vídeo com IA</h2><p class="desc">Vídeo animado do zero: boneco + robozinho conversando, ou tipografia animada com as palavras dançando na tela.</p></div>
       </div>
       <div class="campo">
-        <label for="criar-video-tema">Tema do vídeo</label>
-        <textarea id="criar-video-tema" maxlength="600" placeholder="Ex.: mostrando meu setup novo para o canal"></textarea>
+        <label for="video-ia-tema">Tema do vídeo</label>
+        <textarea id="video-ia-tema" maxlength="600" placeholder="Ex.: explicando por que placa de vídeo barata vale a pena"></textarea>
       </div>
       <div class="grade-horas">
         <div class="campo">
-          <label for="criar-video-duracao">Duração</label>
-          <select id="criar-video-duracao">
+          <label for="video-ia-duracao">Duração</label>
+          <select id="video-ia-duracao">
             <option value="">Livre</option>
-            <option>curto (até 1 minuto)</option>
+            <option>curto (até 1 minuto, para Shorts/Reels)</option>
             <option>médio (3 a 5 minutos)</option>
             <option>longo (10 minutos ou mais)</option>
           </select>
         </div>
         <div class="campo">
-          <label for="criar-video-estilo">Estilo</label>
-          <select id="criar-video-estilo">
+          <label for="video-ia-estilo">Estilo</label>
+          <select id="video-ia-estilo">
             <option value="">Livre</option>
+            <option>boneco + robô conversando (3D fofo)</option>
+            <option>tipografia animada</option>
             <option>rápido e animado</option>
             <option>calmo e explicativo</option>
             <option>engraçado</option>
@@ -1517,13 +1518,12 @@
           </select>
         </div>
       </div>
-      <button id="criar-video-enviar" class="botao primario" type="button">Pedir o plano</button>
-      <p id="criar-video-status" class="resultado" role="status" aria-live="polite"></p>
+      <button id="video-ia-enviar" class="botao primario" type="button">Pedir o vídeo</button>
+      <p id="video-ia-status" class="resultado" role="status" aria-live="polite"></p>
     </article>
-  </div>
 
   <!-- Quiz de botões: briefing profissional de edição de vídeo -->
-  <article class="cartao-criar quiz-video" aria-labelledby="quiz-titulo">
+  <article class="cartao-video quiz-video" aria-labelledby="quiz-titulo">
     <div class="cab">
       <span class="cartao-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 4.6h7M12.4 4.6h1.2M2.4 11.4h2.2M7.6 11.4h6"></path><circle cx="10.9" cy="4.6" r="1.7"></circle><circle cx="6.1" cy="11.4" r="1.7"></circle></svg></span>
       <div>
@@ -1544,6 +1544,7 @@
       <span id="quiz-status" class="resultado" role="status" aria-live="polite" style="margin:0"></span>
     </div>
   </article>
+  </div>
 </section>
 
 <!-- Habilidades: exemplos clicáveis enviam a frase pelo chat -->
@@ -1692,7 +1693,6 @@
       <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 3.6v4c0 3.2-2.1 5.4-5 6.6C5.1 13 3 10.8 3 7.6v-4L8 1.8Z"></path><path d="m5.8 8 1.6 1.6 2.9-3.1"></path></svg><span>Permissões</span></button>
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3.4"></circle><path d="m8 8 5.6-5.6M11 5l2.2 2.2M8.8 7.2 11 9.4"></path></svg><span>Chave do Google</span></button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.6" rx="2"></rect><path d="M3.6 7.4a4.4 4.4 0 0 0 8.8 0M8 11.8v2.4"></path></svg><span>Voz personalizada</span></button>
-      <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3.5" cy="8" r="1.9"></circle><circle cx="12.5" cy="3.5" r="1.9"></circle><circle cx="12.5" cy="12.5" r="1.9"></circle><path d="m5.2 7 5.4-2.6M5.2 9l5.4 2.6"></path></svg><span>Conexões</span></button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"></circle><path d="M8 7.2v3.6M8 4.7v.3"></path></svg><span>Sobre</span></button>
     </div>
     <div class="config-corpo">
@@ -1846,148 +1846,6 @@
         <p id="cfg-el-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
 
-
-      <section id="cfg-painel-conexoes" role="tabpanel" aria-labelledby="cfg-aba-conexoes" tabindex="0" hidden>
-        <p class="intro-aba">Conecte só o que você quiser — <b>tudo aqui é opcional</b> e começa desligado. Cada cartão mostra se já está conectado. Suas chaves e links secretos ficam só neste computador.</p>
-        <div class="grupo-cfg">
-          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 9.6 6 14 7.6 9.6 9.2 8 13.4 6.4 9.2 2 7.6 6.4 6 8 1.8Z"></path></svg></span><div class="grupo-titulos"><h2>Inteligências</h2><p>Qual IA escreve os textos (resumos, roteiros, dicas, quiz). A voz continua sendo o Gemini.</p></div><span id="cfg-status-ia" class="selo-estado" role="status">Não conectado</span></div>
-          <div class="grade-2">
-          <div class="campo">
-            <label for="cfg-provedor">IA de texto escolhida</label>
-            <select id="cfg-provedor"></select>
-          </div>
-          <div class="campo">
-            <label for="cfg-modelo-texto">Modelo <span class="fraco">(vazio = padrão)</span></label>
-            <input id="cfg-modelo-texto" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="padrão do provedor">
-          </div>
-          </div>
-          <details class="ajuda-detalhes"><summary>Grátis ou paga? Como funciona a chave?</summary>
-          <p>Grátis: Gemini, Groq, OpenRouter e Ollama (roda no seu PC). Paga: OpenAI e Anthropic. A chave é sua, fica só neste computador e nunca aparece inteira na tela. Contas de IA geralmente pedem 18 anos: peça para um responsável criar a chave.</p></details>
-        <div id="cfg-chaves-provedores"></div>
-        <div class="acoes">
-          <button id="cfg-testar-provedor" class="botao" type="button">Testar provedor escolhido</button>
-        </div>
-        <p id="cfg-provedor-res" class="resultado" role="status" aria-live="polite"></p>
-        </div>
-
-        <div class="grupo-cfg">
-          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.6" y="4.6" width="8.4" height="6.8" rx="1.2"></rect><path d="M10 7.3 14.4 5v6L10 8.7"></path></svg></span><div class="grupo-titulos"><h2>Câmera, áudio e tradutor</h2><p>A câmera que o Jarvis enxerga e os idiomas do Modo Tradutor (botão no topo ou Ctrl+T).</p></div><span id="cfg-status-camera" class="selo-estado" role="status">Câmera pronta</span></div>
-          <h2>Modo Tradutor</h2>
-        <p class="fraco pequeno">Ligue no botão <strong>Tradutor</strong> no topo da janela (ou Ctrl+T): ele ouve e traduz a fala na hora, nos dois sentidos. Desligue no mesmo botão para voltar a conversar.</p>
-        <div class="grade-2">
-        <div class="campo">
-          <label for="cfg-tradutor-de">De</label>
-          <input id="cfg-tradutor-de" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="português">
-        </div>
-        <div class="campo">
-          <label for="cfg-tradutor-para">Para</label>
-          <input id="cfg-tradutor-para" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="inglês">
-        </div>
-        </div>
-        <h2>Câmera</h2>
-        <div class="grade-2">
-        <div class="campo">
-          <label for="cfg-camera-indice">Qual câmera usar</label>
-          <select id="cfg-camera-indice">
-            <option value="0">Primeira câmera</option>
-            <option value="1">Segunda câmera</option>
-            <option value="2">Terceira câmera</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="cfg-camera-qualidade">Qualidade da câmera</label>
-          <select id="cfg-camera-qualidade">
-            <option value="leve">Leve — para PC fraco (recomendado)</option>
-            <option value="normal">Normal — imagem maior, usa mais o PC</option>
-          </select>
-          <p class="fraco pequeno">No modo Leve a câmera começa pequena e rápida e só melhora se o PC aguentar, para não travar. Vale ao religar a câmera.</p>
-        </div>
-        </div>
-        </div>
-
-        <div class="grupo-cfg">
-          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m2.2 7.4 5.8-5 5.8 5"></path><path d="M3.8 6.4v7h8.4v-7"></path></svg></span><div class="grupo-titulos"><h2>Casa e Alexa</h2><p>Peça por voz e a Alexa executa suas rotinas (luzes, tomadas e o que você configurar).</p></div><span id="cfg-status-alexa" class="selo-estado" role="status">Não conectado</span></div>
-          <details class="ajuda-detalhes"><summary>Como conectar a Alexa (uma vez só)</summary>
-          <p>O Jarvis não fala direto com a Alexa: ele aperta um "gatilho" da internet que dispara uma rotina sua.</p>
-          <ol>
-            <li>Crie uma conta grátis no Voice Monkey e conecte sua Alexa.</li>
-            <li>Crie um gatilho (trigger) para cada coisa, ex.: "ligar a luz do quarto".</li>
-            <li>No app Alexa, crie uma Rotina: quando o gatilho acontecer, a Alexa faz a ação.</li>
-            <li>Monte a URL do gatilho (endereço do Voice Monkey + seu token + ID do gatilho) e cole abaixo, uma por linha: <strong>nome do comando = URL completa</strong>.</li>
-          </ol>
-          <p>No plano grátis são até 3 gatilhos e 200 disparos por mês. Depois é só falar: "Jarvis, pede para a Alexa ligar a luz do quarto".</p></details>
-        <div class="acoes">
-          <button id="cfg-abrir-voicemonkey" class="botao" type="button">Abrir o Voice Monkey</button>
-        </div>
-        <p id="cfg-alexa-salvos" class="fraco pequeno"></p>
-        <div class="campo">
-          <label for="cfg-alexa">Comandos da Alexa <span class="fraco">(um por linha: nome = URL; vazio mantém os salvos)</span></label>
-          <textarea id="cfg-alexa" autocomplete="off" spellcheck="false" placeholder="ligar a luz do quarto = cole aqui a URL do gatilho"></textarea>
-        </div>
-
-        </div>
-
-        <div class="grupo-cfg">
-          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.4" width="12.4" height="9.2" rx="1.4"></rect><path d="m2.4 4.6 5.6 4 5.6-4"></path></svg></span><div class="grupo-titulos"><h2>E-mail, agenda e cidade</h2><p>Ele lê e resume seus e-mails, fala seus compromissos e o clima da sua cidade. Só leitura: nunca envia nem muda nada.</p></div><span id="cfg-status-email-agenda" class="selo-estado" role="status">Não conectado</span></div>
-          <div class="campo">
-          <label for="cfg-cidade">Sua cidade <span class="fraco">(para clima e bom dia)</span></label>
-          <input id="cfg-cidade" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex.: Goiânia">
-        </div>
-        <h2>Agenda (Google Calendar)</h2>
-        <details class="ajuda-detalhes"><summary>Como conectar a agenda</summary>
-        <p>No Google Calendar, abra Configurações, clique na sua agenda, desça até "Integrar agenda" e copie o <strong>Endereço secreto em formato iCal</strong>. Cole abaixo. É só leitura: ele nunca muda sua agenda. Não mostre esse link para ninguém.</p></details>
-        <p id="cfg-agenda-estado" class="fraco pequeno"></p>
-        <div class="campo">
-          <label for="cfg-agenda-url">Link secreto da agenda (iCal) <span class="fraco">(vazio mantém o salvo)</span></label>
-          <input id="cfg-agenda-url" class="chave" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
-        </div>
-        <div class="acoes">
-          <button id="cfg-testar-agenda" class="botao" type="button">Testar agenda</button>
-        </div>
-        <p id="cfg-agenda-res" class="resultado" role="status" aria-live="polite"></p>
-
-        <h2>E-mail (ler e resumir)</h2>
-        <details class="ajuda-detalhes"><summary>Como conectar o e-mail</summary>
-        <p>Ele lê só remetente e assunto dos e-mails recentes e resume para você; nunca envia nada. No Gmail: ligue a verificação em 2 etapas e crie uma <strong>senha de app</strong> (não é a senha normal da conta). Servidor do Gmail: imap.gmail.com, porta 993.</p></details>
-        <div class="acoes">
-          <button id="cfg-abrir-senha-app" class="botao" type="button">Criar senha de app do Google</button>
-        </div>
-        <div class="grade-2">
-        <div class="campo">
-          <label for="cfg-email-servidor">Servidor</label>
-          <input id="cfg-email-servidor" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="imap.gmail.com">
-        </div>
-        <div class="campo">
-          <label for="cfg-email-usuario">Seu e-mail</label>
-          <input id="cfg-email-usuario" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="voce@gmail.com">
-        </div>
-        </div>
-        <div class="campo">
-          <label for="cfg-email-senha">Senha de app <span id="cfg-email-senha-dica" class="fraco"></span></label>
-          <input id="cfg-email-senha" class="chave" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
-        </div>
-        <div class="acoes">
-          <button id="cfg-testar-email" class="botao" type="button">Testar e-mail</button>
-        </div>
-        <p id="cfg-email-res" class="resultado" role="status" aria-live="polite"></p>
-
-        </div>
-
-        <div class="grupo-cfg">
-          <div class="grupo-cabeca"><span class="grupo-icone" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.6" width="12" height="8.4" rx="1.2"></rect><path d="M5.6 13.8h4.8M8 11v2.8"></path></svg></span><div class="grupo-titulos"><h2>Dispositivos e favoritos</h2><p>Aparelhos da sua rede para acordar/abrir e sites favoritos para abrir por voz.</p></div><span id="cfg-status-dispositivos" class="selo-estado" role="status">Nada salvo ainda</span></div>
-          <details class="ajuda-detalhes"><summary>Como preencher</summary>
-        <p>Aparelhos: um por linha, <strong>nome = MAC, endereço</strong> (o MAC acorda outro PC com Wake-on-LAN; o endereço abre a página do aparelho). Favoritos: <strong>nome = endereço</strong>, e depois fale "abre meu favorito youtube".</p></details>
-        <div class="campo">
-          <label for="cfg-aparelhos">Aparelhos</label>
-          <textarea id="cfg-aparelhos" autocomplete="off" spellcheck="false" placeholder="pc do quarto = AA:BB:CC:DD:EE:FF, endereço do aparelho"></textarea>
-        </div>
-        <div class="campo">
-          <label for="cfg-favoritos">Sites favoritos</label>
-          <textarea id="cfg-favoritos" autocomplete="off" spellcheck="false" placeholder="youtube = endereço do site"></textarea>
-        </div>
-        </div>
-        <p class="nota">Cada conexão só funciona com a permissão certa ligada na aba <b>Permissões</b>. Depois de preencher, clique em <b>Salvar e aplicar</b> abaixo.</p>
-      </section>
 
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
@@ -2166,7 +2024,7 @@
 
   const ESTADOS = {
     idle: { texto: "em espera", mistura: 0, agitacao: 0.15 },
-    listening: { texto: "ouvindo", mistura: 0, agitacao: 0.3 },
+    listening: { texto: "ouvindo você", mistura: 0, agitacao: 0.3 },
     thinking: { texto: "pensando", mistura: 0.55, agitacao: 1 },
     speaking: { texto: "falando", mistura: 1, agitacao: 0.6 },
     offline: { texto: "sem conexão", mistura: 0, agitacao: 0.05 },
@@ -2212,6 +2070,7 @@
     simplesStatus: $("simples-status"), simplesLegenda: $("simples-legenda"),
     escolha: $("escolha"), grade: $("grade"),
     topo: $("topo"), btnConfig: $("btn-config"),
+    btnMinimizar: $("btn-minimizar"), miniPilula: $("mini-pilula"), miniEstado: $("mini-estado"),
     assistente: $("assistente"), config: $("config"), avisoChave: $("aviso-chave"),
   };
   const cvEntrada = $("cv-entrada"), cvLatencia = $("cv-latencia"), cvEspectro = $("cv-espectro");
@@ -2825,6 +2684,7 @@
 
   // ------------------------------------------------------------------ laco principal
   let ultimaPrevia = 0;
+  let ultimoNivelCss = -1;
   function quadro(agora) {
     rafId = 0;
     if (document.hidden) return;
@@ -2834,12 +2694,18 @@
     // Volume: sobe rapido (ataque) e desce devagar (soltura), como um medidor de audio.
     const cfg = ESTADOS[estado];
     suave.nivel += (alvoNivel - suave.nivel) * fatorQuadro(alvoNivel > suave.nivel ? 0.35 : 0.08, dt);
+    if (Math.abs(suave.nivel - ultimoNivelCss) > 0.01) {
+      ultimoNivelCss = suave.nivel;
+      corpo.style.setProperty("--nivel", suave.nivel.toFixed(3));
+    }
     suave.mistura += (cfg.mistura - suave.mistura) * fatorQuadro(0.05, dt);
     suave.agitacao += (cfg.agitacao - suave.agitacao) * fatorQuadro(0.05, dt);
 
     avancarTransicao(agora);
     const escolhaAberta = !el.escolha.hidden;
-    if (!escolhaAberta) {
+    if (corpo.classList.contains("mini")) {
+      // Pilula do canto: so as barrinhas do nivel; nada de desenhar a cena.
+    } else if (!escolhaAberta) {
       desenharCena(dt);
       if (defAtual && modoHud(defAtual) === "true") {
         const t = q.t;
@@ -3044,6 +2910,7 @@
   // Esc: fecha a tela de escolha; senao fecha a engrenagem. O assistente da primeira vez nao fecha.
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
+    if (corpo.classList.contains("mini")) { ev.preventDefault(); alternarMini(false); return; }
     if (!el.escolha.hidden) { ev.preventDefault(); voltar(); return; }
     if (!el.config.hidden) { ev.preventDefault(); escConfiguracao(); }
   });
@@ -3248,7 +3115,7 @@
     chaves: [
       { id: "apps", rotulo: "Abrir, fechar e controlar programas", descricao: "Abre, fecha e lista os programas pelo nome. Também digita textos neles, aperta atalhos seguros e usa o mouse (mover, clicar e rolar a página)." },
       { id: "internet", rotulo: "Abrir sites, pesquisar e YouTube", descricao: "Abre sites, faz pesquisas, resume e traduz textos, usa as funções de YouTube e também clima, notícias, câmbio, dicas de dinheiro, quiz, Alexa, agenda e aparelhos da rede local." },
-      { id: "email", rotulo: "E-mails: preparar e ler", descricao: "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de entrada em Conexões, lê e resume os e-mails recentes. Ele nunca envia." },
+      { id: "email", rotulo: "E-mails: preparar e ler", descricao: "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de entrada, lê e resume os e-mails recentes. Ele nunca envia." },
       { id: "outros_drives", rotulo: "Outros discos", descricao: "Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas." },
     ],
     sempre_bloqueado: [
@@ -3260,6 +3127,14 @@
   // Aceita os textos do Python so se vierem no formato certo (senao fica a copia acima).
   function receberTextosPermissoes(r) {
     if (!r || typeof r !== "object") return;
+    // A area de conexoes saiu da engrenagem: o texto oficial nao pode apontar para ela.
+    if (Array.isArray(r.chaves)) {
+      for (const c of r.chaves) {
+        if (c && typeof c.descricao === "string") {
+          c.descricao = c.descricao.replace(" em Conex\u00f5es", "");
+        }
+      }
+    }
     const itemOk = (x) => x && typeof x.id === "string" && typeof x.rotulo === "string" && typeof x.descricao === "string";
     const niveis = Array.isArray(r.niveis) ? r.niveis.filter(itemOk) : [];
     const chaves = Array.isArray(r.chaves) ? r.chaves.filter(itemOk) : [];
@@ -3324,35 +3199,7 @@
       tradutor_ativo: b.tradutor_ativo === true,
       tradutor_de: textoOu(b.tradutor_de, "português"),
       tradutor_para: textoOu(b.tradutor_para, "inglês"),
-      conexoes: normalizarConexoes(b.conexoes),
       downloads: normalizarDownloads(b.downloads),
-    };
-  }
-  function normalizarConexoes(bruto) {
-    const c = bruto && typeof bruto === "object" ? bruto : {};
-    const em = c.email && typeof c.email === "object" ? c.email : {};
-    return {
-      provedor_texto: textoOu(c.provedor_texto, "gemini"),
-      modelo_texto: typeof c.modelo_texto === "string" ? c.modelo_texto : "",
-      provedores: Array.isArray(c.provedores)
-        ? c.provedores.filter((x) => x && typeof x.id === "string" && x.id)
-        : [],
-      cidade: typeof c.cidade === "string" ? c.cidade : "",
-      camera_indice: Number.isInteger(c.camera_indice) ? c.camera_indice : 0,
-      camera_qualidade: c.camera_qualidade === "normal" ? "normal" : "leve",
-      alexa_comandos: Array.isArray(c.alexa_comandos)
-        ? c.alexa_comandos.filter((x) => typeof x === "string" && x) : [],
-      agenda_configurada: c.agenda_configurada === true,
-      email: {
-        servidor: typeof em.servidor === "string" ? em.servidor : "",
-        porta: Number.isInteger(em.porta) ? em.porta : 993,
-        usuario: typeof em.usuario === "string" ? em.usuario : "",
-        senha_configurada: em.senha_configurada === true,
-      },
-      aparelhos: Array.isArray(c.aparelhos)
-        ? c.aparelhos.filter((x) => x && typeof x.nome === "string") : [],
-      favoritos: Array.isArray(c.favoritos)
-        ? c.favoritos.filter((x) => x && typeof x.nome === "string") : [],
     };
   }
   function normalizarDownloads(bruto) {
@@ -3710,7 +3557,7 @@
 
   // Bloqueia (inert) tudo que fica embaixo da camada modal de cima.
   function atualizarInert() {
-    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha, $("chat-texto"), $("abas-principais"), $("painel-calendario"), $("painel-criar"), $("painel-habilidades")];
+    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha, $("chat-texto"), $("abas-principais"), $("painel-calendario"), $("painel-video"), $("painel-habilidades")];
     const modal = !el.escolha.hidden ? el.escolha : !el.config.hidden ? el.config : !el.assistente.hidden ? el.assistente : null;
     for (const no of camadasTopo) {
       const bloquear = !!modal && no !== modal;
@@ -3952,20 +3799,8 @@
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
     atualizacaoAutomatica: $("cfg-atualizacao-automatica"), verificarAtualizacao: $("cfg-verificar-atualizacao"),
     atualizacaoRes: $("cfg-atualizacao-res"),
-    provedor: $("cfg-provedor"), modeloTexto: $("cfg-modelo-texto"),
-    chavesProvedores: $("cfg-chaves-provedores"), testarProvedor: $("cfg-testar-provedor"),
-    provedorRes: $("cfg-provedor-res"),
-    tradutorDe: $("cfg-tradutor-de"), tradutorPara: $("cfg-tradutor-para"),
-    cidade: $("cfg-cidade"), cameraIndice: $("cfg-camera-indice"), cameraQualidade: $("cfg-camera-qualidade"),
-    alexa: $("cfg-alexa"), alexaSalvos: $("cfg-alexa-salvos"),
-    agendaUrl: $("cfg-agenda-url"), agendaEstado: $("cfg-agenda-estado"),
-    testarAgenda: $("cfg-testar-agenda"), agendaRes: $("cfg-agenda-res"),
-    emailServidor: $("cfg-email-servidor"), emailUsuario: $("cfg-email-usuario"),
-    emailSenha: $("cfg-email-senha"), emailSenhaDica: $("cfg-email-senha-dica"),
-    testarEmail: $("cfg-testar-email"), emailRes: $("cfg-email-res"),
-    aparelhos: $("cfg-aparelhos"), favoritos: $("cfg-favoritos"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "conexoes", "sobre"];
+  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, perfil: cfgEstado.perfil_voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
@@ -4058,16 +3893,13 @@
     cx.elLista.replaceChildren();
     painel.vozesEl = [];
     cx.elConfirmar.hidden = true;
-    preencherConexoes();
     preencherDownloads();
-    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status, cx.provedorRes, cx.agendaRes, cx.emailRes]) mostrarResultado(no, null, "");
+    for (const no of [cx.elBuscarRes, cx.elRes, cx.sobreRes, cx.status]) mostrarResultado(no, null, "");
     permCfg.definir(e.permissoes);
     painel.sujo = false;
     painel.avisouSujo = false;
     preencherResumo();
   }
-
-  // ---------------- Conexoes (provedores, Alexa, agenda, e-mail, aparelhos)
 
   function preencherDownloads() {
     const el = $("cfg-downloads");
@@ -4097,173 +3929,6 @@
       }
     } finally { downloadsBuscando = false; }
   }
-  function preencherConexoes() {
-    const c = cfgEstado.conexoes;
-    cx.provedor.replaceChildren();
-    const lista = c.provedores.length ? c.provedores
-      : [{ id: "gemini", nome: "Gemini (Google)", tipo: "grátis" }];
-    for (const prov of lista) {
-      const opt = document.createElement("option");
-      opt.value = prov.id;
-      opt.textContent = prov.nome + " — " + prov.tipo
-        + (prov.configurado ? " (conectado)" : "");
-      cx.provedor.appendChild(opt);
-    }
-    cx.provedor.value = lista.some((x) => x.id === c.provedor_texto) ? c.provedor_texto : "gemini";
-    cx.modeloTexto.value = c.modelo_texto || "";
-    cx.chavesProvedores.replaceChildren();
-    for (const prov of lista) {
-      if (!prov.precisa_chave || prov.id === "gemini") continue;
-      const campo = document.createElement("div");
-      campo.className = "cartao-provedor";
-      const cabeca = document.createElement("div");
-      cabeca.className = "prov-cabeca";
-      const nome = document.createElement("span");
-      nome.className = "prov-nome";
-      nome.textContent = prov.nome;
-      const tipo = document.createElement("span");
-      tipo.className = "prov-tipo";
-      tipo.textContent = prov.tipo || "";
-      const selo = document.createElement("span");
-      selo.className = "selo-estado" + (prov.configurado ? " ligado" : "");
-      selo.textContent = prov.configurado ? "Conectado" : "Não conectado";
-      cabeca.append(nome, tipo, selo);
-      const ajuda = document.createElement("p");
-      ajuda.className = "prov-desc";
-      ajuda.textContent = prov.descricao || "";
-      const rotulo = document.createElement("label");
-      rotulo.htmlFor = "cfg-chave-" + prov.id;
-      rotulo.textContent = "Chave do " + prov.nome
-        + (prov.chave_final ? " (salva " + prov.chave_final + " — vazio mantém)" : "");
-      const entrada = document.createElement("input");
-      entrada.id = "cfg-chave-" + prov.id;
-      entrada.className = "chave";
-      entrada.type = "password";
-      entrada.autocomplete = "off";
-      entrada.spellcheck = false;
-      entrada.placeholder = prov.configurado ? "Cole uma nova para trocar" : "Cole sua chave aqui";
-      entrada.dataset.provedor = prov.id;
-      entrada.addEventListener("input", marcarSujo);
-      const abrir = document.createElement("button");
-      abrir.type = "button";
-      abrir.className = "botao";
-      abrir.textContent = "Pegar chave do " + prov.nome;
-      abrir.addEventListener("click", () => { api("abrir_link", prov.id); });
-      campo.append(cabeca, ajuda, rotulo, entrada, abrir);
-      cx.chavesProvedores.appendChild(campo);
-    }
-    // Selos de status de cada grupo da aba Conexoes.
-    const seloGrupo = (id, ligado, textoLigado, textoDesligado) => {
-      const no = $(id);
-      if (!no) return;
-      no.classList.toggle("ligado", !!ligado);
-      no.textContent = ligado ? textoLigado : textoDesligado;
-    };
-    const provEscolhido = lista.find((x) => x.id === cx.provedor.value);
-    seloGrupo("cfg-status-ia", !!(provEscolhido && provEscolhido.configurado),
-      "Conectado", "Escolha uma IA");
-    seloGrupo("cfg-status-camera", true, "Câmera pronta", "Câmera pronta");
-    seloGrupo("cfg-status-alexa", c.alexa_comandos.length > 0,
-      c.alexa_comandos.length + (c.alexa_comandos.length === 1 ? " comando" : " comandos"),
-      "Não conectado");
-    const emailOk = !!(c.email && c.email.usuario && c.email.senha_configurada);
-    seloGrupo("cfg-status-email-agenda", emailOk || c.agenda_configurada,
-      emailOk && c.agenda_configurada ? "E-mail e agenda" : emailOk ? "E-mail conectado" : "Agenda conectada",
-      "Não conectado");
-    const qtdDisp = c.aparelhos.length + c.favoritos.length;
-    seloGrupo("cfg-status-dispositivos", qtdDisp > 0,
-      qtdDisp + (qtdDisp === 1 ? " item salvo" : " itens salvos"), "Nada salvo ainda");
-    cx.tradutorDe.value = cfgEstado.tradutor_de || "português";
-    cx.tradutorPara.value = cfgEstado.tradutor_para || "inglês";
-    cx.cidade.value = c.cidade || "";
-    cx.cameraIndice.value = String(c.camera_indice || 0);
-    cx.cameraQualidade.value = c.camera_qualidade === "normal" ? "normal" : "leve";
-    cx.alexa.value = "";
-    cx.alexaSalvos.textContent = c.alexa_comandos.length
-      ? "Comandos já salvos: " + c.alexa_comandos.join(", ") + ". Cole de novo só para trocar a lista inteira."
-      : "Nenhum comando da Alexa salvo ainda.";
-    cx.agendaUrl.value = "";
-    cx.agendaEstado.textContent = c.agenda_configurada
-      ? "Agenda já conectada. Cole um link novo só para trocar."
-      : "Agenda ainda não conectada.";
-    cx.emailServidor.value = c.email.servidor || "";
-    cx.emailUsuario.value = c.email.usuario || "";
-    cx.emailSenha.value = "";
-    cx.emailSenhaDica.textContent = c.email.senha_configurada
-      ? "(salva — deixe vazio para manter)" : "";
-    cx.aparelhos.value = c.aparelhos
-      .map((a) => a.nome + " = " + [a.mac, a.url].filter(Boolean).join(", ")).join("\n");
-    cx.favoritos.value = c.favoritos.map((f) => f.nome + " = " + f.url).join("\n");
-  }
-  function linhasNomeValor(texto) {
-    const saida = {};
-    for (const linha of String(texto || "").split("\n")) {
-      const i = linha.indexOf("=");
-      if (i < 1) continue;
-      const nome = linha.slice(0, i).trim().toLowerCase();
-      const valor = linha.slice(i + 1).trim();
-      if (nome && valor) saida[nome] = valor;
-    }
-    return saida;
-  }
-  function coletarConexoes() {
-    const dados = {
-      provedor_texto: cx.provedor.value,
-      modelo_texto: cx.modeloTexto.value.trim(),
-      cidade: cx.cidade.value.trim(),
-      camera_indice: Number(cx.cameraIndice.value) || 0,
-      camera_qualidade: cx.cameraQualidade.value === "normal" ? "normal" : "leve",
-      chaves: {},
-      email: {
-        servidor: cx.emailServidor.value.trim(),
-        porta: cfgEstado.conexoes.email.porta || 993,
-        usuario: cx.emailUsuario.value.trim(),
-        senha_app: cx.emailSenha.value.trim(),
-      },
-      aparelhos: {},
-      favoritos: linhasNomeValor(cx.favoritos.value),
-    };
-    for (const entrada of cx.chavesProvedores.querySelectorAll("input[data-provedor]")) {
-      const valor = entrada.value.trim();
-      if (valor) dados.chaves[entrada.dataset.provedor] = valor;
-    }
-    const alexaTexto = cx.alexa.value.trim();
-    if (alexaTexto.toLowerCase() === "apagar") dados.alexa_comandos = {};
-    else if (alexaTexto) dados.alexa_comandos = linhasNomeValor(alexaTexto);
-    const agenda = cx.agendaUrl.value.trim();
-    if (agenda) dados.agenda_ics_url = agenda;
-    for (const [nome, resto] of Object.entries(linhasNomeValor(cx.aparelhos.value))) {
-      const partes = resto.split(",").map((x) => x.trim()).filter(Boolean);
-      const mac = partes.find((x) => /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/.test(x)) || "";
-      const url = partes.find((x) => x.includes("://")) || "";
-      dados.aparelhos[nome] = { mac, url };
-    }
-    return dados;
-  }
-  async function testarConexao(tipo, botao, saida, textoBotao) {
-    if (ocupado(botao)) return;
-    const restaurar = ocupar(botao, textoBotao);
-    mostrarResultado(saida, "neutro", "Testando…");
-    const r = await api("testar_conexao", tipo);
-    restaurar();
-    mostrarResultado(saida, deuCerto(r) ? "ok" : "erro",
-      mensagemDe(r, deuCerto(r) ? "Funcionou." : "Não funcionou. Confira e tente de novo."));
-  }
-  cx.testarProvedor.addEventListener("click", () =>
-    testarConexao(cx.provedor.value, cx.testarProvedor, cx.provedorRes, "Testando…"));
-  cx.testarAgenda.addEventListener("click", () =>
-    testarConexao("agenda", cx.testarAgenda, cx.agendaRes, "Testando…"));
-  cx.testarEmail.addEventListener("click", () =>
-    testarConexao("email", cx.testarEmail, cx.emailRes, "Testando…"));
-  $("cfg-abrir-voicemonkey").addEventListener("click", () => { api("abrir_link", "voice_monkey"); });
-  $("cfg-abrir-senha-app").addEventListener("click", () => { api("abrir_link", "senha_app_google"); });
-  for (const no of [cx.provedor, cx.modeloTexto, cx.tradutorDe, cx.tradutorPara, cx.cidade,
-    cx.cameraIndice, cx.cameraQualidade, cx.alexa, cx.agendaUrl, cx.emailServidor, cx.emailUsuario,
-    cx.emailSenha, cx.aparelhos, cx.favoritos]) {
-    no.addEventListener("input", marcarSujo);
-    no.addEventListener("change", marcarSujo);
-  }
-
   // Qual voz o Jarvis usa (Google ou ElevenLabs), sem apagar a chave do ElevenLabs.
   function definirFonte(fonte) {
     const podeEleven = cfgEstado.elevenlabs.configurado;
@@ -4463,6 +4128,40 @@
     }
   });
   refletirTradutor(tradutorAtivo);
+
+
+  // ------------------------------------------------------------------ modo mini
+  // Botao Minimizar (topo): a janela vira a pilula flutuante do canto superior
+  // direito, sempre por cima (Python: janela_modo -> minimizar_canto/expandir).
+  // Clicar na pilula ou apertar Esc expande de volta. O visual muda na hora
+  // (otimista) e desfaz se o Python disser que o sistema recusou.
+  let miniOcupado = false;
+  function aplicarMini(mini, focar) {
+    corpo.classList.toggle("mini", mini === true);
+    el.btnMinimizar.setAttribute("aria-expanded", String(mini !== true));
+    if (focar) (mini ? el.miniPilula : el.btnMinimizar).focus();
+    if (!mini) redimensionar();
+  }
+  async function alternarMini(mini) {
+    if (miniOcupado || corpo.classList.contains("mini") === (mini === true)) return;
+    miniOcupado = true;
+    aplicarMini(mini, true);
+    const r = await api("janela_modo", mini ? "mini" : "normal");
+    miniOcupado = false;
+    if (!deuCerto(r)) {
+      aplicarMini(!mini, true);
+      mostrarAvisoCamera(mensagemDe(r, mini
+        ? "Não consegui minimizar para o cantinho neste computador."
+        : "Não consegui expandir a janela de volta."));
+    }
+  }
+  el.btnMinimizar.addEventListener("click", () => { alternarMini(true); });
+  el.miniPilula.addEventListener("click", () => { alternarMini(false); });
+  function atualizarEstadoPilulas(texto) {
+    el.miniEstado.textContent = texto;
+    el.miniPilula.setAttribute("aria-label",
+      "Expandir o Jarvis de volta (agora: " + texto + ")");
+  }
 
   async function abrirConfiguracao(aba) {
     if (assistenteAberto()) return false;
@@ -4721,40 +4420,6 @@
       mudou = true;
     }
 
-    // 3b. conexoes (provedores, Alexa, agenda, e-mail, aparelhos, favoritos)
-    const conexoes = coletarConexoes();
-    const antes = cfgEstado.conexoes;
-    const mudouConexoes = conexoes.provedor_texto !== antes.provedor_texto
-      || conexoes.modelo_texto !== (antes.modelo_texto || "")
-      || conexoes.cidade !== (antes.cidade || "")
-      || conexoes.camera_indice !== (antes.camera_indice || 0)
-      || conexoes.camera_qualidade !== (antes.camera_qualidade || "leve")
-      || Object.keys(conexoes.chaves).length > 0
-      || "alexa_comandos" in conexoes || "agenda_ics_url" in conexoes
-      || conexoes.email.servidor !== (antes.email.servidor || "")
-      || conexoes.email.usuario !== (antes.email.usuario || "")
-      || !!conexoes.email.senha_app
-      || JSON.stringify(conexoes.aparelhos) !== JSON.stringify(
-        Object.fromEntries(antes.aparelhos.map((a) => [a.nome, { mac: a.mac || "", url: a.url || "" }])))
-      || JSON.stringify(conexoes.favoritos) !== JSON.stringify(
-        Object.fromEntries(antes.favoritos.map((f) => [f.nome, f.url])));
-    if (mudouConexoes) {
-      r = await api("salvar_conexoes", conexoes);
-      if (!deuCerto(r)) { falhar("conexoes", mensagemDe(r, "Não consegui salvar as conexões.")); return; }
-      if (r && r.conexoes) cfgEstado.conexoes = normalizarConexoes(r.conexoes);
-      mudou = true;
-    }
-    // idiomas do tradutor valem na hora (sem reconectar)
-    if (cx.tradutorDe.value.trim() !== cfgEstado.tradutor_de
-      || cx.tradutorPara.value.trim() !== cfgEstado.tradutor_para) {
-      const rt = await api("tradutor_alternar", cfgEstado.tradutor_ativo === true,
-        cx.tradutorDe.value.trim(), cx.tradutorPara.value.trim());
-      if (deuCerto(rt)) {
-        cfgEstado.tradutor_de = rt.tradutor_de || cx.tradutorDe.value.trim();
-        cfgEstado.tradutor_para = rt.tradutor_para || cx.tradutorPara.value.trim();
-      }
-    }
-
     if (eleven.salvar) {
       r = await api("elevenlabs_salvar", eleven.chave, eleven.id, eleven.nome);
       if (!deuCerto(r)) { falhar("elevenlabs", mensagemDe(r, "Não consegui salvar a voz personalizada.")); return; }
@@ -4899,6 +4564,7 @@
       registrarEstado(novo, performance.now());
       const texto = ESTADOS[novo].texto;
       el.pilulaTexto.textContent = texto;
+      atualizarEstadoPilulas(texto);
       el.simplesStatus.textContent = texto;
       el.minStatus.textContent = texto;
       el.entradaEstado.textContent = novo === "listening" ? "ouvindo" : "—";
@@ -5022,6 +4688,11 @@
     avisoChave(mensagem) {
       mostrarAvisoChave(mensagem);
     },
+    // Pilula do canto ligou/desligou pelo Python (palmas, bandeja, engrenagem).
+    setMini(mini) {
+      const quer = mini === true;
+      if (corpo.classList.contains("mini") !== quer) aplicarMini(quer, true);
+    },
     // Abre a engrenagem numa aba ("geral" | "permissoes" | "chave" | "elevenlabs" | "sobre").
     abrirConfiguracao(aba) {
       if (assistenteAberto()) return false;
@@ -5071,10 +4742,10 @@
   });
 
   // ------------------------------------------------------------------ abinhas principais
-  // Início (orbe/chat de sempre), Calendário, Criar e Habilidades. Trocar de aba
+  // Início (orbe/chat de sempre), Calendário, Vídeo e Habilidades. Trocar de aba
   // só mostra/esconde painéis: o assistente da primeira vez (body.configurando)
   // esconde a barra e os painéis por CSS, e os modais deixam tudo inert.
-  const ABAS_PRINCIPAIS = ["inicio", "calendario", "criar", "habilidades"];
+  const ABAS_PRINCIPAIS = ["inicio", "calendario", "video", "habilidades"];
   const tabsPrincipais = [...document.querySelectorAll("#abas-principais [role=\"tab\"]")];
   let abaPrincipal = "inicio";
   function selecionarAbaPrincipal(id, focar) {
@@ -5104,7 +4775,7 @@
     });
   });
 
-  // Pedido das abas Criar/Habilidades: vai pelo mesmo chat de texto (enviar_texto)
+  // Pedido das abas Vídeo/Habilidades: vai pelo mesmo chat de texto (enviar_texto)
   // e a conversa aparece na aba Início. Nada é fingido/renderizado nesta tela.
   let pedidoEnviando = false;
   async function enviarPedido(texto, statusEl, botao) {
@@ -5444,8 +5115,8 @@
   }
   renderCalendario();
 
-  // ------------------------------------------------------------------ criar
-  function pedidoCriar(botaoId, statusId, montar, campoFoco) {
+  // ------------------------------------------------------------------ vídeo
+  function pedidoVideo(botaoId, statusId, montar, campoFoco) {
     $(botaoId).addEventListener("click", async () => {
       const texto = montar();
       if (!texto) {
@@ -5456,29 +5127,15 @@
       enviarPedido(texto, $(statusId), $(botaoId));
     });
   }
-  pedidoCriar("criar-img-enviar", "criar-img-status", () => {
-    const desc = $("criar-img-desc").value.trim();
-    if (!desc) return "";
-    let texto = "Cria um desenho de " + desc;
-    if ($("criar-img-estilo").value) texto += ", estilo " + $("criar-img-estilo").value;
-    if ($("criar-img-formato").value) texto += ", formato " + $("criar-img-formato").value;
-    return texto + ".";
-  }, "criar-img-desc");
-  pedidoCriar("criar-edit-enviar", "criar-edit-status", () => {
-    const mudar = $("criar-edit-mudar").value.trim();
-    if (!mudar) return "";
-    let texto = "Quero editar uma imagem: " + mudar;
-    if ($("criar-edit-manter").value.trim()) texto += ". Mantém igual: " + $("criar-edit-manter").value.trim();
-    return texto + ". Me diz como te mostro a imagem para você editar.";
-  }, "criar-edit-mudar");
-  pedidoCriar("criar-video-enviar", "criar-video-status", () => {
-    const tema = $("criar-video-tema").value.trim();
+  pedidoVideo("video-ia-enviar", "video-ia-status", () => {
+    const tema = $("video-ia-tema").value.trim();
     if (!tema) return "";
-    let texto = "Monta um plano de edição de vídeo sobre " + tema;
-    if ($("criar-video-duracao").value) texto += ", duração " + $("criar-video-duracao").value;
-    if ($("criar-video-estilo").value) texto += ", estilo " + $("criar-video-estilo").value;
-    return texto + ", com roteiro, cenas, legendas e música de fundo.";
-  }, "criar-video-tema");
+    let texto = "Cria um vídeo animado com IA sobre " + tema;
+    if ($("video-ia-duracao").value) texto += ", duração " + $("video-ia-duracao").value;
+    if ($("video-ia-estilo").value) texto += ", estilo " + $("video-ia-estilo").value;
+    return texto + ", com roteiro, cenas, falas, legendas e música de fundo "
+      + "(baixinha enquanto houver voz).";
+  }, "video-ia-tema");
 
   // ---------- quiz de botões: briefing profissional de edição de vídeo ----------
   const QUIZ_GRUPOS = [
@@ -5571,9 +5228,10 @@
       icone: "M2 5.4h12M4.6 2.4v3M11.4 2.4v3M2.6 3.4h10.8v10H2.6z",
       exemplos: ["Quais são meus compromissos de amanhã?", "Me lembra de beber água daqui a 30 minutos",
         "Coloca um timer de 10 minutos"] },
-    { nome: "Criação", desc: "Desenhos, imagens, planos de vídeo e ideias novas.",
-      icone: "M11.6 2.2a1.9 1.9 0 0 1 2.7 2.7L5.4 13.8 1.8 14.6l.8-3.6 9-8.8Z",
-      exemplos: ["Cria um desenho de um castelo nas nuvens", "Me dá 5 ideias de vídeo para esta semana",
+    { nome: "Vídeo", desc: "Vídeos animados com IA, planos de edição e ideias novas.",
+      icone: "M1.8 4.2h12.4v7.6H1.8zM6.6 6.2v3.6l3-1.8-3-1.8Z",
+      exemplos: ["Cria um vídeo animado de boneco e robô sobre meu setup",
+        "Me dá 5 ideias de vídeo para esta semana",
         "Monta um plano de edição para meu próximo vídeo"] },
     { nome: "PC e arquivos", desc: "Abrir programas, organizar pastas e cuidar do computador.",
       icone: "M2 3h12v8H2zM5.6 13.6h4.8M8 11v2.6",

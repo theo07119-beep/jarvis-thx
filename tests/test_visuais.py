@@ -540,41 +540,102 @@ def test_visuais_novos_reagem_ao_estado_e_usam_cores_do_tema() -> None:
         assert "q.agitacao" in codigo, id_visual
 
 
-def test_conexoes_organizadas_em_grupos_com_status() -> None:
-    """0.25.0: aba Conexoes em cartoes por categoria, com selo de status."""
+def test_engrenagem_sem_area_de_conexoes() -> None:
+    """A area de conexoes saiu da engrenagem: sem aba, painel, campos nem JS dela.
+
+    O backend/dados continuam no Python (salvar_conexoes segue no contrato);
+    so a tela nao mostra nem aponta para essa area.
+    """
+    from jarvis.ui.api_config import METODOS_PUBLICOS
+    from jarvis.ui.orb_window import ABAS_CONFIG
+
     html = ORB_HTML.read_text(encoding="utf-8")
-    for titulo in (
-        "Inteligências",
-        "Câmera, áudio e tradutor",
-        "Casa e Alexa",
-        "E-mail, agenda e cidade",
-        "Dispositivos e favoritos",
-    ):
-        assert f"<h2>{titulo}</h2>" in html, titulo
-    for selo in (
-        "cfg-status-ia",
-        "cfg-status-camera",
-        "cfg-status-alexa",
-        "cfg-status-email-agenda",
-        "cfg-status-dispositivos",
-    ):
-        assert f'id="{selo}"' in html, selo
-        assert f'seloGrupo("{selo}"' in html, selo
-    # campos antigos preservados (nada de funcao removida) e ajuda recolhida
-    for campo in (
+    assert ABAS_CONFIG == ("geral", "permissoes", "chave", "elevenlabs", "sobre")
+    assert 'const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];' in html
+    for sumiu in (
+        "cfg-aba-conexoes",
+        "cfg-painel-conexoes",
+        "Conexões",
+        "preencherConexoes",
+        "coletarConexoes",
+        "normalizarConexoes",
+        "testarConexao",
+        '"salvar_conexoes"',
+        '"testar_conexao"',
         "cfg-provedor",
-        "cfg-modelo-texto",
-        "cfg-chaves-provedores",
-        "cfg-tradutor-de",
-        "cfg-cidade",
-        "cfg-camera-indice",
         "cfg-alexa",
         "cfg-agenda-url",
         "cfg-email-senha",
         "cfg-aparelhos",
         "cfg-favoritos",
+        "grupo-cfg",
     ):
-        assert f'id="{campo}"' in html, campo
-    assert html.count('class="grupo-cfg"') == 5
-    assert "ajuda-detalhes" in html and "cartao-provedor" in html
+        assert sumiu not in html, sumiu
+    # backend preservado: os metodos continuam existindo para quem ja usa
+    assert "salvar_conexoes" in METODOS_PUBLICOS
+    assert "testar_conexao" in METODOS_PUBLICOS
     assert "http://" not in html and "https://" not in html
+
+
+def test_modo_mini_pilula_no_canto() -> None:
+    """Botao Minimizar + pilula clicavel com estado/nivel; Esc ou clique expande."""
+    from jarvis.ui.api_config import METODOS_PUBLICOS
+    from jarvis.ui.orb_window import MINI_SIZE
+
+    html = ORB_HTML.read_text(encoding="utf-8")
+    assert MINI_SIZE == (220, 72)
+    assert "janela_modo" in METODOS_PUBLICOS
+    for trecho in (
+        'id="btn-minimizar"',
+        ">Minimizar</span>",
+        'id="mini-pilula"',
+        'id="mini-estado"',
+        "body.mini > *:not(#mini-pilula)",
+        'api("janela_modo", mini ? "mini" : "normal")',
+        "setMini(mini)",
+        'corpo.classList.contains("mini")',
+        "alternarMini(false)",
+        "ouvindo você",
+        "--nivel",
+        "nivel-barras",
+    ):
+        assert trecho in html, trecho
+    # a pilula e um botao de verdade (teclado: Tab + Enter/Espaco; Esc expande)
+    assert '<button id="mini-pilula" type="button"' in html
+    assert 'aria-label="Expandir o Jarvis de volta"' in html
+
+
+def test_aba_video_so_com_criar_video_e_quiz() -> None:
+    """Criar virou Video: sem desenho/imagem, so criar video com IA + quiz."""
+    html = ORB_HTML.read_text(encoding="utf-8")
+    assert 'id="aba-video"' in html and 'data-aba-principal="video"' in html
+    assert "<span>Vídeo</span>" in html and "<h1>Vídeo</h1>" in html
+    assert 'const ABAS_PRINCIPAIS = ["inicio", "calendario", "video", "habilidades"];' in html
+    for trecho in (
+        "Criar vídeo com IA",
+        "boneco + robô conversando (3D fofo)",
+        "tipografia animada",
+        'id="video-ia-tema"',
+        'id="video-ia-duracao"',
+        'id="video-ia-estilo"',
+        'id="video-ia-enviar"',
+        "Editar vídeo — briefing por botões",
+        'id="quiz-grupos"',
+        'class="grade-video"',
+    ):
+        assert trecho in html, trecho
+    for sumiu in (
+        "aba-criar",
+        "painel-criar",
+        "Desenho / Imagem",
+        "Editar imagem",
+        "criar-img",
+        "criar-edit",
+        "<span>Criar</span>",
+        "<h1>Criar</h1>",
+    ):
+        assert sumiu not in html, sumiu
+    # exatamente dois cartoes na aba Video
+    bloco = html.split('id="painel-video"', 1)[1].split('id="painel-habilidades"', 1)[0]
+    assert bloco.count('class="cartao-video') == 2
+

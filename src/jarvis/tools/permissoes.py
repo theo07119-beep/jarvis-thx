@@ -604,7 +604,7 @@ DESCRICOES_CHAVES: Mapping[str, tuple[str, str]] = types.MappingProxyType(
         CHAVE_EMAIL: (
             "E-mails: preparar e ler",
             "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de "
-            "entrada em Conexões, lê e resume os e-mails recentes. Ele nunca envia.",
+            "lê e resume os e-mails recentes. Ele nunca envia.",
         ),
         CHAVE_OUTROS_DRIVES: (
             "Outros discos",

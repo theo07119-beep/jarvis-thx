@@ -54,7 +54,7 @@ MSG_ACOES_DEMAIS = (
 TERMINAL_MAX_CHARS = 300  # o terminal mostra so o comeco da acao (read_file traz 20 mil)
 ECHO_GAP_S = 0.2  # folga apos a fala para o eco morrer antes de reabrir o microfone
 PLAYBACK_SLICE_BYTES = 2_048  # ~42 ms de audio a 24 kHz: o orb pulsa no ritmo da fala
-MIC_LEVEL_FACTOR = 0.6  # ao ouvir, o orb reage ao microfone de forma mais discreta
+MIC_LEVEL_FACTOR = 1.0  # ao ouvir, o orb reage ao microfone no volume real (ja com AGC)
 INVALID_KEY_MESSAGE = (
     "O Google recusou a chave (GEMINI_API_KEY): ela está errada, foi apagada ou bloqueada. "
     "Abra o Jarvis pela janela e troque a chave na engrenagem (aba Chave do Google)."
@@ -212,10 +212,15 @@ class LiveAssistant:
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=self.settings.voice)
                 )
             ),
-            # Fim da fala: sensibilidade alta + silencio curto = ele responde mais rapido.
+            # Ouvido sensivel: inicio de fala em HIGH (pega voz baixa/fone longe) com
+            # 300 ms de audio de antes do inicio (prefixo: a primeira silaba nao se
+            # perde) e fim em HIGH com o silencio configurado (padrao 750 ms, para
+            # pausa no meio da frase nao cortar a fala).
             realtime_input_config=types.RealtimeInputConfig(
                 automatic_activity_detection=types.AutomaticActivityDetection(
+                    start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_HIGH,
                     end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_HIGH,
+                    prefix_padding_ms=300,
                     silence_duration_ms=self.settings.silence_ms,
                 )
             ),

@@ -8,6 +8,20 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.27.0] - 2026-12-16
+
+### Mudado
+
+- **Minimizado no canto**: botão Minimizar vira orbe flutuante no canto
+  superior direito, sempre por cima, mostrando o estado; clique expande.
+- **Ouvido bem mais sensível**: ganho automático (voz baixa sobe até 4x sem
+  estourar, ruído de fundo não é amplificado), detecção de início de fala
+  mais sensível e pausa maior antes de responder.
+- **Área de Conexões removida** da janela; o calendário próprio embutido é
+  o que vale (dados já configurados não foram apagados).
+- **Aba Vídeo** organizada: só editar vídeo (quiz de botões) e criar vídeo
+  com IA; desenho/imagem saíram da tela.
+
 ## [0.26.0] - 2026-12-16
 
 ### Adicionado

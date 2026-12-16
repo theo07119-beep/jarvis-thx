@@ -227,8 +227,9 @@ class Settings:
     elevenlabs_voice_id: str = ""
     elevenlabs_model: str = "eleven_flash_v2_5"
     elevenlabs_pausado: bool = False  # a pessoa escolheu "voz do Google" na engrenagem
-    # Silencio (ms) que encerra a sua fala: menor = responde mais rapido, mas pode cortar pausas.
-    silence_ms: int = 500
+    # Silencio (ms) que encerra a sua fala: menor = responde mais rapido, mas pode cortar
+    # pausas no meio da frase; 750 e o equilibrio (JARVIS_SILENCIO_MS ajusta, 200-2000).
+    silence_ms: int = 750
     # Com fone de ouvido, o microfone fica aberto enquanto ele fala: da para interromper.
     headphones: bool = False
     # Modo YouTube: responde ja pensando no canal (ideias, titulos e roteiros de Shorts).

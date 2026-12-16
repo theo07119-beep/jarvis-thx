@@ -100,6 +100,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "elevenlabs_testar",
     "enviar_texto",
     "estado_config",
+    "janela_modo",
     "microfone_iniciar",
     "microfone_mutar",
     "microfone_parar",
@@ -187,6 +188,10 @@ class _Janela(Protocol):
     def on_mic_teste(self, nivel: float) -> None: ...
 
     def fechar(self) -> None: ...
+
+    def minimizar_canto(self) -> bool: ...
+
+    def expandir(self) -> bool: ...
 
 
 def _carregar_padrao() -> Settings:
@@ -705,6 +710,37 @@ class ApiJs:
     def salvar_visual(self, id_visual: object) -> bool:
         """Salva o visual escolhido na tela de escolha; devolve True se gravou."""
         return preferencias.salvar_visual(id_visual)
+
+    # ------------------------------------------------------------- modo da janela
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO, "modo": ""})
+    def janela_modo(self, modo: object) -> dict[str, Any]:
+        """Minimiza para a pilula do canto (``"mini"``) ou expande (``"normal"``).
+
+        Devolve ``{ok, mensagem, modo}``. Sem janela ligada (testes/terminal)
+        ou com modo desconhecido, ``ok`` e False e nada muda; se o sistema
+        recusar o resize, a pagina desfaz o visual da pilula.
+        """
+        if modo not in ("mini", "normal"):
+            return {"ok": False, "mensagem": "Modo de janela inválido.", "modo": ""}
+        janela = self._janela
+        if janela is None:
+            return {
+                "ok": False,
+                "mensagem": "A janela do Jarvis não está aberta agora.",
+                "modo": "",
+            }
+        deu_certo = janela.minimizar_canto() if modo == "mini" else janela.expandir()
+        if not deu_certo:
+            return {
+                "ok": False,
+                "mensagem": (
+                    "Não consegui minimizar para o cantinho neste computador."
+                    if modo == "mini"
+                    else "Não consegui expandir a janela de volta."
+                ),
+                "modo": "",
+            }
+        return {"ok": True, "mensagem": "", "modo": modo}
 
     # ------------------------------------------------------------------ estado
     @_seguro(lambda: {})
