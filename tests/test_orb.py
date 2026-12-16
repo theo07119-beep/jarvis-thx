@@ -168,7 +168,7 @@ class _FakeWindow:
         self.x, self.y = 100, 80
         self.width, self.height = 1280, 760
         self.on_top = False
-        self.min_size = (440, 58)
+        self.min_size = (480, 76)
         self.redimensionou: list[tuple[int, int]] = []
         self.moveu: list[tuple[int, int]] = []
 
@@ -313,7 +313,7 @@ def test_orb_janela_grande_com_api_do_visual(orb) -> None:
     _window, fake = orb
     kwargs = fake.created_with
     assert (kwargs["width"], kwargs["height"]) == (1280, 760)  # sem chave: configuracao
-    assert kwargs["min_size"] == (440, 58)  # minimo da barrinha
+    assert kwargs["min_size"] == (480, 76)  # minimo da barrinha
     from jarvis.ui.api_config import METODOS_PUBLICOS
 
     publicos = [n for n in dir(kwargs["js_api"]) if not n.startswith("_")]
@@ -551,18 +551,18 @@ def test_api_calendario_com_backend_falso(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_orb_minimizar_canto_e_expandir(orb) -> None:
-    """Barrinha 440x58 no topo centralizado, sempre por cima; expandir restaura."""
+    """Pilula 480x76 no topo centralizado, sempre por cima; expandir restaura."""
     window, fake = orb
     _load(fake)
     assert window.minimizar_canto() is True
     assert window.mini is True
-    assert fake.window.redimensionou == [(440, 58)]
-    assert fake.window.moveu == [((1920 - 440) // 2, 16)]  # topo centralizado
+    assert fake.window.redimensionou == [(480, 76)]
+    assert fake.window.moveu == [((1920 - 480) // 2, 16)]  # topo centralizado
     assert fake.window.on_top is True
     assert _wait_js(fake, lambda js: "window.jarvis.setMini(true)" in js)
     # minimizar de novo nao mexe em nada
     assert window.minimizar_canto() is True
-    assert fake.window.redimensionou == [(440, 58)]
+    assert fake.window.redimensionou == [(480, 76)]
 
     assert window.expandir() is True
     assert window.mini is False
@@ -588,7 +588,7 @@ def test_orb_minimizar_sem_telas_usa_a_borda_da_janela(orb) -> None:
     window, fake = orb
     fake.screens = []
     assert window.minimizar_canto() is True
-    assert fake.window.moveu == [(100 + 1280 - 440, 80)]
+    assert fake.window.moveu == [(100 + 1280 - 480, 80)]
 
 
 def test_orb_minimizar_recusado_nao_quebra_nem_finge(orb) -> None:

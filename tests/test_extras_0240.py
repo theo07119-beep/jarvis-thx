@@ -1,4 +1,4 @@
-"""0.24.0: 50 funcoes novas (WhatsApp honesto, aparencia e utilidades) = 200 no total."""
+"""0.24.0: 50 funcoes (WhatsApp honesto, aparencia, utilidades) + 3 WhatsApp 0.31.0."""
 
 from __future__ import annotations
 
@@ -41,9 +41,9 @@ def _tools(tmp_path: Path, **kwargs: object) -> ExtrasTools:
     return ExtrasTools(_settings(), **kwargs)  # type: ignore[arg-type]
 
 
-def test_sao_50_funcoes_novas_todas_na_lista_fechada() -> None:
-    assert len(ExtrasTools.TOOL_NAMES) == 50
-    assert len(set(ExtrasTools.TOOL_NAMES)) == 50
+def test_sao_53_funcoes_todas_na_lista_fechada() -> None:
+    assert len(ExtrasTools.TOOL_NAMES) == 53  # 50 da 0.24.0 + 3 de confirmacao WhatsApp
+    assert len(set(ExtrasTools.TOOL_NAMES)) == 53
     for nome in ExtrasTools.TOOL_NAMES:
         assert nome in permissoes.EXIGENCIAS, nome
         assert nome in permissoes.NOMES_AMIGAVEIS, nome
@@ -57,7 +57,7 @@ def test_extras_no_registro_sem_duplicar() -> None:
 
     registro = ToolRegistry(Settings(api_key="chave-teste"), permissoes_atuais=lambda: {})
     assert len(registro.names) == len(set(registro.names))
-    assert len(registro.names) == 241  # 239 + criar_video_animado + conversa_proativa
+    assert len(registro.names) == 249  # 241 + 5 leves + 3 WhatsApp confirmacao (0.31.0)
     for nome in ExtrasTools.TOOL_NAMES:
         assert nome in registro.names
 
@@ -77,10 +77,15 @@ def test_permissoes_das_extras() -> None:
 
 
 # ------------------------------------------------------------------ WhatsApp
-def test_whatsapp_abrir_conversa_monta_link_e_nao_envia(tmp_path: Path) -> None:
+def test_whatsapp_abrir_conversa_com_mensagem_pede_confirmacao(tmp_path: Path) -> None:
     abertos: list[str] = []
     tools = _tools(tmp_path, abrir=lambda url: abertos.append(url) or True)
+    # Com mensagem: nao abre nem envia; mostra numero/texto e espera o "sim".
     frase = tools.whatsapp_abrir_conversa("(11) 98765-4321", "Olá, tudo bem?")
+    assert abertos == []
+    assert "+55 (11) 98765-4321" in frase and "Olá, tudo bem?" in frase
+    assert "NÃO enviei" in frase
+    frase = tools.whatsapp_confirmar_envio("sim, pode enviar")
     assert abertos == ["https://wa.me/5511987654321?text=Ol%C3%A1%2C%20tudo%20bem%3F"]
     assert "aperte enviar" in frase
     assert "Não entendi o número" in tools.whatsapp_abrir_conversa("123", "oi")

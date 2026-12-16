@@ -233,6 +233,12 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "whatsapp_link_mensagem": None,
         "whatsapp_preparar_resposta": (CHAVE_INTERNET, True),
         "whatsapp_modelos_mensagem": None,
+        # envio em dois passos (0.31.0): preparar/cancelar so mexem no rascunho
+        # em memoria; confirmar abre o WhatsApp Web (internet). Quem aperta
+        # "enviar" la dentro e sempre a pessoa.
+        "whatsapp_preparar_envio": None,
+        "whatsapp_confirmar_envio": (CHAVE_INTERNET, True),
+        "whatsapp_cancelar_envio": None,
         "mudar_tema_cor": None,
         "mudar_visual": None,
         "validar_cpf": None,
@@ -321,6 +327,13 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "plano_do_dia": None,
         "backup_dados": None,
         "decidir_por_mim": None,
+        # leves (0.31.0): midia/energia atras de "apps"; otimizar apaga
+        # temporarios (nivel excluir); foco e compras sao dados locais do app
+        "controle_midia": (CHAVE_APPS, True),
+        "otimizar_pc": _EXCLUIR,
+        "modo_foco": None,
+        "energia_pc": (CHAVE_APPS, True),
+        "lista_de_compras": None,
         # arquivos: ler
         "list_folder": _LER,
         "find_file": _LER,
@@ -460,6 +473,9 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "whatsapp_link_mensagem": "gerar links do WhatsApp",
         "whatsapp_preparar_resposta": "preparar respostas do WhatsApp",
         "whatsapp_modelos_mensagem": "usar modelos de mensagem",
+        "whatsapp_preparar_envio": "preparar mensagens do WhatsApp para conferir",
+        "whatsapp_confirmar_envio": "abrir a conversa do WhatsApp com a mensagem pronta",
+        "whatsapp_cancelar_envio": "cancelar mensagens do WhatsApp preparadas",
         "mudar_tema_cor": "mudar a cor do tema",
         "mudar_visual": "mudar o visual do orbe",
         "validar_cpf": "validar CPF",
@@ -580,6 +596,11 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "plano_do_dia": "resumir seu dia",
         "backup_dados": "fazer backup dos dados",
         "decidir_por_mim": "sortear uma decisão",
+        "controle_midia": "controlar a música e o volume",
+        "otimizar_pc": "otimizar o PC limpando temporários",
+        "modo_foco": "ligar o modo foco",
+        "energia_pc": "desligar, reiniciar ou suspender o computador",
+        "lista_de_compras": "cuidar da lista de compras",
     }
 )
 NOME_DESCONHECIDO = "ação desconhecida"

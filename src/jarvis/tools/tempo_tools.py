@@ -146,6 +146,17 @@ class TempoTools:
         return float(valor)
 
     def _apitar(self, mensagem: str = "") -> None:
+        # Modo foco (nao perturbe): lembrete/compromisso ficam em silencio;
+        # timer e pomodoro, que o senhor pediu na hora, continuam apitando.
+        if mensagem.startswith(("Lembrete:", "Compromisso")):
+            try:
+                from jarvis import foco
+
+                if foco.ativo(pasta=self._pasta):
+                    logger.info("apito silenciado pelo modo foco: %s", mensagem[:60])
+                    return
+            except Exception:  # noqa: BLE001 - foco nunca quebra o apito
+                logger.debug("modo foco indisponivel no apito", exc_info=True)
         if self._tocar is None:
             _apitar_padrao()
             return

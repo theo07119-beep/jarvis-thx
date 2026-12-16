@@ -586,7 +586,7 @@ def test_modo_mini_pilula_no_canto() -> None:
     from jarvis.ui.orb_window import MINI_SIZE
 
     html = ORB_HTML.read_text(encoding="utf-8")
-    assert MINI_SIZE == (440, 58)
+    assert MINI_SIZE == (480, 76)
     assert "janela_modo" in METODOS_PUBLICOS
     for trecho in (
         'id="mini-pilula"',

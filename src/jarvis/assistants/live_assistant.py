@@ -940,7 +940,7 @@ class LiveAssistant:
         Observadores antigos podem nao ter ``on_tool``/``on_latency``: nesse caso nada
         acontece. Se o observador levantar erro, ele so vai para o log.
         """
-        callback = getattr(self.observer, method, None)
+        callback = getattr(getattr(self, "observer", None), method, None)
         if callback is None:
             return
         try:

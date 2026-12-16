@@ -170,3 +170,46 @@ def test_on_tool_inicio_chega_na_janela():
     orb._enqueue = enviados.append  # type: ignore[method-assign]
     orb.on_tool_inicio("bom_dia")
     assert enviados == ['window.jarvis.toolInicio("bom_dia")']
+
+
+# ------------------------------------------------------- ilha no topo (pilula)
+def test_ilha_tamanho_certo_e_painel_contido():
+    from jarvis.ui.orb_window import MINI_SIZE, PAINEL_SIZE
+
+    # Pilula grande o bastante p/ orbe + estado + transcricao sem espremer;
+    # painel quase na mesma largura (expande como ilha), nunca a janela gigante.
+    assert MINI_SIZE == (480, 76)
+    assert PAINEL_SIZE == (460, 540)
+    assert PAINEL_SIZE[0] < MINI_SIZE[0] and PAINEL_SIZE[1] < 600
+
+
+def test_ilha_estrutura_estados_e_leveza_html():
+    for trecho in (
+        'id="mini-pilula" type="button" data-estado="idle"',
+        'class="mini-orbe-anel"', 'class="mini-orbe-nucleo"',
+        'class="mini-linha"', 'class="nivel-barras mini-ondas"',
+        '#mini-pilula[data-estado="listening"] .mini-orbe-anel',
+        '#mini-pilula[data-estado="thinking"] .mini-orbe-anel',
+        '#mini-pilula[data-estado="executando"]',
+        '#mini-pilula[data-estado="offline"]',
+        "prefers-reduced-motion: reduce",
+        "passe o mouse para abrir · fale comigo",  # dica quando nao ha transcricao
+        "1000 / 12",  # teto de fps da barrinha continua baixo
+    ):
+        assert trecho in HTML, trecho
+    # Em espera nada anima (residente o dia todo): animacao so nos estados ativos.
+    assert '#mini-pilula[data-estado="idle"] .mini-orbe-anel' not in HTML
+    assert '#mini-pilula[data-estado="speaking"] .mini-orbe-anel' not in HTML
+
+
+def test_ilha_transcricao_curta_voce_e_jarvis_pelo_fim():
+    assert 'mostrarTranscricaoCurta(t, "voce")' in HTML
+    assert 'mostrarTranscricaoCurta(t, "jarvis")' in HTML
+    assert "limpo.slice(-57)" in HTML  # mostra o fim da fala, nao o comeco cortado
+    assert 'alvo.dataset.quem' in HTML
+
+
+def test_briefing_cartao_com_tipo_e_pontos():
+    assert 'id="briefing-tipo"' in HTML and 'id="briefing-pontos"' in HTML
+    assert 'saudacao: "Saudação"' in HTML and 'noticias: "Manchetes"' in HTML
+    assert 'ponto.className = "atual"' in HTML

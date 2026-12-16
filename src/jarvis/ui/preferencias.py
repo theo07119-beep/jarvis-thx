@@ -105,6 +105,10 @@ CHAVE_FONTE_VOZ = "fonte_voz"
 FONTES_VOZ: tuple[str, ...] = ("google", "elevenlabs")
 CHAVE_PERMISSOES = "permissoes"
 CHAVE_PROVEDOR_TEXTO = "provedor_texto"
+# Ordem de reserva das IAs de texto (lista de ids, ex.: ["groq", "gemini"]):
+# se a primeira falhar/bater no limite, a proxima da lista tenta. Vazia ou
+# ausente = comportamento antigo (provedor escolhido, reserva so no Gemini).
+CHAVE_PROVEDORES_TEXTO = "provedores_texto"
 CHAVE_MODELO_TEXTO = "modelo_texto"
 CHAVE_CIDADE = "cidade"
 CHAVE_CAMERA_INDICE = "camera_indice"

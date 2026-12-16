@@ -332,14 +332,21 @@ def _estado_conexoes(settings: Settings) -> dict[str, Any]:
 
     cfg = integracoes.carregar()
     provedores: list[dict[str, Any]] = []
+    ordem_texto: list[str] = []
     try:
         from jarvis import provedores as modulo_provedores
 
         provedores = modulo_provedores.catalogo_para_janela(settings)
+        ordem_texto = list(modulo_provedores.ordem_configurada(settings))
     except Exception:  # noqa: BLE001 - catalogo nunca quebra a tela
         logger.debug("catalogo de provedores indisponivel", exc_info=True)
     return {
         "provedor_texto": settings.provedor_texto,
+        # Ordem de reserva das IAs de texto que vale agora (ids, da primeira
+        # para a ultima) e se ela foi montada pela pessoa (True) ou e o padrao
+        # antigo escolhido+Gemini (False). Salvar via salvar_conexoes.
+        "provedores_texto": ordem_texto,
+        "provedores_texto_montada": bool(getattr(settings, "provedores_texto", ())),
         "modelo_texto": settings.modelo_texto,
         "provedores": provedores,
         "cidade": settings.cidade,
@@ -1384,6 +1391,8 @@ class ApiJs:
         """Salva a aba Conexoes: provedores de IA, Alexa, agenda, e-mail e aparelhos.
 
         ``dados`` pode trazer qualquer subconjunto de: ``provedor_texto``,
+        ``provedores_texto`` (ordem de reserva das IAs de texto: lista de ids
+        ou texto "groq,gemini"; lista vazia volta ao padrao antigo),
         ``modelo_texto``, ``cidade``, ``camera_indice``, ``camera_qualidade``, ``chaves`` (dict
         provedor -> chave nova; vazio mantem, ``"-"`` apaga), ``alexa_comandos``
         (dict nome -> URL do gatilho), ``agenda_ics_url`` (vazio mantem,
@@ -1408,6 +1417,46 @@ class ApiJs:
             if provedor not in validos:
                 return {"ok": False, "mensagem": "Escolha um provedor de IA da lista."}
             prefs[preferencias.CHAVE_PROVEDOR_TEXTO] = provedor
+            # Trocar a IA principal sem mandar a ordem nova: ela vira a
+            # primeira da reserva ja montada (o resto continua de reserva),
+            # para a escolha da tela nao ser ignorada pela lista antiga.
+            if "provedores_texto" not in dados:
+                salva = preferencias.carregar().get(preferencias.CHAVE_PROVEDORES_TEXTO)
+                if isinstance(salva, list) and salva:
+                    resto = [p for p in salva if isinstance(p, str) and p != provedor]
+                    prefs[preferencias.CHAVE_PROVEDORES_TEXTO] = [provedor, *resto]
+        if "provedores_texto" in dados:
+            bruto = dados["provedores_texto"]
+            try:
+                from jarvis import provedores as modulo_provedores
+
+                ordem = modulo_provedores.normalizar_ordem(bruto)
+                validos = set(modulo_provedores.PROVEDORES)
+            except Exception:  # noqa: BLE001
+                modulo_provedores = None  # type: ignore[assignment]
+                ordem = ()
+                validos = {"gemini", "groq", "openrouter", "ollama", "openai", "anthropic"}
+            # Vazio (lista/texto) limpa a ordem montada e volta ao padrao.
+            vazio = bruto == [] or (isinstance(bruto, str) and not bruto.strip())
+            if not vazio and not ordem:
+                return {
+                    "ok": False,
+                    "mensagem": "Confira a ordem das IAs: use ids da lista ("
+                    + ", ".join(sorted(validos))
+                    + "), separados por vírgula.",
+                }
+            # Id inventado no meio da lista recusa tudo (nada salva pela metade).
+            if isinstance(bruto, list) and (
+                modulo_provedores is None
+                or any(not modulo_provedores.normalizar_ordem([item]) for item in bruto)
+            ):
+                return {
+                    "ok": False,
+                    "mensagem": "Confira a ordem das IAs: só ids da lista ("
+                    + ", ".join(sorted(validos))
+                    + ").",
+                }
+            prefs[preferencias.CHAVE_PROVEDORES_TEXTO] = list(ordem) if ordem else None
         if "modelo_texto" in dados:
             modelo = _texto(dados["modelo_texto"])
             if len(modelo) > 120 or any(c.isspace() for c in modelo):

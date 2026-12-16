@@ -43,17 +43,17 @@ ICON_FILE = UI_DIR / "jarvis.ico"
 WINDOW_SIZE = (1280, 760)
 MIN_SIZE = (900, 600)  # tamanho minimo do modo normal (restaurado ao expandir)
 # Tres modos de janela (estilo Kobi):
-# - "mini": a barrinha flutuante (440x58), sempre por cima, onde a pessoa deixar;
+# - "mini": a pilula flutuante (480x76, ilha no topo), sempre por cima, onde deixar;
 # - "painel": o hover/clicar na barrinha abre SO este painelzinho ancorado nela
-#   (420x560, rolagem interna na pagina), na MESMA tela da barrinha;
+#   (460x540, quase a largura da pilula, rolagem interna), na MESMA tela dela;
 # - "normal": a janela grande, so quando a pessoa pede de verdade (desmarcar a
 #   barrinha nas configuracoes, Ctrl+B, palmas/bandeja, engrenagem).
 # A janela nasce com min_size=MINI_SIZE porque o minimo nativo (WinForms/GTK)
 # travaria o resize para a pilula se fosse 900x600; o tamanho normal volta
 # ao expandir (as transicoes tambem alternam o atributo min_size, que alguns
 # backends leem na hora).
-MINI_SIZE = (440, 58)
-PAINEL_SIZE = (420, 560)  # painel do hover: contido, nunca a tela gigante
+MINI_SIZE = (480, 76)  # pilula grande o bastante p/ estado + transcricao
+PAINEL_SIZE = (460, 540)  # painel do hover: contido, nunca a tela gigante
 MINI_MARGEM = 16  # respiro ate a borda da tela, em pixels logicos
 MODOS_JANELA: tuple[str, ...] = ("mini", "painel", "normal")
 
@@ -611,7 +611,7 @@ class OrbWindow:
     def abrir_painel(self) -> bool:
         """Hover/clique na barrinha: abre o painelzinho ancorado nela, mesma tela.
 
-        NUNCA a janela gigante: 420x560 crescendo a partir da barrinha (para
+        NUNCA a janela gigante: 460x540 crescendo a partir da barrinha (para
         baixo, ou para cima se ela estiver perto da borda de baixo), preso
         dentro do monitor onde a barrinha esta agora -- mesmo que ela tenha
         acabado de ser arrastada para outro monitor. A ancora e lida ao vivo
@@ -655,7 +655,7 @@ class OrbWindow:
         return True
 
     def minimizar_canto(self) -> bool:
-        """Volta para a barrinha (440x58), sempre por cima, onde ela mora.
+        """Volta para a pilula (480x76), sempre por cima, onde ela mora.
 
         Do painel (tirar o mouse): recolhe para a ancora exata de onde o
         hover abriu -- ou, se a pessoa arrastou o painel, para onde o painel

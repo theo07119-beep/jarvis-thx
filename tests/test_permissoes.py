@@ -184,6 +184,9 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "whatsapp_link_mensagem": None,
     "whatsapp_preparar_resposta": ("internet", True),
     "whatsapp_modelos_mensagem": None,
+    "whatsapp_preparar_envio": None,
+    "whatsapp_confirmar_envio": ("internet", True),
+    "whatsapp_cancelar_envio": None,
     "mudar_tema_cor": None,
     "mudar_visual": None,
     "validar_cpf": None,
@@ -280,6 +283,11 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "plano_do_dia": None,
     "backup_dados": None,
     "decidir_por_mim": None,
+    "controle_midia": ("apps", True),
+    "otimizar_pc": ("arquivos", "ler_gravar_excluir"),
+    "modo_foco": None,
+    "energia_pc": ("apps", True),
+    "lista_de_compras": None,
 }
 
 

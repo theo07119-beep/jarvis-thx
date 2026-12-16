@@ -33,6 +33,6 @@ def test_janela_sem_habilidades_e_calendario_nas_config() -> None:
     assert 'id="aba-calendario"' not in html
     assert 'id="cfg-aba-calendario"' in html and 'id="painel-calendario"' in html
     assert 'id="btn-minimizar"' not in html
-    assert MINI_SIZE == (440, 58)
+    assert MINI_SIZE == (480, 76)
     assert "mouseenter" in html and "barrinhaLigada" in html
     assert "criar_video_agora" in html and "video-baixar" in html

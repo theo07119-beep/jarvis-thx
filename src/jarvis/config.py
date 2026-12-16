@@ -23,6 +23,7 @@ import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from dotenv import dotenv_values
 
@@ -208,6 +209,33 @@ def _fontes(env_file: Path | None, env_usuario: Path | None) -> _Fontes:
     return _Fontes([("ambiente", dict(os.environ)), ("projeto", projeto), ("usuario", usuario)])
 
 
+def _ordem_provedores(fontes: _Fontes, prefs: Mapping[str, Any]) -> tuple[str, ...]:
+    """Ordem de reserva das IAs de texto: ``JARVIS_PROVEDORES_TEXTO`` ou a janela.
+
+    Aceita ``"groq, gemini, ollama"`` no .env e lista (ou texto) no
+    preferencias.json. So limpa e corta o tamanho: id desconhecido/duplicado
+    quem descarta e ``jarvis.provedores.normalizar_ordem`` (fonte unica), sem
+    importar o modulo pesado de provedores aqui.
+    """
+    from jarvis.ui import preferencias
+
+    bruto_env = fontes.valor("JARVIS_PROVEDORES_TEXTO")
+    if bruto_env:
+        partes: list[object] = list(bruto_env.replace(";", ",").split(","))
+    else:
+        salvo = prefs.get(preferencias.CHAVE_PROVEDORES_TEXTO)
+        if isinstance(salvo, (list, tuple)):
+            partes = list(salvo)
+        elif isinstance(salvo, str):
+            partes = list(salvo.replace(";", ",").split(","))
+        else:
+            partes = []
+    ordem = tuple(
+        parte.strip().lower()[:40] for parte in partes if isinstance(parte, str) and parte.strip()
+    )
+    return ordem[:12]
+
+
 @dataclass(frozen=True)
 class Settings:
     """Configuracoes imutaveis do Jarvis."""
@@ -253,6 +281,12 @@ class Settings:
     # ferramentas de texto (resumir, roteiros, dicas...) podem usar outro
     # provedor com a chave do proprio usuario. "gemini" e o padrao.
     provedor_texto: str = "gemini"
+    # Ordem de reserva das IAs de texto (ids, ex.: ("groq", "gemini", "ollama")):
+    # ``jarvis.provedores`` tenta na ordem e cai para a proxima se uma falhar ou
+    # bater no limite. Vazio = comportamento antigo (escolhido + reserva Gemini,
+    # nunca outro pago sem a pessoa por na lista). Quem valida os ids e
+    # ``provedores.normalizar_ordem``; aqui so guarda o que foi configurado.
+    provedores_texto: tuple[str, ...] = ()
     modelo_texto: str = ""  # vazio = modelo padrao do provedor escolhido
     groq_api_key: str = field(default="", repr=False)
     openrouter_api_key: str = field(default="", repr=False)
@@ -370,6 +404,7 @@ class Settings:
                 and prefs.get(preferencias.CHAVE_PROVEDOR_TEXTO)
                 else cls.provedor_texto
             ),
+            provedores_texto=_ordem_provedores(fontes, prefs),
             modelo_texto=(
                 prefs.get(preferencias.CHAVE_MODELO_TEXTO).strip()
                 if isinstance(prefs.get(preferencias.CHAVE_MODELO_TEXTO), str)

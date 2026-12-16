@@ -32,6 +32,7 @@ from jarvis.tools.file_tools import FileTools
 from jarvis.tools.financas_tools import FinancasTools
 from jarvis.tools.geral_tools import GeralTools
 from jarvis.tools.internet_tools import InternetTools
+from jarvis.tools.leves_tools import LevesTools
 from jarvis.tools.memoria_tools import MemoriaTools
 from jarvis.tools.novidades_tools import NovidadesTools
 from jarvis.tools.office_tools import OfficeTools
@@ -149,6 +150,11 @@ class ToolRegistry:
         )
         tempo = TempoTools()
         tempo.iniciar_verificador()
+        novidades = NovidadesTools(
+            self._settings,
+            abrir_app=self._apps.open_app,
+            iniciar_pomodoro=tempo.iniciar_pomodoro,
+        )
         providers: tuple[Any, ...] = (
             SystemTools(),
             self._apps,
@@ -166,10 +172,11 @@ class ToolRegistry:
             TradutorTools(),
             DiversaoTools(),
             ControleTools(),
-            NovidadesTools(
-                self._settings,
-                abrir_app=self._apps.open_app,
-                iniciar_pomodoro=tempo.iniciar_pomodoro,
+            novidades,
+            LevesTools(
+                saude=novidades.saude_do_pc,
+                limpar=novidades.limpar_temporarios,
+                pesados=novidades.processos_pesados,
             ),
             ExtrasTools(self._settings, self._guard),
             files,

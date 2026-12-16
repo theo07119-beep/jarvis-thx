@@ -91,7 +91,19 @@ class TextAssistant:
         return BUSY_MESSAGE
 
     def ask(self, text: str) -> str:
-        """Manda a fala ao Gemini e devolve a resposta. Nunca levanta excecao."""
+        """Manda a fala ao Gemini e devolve a resposta. Nunca levanta excecao.
+
+        Comandos locais simples ("que horas sao", "pausa a musica") respondem
+        na hora, sem IA nem internet, passando pelas permissoes do registro.
+        """
+        try:
+            from jarvis import comandos_locais
+
+            local = comandos_locais.interpretar(text, self.registry)
+            if local is not None:
+                return local
+        except Exception:  # noqa: BLE001 - comando local nunca derruba o chat
+            logger.debug("comando local indisponivel", exc_info=True)
         try:
             return self._send(text)
         except errors.ClientError as error:  # chave errada, cota estourada etc.

@@ -150,6 +150,14 @@ O Jarvis foi criado por Theo Marques Melo (Thx). É grátis e de código aberto,
   a mensagem já escrita (link oficial wa.me) ou prepara a resposta para você
   colar — **ele não envia nada sozinho**, para não violar as regras do
   WhatsApp nem arriscar o seu número. Agora são **200 ferramentas**.
+- **WhatsApp com confirmação e várias IAs com reserva** (a partir da
+  0.31.0): mandar mensagem virou dois passos — o Jarvis prepara, mostra
+  número e texto exatos (rascunho só na memória, 5 minutos) e só depois do
+  seu "sim" abre a conversa no WhatsApp Web com o texto escrito; quem
+  aperta enviar é você, e ele não lê suas conversas. Nas ferramentas de
+  texto, dá para montar a ordem das IAs (Gemini, Groq, OpenRouter, Ollama
+  no seu PC, OpenAI, Anthropic, com as suas chaves): se uma falhar ou bater
+  no limite, a próxima responde e ele avisa a troca.
 - **Atualização automática** (a partir da 0.11.0): ao abrir, o Jarvis confere se saiu uma versão nova e avisa na janela. Um clique em **Atualizar agora** baixa o instalador do repositório oficial, confere o SHA-256 e instala sozinho, sem apagar suas configurações — nada de baixar o instalador na mão toda vez. Dá para desligar ou verificar na hora na engrenagem › Sobre › Atualizações.
 - O resto continua igual: mesma lista fechada de ações, mesmas permissões (tudo começa desligado) e a mesma chave grátis do Google.
 

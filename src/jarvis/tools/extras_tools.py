@@ -1,9 +1,14 @@
-"""Funcoes novas da 0.24.0: WhatsApp honesto, aparencia e 44 utilidades.
+"""Funcoes da 0.24.0 (WhatsApp honesto, aparencia, utilidades) + confirmacao 0.31.0.
 
-WhatsApp aqui e so o caminho oficial e manual: monta o link ``wa.me`` com a
-mensagem pronta e abre no navegador (quem aperta "enviar" e a pessoa), gera o
-link para copiar, prepara texto com IA para colar e oferece modelos locais.
-Nada de automacao de envio nem biblioteca nao-oficial.
+WhatsApp aqui e so o caminho oficial e manual, pelo WhatsApp Web no proprio
+PC: abre a conversa para a pessoa ver (login/QR e dela; o Jarvis NAO le as
+conversas), gera o link ``wa.me`` para copiar, prepara texto com IA para
+colar e oferece modelos locais. Mandar mensagem e em dois passos com
+confirmacao explicita: ``whatsapp_preparar_envio`` mostra numero e texto
+exatos e guarda UM rascunho so na memoria (5 minutos, nada em disco/log);
+so depois do "sim" da pessoa ``whatsapp_confirmar_envio`` abre a conversa
+com o texto escrito -- e quem aperta "enviar" no WhatsApp Web e a pessoa.
+Nada de automacao de envio, API nao-oficial nem mensagem em massa.
 
 Regras de sempre: lista fechada (provider + TOOL_NAMES + EXIGENCIAS), erro vira
 frase simples em portugues, nada de dado inventado (internet so de APIs
@@ -23,6 +28,7 @@ import platform
 import random
 import re
 import socket
+import threading
 import time
 import unicodedata
 import webbrowser
@@ -59,6 +65,18 @@ MSG_NUMERO = (
     "(o código do Brasil, 55, eu coloco sozinho)."
 )
 MSG_ABRIR_FALHOU = "Senhor, não consegui abrir o navegador agora."
+MSG_WHATS_SEM_RASCUNHO = (
+    "Não tenho nenhuma mensagem de WhatsApp esperando confirmação, senhor "
+    "(ou ela passou de 5 minutos e eu apaguei o rascunho). "
+    "Peça para eu preparar a mensagem de novo."
+)
+# Rascunho de WhatsApp esperando o "sim": so na memoria, um de cada vez.
+WHATSAPP_RASCUNHO_TTL_S = 300.0
+_WHATS_CONFIRMA = frozenset(
+    {"sim", "confirmo", "confirmado", "pode enviar", "pode mandar", "envia", "manda",
+     "pode abrir", "abre"}
+)
+_WHATS_CANCELA = frozenset({"nao", "cancela", "cancelar", "desiste", "deixa pra la"})
 MSG_SALVAR_FALHOU = "Senhor, não consegui salvar isso agora. Tente de novo."
 
 _TEMAS_ALIASES = {
@@ -381,7 +399,7 @@ def _documento_valido(digitos: str, pesos: list[list[int]]) -> bool:
 
 
 class ExtrasTools:
-    """WhatsApp, aparencia e utilidades novas da 0.24.0: 50 funcoes."""
+    """WhatsApp, aparencia e utilidades: 50 funcoes da 0.24.0 + 3 da 0.31.0."""
 
     TOOL_NAMES: tuple[str, ...] = (
         # WhatsApp honesto e aparencia
@@ -389,6 +407,9 @@ class ExtrasTools:
         "whatsapp_link_mensagem",
         "whatsapp_preparar_resposta",
         "whatsapp_modelos_mensagem",
+        "whatsapp_preparar_envio",
+        "whatsapp_confirmar_envio",
+        "whatsapp_cancelar_envio",
         "mudar_tema_cor",
         "mudar_visual",
         # utilidades locais
@@ -491,6 +512,10 @@ class ExtrasTools:
         self._fabrica_gemini = fabrica_gemini
         self._relogio = relogio
         self._ip_local = ip_local
+        # Rascunho de WhatsApp esperando confirmacao: {digitos, mensagem, expira}
+        # ou None. So na memoria (privacidade): nunca vai para disco nem log.
+        self._whats_rascunho: dict[str, Any] | None = None
+        self._whats_lock = threading.Lock()
 
     # ------------------------------------------------------------- utilidades
     def _gerar(self, prompt: str) -> str | None:
@@ -510,6 +535,26 @@ class ExtrasTools:
             return None
         texto = str(resultado or "").strip()
         return texto or None
+
+    def _gerar_detalhado(self, prompt: str) -> tuple[str | None, str]:
+        """IA de texto com aviso honesto da reserva: (texto, aviso).
+
+        Com gerador injetado (testes) o aviso e "". Sem injecao usa
+        ``provedores.gerar_texto_detalhado``: se a primeira IA falhar e a
+        proxima responder, o aviso conta a troca; se nenhuma responder, o
+        aviso explica quem falhou e por que (sem chave/prompt no texto).
+        """
+        if self._gerar_injetado is not None:
+            return self._gerar(prompt), ""
+        try:
+            from jarvis.provedores import gerar_texto_detalhado
+
+            resultado = gerar_texto_detalhado(self._settings, prompt)
+        except Exception:  # noqa: BLE001 - provedor ausente/erro vira frase simples
+            logger.warning("provedor de texto indisponivel", exc_info=True)
+            return None, ""
+        texto = str(resultado.texto or "").strip()
+        return (texto or None), str(resultado.aviso or "")
 
     def _get(self, url: str, params: dict[str, Any] | None = None) -> httpx.Response | None:
         try:
@@ -559,17 +604,133 @@ class ExtrasTools:
         link = f"https://wa.me/{digitos}"
         return f"{link}?text={quote(texto)}" if texto else link
 
-    def whatsapp_abrir_conversa(self, numero: str, mensagem: str = "") -> str:
-        """Abre a conversa do WhatsApp no navegador com a mensagem pronta para enviar.
+    @staticmethod
+    def _formatar_digitos(digitos: str) -> str:
+        """Numero para a pessoa conferir: +55 (DDD) 9XXXX-XXXX quando brasileiro."""
+        if digitos.startswith("55") and len(digitos) in (12, 13):
+            assinante = digitos[4:]
+            return f"+55 ({digitos[2:4]}) {assinante[:-4]}-{assinante[-4:]}"
+        return f"+{digitos}"
 
-        Nao envia nada sozinho: a conversa abre com o texto escrito e quem
-        aperta o botao de enviar e a pessoa.
+    def _guardar_rascunho(self, digitos: str, mensagem: str) -> str:
+        """Guarda UM rascunho na memoria e devolve a previa para confirmar."""
+        with self._whats_lock:
+            self._whats_rascunho = {
+                "digitos": digitos,
+                "mensagem": mensagem,
+                "expira": self._relogio() + WHATSAPP_RASCUNHO_TTL_S,
+            }
+        return (
+            "Mensagem pronta para conferir, senhor — ainda NÃO enviei nada.\n"
+            f"Para: {self._formatar_digitos(digitos)}\n"
+            f'Mensagem: "{mensagem}"\n'
+            'Se o número e o texto estiverem certos, diga "sim, pode enviar" que eu '
+            "abro a conversa no WhatsApp Web com o texto já escrito; lá o senhor "
+            'aperta enviar. Se não estiver, diga "cancela". '
+            "O rascunho fica só na memória por 5 minutos."
+        )
+
+    def _rascunho_valido(self) -> dict[str, Any] | None:
+        """O rascunho esperando confirmacao, ou None (ausente/expirado = apaga)."""
+        with self._whats_lock:
+            rascunho = self._whats_rascunho
+            if rascunho is not None and self._relogio() > float(rascunho["expira"]):
+                self._whats_rascunho = None
+                return None
+            return dict(rascunho) if rascunho is not None else None
+
+    def _apagar_rascunho(self) -> bool:
+        with self._whats_lock:
+            tinha = self._whats_rascunho is not None
+            self._whats_rascunho = None
+            return tinha
+
+    def whatsapp_preparar_envio(self, numero: str, mensagem: str) -> str:
+        """Prepara uma mensagem de WhatsApp e mostra para confirmar. NAO envia.
+
+        Primeiro passo do envio seguro: guarda um rascunho so na memoria
+        (5 minutos) e devolve numero e texto exatos para a pessoa conferir.
+        So depois do "sim" dela, whatsapp_confirmar_envio abre a conversa no
+        WhatsApp Web com o texto escrito (quem aperta enviar e a pessoa).
 
         Args:
             numero: telefone com DDD (o 55 do Brasil entra sozinho se faltar).
-            mensagem: texto que ja vai escrito na conversa (opcional).
+            mensagem: o texto exato que a pessoa quer mandar.
         """
-        link = self._link_whatsapp(numero, mensagem)
+        digitos = _numero_whatsapp(numero)
+        if digitos is None:
+            return MSG_NUMERO
+        texto = str(mensagem or "").strip()[:1000]
+        if not texto:
+            return "Qual é a mensagem, senhor? Dite o texto que eu deixo pronto para conferir."
+        return self._guardar_rascunho(digitos, texto)
+
+    def whatsapp_confirmar_envio(self, confirmacao: str = "") -> str:
+        """Com o "sim" explicito da pessoa, abre a conversa com o texto pronto.
+
+        Segundo passo: so abre o WhatsApp Web (link oficial wa.me) com a
+        mensagem ja escrita -- quem aperta o botao de enviar e a pessoa.
+        Sem rascunho, com rascunho vencido ou sem confirmacao clara, nao
+        abre nada. "Nao"/"cancela" apaga o rascunho.
+
+        Args:
+            confirmacao: o que a pessoa disse, ex.: "sim, pode enviar".
+        """
+        dito = _norm(confirmacao)
+        if dito in _WHATS_CANCELA or dito.startswith("nao "):
+            self._apagar_rascunho()
+            return "Cancelado, senhor. Apaguei o rascunho e não enviei nada."
+        rascunho = self._rascunho_valido()
+        if rascunho is None:
+            return MSG_WHATS_SEM_RASCUNHO
+        if dito not in _WHATS_CONFIRMA and "pode enviar" not in dito and "pode mandar" not in dito:
+            return (
+                "Não abri nada ainda, senhor. Para eu abrir a conversa com a mensagem "
+                'pronta, diga "sim, pode enviar"; para desistir, diga "cancela".'
+            )
+        link = self._link_whatsapp(rascunho["digitos"], rascunho["mensagem"])
+        if link is None:  # nao acontece (validado ao preparar); cinto e suspensorio
+            self._apagar_rascunho()
+            return MSG_NUMERO
+        try:
+            aberto = (self._abrir or webbrowser.open)(link)
+        except Exception:  # noqa: BLE001 - numero/texto nunca vao para o log
+            logger.warning("falha ao abrir conversa do WhatsApp", exc_info=True)
+            aberto = False
+        if aberto is False:
+            return (
+                f"{MSG_ABRIR_FALHOU} O rascunho continua guardado por alguns minutos: "
+                'diga "sim, pode enviar" para tentar de novo, ou "cancela".'
+            )
+        self._apagar_rascunho()
+        return (
+            "Abri a conversa no WhatsApp Web com a mensagem já escrita, senhor. "
+            "Confira e aperte enviar quando estiver pronto — eu não envio sozinho. "
+            "Se pedir o QR code, escaneie com o celular: o login é seu, "
+            "e eu não leio suas conversas."
+        )
+
+    def whatsapp_cancelar_envio(self) -> str:
+        """Apaga a mensagem de WhatsApp que estava esperando confirmacao."""
+        if self._apagar_rascunho():
+            return "Cancelado, senhor. Apaguei o rascunho e não enviei nada."
+        return "Não tinha nenhuma mensagem esperando confirmação, senhor."
+
+    def whatsapp_abrir_conversa(self, numero: str, mensagem: str = "") -> str:
+        """Abre a conversa do WhatsApp Web para ver; com mensagem, pede confirmacao.
+
+        Sem mensagem: abre a conversa no navegador para a pessoa ver (o
+        login/QR e dela; o Jarvis nao le as conversas). Com mensagem: NAO
+        abre nem envia -- vira rascunho para conferir e confirmar com
+        whatsapp_confirmar_envio, igual a whatsapp_preparar_envio.
+
+        Args:
+            numero: telefone com DDD (o 55 do Brasil entra sozinho se faltar).
+            mensagem: texto que a pessoa quer mandar (opcional).
+        """
+        if str(mensagem or "").strip():
+            return self.whatsapp_preparar_envio(numero, mensagem)
+        link = self._link_whatsapp(numero, "")
         if link is None:
             return MSG_NUMERO
         try:
@@ -579,10 +740,10 @@ class ExtrasTools:
             return MSG_ABRIR_FALHOU
         if aberto is False:
             return MSG_ABRIR_FALHOU
-        pronto = " com a mensagem já escrita" if str(mensagem or "").strip() else ""
         return (
-            f"Abri a conversa no navegador{pronto}, senhor. "
-            "Confira o texto e aperte enviar quando estiver pronto."
+            "Abri a conversa no WhatsApp Web, senhor. Se pedir o QR code, escaneie "
+            "com o celular — eu não leio suas conversas. Para responder, me conte "
+            "o que a pessoa escreveu que eu preparo o texto para o senhor conferir."
         )
 
     def whatsapp_link_mensagem(self, numero: str, mensagem: str = "") -> str:
@@ -596,29 +757,57 @@ class ExtrasTools:
         if link is None:
             return MSG_NUMERO
         copiado = " Já copiei: é só colar com Ctrl+V." if self._copiar_texto(link) else ""
-        return f"Link do WhatsApp pronto, senhor: {link}.{copiado}"
+        return (
+            f"Link do WhatsApp pronto, senhor: {link}.{copiado} "
+            "Nada é enviado até a pessoa abrir o link e apertar enviar."
+        )
 
-    def whatsapp_preparar_resposta(self, contexto: str, tom: str = "educado") -> str:
-        """Prepara uma resposta de WhatsApp com IA, pronta para copiar e colar. Nao envia.
+    def whatsapp_preparar_resposta(
+        self, contexto: str, tom: str = "educado", numero: str = ""
+    ) -> str:
+        """Prepara uma resposta de WhatsApp com IA. Nao envia nada sozinho.
+
+        Sem numero: devolve o texto pronto e copiado, para colar na conversa
+        ja aberta no WhatsApp Web. Com numero: o texto vira rascunho para
+        conferir (numero + mensagem exatos) e so abre a conversa depois do
+        "sim" da pessoa, via whatsapp_confirmar_envio. O contexto e o trecho
+        que a pessoa ditou/colou -- o Jarvis nao le a conversa sozinho.
 
         Args:
             contexto: o que a pessoa escreveu ou o que precisa ser respondido.
             tom: jeito da resposta (educado, curto, engracado, formal...).
+            numero: telefone de quem vai receber, com DDD (opcional).
         """
         assunto = " ".join(str(contexto or "").split())[:2000]
         if not assunto:
             return "Me conte o que a pessoa escreveu, senhor, que eu preparo a resposta."
+        digitos = _numero_whatsapp(numero) if str(numero or "").strip() else None
+        if str(numero or "").strip() and digitos is None:
+            return MSG_NUMERO
         jeito = " ".join(str(tom or "educado").split())[:40] or "educado"
         prompt = (
             "Escreva uma resposta curta de WhatsApp em português do Brasil, em tom "
             f"{jeito}, para esta situação: {assunto}\n"
             "Devolva só o texto da mensagem, sem aspas e sem explicação."
         )
-        texto = self._gerar(prompt)
+        texto, aviso = self._gerar_detalhado(prompt)
         if texto is None:
+            if aviso:
+                return (
+                    f"{aviso} Se quiser, dite a resposta com suas palavras que eu "
+                    "deixo pronta para conferir e colar."
+                )
             return MSG_SEM_IA
+        texto = texto.strip().strip('"')[:1000]
+        extra = f" {aviso}" if aviso else ""
+        if digitos is not None:
+            return self._guardar_rascunho(digitos, texto) + extra
         copiado = " Já copiei: é só colar na conversa." if self._copiar_texto(texto) else ""
-        return f"Resposta pronta para colar, senhor (eu não envio nada): {texto}{copiado}"
+        return (
+            f"Resposta pronta para colar, senhor (eu não envio nada): {texto}"
+            f"{copiado} Cole na conversa aberta no WhatsApp Web, confira e aperte "
+            f"enviar quando estiver pronto.{extra}"
+        )
 
     def whatsapp_modelos_mensagem(self, tipo: str = "", nome: str = "", detalhe: str = "") -> str:
         """Modelos prontos de mensagem (agradecimento, lembrete, orcamento...) para copiar.

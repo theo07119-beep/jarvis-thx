@@ -156,21 +156,28 @@ def test_resposta_vazia_ou_inesperada_vira_none() -> None:
 def test_fallback_para_gemini_quando_escolhido_falha(monkeypatch: pytest.MonkeyPatch) -> None:
     chamadas: list[str] = []
 
-    def gemini_falso(settings: Settings, prompt: str, modelo: str = "") -> str:
+    def gemini_falso(settings, prompt, modelo="", timeout_s=None):
         chamadas.append(modelo)
-        return "reserva do gemini"
+        return "reserva do gemini", ""
 
-    monkeypatch.setattr(provedores, "_gerar_gemini", gemini_falso)
-    settings = _settings(provedor_texto="openai", modelo_texto="gpt-x", openai_api_key="sk-1234")
+    monkeypatch.setattr(provedores, "_tentar_gemini", gemini_falso)
+    settings = _settings(
+        provedor_texto="openai",
+        modelo_texto="gpt-x",
+        openai_api_key="sk-1234",
+        api_key="chave-google-1234",  # reserva no Gemini precisa da chave do Google
+    )
     texto = provedores.gerar_texto(settings, "oi", transporte=_transporte_erro())
     assert texto == "reserva do gemini"
-    assert chamadas == [""]  # reserva usa text_model, nao o modelo do outro provedor
+    assert chamadas == [settings.text_model]  # reserva usa text_model, nao o do outro provedor
 
 
 def test_sem_fallback_quando_gemini_e_o_escolhido(monkeypatch: pytest.MonkeyPatch) -> None:
     chamadas: list[int] = []
     monkeypatch.setattr(
-        provedores, "_gerar_gemini", lambda s, p, modelo="": chamadas.append(1) or None
+        provedores,
+        "_tentar_gemini",
+        lambda s, p, modelo="", timeout_s=None: (chamadas.append(1), (None, "erro"))[1],
     )
     settings = _settings(provedor_texto="gemini", api_key="chave-google-1234")
     assert provedores.gerar_texto(settings, "oi", transporte=_transporte_proibido()) is None
@@ -178,7 +185,9 @@ def test_sem_fallback_quando_gemini_e_o_escolhido(monkeypatch: pytest.MonkeyPatc
 
 
 def test_provedor_desconhecido_cai_para_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(provedores, "_gerar_gemini", lambda s, p, modelo="": "do gemini")
+    monkeypatch.setattr(
+        provedores, "_tentar_gemini", lambda s, p, modelo="", timeout_s=None: ("do gemini", "")
+    )
     settings = _settings(provedor_texto="inventado", api_key="chave-google-1234")
     assert provedores.gerar_texto(settings, "oi") == "do gemini"
 

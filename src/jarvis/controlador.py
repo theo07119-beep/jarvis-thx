@@ -295,6 +295,10 @@ class Controlador:
 
                 if preferencias.carregar().get("puxar_assunto", True) is False:
                     continue
+                from jarvis import foco
+
+                if foco.ativo():  # modo foco: nao perturbe, nem puxando assunto
+                    continue
                 agora = time.monotonic()
                 if agora - self._ultima_atividade < 240 or agora - self._ultimo_puxao < 900:
                     continue

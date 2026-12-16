@@ -111,10 +111,13 @@ def test_ancorar_painel_na_mesma_tela_sem_vazar():
     # barrinha no topo: painel cresce para baixo, centralizado nela
     pos, cima = ancorar_painel(PRINCIPAL, (740, 16, *MINI_SIZE))
     assert pos == (750, 16) and cima is False
-    assert PAINEL_SIZE[0] <= 440 and PAINEL_SIZE[1] <= 600  # painelzinho, nao gigante
+    assert PAINEL_SIZE[0] <= MINI_SIZE[0] and PAINEL_SIZE[1] <= 560  # painelzinho, nao gigante
     # barrinha perto da borda de baixo: cresce para cima, base alinhada nela
+    pos, cima = ancorar_painel(PRINCIPAL, (740, 980, *MINI_SIZE))
+    assert cima is True and pos[1] + PAINEL_SIZE[1] == 980 + MINI_SIZE[1]
+    # colada no chao, a margem da tela manda: painel inteiro dentro da tela
     pos, cima = ancorar_painel(PRINCIPAL, (740, 1000, *MINI_SIZE))
-    assert cima is True and pos[1] + PAINEL_SIZE[1] == 1000 + MINI_SIZE[1]
+    assert cima is True and pos[1] + PAINEL_SIZE[1] <= 1080 - 16
     # barrinha na beirada direita/esquerda: preso dentro da tela
     pos, _ = ancorar_painel(PRINCIPAL, (1900, 16, *MINI_SIZE))
     assert pos[0] + PAINEL_SIZE[0] <= 1920 - 16
@@ -238,7 +241,7 @@ def test_hover_abre_painelzinho_ancorado_e_recolhe_para_a_ancora(monkeypatch, tm
     janela.x, janela.y = 1300, 24
     assert orb.abrir_painel() is True
     assert orb.modo == "painel" and orb.painel is True and orb.mini is False
-    assert janela.redimensionou[-1] == PAINEL_SIZE  # 420x560, nunca 1280x760
+    assert janela.redimensionou[-1] == PAINEL_SIZE  # 460x540, nunca 1280x760
     assert janela.moveu[-1][1] == 24  # ancorado no topo da barrinha
     assert 0 <= janela.moveu[-1][0] and janela.moveu[-1][0] + PAINEL_SIZE[0] <= 1920
     assert janela.on_top is True

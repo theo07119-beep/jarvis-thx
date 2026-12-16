@@ -648,8 +648,18 @@ class NovidadesTools:
         )
 
     def abrir_whatsapp_web(self) -> str:
-        """Abre o WhatsApp Web no navegador."""
-        return self._url("https://web.whatsapp.com", "Abrindo o WhatsApp Web, senhor.")
+        """Abre o WhatsApp Web no navegador para a pessoa ver as conversas.
+
+        O login (QR code) e da pessoa e o Jarvis nao le as conversas: para
+        ajudar a responder, ela conta o que chegou e o texto e preparado
+        para conferir antes de qualquer envio.
+        """
+        return self._url(
+            "https://web.whatsapp.com",
+            "Abrindo o WhatsApp Web, senhor. Se pedir o QR code, escaneie com o "
+            "celular — eu não leio suas conversas. Para responder alguém, me conte "
+            "o que a pessoa escreveu que eu preparo o texto para o senhor conferir.",
+        )
 
     def abrir_gmail(self) -> str:
         """Abre o Gmail no navegador (so abre; nao le nada)."""

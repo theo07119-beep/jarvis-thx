@@ -35,7 +35,11 @@ HABILIDADES: dict[str, tuple[str, ...]] = {
         "faz uma capa com o título Meu Vídeo",
         "monta um plano pra editar meu vídeo",
     ),
-    "Computador": ("abre o navegador", "tira um print da tela", "como está meu PC?"),
+    "Computador": (
+        "abre o navegador", "tira um print da tela", "como está meu PC?",
+        "pausa a música", "otimiza meu PC", "liga o modo foco por 25 minutos",
+        "adiciona leite na lista de compras",
+    ),
     "Internet": ("como está o clima?", "quais as notícias de hoje?", "pesquisa sobre gatos"),
     "Estudo": ("cria flashcards de história", "monta um plano de estudo", "me faz um quiz"),
     "Organização": ("adiciona tarefa comprar leite", "anota essa ideia", "lista minhas notas"),

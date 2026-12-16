@@ -6,7 +6,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
-## [Não publicado]
+## [0.32.0] - 2026-12-16
+
+- **WhatsApp pelo PC com confirmação**: preparar mostra número e texto exatos e para; só após o "sim" abre o WhatsApp Web com a mensagem escrita — quem aperta enviar é a pessoa. Sem API não-oficial nem automação de envio.
+- **Várias IAs de texto configuráveis com reserva**: ordem configurável, falha (limite/chave/tempo) cai para a próxima com aviso honesto, orçamento total de tempo para não travar PC fraco. Voz continua Gemini Live.
+- **Funções leves novas (249 no total)**: controle de mídia/volume, otimizar PC num comando, modo foco/não perturbe, energia do PC só com confirmação explícita e cancelável, lista de compras e comandos locais instantâneos sem internet.
+
+- **Ilha no topo redesenhada**: a pílula cresceu (480×76) e ganhou orbe com
+  anel/núcleo, marca + estado em destaque, transcrição curta (sua e do Jarvis,
+  pelo fim da fala), onda da voz maior e um gesto próprio para cada estado
+  (ouvindo pulsa, pensando/executando gira, sem conexão apaga; em espera fica
+  parada, para não pesar). Passar o mouse expande a ilha num painel contido
+  (460×540) ancorado nela, com o ponto do estado no cabeçalho; os cartões do
+  resumo do dia ganharam selo do tipo, faixa colorida e pontinhos de progresso.
 
 ## [0.31.0] - 2026-12-16
 
@@ -26,6 +38,18 @@ em [docs/DIARIO.md](docs/DIARIO.md).
   pulado honestamente).
 - **Barrinha configurável**: tempos de abrir/fechar no hover nas
   Configurações; pílula mostra estado "executando" e transcrição curta.
+- **WhatsApp com confirmação em dois passos**: pelo WhatsApp Web no próprio
+  PC (login/QR da pessoa; o Jarvis não lê as conversas). Preparar mostra
+  número e texto exatos e guarda um rascunho só na memória por 5 minutos;
+  só depois do "sim" explícito a conversa abre com o texto escrito — quem
+  aperta enviar é a pessoa. Sem API não-oficial, sem automação de envio.
+- **Várias IAs de texto com reserva**: ordem configurável (API de
+  configuração ou `JARVIS_PROVEDORES_TEXTO=groq,gemini,ollama`; Gemini,
+  Groq, OpenRouter, Ollama local, OpenAI, Anthropic — chaves da própria
+  pessoa). Se uma falhar ou bater no limite, a próxima responde e o Jarvis
+  avisa a troca; sem ordem montada, vale o comportamento antigo (escolhida
+  + reserva só no Gemini, nunca outro pago em silêncio). Tempo total da
+  cadeia limitado para não travar em PC fraco. A voz continua Gemini Live.
 
 ## [0.30.0] - 2026-12-16
 
