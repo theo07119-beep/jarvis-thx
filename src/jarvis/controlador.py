@@ -16,6 +16,7 @@ import asyncio
 import logging
 import sys
 import threading
+import time
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
@@ -101,6 +102,10 @@ class Controlador:
         # Thread de uma rodada que nao parou a tempo: enquanto viver, nao comeca outra (seriam
         # dois assistentes com o mesmo microfone e duas conexoes com o Google).
         self._velha: threading.Thread | None = None
+        # Puxar assunto: ultima atividade observada + trava do vigia proativo.
+        self._ultima_atividade = time.monotonic()
+        self._ultimo_puxao = 0.0
+        threading.Thread(target=self._vigia_proativo, daemon=True, name="puxar-assunto").start()
 
     @property
     def rodando(self) -> bool:
@@ -229,7 +234,7 @@ class Controlador:
         loop = asyncio.new_event_loop()
         try:
             asyncio.set_event_loop(loop)
-            assistente = self._fabrica(settings, self._observer)
+            assistente = self._fabrica(settings, _ObservadorAtividade(self._observer, self.registrar_atividade))
             with self._estado:
                 execucao.assistente = assistente
             definir_camera = getattr(assistente, "definir_fonte_camera", None)
@@ -273,6 +278,53 @@ class Controlador:
             _chamar(self._observer, "on_aviso_chave", MSG_CHAVE_PAROU)
         else:
             _chamar(self._observer, "on_transcript", "sistema", MSG_CHAVE_PAROU)
+
+    # ------------------------------------------------------------- puxar assunto
+    def registrar_atividade(self) -> None:
+        """Marca que houve conversa agora (a janela/assistente avisa)."""
+        self._ultima_atividade = time.monotonic()
+
+    def _vigia_proativo(self) -> None:
+        """Se ficar quieto e a preferência permitir, puxa assunto (sem encher)."""
+        while True:
+            time.sleep(30)
+            try:
+                if not self.rodando:
+                    continue
+                from jarvis.ui import preferencias
+
+                if preferencias.carregar().get("puxar_assunto", True) is False:
+                    continue
+                agora = time.monotonic()
+                if agora - self._ultima_atividade < 240 or agora - self._ultimo_puxao < 900:
+                    continue
+                self._ultimo_puxao = agora
+                self._ultima_atividade = agora
+                self.enviar_texto(
+                    "[instrução interna, não é o senhor falando] Ficou quieto por aqui. "
+                    "Puxe um assunto curto e leve em UMA frase, como um mordomo amigo: "
+                    "pergunte como está o dia, sugira uma ideia de vídeo ou conte uma "
+                    "curiosidade rápida. Sem repetir o último assunto e sem usar ferramentas."
+                )
+            except Exception:  # noqa: BLE001 - vigia nunca derruba o app
+                logger.debug("vigia proativo falhou", exc_info=True)
+
+
+class _ObservadorAtividade:
+    """Repasa tudo ao observador real e marca atividade quando há fala."""
+
+    def __init__(self, real: Any, registrar: Callable[[], None]) -> None:
+        self._real = real
+        self._registrar = registrar
+
+    def __getattr__(self, nome: str) -> Any:
+        alvo = getattr(self._real, nome)
+        if nome in ("on_transcript", "on_tool") and callable(alvo):
+            def embrulho(*args: Any, **kwargs: Any) -> Any:
+                self._registrar()
+                return alvo(*args, **kwargs)
+            return embrulho
+        return alvo
 
 
 def _chamar(observer: Any, metodo: str, *argumentos: Any) -> None:
@@ -327,3 +379,5 @@ def _desligar_executor(loop: asyncio.AbstractEventLoop, timeout: float) -> None:
     ajudante.join(timeout)
     if ajudante.is_alive():
         logger.warning("as threads do assistente demoraram mais de %.0f s para terminar", timeout)
+
+

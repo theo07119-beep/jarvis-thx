@@ -261,6 +261,8 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "editar_video": ("arquivos", "ler_gravar"),
     "editar_video_profissional": ("arquivos", "ler_gravar"),
     "criar_video_slideshow": ("arquivos", "ler_gravar"),
+    "criar_video_animado": ("arquivos", "ler_gravar"),
+    "conversa_proativa": None,
     "info_video": ("arquivos", "ler"),
     "criar_nota": None,
     "listar_notas": None,
@@ -869,7 +871,7 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "sobre"]
+    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "calendario", "sobre"]
     assert "Conexões" not in HTML and "cfg-painel-conexoes" not in HTML
     assert ">Permissões</span></button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML

@@ -168,7 +168,7 @@ class _FakeWindow:
         self.x, self.y = 100, 80
         self.width, self.height = 1280, 760
         self.on_top = False
-        self.min_size = (220, 72)
+        self.min_size = (440, 58)
         self.redimensionou: list[tuple[int, int]] = []
         self.moveu: list[tuple[int, int]] = []
 
@@ -313,7 +313,7 @@ def test_orb_janela_grande_com_api_do_visual(orb) -> None:
     _window, fake = orb
     kwargs = fake.created_with
     assert (kwargs["width"], kwargs["height"]) == (1280, 760)
-    assert kwargs["min_size"] == (220, 72)  # minimo da pilula mini
+    assert kwargs["min_size"] == (440, 58)  # minimo da barrinha
     from jarvis.ui.api_config import METODOS_PUBLICOS
 
     publicos = [n for n in dir(kwargs["js_api"]) if not n.startswith("_")]
@@ -429,10 +429,14 @@ def test_live_estilo_do_perfil_entra_no_prompt(tmp_path: Path) -> None:
 def test_html_tem_abinhas_principais_e_paineis() -> None:
     html = ORB_HTML.read_text(encoding="utf-8")
     assert 'id="abas-principais" role="tablist"' in html
-    for aba in ("inicio", "calendario", "video", "habilidades"):
+    for aba in ("inicio", "video"):
         assert f'id="aba-{aba}"' in html
         assert f'id="painel-{aba}"' in html
         assert f'aria-controls="painel-{aba}"' in html
+    # Calendario mora nas Configuracoes; Habilidades/estrela sairam (0.29.0)
+    assert 'id="cfg-aba-calendario"' in html and 'id="painel-calendario"' in html
+    assert 'id="aba-calendario"' not in html and 'id="aba-habilidades"' not in html
+    assert 'id="painel-habilidades"' not in html
     # Calendário mês/semana/dia + formulário completo
     for trecho in ("data-cal-vista=\"mes\"", "data-cal-vista=\"semana\"", "data-cal-vista=\"dia\"",
                    "cal-f-titulo", "cal-f-data", "cal-f-inicio", "cal-f-fim", "cal-f-local",
@@ -446,9 +450,12 @@ def test_html_tem_abinhas_principais_e_paineis() -> None:
                    "marca-texto", "karaokê", "texto atrás da cabeça"):
         assert trecho in html
     assert 'api("enviar_texto"' in html  # pedidos vão pelo chat existente
-    # Habilidades com exemplos clicáveis
-    for trecho in ("grade-habilidades", "frase-exemplo", "Calendário e lembretes",
-                   "PC e arquivos", "Internet", "Estudo", "Diversão"):
+    # Habilidades/estrela sairam da janela (0.29.0): descobre-se falando
+    for trecho in ("grade-habilidades", "painel-habilidades", "aba-habilidades"):
+        assert trecho not in html
+    # Criar video renderiza de verdade e mostra player + baixar + roteiro
+    for trecho in ("criar_video_agora", "video-player", "video-baixar", "video-roteiro",
+                   "Criar o vídeo agora"):
         assert trecho in html
     # Assistente da primeira vez continua escondendo barra e painéis
     assert "body.configurando #abas-principais" in html
@@ -544,18 +551,18 @@ def test_api_calendario_com_backend_falso(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_orb_minimizar_canto_e_expandir(orb) -> None:
-    """Pilula 220x72 no canto superior direito, sempre por cima; expandir restaura."""
+    """Barrinha 440x58 no topo centralizado, sempre por cima; expandir restaura."""
     window, fake = orb
     _load(fake)
     assert window.minimizar_canto() is True
     assert window.mini is True
-    assert fake.window.redimensionou == [(220, 72)]
-    assert fake.window.moveu == [(1920 - 220 - 16, 16)]  # canto superior direito
+    assert fake.window.redimensionou == [(440, 58)]
+    assert fake.window.moveu == [((1920 - 440) // 2, 16)]  # topo centralizado
     assert fake.window.on_top is True
     assert _wait_js(fake, lambda js: "window.jarvis.setMini(true)" in js)
     # minimizar de novo nao mexe em nada
     assert window.minimizar_canto() is True
-    assert fake.window.redimensionou == [(220, 72)]
+    assert fake.window.redimensionou == [(440, 58)]
 
     assert window.expandir() is True
     assert window.mini is False
@@ -581,7 +588,7 @@ def test_orb_minimizar_sem_telas_usa_a_borda_da_janela(orb) -> None:
     window, fake = orb
     fake.screens = []
     assert window.minimizar_canto() is True
-    assert fake.window.moveu == [(100 + 1280 - 220, 80)]
+    assert fake.window.moveu == [(100 + 1280 - 440, 80)]
 
 
 def test_orb_minimizar_recusado_nao_quebra_nem_finge(orb) -> None:

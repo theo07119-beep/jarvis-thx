@@ -73,6 +73,16 @@
     --texto2: #41617F; --primaria: #0067C8; --escura: #004A8F; --destaque: #B25E00;
     --erro: #B3261E; --vidro: rgba(255, 255, 255, 0.72); --vidro-forte: rgba(238, 243, 248, 0.96);
   }
+  body[data-tema="ferro"] {
+    --fundo: #07090D; --superficie: #11161F; --linha: #2A3648; --texto: #E8F4FF;
+    --texto2: #93A9C4; --primaria: #FFB03A; --escura: #B96A00; --destaque: #67E8F9;
+    --erro: #FF5C7A; --vidro: rgba(17, 22, 31, 0.66); --vidro-forte: rgba(7, 9, 13, 0.95);
+  }
+  body[data-tema="oceano"] {
+    --fundo: #02141C; --superficie: #062635; --linha: #0E4358; --texto: #DFF7FF;
+    --texto2: #7FC4D9; --primaria: #22D3EE; --escura: #0E7490; --destaque: #A5F3FC;
+    --erro: #FF7A90; --vidro: rgba(6, 38, 53, 0.62); --vidro-forte: rgba(2, 20, 28, 0.94);
+  }
   body[data-tema="claro"] #escolha {
     --primaria: #0067C8; --linha: #B9C9DA; --texto: #12263B; --texto2: #41617F;
   }
@@ -1272,15 +1282,6 @@
     </svg>
     <span>Trocar visual</span>
   </button>
-  <button id="btn-minimizar" type="button" aria-expanded="true"
-          aria-label="Minimizar o Jarvis para o cantinho da tela"
-          title="Minimizar: o Jarvis vira uma pílula flutuante no canto superior direito, sempre por cima. Clique nela (ou aperte Esc) para expandir de volta.">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="1.8" y="3" width="12.4" height="10" rx="2"></rect>
-      <path d="M5 10.2h6"></path>
-    </svg>
-    <span>Minimizar</span>
-  </button>
 </header>
 
 <!-- Modo mini: pilula flutuante do canto; clicar (ou Esc) expande de volta -->
@@ -1299,9 +1300,7 @@
 <!-- Abinhas principais: organizam a janela em seções (design nosso, temas existentes) -->
 <nav id="abas-principais" role="tablist" aria-label="Seções principais do Jarvis">
   <button id="aba-inicio" type="button" role="tab" aria-controls="painel-inicio" aria-selected="true" tabindex="0" data-aba-principal="inicio"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="8" cy="8" r="6.2" stroke-dasharray="2.4 2.2"></circle></svg><span>Início</span></button>
-  <button id="aba-calendario" type="button" role="tab" aria-controls="painel-calendario" aria-selected="false" tabindex="-1" data-aba-principal="calendario"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="1.6"></rect><path d="M1.8 6.4h12.4M5.2 1.6V4M10.8 1.6V4"></path><circle cx="5.4" cy="9.6" r="0.4" fill="currentColor"></circle><circle cx="8" cy="9.6" r="0.4" fill="currentColor"></circle><circle cx="10.6" cy="12" r="0.4" fill="currentColor"></circle></svg><span>Calendário</span></button>
   <button id="aba-video" type="button" role="tab" aria-controls="painel-video" aria-selected="false" tabindex="-1" data-aba-principal="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.6"></rect><path d="M6.6 6v4l3.4-2-3.4-2Z"></path></svg><span>Vídeo</span></button>
-  <button id="aba-habilidades" type="button" role="tab" aria-controls="painel-habilidades" aria-selected="false" tabindex="-1" data-aba-principal="habilidades"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.6 9.5 5.6 13.8 6.1 10.6 8.9l1 4.2L8 10.9l-3.6 2.2 1-4.2L2.2 6.1l4.3-.5L8 1.6Z"></path></svg><span>Habilidades</span></button>
 </nav>
 
 <div id="painel-inicio" role="tabpanel" aria-labelledby="aba-inicio" tabindex="0">
@@ -1409,111 +1408,13 @@
 
 </div><!-- /painel-inicio -->
 
-<!-- Calendário: mês/semana/dia, compromissos salvos pelo Python (jarvis.calendario) -->
-<section id="painel-calendario" class="secao-principal cfg" role="tabpanel" aria-labelledby="aba-calendario" tabindex="0" hidden>
-  <div class="secao-cabeca">
-    <div>
-      <h1>Calendário</h1>
-      <p class="sub">Seus compromissos organizados. Clique num dia para ver a lista dele; clique num compromisso para editar.</p>
-    </div>
-    <span class="espaco"></span>
-    <button id="cal-novo" class="botao primario" type="button">+ Novo compromisso</button>
-  </div>
-  <p id="cal-aviso" class="aviso-secao" role="status" hidden></p>
-  <div class="cal-layout">
-    <div>
-      <div class="cal-barra">
-        <button id="cal-anterior" class="botao icone" type="button" aria-label="Anterior"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5 4.5 7 9 11.5"></path></svg></button>
-        <button id="cal-proximo" class="botao icone" type="button" aria-label="Próximo"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 2.5 4.5 4.5L5 11.5"></path></svg></button>
-        <h2 id="cal-titulo">—</h2>
-        <button id="cal-hoje" class="botao" type="button">Hoje</button>
-        <span class="espaco"></span>
-        <div class="segmentado" role="group" aria-label="Visão do calendário">
-          <button type="button" data-cal-vista="mes" aria-pressed="true">Mês</button>
-          <button type="button" data-cal-vista="semana" aria-pressed="false">Semana</button>
-          <button type="button" data-cal-vista="dia" aria-pressed="false">Dia</button>
-        </div>
-      </div>
-      <div id="cal-conteudo"></div>
-      <p id="cal-status" class="resultado" role="status" aria-live="polite"></p>
-    </div>
-    <aside class="cal-lateral" aria-label="Dia selecionado e compromisso">
-      <h2 id="cal-dia-titulo">Hoje</h2>
-      <ul id="cal-dia-lista" class="cal-lista"></ul>
-      <div id="cal-form-caixa" hidden>
-        <h2 id="cal-form-titulo" style="margin-top:16px">Novo compromisso</h2>
-        <div class="campo">
-          <label for="cal-f-titulo">Título</label>
-          <input id="cal-f-titulo" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Dentista">
-        </div>
-        <div class="campo">
-          <label for="cal-f-data">Data</label>
-          <input id="cal-f-data" type="date">
-        </div>
-        <div class="grade-horas">
-          <div class="campo">
-            <label for="cal-f-inicio">Começa</label>
-            <input id="cal-f-inicio" type="time">
-          </div>
-          <div class="campo">
-            <label for="cal-f-fim">Termina</label>
-            <input id="cal-f-fim" type="time">
-          </div>
-        </div>
-        <div class="campo">
-          <label for="cal-f-local">Local <span class="fraco">(se tiver)</span></label>
-          <input id="cal-f-local" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Clínica do centro">
-        </div>
-        <div class="grade-horas">
-          <div class="campo">
-            <label for="cal-f-lembrete">Lembrar antes</label>
-            <select id="cal-f-lembrete">
-              <option value="">Sem lembrete</option>
-              <option value="0">Na hora</option>
-              <option value="5">5 minutos</option>
-              <option value="10">10 minutos</option>
-              <option value="15" selected>15 minutos</option>
-              <option value="30">30 minutos</option>
-              <option value="60">1 hora</option>
-              <option value="1440">1 dia</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="cal-f-repeticao">Repete</label>
-            <select id="cal-f-repeticao">
-              <option value="nenhuma" selected>Não repete</option>
-              <option value="diaria">Todo dia</option>
-              <option value="semanal">Toda semana</option>
-              <option value="mensal">Todo mês</option>
-              <option value="anual">Todo ano</option>
-            </select>
-          </div>
-        </div>
-        <div class="acoes">
-          <button id="cal-salvar" class="botao primario" type="button">Salvar</button>
-          <button id="cal-cancelar" class="botao" type="button">Cancelar</button>
-          <button id="cal-apagar" class="botao perigo" type="button" hidden>Apagar</button>
-        </div>
-        <div id="cal-confirmar-apagar" class="confirmar" hidden>
-          <p>Apagar este compromisso de verdade?</p>
-          <div class="acoes" style="margin:0">
-            <button id="cal-apagar-sim" class="botao perigo" type="button">Sim, apagar</button>
-            <button id="cal-apagar-nao" class="botao" type="button">Não</button>
-          </div>
-        </div>
-        <p id="cal-form-status" class="resultado" role="status" aria-live="polite"></p>
-      </div>
-    </aside>
-  </div>
-</section>
 
-<!-- Vídeo: criar vídeo com IA + quiz de edição; pedidos vão pelo chat de texto
-     (enviar_texto), nada é renderizado nesta tela -->
+<!-- Vídeo: criar vídeo animado renderizado de verdade + quiz de edição -->
 <section id="painel-video" class="secao-principal cfg" role="tabpanel" aria-labelledby="aba-video" tabindex="0" hidden>
   <div class="secao-cabeca">
     <div>
       <h1>Vídeo</h1>
-      <p class="sub">Crie um vídeo animado com IA ou mande editar um vídeo seu pelo briefing de botões. O pedido vai para o Jarvis pelo chat, como se você tivesse digitado, e a resposta aparece na aba Início.</p>
+      <p class="sub">Crie um vídeo animado com IA ou mande editar um vídeo seu pelo briefing de botões. Ele renderiza de verdade aqui: boneco + robozinho com voz e legenda, aparece na tela para assistir e baixar.</p>
     </div>
   </div>
   <div class="grade-video">
@@ -1549,8 +1450,25 @@
           </select>
         </div>
       </div>
-      <button id="video-ia-enviar" class="botao primario" type="button">Pedir o vídeo</button>
+      <div class="campo">
+        <label for="video-ia-roteiro">Roteiro <span class="fraco">(opcional — uma fala por linha: "Você: ..." / "Jarvis: ...")</span></label>
+        <textarea id="video-ia-roteiro" maxlength="4000" placeholder="Você: Jarvis, me explica isso!&#10;Jarvis: Claro, senhor. É mais simples do que parece."></textarea>
+      </div>
+      <div class="campo">
+        <label for="video-ia-cta">Palavra do CTA <span class="fraco">(opcional, ex.: PYTHON)</span></label>
+        <input id="video-ia-cta" type="text" maxlength="30" autocomplete="off" placeholder="PYTHON">
+      </div>
+      <button id="video-ia-enviar" class="botao primario" type="button">Criar o vídeo agora</button>
       <p id="video-ia-status" class="resultado" role="status" aria-live="polite"></p>
+      <div id="video-pronto" hidden>
+        <video id="video-player" controls playsinline style="width:min(300px,100%);border-radius:14px;display:block;margin:10px auto"></video>
+        <p id="video-pronto-info" class="fraco pequeno"></p>
+        <div class="acoes">
+          <a id="video-baixar" class="botao primario" href="#" download>Baixar o vídeo</a>
+          <button id="video-abrir-pasta" class="botao" type="button">Abrir a pasta</button>
+        </div>
+        <details><summary>Roteiro do vídeo</summary><pre id="video-roteiro" style="white-space:pre-wrap"></pre></details>
+      </div>
     </article>
 
   <!-- Quiz de botões: briefing profissional de edição de vídeo -->
@@ -1576,17 +1494,6 @@
     </div>
   </article>
   </div>
-</section>
-
-<!-- Habilidades: exemplos clicáveis enviam a frase pelo chat -->
-<section id="painel-habilidades" class="secao-principal cfg" role="tabpanel" aria-labelledby="aba-habilidades" tabindex="0" hidden>
-  <div class="secao-cabeca">
-    <div>
-      <h1>Habilidades</h1>
-      <p class="sub">Tudo o que dá para pedir falando ou digitando. Toque num exemplo para enviar agora pelo chat.</p>
-    </div>
-  </div>
-  <div class="grade-cartoes" id="grade-habilidades"></div>
 </section>
 
 <!-- Previa da camera: o que o Jarvis esta vendo agora (nada fica gravado) -->
@@ -1734,6 +1641,7 @@
       <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13 3.6v4c0 3.2-2.1 5.4-5 6.6C5.1 13 3 10.8 3 7.6v-4L8 1.8Z"></path><path d="m5.8 8 1.6 1.6 2.9-3.1"></path></svg><span>Permissões</span></button>
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3.4"></circle><path d="m8 8 5.6-5.6M11 5l2.2 2.2M8.8 7.2 11 9.4"></path></svg><span>Chave do Google</span></button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.6" rx="2"></rect><path d="M3.6 7.4a4.4 4.4 0 0 0 8.8 0M8 11.8v2.4"></path></svg><span>Voz personalizada</span></button>
+      <button id="cfg-aba-calendario" type="button" role="tab" aria-controls="painel-calendario" aria-selected="false" tabindex="-1" data-aba="calendario"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="11" rx="1.6"></rect><path d="M1.8 6.4h12.4M5.2 1.6V4M10.8 1.6V4"></path></svg><span>Calendário</span></button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"></circle><path d="M8 7.2v3.6M8 4.7v.3"></path></svg><span>Sobre</span></button>
     </div>
     <div class="config-corpo">
@@ -1789,6 +1697,11 @@
         </div>
         <label class="check"><input id="cfg-iniciar-com-windows" type="checkbox" role="switch"> Iniciar com o sistema</label>
         <p class="fraco pequeno">Quando o computador liga, o Jarvis já fica escondido na bandeja, de prontidão para as duas palmas. Não precisa de administrador e dá para desligar aqui quando quiser.</p>
+        <h2>Conversa</h2>
+        <label class="check"><input id="cfg-puxar-assunto" type="checkbox" role="switch" checked> Puxar assunto quando ficar quieto</label>
+        <p class="fraco pequeno">Se ninguém falar por uns minutos, o Jarvis puxa um assunto leve sozinho. Desligue se enjoar — também dá para falar "para de puxar assunto".</p>
+        <label class="check"><input id="cfg-barrinha" type="checkbox" role="switch"> Modo barrinha no topo</label>
+        <p class="fraco pequeno">O Jarvis vira uma barrinha no topo da tela; passar o mouse nela faz ele crescer, tirar o mouse volta pra barrinha. Atalho: Ctrl+B.</p>
         <h2>Visual</h2>
         <div class="linha-visual">
           <span id="cfg-visual-nome" class="valor">—</span>
@@ -1888,6 +1801,102 @@
       </section>
 
 
+      <section id="painel-calendario" role="tabpanel" aria-labelledby="cfg-aba-calendario" tabindex="0" hidden>
+        <div class="secao-cabeca">
+          <div>
+            <h1>Calendário</h1>
+            <p class="sub">Seus compromissos organizados. Clique num dia para ver a lista dele; clique num compromisso para editar.</p>
+          </div>
+          <span class="espaco"></span>
+          <button id="cal-novo" class="botao primario" type="button">+ Novo compromisso</button>
+        </div>
+        <p id="cal-aviso" class="aviso-secao" role="status" hidden></p>
+        <div class="cal-layout">
+          <div>
+            <div class="cal-barra">
+              <button id="cal-anterior" class="botao icone" type="button" aria-label="Anterior"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5 4.5 7 9 11.5"></path></svg></button>
+              <button id="cal-proximo" class="botao icone" type="button" aria-label="Próximo"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 2.5 4.5 4.5L5 11.5"></path></svg></button>
+              <h2 id="cal-titulo">—</h2>
+              <button id="cal-hoje" class="botao" type="button">Hoje</button>
+              <span class="espaco"></span>
+              <div class="segmentado" role="group" aria-label="Visão do calendário">
+                <button type="button" data-cal-vista="mes" aria-pressed="true">Mês</button>
+                <button type="button" data-cal-vista="semana" aria-pressed="false">Semana</button>
+                <button type="button" data-cal-vista="dia" aria-pressed="false">Dia</button>
+              </div>
+            </div>
+            <div id="cal-conteudo"></div>
+            <p id="cal-status" class="resultado" role="status" aria-live="polite"></p>
+          </div>
+          <aside class="cal-lateral" aria-label="Dia selecionado e compromisso">
+            <h2 id="cal-dia-titulo">Hoje</h2>
+            <ul id="cal-dia-lista" class="cal-lista"></ul>
+            <div id="cal-form-caixa" hidden>
+              <h2 id="cal-form-titulo" style="margin-top:16px">Novo compromisso</h2>
+              <div class="campo">
+                <label for="cal-f-titulo">Título</label>
+                <input id="cal-f-titulo" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Dentista">
+              </div>
+              <div class="campo">
+                <label for="cal-f-data">Data</label>
+                <input id="cal-f-data" type="date">
+              </div>
+              <div class="grade-horas">
+                <div class="campo">
+                  <label for="cal-f-inicio">Começa</label>
+                  <input id="cal-f-inicio" type="time">
+                </div>
+                <div class="campo">
+                  <label for="cal-f-fim">Termina</label>
+                  <input id="cal-f-fim" type="time">
+                </div>
+              </div>
+              <div class="campo">
+                <label for="cal-f-local">Local <span class="fraco">(se tiver)</span></label>
+                <input id="cal-f-local" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Clínica do centro">
+              </div>
+              <div class="grade-horas">
+                <div class="campo">
+                  <label for="cal-f-lembrete">Lembrar antes</label>
+                  <select id="cal-f-lembrete">
+                    <option value="">Sem lembrete</option>
+                    <option value="0">Na hora</option>
+                    <option value="5">5 minutos</option>
+                    <option value="10">10 minutos</option>
+                    <option value="15" selected>15 minutos</option>
+                    <option value="30">30 minutos</option>
+                    <option value="60">1 hora</option>
+                    <option value="1440">1 dia</option>
+                  </select>
+                </div>
+                <div class="campo">
+                  <label for="cal-f-repeticao">Repete</label>
+                  <select id="cal-f-repeticao">
+                    <option value="nenhuma" selected>Não repete</option>
+                    <option value="diaria">Todo dia</option>
+                    <option value="semanal">Toda semana</option>
+                    <option value="mensal">Todo mês</option>
+                    <option value="anual">Todo ano</option>
+                  </select>
+                </div>
+              </div>
+              <div class="acoes">
+                <button id="cal-salvar" class="botao primario" type="button">Salvar</button>
+                <button id="cal-cancelar" class="botao" type="button">Cancelar</button>
+                <button id="cal-apagar" class="botao perigo" type="button" hidden>Apagar</button>
+              </div>
+              <div id="cal-confirmar-apagar" class="confirmar" hidden>
+                <p>Apagar este compromisso de verdade?</p>
+                <div class="acoes" style="margin:0">
+                  <button id="cal-apagar-sim" class="botao perigo" type="button">Sim, apagar</button>
+                  <button id="cal-apagar-nao" class="botao" type="button">Não</button>
+                </div>
+              </div>
+              <p id="cal-form-status" class="resultado" role="status" aria-live="polite"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
         <div class="criador">
           <span class="rotulo">Criado por</span>
@@ -1997,6 +2006,8 @@
     { id: "vermelho", nome: "Vermelho" },
     { id: "dourado", nome: "Dourado" },
     { id: "rosa", nome: "Rosa" },
+    { id: "ferro", nome: "Mordomo de ferro" },
+    { id: "oceano", nome: "Oceano" },
     { id: "claro", nome: "Claro" },
   ];
   const TEMAS = {
@@ -2036,6 +2047,18 @@
       destaque: "#FFC2E4", nucleo: "#FFC2E4", ouro: "#FFD25A", erro: "#FFD25A",
       ouvindo: "#FF5FBF", pensando: "#B45FFF", falando: "#FFC2E4",
     },
+    ferro: {
+      fundo: "#07090D", superficie: "#11161F", linha: "#2A3648", texto: "#E8F4FF", texto2: "#93A9C4",
+      primaria: "#FFB03A", escura: "#B96A00", clara: "#FFD28A", gelo: "#E8F4FF",
+      destaque: "#67E8F9", nucleo: "#67E8F9", ouro: "#FFB03A", erro: "#FF5C7A",
+      ouvindo: "#67E8F9", pensando: "#FFB03A", falando: "#FFE1AE",
+    },
+    oceano: {
+      fundo: "#02141C", superficie: "#062635", linha: "#0E4358", texto: "#DFF7FF", texto2: "#7FC4D9",
+      primaria: "#22D3EE", escura: "#0E7490", clara: "#A5F3FC", gelo: "#DFF7FF",
+      destaque: "#A5F3FC", nucleo: "#A5F3FC", ouro: "#FFD25A", erro: "#FF7A90",
+      ouvindo: "#22D3EE", pensando: "#38BDF8", falando: "#CFFAFE",
+    },
     claro: {
       fundo: "#EEF3F8", superficie: "#FFFFFF", linha: "#B9C9DA", texto: "#12263B", texto2: "#41617F",
       primaria: "#0067C8", escura: "#004A8F", clara: "#3D8FD1", gelo: "#12263B",
@@ -2070,7 +2093,7 @@
     speaking: { texto: "falando", mistura: 1, agitacao: 0.6 },
     offline: { texto: "sem conexão", mistura: 0, agitacao: 0.05 },
   };
-  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis", "nebula", "cristal", "mar", "cometa", "prisma", "duplo", "estrelas"];
+  const ORDEM = ["galaxia", "globo", "cortex", "reator", "holograma", "mapa", "esfera", "aura", "cerebro", "onda", "aurora", "codigo", "aneis", "nebula", "cristal", "mar", "cometa", "prisma", "duplo", "estrelas", "pessoinha"];
   // Visual de entrada (sem escolha salva ou id desconhecido). Se ele falhar, cai no "globo",
   // o mais simples; se o globo falhar, cai no circulo de RESERVA.
   const PADRAO = "galaxia";
@@ -2111,7 +2134,7 @@
     simplesStatus: $("simples-status"), simplesLegenda: $("simples-legenda"),
     escolha: $("escolha"), grade: $("grade"),
     topo: $("topo"), btnConfig: $("btn-config"),
-    btnMinimizar: $("btn-minimizar"), miniPilula: $("mini-pilula"), miniEstado: $("mini-estado"),
+    miniPilula: $("mini-pilula"), miniEstado: $("mini-estado"),
     assistente: $("assistente"), config: $("config"), avisoChave: $("aviso-chave"),
   };
   const cvEntrada = $("cv-entrada"), cvLatencia = $("cv-latencia"), cvEspectro = $("cv-espectro");
@@ -3217,6 +3240,7 @@
       canal_youtube: typeof b.canal_youtube === "string" ? b.canal_youtube : "",
       atualizacao_automatica: b.atualizacao_automatica !== false,
       palmas: b.palmas === true,
+      puxar_assunto: b.puxar_assunto !== false,
       palmas_sensibilidade: ["baixa", "media", "alta"].includes(b.palmas_sensibilidade) ? b.palmas_sensibilidade : "media",
       iniciar_com_windows: b.iniciar_com_windows === true,
       camera: b.camera === true,
@@ -3599,7 +3623,7 @@
 
   // Bloqueia (inert) tudo que fica embaixo da camada modal de cima.
   function atualizarInert() {
-    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha, $("chat-texto"), $("abas-principais"), $("painel-calendario"), $("painel-video"), $("painel-habilidades")];
+    const camadasTopo = [el.topo, el.hudCompleto, el.hudMinimo, el.hudSimples, el.avisoChave, el.assistente, el.config, el.escolha, $("chat-texto"), $("abas-principais"), $("painel-video")];
     const modal = !el.escolha.hidden ? el.escolha : !el.config.hidden ? el.config : !el.assistente.hidden ? el.assistente : null;
     for (const no of camadasTopo) {
       const bloquear = !!modal && no !== modal;
@@ -3842,7 +3866,7 @@
     atualizacaoAutomatica: $("cfg-atualizacao-automatica"), verificarAtualizacao: $("cfg-verificar-atualizacao"),
     atualizacaoRes: $("cfg-atualizacao-res"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
+  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "calendario", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, perfil: cfgEstado.perfil_voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
@@ -3860,6 +3884,7 @@
     }
     cx.corpo.scrollTop = 0;
     if (id === "sobre") atualizarDownloads();
+    if (id === "calendario") carregarCalendario();
   }
   cx.abas.forEach((tab, i) => {
     tab.addEventListener("click", () => selecionarAba(tab.dataset.aba, true));
@@ -3903,6 +3928,7 @@
     cx.atualizacaoAutomatica.checked = e.atualizacao_automatica !== false;
     cx.camera.checked = e.camera === true;
     cx.palmas.checked = e.palmas === true;
+    $("cfg-puxar-assunto").checked = e.puxar_assunto !== false;
     cx.palmasSensibilidade.value = e.palmas_sensibilidade || "media";
     cx.iniciarComWindows.checked = e.iniciar_com_windows === true;
     painel.perfil = e.perfil_voz || "";
@@ -4201,8 +4227,7 @@
   let miniOcupado = false;
   function aplicarMini(mini, focar) {
     corpo.classList.toggle("mini", mini === true);
-    el.btnMinimizar.setAttribute("aria-expanded", String(mini !== true));
-    if (focar) (mini ? el.miniPilula : el.btnMinimizar).focus();
+    if (focar && mini) el.miniPilula.focus();
     if (!mini) redimensionar();
   }
   async function alternarMini(mini) {
@@ -4218,8 +4243,33 @@
         : "Não consegui expandir a janela de volta."));
     }
   }
-  el.btnMinimizar.addEventListener("click", () => { alternarMini(true); });
   el.miniPilula.addEventListener("click", () => { alternarMini(false); });
+  // Barrinha estilo Kobi: hover cresce, tirar o mouse volta (se o modo estiver ligado).
+  let barrinhaLigada = false, barrinhaTimer = null;
+  el.miniPilula.addEventListener("mouseenter", () => {
+    if (!barrinhaLigada) return;
+    clearTimeout(barrinhaTimer);
+    alternarMini(false);
+  });
+  document.addEventListener("mouseleave", () => {
+    if (!barrinhaLigada || corpo.classList.contains("mini")) return;
+    barrinhaTimer = setTimeout(() => {
+      const ocupado = !el.config.hidden || document.activeElement === chatEntrada;
+      if (!ocupado) alternarMini(true);
+    }, 450);
+  });
+  $("cfg-barrinha").addEventListener("change", (ev) => {
+    barrinhaLigada = ev.target.checked;
+    if (barrinhaLigada) { fecharConfiguracao(); alternarMini(true); }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "b") {
+      ev.preventDefault();
+      barrinhaLigada = !barrinhaLigada;
+      const chk = $("cfg-barrinha"); if (chk) chk.checked = barrinhaLigada;
+      alternarMini(barrinhaLigada);
+    }
+  });
   function atualizarEstadoPilulas(texto) {
     el.miniEstado.textContent = texto;
     el.miniPilula.setAttribute("aria-label",
@@ -4471,7 +4521,7 @@
     }
 
     // 3. preferencias (nome, voz do Google, fone, Modo YouTube, canal)
-    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked };
+    const prefs = { nome: limparNome(cx.nome.value), voz: painel.voz, perfil_voz: painel.perfil || "", fone: cx.fone.checked, modo_youtube: cx.modoYoutube.checked, canal_youtube: cx.canalYoutube.value.trim(), atualizacao_automatica: cx.atualizacaoAutomatica.checked, palmas: cx.palmas.checked, palmas_sensibilidade: cx.palmasSensibilidade.value, iniciar_com_windows: cx.iniciarComWindows.checked, puxar_assunto: $("cfg-puxar-assunto").checked };
     const novaFonte = eleven.salvar ? cfgEstado.fonte_voz : (painel.fonte || cfgEstado.fonte_voz);
     if (novaFonte !== cfgEstado.fonte_voz) prefs.fonte_voz = novaFonte;
     if (prefs.nome !== cfgEstado.nome || prefs.voz !== cfgEstado.voz || prefs.perfil_voz !== (cfgEstado.perfil_voz || "") || prefs.fone !== cfgEstado.fone || prefs.modo_youtube !== cfgEstado.modo_youtube || prefs.canal_youtube !== cfgEstado.canal_youtube || prefs.atualizacao_automatica !== cfgEstado.atualizacao_automatica || prefs.palmas !== cfgEstado.palmas || prefs.palmas_sensibilidade !== cfgEstado.palmas_sensibilidade || prefs.iniciar_com_windows !== cfgEstado.iniciar_com_windows || "fonte_voz" in prefs) {
@@ -4810,7 +4860,7 @@
   // Início (orbe/chat de sempre), Calendário, Vídeo e Habilidades. Trocar de aba
   // só mostra/esconde painéis: o assistente da primeira vez (body.configurando)
   // esconde a barra e os painéis por CSS, e os modais deixam tudo inert.
-  const ABAS_PRINCIPAIS = ["inicio", "calendario", "video", "habilidades"];
+  const ABAS_PRINCIPAIS = ["inicio", "video"];
   const tabsPrincipais = [...document.querySelectorAll("#abas-principais [role=\"tab\"]")];
   let abaPrincipal = "inicio";
   function selecionarAbaPrincipal(id, focar) {
@@ -4823,7 +4873,6 @@
       $(tab.getAttribute("aria-controls")).hidden = !ativa;
       if (ativa && focar) tab.focus();
     }
-    if (abaPrincipal === "calendario") carregarCalendario();
     if (abaPrincipal === "inicio") redimensionar();
   }
   tabsPrincipais.forEach((tab, i) => {
@@ -5192,15 +5241,37 @@
       enviarPedido(texto, $(statusId), $(botaoId));
     });
   }
-  pedidoVideo("video-ia-enviar", "video-ia-status", () => {
+  $("video-ia-enviar").addEventListener("click", async () => {
     const tema = $("video-ia-tema").value.trim();
-    if (!tema) return "";
-    let texto = "Cria um vídeo animado com IA sobre " + tema;
-    if ($("video-ia-duracao").value) texto += ", duração " + $("video-ia-duracao").value;
-    if ($("video-ia-estilo").value) texto += ", estilo " + $("video-ia-estilo").value;
-    return texto + ", com roteiro, cenas, falas, legendas e música de fundo "
-      + "(baixinha enquanto houver voz).";
-  }, "video-ia-tema");
+    const roteiro = $("video-ia-roteiro").value.trim();
+    if (!tema && !roteiro) {
+      mostrarResultado($("video-ia-status"), "erro", "Escreva o tema ou o roteiro primeiro.");
+      $("video-ia-tema").focus();
+      return;
+    }
+    const restaurar = ocupar($("video-ia-enviar"), "Criando o vídeo…");
+    mostrarResultado($("video-ia-status"), "neutro",
+      "Renderizando de verdade: voz, cenas e legenda. Pode levar um minutinho…");
+    const r = await api("criar_video_agora", tema, roteiro, $("video-ia-cta").value.trim());
+    restaurar();
+    if (!deuCerto(r)) {
+      mostrarResultado($("video-ia-status"), "erro", mensagemDe(r, "Não consegui criar o vídeo agora."));
+      return;
+    }
+    mostrarResultado($("video-ia-status"), "ok", "Vídeo pronto! Assiste aqui embaixo e baixa quando quiser.");
+    $("video-pronto").hidden = false;
+    if (r.video_data_url) {
+      $("video-player").src = r.video_data_url;
+      const baixar = $("video-baixar");
+      baixar.href = r.video_data_url;
+      baixar.setAttribute("download", r.nome || "video-jarvis.mp4");
+    }
+    $("video-pronto-info").textContent =
+      (r.nome || "") + " · " + (r.duracao || "?") + "s · salvo em " + (r.caminho || r.pasta || "");
+    $("video-roteiro").textContent = r.roteiro || "";
+    $("video-pronto").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  $("video-abrir-pasta").addEventListener("click", async () => { await api("abrir_pasta_videos"); });
 
   // ---------- quiz de botões: briefing profissional de edição de vídeo ----------
   const QUIZ_GRUPOS = [
@@ -5287,67 +5358,6 @@
   });
   renderQuiz();
 
-  // ------------------------------------------------------------------ habilidades
-  const HABILIDADES = [
-    { nome: "Calendário e lembretes", desc: "Compromissos, avisos e timers para não esquecer nada.",
-      icone: "M2 5.4h12M4.6 2.4v3M11.4 2.4v3M2.6 3.4h10.8v10H2.6z",
-      exemplos: ["Quais são meus compromissos de amanhã?", "Me lembra de beber água daqui a 30 minutos",
-        "Coloca um timer de 10 minutos"] },
-    { nome: "Vídeo", desc: "Vídeos animados com IA, planos de edição e ideias novas.",
-      icone: "M1.8 4.2h12.4v7.6H1.8zM6.6 6.2v3.6l3-1.8-3-1.8Z",
-      exemplos: ["Cria um vídeo animado de boneco e robô sobre meu setup",
-        "Me dá 5 ideias de vídeo para esta semana",
-        "Monta um plano de edição para meu próximo vídeo"] },
-    { nome: "PC e arquivos", desc: "Abrir programas, organizar pastas e cuidar do computador.",
-      icone: "M2 3h12v8H2zM5.6 13.6h4.8M8 11v2.6",
-      exemplos: ["Abre o bloco de notas para mim", "Quais programas estão abertos agora?",
-        "Como está o espaço livre do meu disco?"] },
-    { nome: "Internet", desc: "Pesquisa, clima, notícias e resumos do que importa.",
-      icone: "M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8ZM1.8 8h12.4M8 1.8c-3.6 3.4-3.6 9 0 12.4M8 1.8c3.6 3.4 3.6 9 0 12.4",
-      exemplos: ["Como está o clima hoje na minha cidade?", "Quais são as principais notícias de hoje?",
-        "Pesquisa quanto custa uma placa de vídeo boa e barata"] },
-    { nome: "Estudo", desc: "Explicações passo a passo, resumos e treino.",
-      icone: "M8 3.4C6.4 2.2 4.2 1.8 2.2 2.2v10c2-.4 4.2 0 5.8 1.2 1.6-1.2 3.8-1.6 5.8-1.2v-10c-2-.4-4.2 0-5.8 1.2ZM8 3.4v10",
-      exemplos: ["Me explica frações com um exemplo simples", "Faz um quiz de matemática comigo",
-        "Resume a Segunda Guerra Mundial em 5 linhas"] },
-    { nome: "Diversão", desc: "Piadas, histórias, jogos de palavras e conversa leve.",
-      icone: "M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8ZM5.4 6.2h.2M10.4 6.2h.2M5 9.6c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5",
-      exemplos: ["Conta uma piada bem boba", "Inventa uma história curta de um robô perdido",
-        "Vamos jogar adivinhação: pensa num número"] },
-    { nome: "Voz e conversa", desc: "Tradutor ao vivo, ditado e bate-papo natural.",
-      icone: "M6 1.6h4v7.6H6zM3.6 7.4a4.4 4.4 0 0 0 8.8 0M8 11.8v2.6",
-      exemplos: ["Como se diz 'bom dia, tudo bem?' em inglês?", "Liga o modo tradutor para inglês",
-        "Me conta uma curiosidade sobre o espaço"] },
-    { nome: "Casa e aparelhos", desc: "Rotinas da casa e aparelhos da sua rede (se conectados).",
-      icone: "m2.2 7.4 5.8-5 5.8 5M3.8 6.4v7h8.4v-7",
-      exemplos: ["Liga a luz do quarto", "Quais aparelhos da casa estão conectados?",
-        "Acorda o computador do quarto"] },
-  ];
-  (function montarHabilidades() {
-    const grade = $("grade-habilidades");
-    for (const hab of HABILIDADES) {
-      const cartao = document.createElement("article");
-      cartao.className = "cartao-habilidade";
-      const cab = document.createElement("div"); cab.className = "cab";
-      const icone = document.createElement("span"); icone.className = "cartao-icone"; icone.setAttribute("aria-hidden", "true");
-      icone.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" '
-        + 'stroke-linecap="round" stroke-linejoin="round"><path d="' + hab.icone + '"></path></svg>';
-      const titulos = document.createElement("div");
-      const h = document.createElement("h2"); h.textContent = hab.nome;
-      const p = document.createElement("p"); p.className = "desc"; p.textContent = hab.desc;
-      titulos.append(h, p);
-      cab.append(icone, titulos);
-      cartao.appendChild(cab);
-      for (const exemplo of hab.exemplos) {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "frase-exemplo"; btn.textContent = exemplo;
-        btn.setAttribute("aria-label", "Enviar para o Jarvis: " + exemplo);
-        btn.addEventListener("click", () => enviarPedido(exemplo, null, btn));
-        cartao.appendChild(btn);
-      }
-      grade.appendChild(cartao);
-    }
-  })();
 
   // Tema mudado por voz (ferramenta mudar_tema_cor so salva a preferencia):
   // polling leve do estado ja existente aplica ao vivo, sem reiniciar. So com

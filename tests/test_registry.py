@@ -233,6 +233,7 @@ EXPECTED_NAMES = [
     "editar_video",
     "editar_video_profissional",
     "criar_video_slideshow",
+    "criar_video_animado",
     "info_video",
     "criar_nota",
     "listar_notas",
@@ -250,6 +251,7 @@ EXPECTED_NAMES = [
     "plano_do_dia",
     "backup_dados",
     "decidir_por_mim",
+    "conversa_proativa",
     "ver_tela",
 ]
 

@@ -8,6 +8,23 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.29.0] - 2026-12-16
+
+- **Criar vídeo de verdade**: a aba Vídeo renderiza o MP4 animado (boneco +
+  robozinho com boca mexendo, legenda marca-texto, narração com vozes do
+  Google, música gerada local), mostra na tela com player, botão **Baixar**,
+  capa e o roteiro visível. Nova ferramenta `criar_video_animado` para pedir
+  por voz — nunca mais só roteiro.
+- **Sem Habilidades/estrelinha** na janela; **Calendário** agora mora nas
+  Configurações.
+- **Barrinha no topo** (Ctrl+B ou Configurações > Geral): o Jarvis vira uma
+  barrinha centralizada no topo; passar o mouse cresce, tirar volta.
+- **Puxar assunto**: quieto por uns minutos, ele puxa conversa leve
+  (desligável nas Configurações ou falando "para de puxar assunto").
+- Temas novos (Mordomo de ferro, Oceano), perfis de voz novos (Mordomo de
+  ferro, Criador animado, Voz de cinema) e visual **Pessoinha** (olhos que
+  piscam e boca que mexe quando fala). 241 funções.
+
 ## [0.28.0] - 2026-12-16
 
 ### Adicionado

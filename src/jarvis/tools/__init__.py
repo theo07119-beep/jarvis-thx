@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 __all__ = ["ToolRegistry", "confirm_timeout_for"]
 
 # Acoes que esperam o senhor clicar numa janela ganham mais tempo.
-SLOW_TOOLS = frozenset({"delete_to_trash"})
+SLOW_TOOLS = frozenset({"delete_to_trash", "criar_video_animado", "editar_video", "editar_video_profissional", "criar_video_slideshow"})
 
 # A janela de confirmacao fecha sozinha esta folga ANTES de o Jarvis desistir de esperar.
 # Assim um clique atrasado em "Sim" nunca apaga nada depois que a IA ja ouviu "falhou".

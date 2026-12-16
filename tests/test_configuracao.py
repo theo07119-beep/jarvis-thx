@@ -423,7 +423,7 @@ def test_api_expoe_exatamente_os_metodos_do_contrato() -> None:
     api = _api()
     publicos = sorted(nome for nome in dir(api) if not nome.startswith("_"))
     assert publicos == sorted(METODOS_PUBLICOS)
-    assert len(METODOS_PUBLICOS) == 30
+    assert len(METODOS_PUBLICOS) == 32
     assert all(nome.startswith("_") for nome in vars(api))
 
 
@@ -442,7 +442,7 @@ def test_estado_config_sem_chave(pastas: dict[str, Path]) -> None:
     assert estado["fonte_voz"] == "google"
     assert estado["tema_cor"] == "azul" and estado["perfil_voz"] == ""
     assert [p["id"] for p in estado["perfis_voz"]] == [p[0] for p in vozes.PERFIS_VOZ]
-    assert estado["versao"] == "0.28.0"
+    assert estado["versao"] == "0.29.0"
     assert estado["modo_youtube"] is False
     assert estado["canal_youtube"] == ""
     assert estado["atualizacao_automatica"] is True
@@ -1460,7 +1460,7 @@ def test_redigir_apaga_chave_google_formato_novo() -> None:
 # ------------------------------------------------------------------ temas, perfis e chat
 def test_perfis_de_voz_sao_doze_e_usam_vozes_existentes() -> None:
     """Honesto: as 30 vozes do Gemini ja sao todas; perfil = voz existente + estilo."""
-    assert len(vozes.PERFIS_VOZ) == 12
+    assert len(vozes.PERFIS_VOZ) == 15
     assert len(vozes.IDS) == 30
     for id_perfil, nome, voz, descricao, estilo in vozes.PERFIS_VOZ:
         assert voz in vozes.DESCRICOES, id_perfil

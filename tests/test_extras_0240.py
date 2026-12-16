@@ -57,7 +57,7 @@ def test_extras_no_registro_sem_duplicar() -> None:
 
     registro = ToolRegistry(Settings(api_key="chave-teste"), permissoes_atuais=lambda: {})
     assert len(registro.names) == len(set(registro.names))
-    assert len(registro.names) == 239  # 238 + ver_tela (visao de tela leve)
+    assert len(registro.names) == 241  # 239 + criar_video_animado + conversa_proativa
     for nome in ExtrasTools.TOOL_NAMES:
         assert nome in registro.names
 

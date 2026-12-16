@@ -63,6 +63,7 @@ VISUAIS: tuple[str, ...] = (
     "prisma",
     "duplo",
     "estrelas",
+    "pessoinha",
 )
 VISUAL_PADRAO = "galaxia"
 
@@ -75,6 +76,8 @@ TEMAS_COR: tuple[str, ...] = (
     "vermelho",
     "dourado",
     "rosa",
+    "ferro",
+    "oceano",
     "claro",
 )
 TEMA_COR_PADRAO = "azul"

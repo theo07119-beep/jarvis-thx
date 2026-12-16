@@ -164,6 +164,14 @@ PERFIS_VOZ: tuple[tuple[str, str, str, str, str], ...] = (
         "transformando explicações em pequenas histórias quando ajudar.",
     ),
 )
+PERFIS_VOZ = PERFIS_VOZ + (
+    ("mordomo_ferro", "Mordomo de ferro", "Charon", "Grave, elegante e seco, mordomo de alta tecnologia",
+     "Fale como um mordomo britânico de alta tecnologia: voz grave, calma, elegante, humor seco e frases precisas, chamando a pessoa de senhor, sem imitar nenhum ator."),
+    ("criador", "Criador animado", "Puck", "Jovem, rápido e animado, estilo criador de vídeos",
+     "Fale como um criador de vídeos jovem: rápido, animado e direto, com energia, sem gritar."),
+    ("cinema", "Voz de cinema", "Fenrir", "Impactante, trailer de filme",
+     "Fale como narrador de trailer de cinema: grave, pausado e impactante, sem exagerar."),
+)
 PERFIS_POR_ID: dict[str, tuple[str, str, str, str, str]] = {p[0]: p for p in PERFIS_VOZ}
 IDS: tuple[str, ...] = tuple(id_voz for id_voz, _ in VOZES)
 DESCRICOES: dict[str, str] = dict(VOZES)
@@ -263,8 +271,8 @@ def _wav_de_audio(dados: bytes, mime: str | None) -> bytes:
     return saida.getvalue()
 
 
-def _gerar_com_gemini(chave: str, id_voz: str, fabrica: Callable[[str], Any] | None) -> bytes:
-    """Pede a frase de amostra ao TTS do Gemini e devolve o WAV pronto. Levanta em erro."""
+def _gerar_com_gemini(chave: str, id_voz: str, fabrica: Callable[[str], Any] | None, texto: str = FRASE_AMOSTRA, estilo: str = ESTILO_AMOSTRA) -> bytes:
+    """Pede um texto ao TTS do Gemini e devolve o WAV pronto. Levanta em erro."""
     from google.genai import types
 
     if fabrica is not None:
@@ -286,13 +294,13 @@ def _gerar_com_gemini(chave: str, id_voz: str, fabrica: Callable[[str], Any] | N
     if "voice" in campos_voz and "speech_metadata" in campos_parte:
         voice_config = types.VoiceConfig(voice=id_voz)
         parte = types.Part(
-            text=FRASE_AMOSTRA, speech_metadata=types.SpeechMetadata(style=ESTILO_AMOSTRA)
+            text=texto, speech_metadata=types.SpeechMetadata(style=estilo)
         )
     else:
         voice_config = types.VoiceConfig(
             prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=id_voz)
         )
-        parte = types.Part(text=f"Fale como um {ESTILO_AMOSTRA}: {FRASE_AMOSTRA}")
+        parte = types.Part(text=f"Fale como um {estilo}: {texto}")
     resposta = cliente.models.generate_content(
         model=MODELO_TTS,
         contents=[types.Content(role="user", parts=[parte])],
@@ -397,3 +405,15 @@ def lista_perfis_para_janela() -> list[dict[str, str]]:
         {"id": id_, "nome": nome, "voz": voz, "descricao": descricao}
         for id_, nome, voz, descricao, _estilo in PERFIS_VOZ
     ]
+
+
+def gerar_fala(texto: str, id_voz: str, estilo: str, chave: str, fabrica: Any = None) -> bytes | None:
+    """Narra um texto qualquer com o TTS do Gemini (chave do usuário). None se falhar."""
+    limpo = " ".join(str(texto or "").split())[:1200]
+    if not limpo or not chave or not voz_valida(id_voz):
+        return None
+    try:
+        return _gerar_com_gemini(chave, id_voz, fabrica, limpo, estilo or ESTILO_AMOSTRA)
+    except Exception:  # noqa: BLE001
+        logger.warning("TTS falhou para a voz %s", id_voz, exc_info=True)
+        return None

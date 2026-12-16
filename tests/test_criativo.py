@@ -134,6 +134,7 @@ def test_tool_names_exatos_e_metodos() -> None:
         "editar_video",
         "editar_video_profissional",
         "criar_video_slideshow",
+        "criar_video_animado",
         "info_video",
     )
     for nome in CriativoTools.TOOL_NAMES:

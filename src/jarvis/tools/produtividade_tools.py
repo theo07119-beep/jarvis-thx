@@ -67,6 +67,7 @@ class ProdutividadeTools:
         "plano_do_dia",
         "backup_dados",
         "decidir_por_mim",
+        "conversa_proativa",
     )
 
     def __init__(self, pasta: Path | None = None, aleatorio: random.Random | None = None) -> None:
@@ -389,3 +390,22 @@ class ProdutividadeTools:
             return "Me diga pelo menos duas opções, senhor. Ex.: pizza ou hambúrguer."
         escolha = self._aleatorio.choice(lista)
         return f"Sorteio feito, senhor: {escolha}. Sem volta!"
+
+
+    def conversa_proativa(self, ligar: str = "") -> str:
+        """Liga/desliga o Jarvis puxar assunto quando ninguém está falando.
+
+        Args:
+            ligar: "ligar", "desligar" ou vazio para só dizer como está.
+        """
+        from jarvis.ui import preferencias
+
+        pedido = _limpar(ligar).lower()
+        atual = preferencias.carregar().get("puxar_assunto", True) is not False
+        if pedido in ("ligar", "liga", "sim", "ativar"):
+            preferencias.atualizar({"puxar_assunto": True})
+            return "Pronto, senhor: quando ficar quieto por uns minutos, eu puxo assunto. É só mandar desligar se enjoar."
+        if pedido in ("desligar", "desliga", "não", "nao", "desativar"):
+            preferencias.atualizar({"puxar_assunto": False})
+            return "Desligado, senhor. Fico quietinho até o senhor falar comigo."
+        return "Puxar assunto está " + ("ligado" if atual else "desligado") + ", senhor."

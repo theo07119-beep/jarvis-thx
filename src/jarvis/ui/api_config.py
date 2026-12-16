@@ -85,6 +85,7 @@ PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 # Nomes exatos do contrato (um teste garante que sao os unicos metodos publicos).
 METODOS_PUBLICOS: tuple[str, ...] = (
     "abrir_link",
+    "abrir_pasta_videos",
     "amostra_voz",
     "aplicar_configuracao",
     "atualizar_agora",
@@ -93,6 +94,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "calendario_salvar",
     "camera_alternar",
     "concluir_configuracao",
+    "criar_video_agora",
     "downloads_estado",
     "elevenlabs_desligar",
     "elevenlabs_listar_vozes",
@@ -300,6 +302,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "tradutor_ativo": False,
         "tradutor_de": "português",
         "tradutor_para": "inglês",
+        "puxar_assunto": prefs.get("puxar_assunto", True) is not False,
     }
 
 
@@ -796,6 +799,66 @@ class ApiJs:
             return {"ok": False, "mensagem": MSG_TEXTO_FALHOU}
         return {"ok": True, "mensagem": ""}
 
+
+    # ------------------------------------------------------------- criar vídeo
+    @_seguro(_falha)
+    def criar_video_agora(self, tema: object, roteiro: object = "", cta: object = "") -> dict[str, Any]:
+        """Renderiza o vídeo animado AGORA e devolve player/baixar + roteiro visível."""
+        import base64
+        from datetime import datetime as _dt
+
+        from jarvis import video_criacao
+        from jarvis.tools.criativo_tools import _slug
+
+        if not isinstance(tema, str) or not isinstance(roteiro, str) or not isinstance(cta, str):
+            return {"ok": False, "mensagem": "Escreva o tema do vídeo primeiro."}
+        if len(tema) > 500 or len(roteiro) > 4000:
+            return {"ok": False, "mensagem": "Tema ou roteiro longo demais."}
+        assunto = " ".join(tema.split())[:120]
+        texto_roteiro = roteiro[:4000]
+        if assunto and not any(c.isalnum() for c in assunto):
+            return {"ok": False, "mensagem": "Escreva o tema do vídeo primeiro."}
+        if not assunto and not texto_roteiro.strip():
+            return {"ok": False, "mensagem": "Escreva o tema do vídeo primeiro."}
+        pasta = Path.home() / "Videos" / "Jarvis"
+        if sys.platform == "win32":
+            pasta = Path.home() / "Videos" / "Jarvis"
+        nome = f"video-animado-{_slug(assunto or 'novo')}-{_dt.now().strftime('%Y-%m-%d-%H%M%S')}.mp4"
+        alvo = pasta / nome
+        settings = self._carregar()
+        resultado = video_criacao.renderizar(
+            assunto or "Vídeo novo", alvo, roteiro=texto_roteiro,
+            cta=" ".join(cta.split())[:30],
+            chave=str(getattr(settings, "api_key", "") or ""),
+            fabrica_gemini=self._fabrica_gemini,
+        )
+        if not resultado.get("ok"):
+            return {"ok": False, "mensagem": str(resultado.get("mensagem", "Não consegui criar."))}
+        dados = alvo.read_bytes()
+        resposta: dict[str, Any] = {
+            "ok": True,
+            "mensagem": str(resultado.get("mensagem", "Vídeo pronto")),
+            "nome": nome,
+            "caminho": str(alvo),
+            "pasta": str(pasta),
+            "roteiro": str(resultado.get("roteiro", "")),
+            "duracao": resultado.get("duracao", 0),
+            "tem_voz": bool(resultado.get("tem_voz")),
+        }
+        if len(dados) <= 30 * 1024 * 1024:
+            resposta["video_data_url"] = "data:video/mp4;base64," + base64.b64encode(dados).decode("ascii")
+        capa = Path(str(resultado.get("capa", "")))
+        if capa.is_file() and capa.stat().st_size <= 2 * 1024 * 1024:
+            resposta["capa_data_url"] = "data:image/jpeg;base64," + base64.b64encode(capa.read_bytes()).decode("ascii")
+        return resposta
+
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def abrir_pasta_videos(self) -> dict[str, Any]:
+        """Abre a pasta Vídeos/Jarvis no explorador de arquivos."""
+        pasta = Path.home() / "Videos" / "Jarvis"
+        pasta.mkdir(parents=True, exist_ok=True)
+        return {"ok": bool(self._abrir_pasta(pasta)), "mensagem": "", "pasta": str(pasta)}
+
     # ----------------------------------------------------------------- downloads
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
     def downloads_estado(self) -> dict[str, Any]:
@@ -976,6 +1039,10 @@ class ApiJs:
                 escolhido = vozes.perfil_por_id(perfil)
                 if escolhido is not None:
                     alteracoes[preferencias.CHAVE_VOZ] = escolhido["voz"]
+        if "puxar_assunto" in dados:
+            if not isinstance(dados["puxar_assunto"], bool):
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes["puxar_assunto"] = dados["puxar_assunto"]
         if "fonte_voz" in dados:
             fonte = dados["fonte_voz"]
             if fonte not in preferencias.FONTES_VOZ:

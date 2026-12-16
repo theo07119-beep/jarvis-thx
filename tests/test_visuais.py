@@ -55,6 +55,7 @@ def test_visuais_tem_os_vinte_ids() -> None:
         "prisma",
         "duplo",
         "estrelas",
+        "pessoinha",
     )
     assert preferencias.VISUAL_PADRAO == "galaxia"
     assert VISUAIS[0] == preferencias.VISUAL_PADRAO  # primeiro cartao da tela de escolha
@@ -488,6 +489,8 @@ def test_temas_cor_lista_fechada_e_padrao_azul() -> None:
         "vermelho",
         "dourado",
         "rosa",
+        "ferro",
+        "oceano",
         "claro",
     )
     assert preferencias.TEMA_COR_PADRAO == "azul"
@@ -550,8 +553,8 @@ def test_engrenagem_sem_area_de_conexoes() -> None:
     from jarvis.ui.orb_window import ABAS_CONFIG
 
     html = ORB_HTML.read_text(encoding="utf-8")
-    assert ABAS_CONFIG == ("geral", "permissoes", "chave", "elevenlabs", "sobre")
-    assert 'const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];' in html
+    assert ABAS_CONFIG == ("geral", "permissoes", "chave", "elevenlabs", "calendario", "sobre")
+    assert 'const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "calendario", "sobre"];' in html
     for sumiu in (
         "cfg-aba-conexoes",
         "cfg-painel-conexoes",
@@ -583,11 +586,9 @@ def test_modo_mini_pilula_no_canto() -> None:
     from jarvis.ui.orb_window import MINI_SIZE
 
     html = ORB_HTML.read_text(encoding="utf-8")
-    assert MINI_SIZE == (220, 72)
+    assert MINI_SIZE == (440, 58)
     assert "janela_modo" in METODOS_PUBLICOS
     for trecho in (
-        'id="btn-minimizar"',
-        ">Minimizar</span>",
         'id="mini-pilula"',
         'id="mini-estado"',
         "body.mini > *:not(#mini-pilula)",
@@ -610,7 +611,7 @@ def test_aba_video_so_com_criar_video_e_quiz() -> None:
     html = ORB_HTML.read_text(encoding="utf-8")
     assert 'id="aba-video"' in html and 'data-aba-principal="video"' in html
     assert "<span>Vídeo</span>" in html and "<h1>Vídeo</h1>" in html
-    assert 'const ABAS_PRINCIPAIS = ["inicio", "calendario", "video", "habilidades"];' in html
+    assert 'const ABAS_PRINCIPAIS = ["inicio", "video"];' in html
     for trecho in (
         "Criar vídeo com IA",
         "boneco + robô conversando (3D fofo)",
@@ -636,6 +637,6 @@ def test_aba_video_so_com_criar_video_e_quiz() -> None:
     ):
         assert sumiu not in html, sumiu
     # exatamente dois cartoes na aba Video
-    bloco = html.split('id="painel-video"', 1)[1].split('id="painel-habilidades"', 1)[0]
+    bloco = html.split('id="painel-video"', 1)[1].split('id="camera-previa-caixa"', 1)[0]
     assert bloco.count('class="cartao-video') == 2
 

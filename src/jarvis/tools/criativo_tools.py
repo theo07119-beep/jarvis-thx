@@ -576,6 +576,7 @@ class CriativoTools:
         "editar_video",
         "editar_video_profissional",
         "criar_video_slideshow",
+        "criar_video_animado",
         "info_video",
     )
 
@@ -1988,6 +1989,49 @@ class CriativoTools:
         return (
             f"Slideshow pronto, senhor: Vídeos/Jarvis/{alvo.name} "
             f"({len(arquivos)} imagens, {_fmt_numero(segundos, 0)} s cada, 1080x1920)."
+        )
+
+    def criar_video_animado(self, tema: str, roteiro: str = "", cta: str = "") -> str:
+        """CRIA um vídeo animado DE VERDADE (MP4 pronto pra baixar), não só roteiro.
+
+        Boneco + robozinho conversando com boca mexendo, legenda marca-texto
+        palavra a palavra, narração com vozes do Google (chave do usuário) e
+        música gerada local baixinha. Salva em Vídeos/Jarvis o MP4, a capa e o
+        roteiro em texto. Use SEMPRE que pedirem para criar/fazer um vídeo do
+        zero — nunca devolva só roteiro/storyboard nesse caso. Se você já
+        escreveu o roteiro, passe em ``roteiro`` com uma fala por linha no
+        formato "Você: ..." / "Jarvis: ...".
+
+        Args:
+            tema: assunto do vídeo, ex.: "placa de vídeo barata".
+            roteiro: falas prontas, uma por linha (opcional).
+            cta: palavra do CTA final, ex.: "PYTHON" (opcional).
+        """
+        assunto = " ".join(str(tema or "").split())
+        if not assunto and not str(roteiro or "").strip():
+            return "Senhor, sobre qual tema eu crio o vídeo?"
+        if not self._binario("ffmpeg"):
+            return MSG_SEM_FFMPEG
+        from jarvis import video_criacao
+
+        nome = f"video-animado-{_slug(assunto or 'novo')}-{self._carimbo()}.mp4"
+        alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+        if not self._preparar_saida(alvo):
+            return MSG_VIDEO_FALHOU
+        chave = str(getattr(self._settings, "api_key", "") or "").strip()
+        resultado = video_criacao.renderizar(
+            assunto or "Vídeo novo", alvo, roteiro=str(roteiro or ""), cta=str(cta or ""),
+            chave=chave, fabrica_gemini=self._fabrica_gemini,
+        )
+        if not resultado.get("ok"):
+            return f"Senhor, {resultado.get('mensagem', 'não consegui criar o vídeo agora.')}"
+        voz = "com narração" if resultado.get("tem_voz") else "sem narração (TTS indisponível), só legenda e música"
+        return (
+            f"Vídeo CRIADO de verdade, senhor: Vídeos/Jarvis/{nome} "
+            f"({_fmt_numero(float(resultado.get('duracao', 0)), 0)} s, 720x1280, {voz}). "
+            f"A capa ficou em Vídeos/Jarvis/{nome[:-4]}-capa.jpg e o roteiro em "
+            f"Vídeos/Jarvis/{nome[:-4]}.roteiro.txt. Na aba Vídeo ele aparece na tela "
+            "para assistir e baixar."
         )
 
     def _cartao_titulo(self, titulo: str) -> Path | None:

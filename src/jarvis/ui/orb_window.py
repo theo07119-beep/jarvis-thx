@@ -47,7 +47,7 @@ MIN_SIZE = (900, 600)  # tamanho minimo do modo normal (restaurado ao expandir)
 # travaria o resize para a pilula se fosse 900x600; o tamanho normal volta
 # ao expandir (minimizar_canto/expandir tambem alternam o atributo min_size,
 # que alguns backends leem na hora).
-MINI_SIZE = (220, 72)
+MINI_SIZE = (440, 58)
 MINI_MARGEM = 16  # respiro ate a borda da tela, em pixels logicos
 BACKGROUND = "#030605"
 LEVEL_INTERVAL_S = 1 / 30  # no maximo 30 atualizacoes de volume por segundo
@@ -57,6 +57,7 @@ ABAS_CONFIG: tuple[str, ...] = (
     "permissoes",
     "chave",
     "elevenlabs",
+    "calendario",
     "sobre",
 )
 
@@ -364,7 +365,7 @@ class OrbWindow:
         return True
 
     def minimizar_canto(self) -> bool:
-        """Vira a pilula flutuante (~220x72) no canto superior direito.
+        """Vira a barrinha flutuante (440x58) no topo da tela, centralizada.
 
         Sempre por cima (``on_top``), mostrando estado e nivel da voz na
         pagina (``body.mini``). Guarda tamanho/posicao para o ``expandir``
@@ -380,7 +381,7 @@ class OrbWindow:
             self._pos_normal = (x, y)
         tela = self._tela_da_janela(geometria)
         if tela is not None:
-            destino = (tela[0] + tela[2] - MINI_SIZE[0] - MINI_MARGEM, tela[1] + MINI_MARGEM)
+            destino = (tela[0] + (tela[2] - MINI_SIZE[0]) // 2, tela[1] + MINI_MARGEM)
         elif geometria is not None:
             # Sem lista de telas: encosta na borda direita onde a janela ja esta.
             destino = (geometria[0] + geometria[2] - MINI_SIZE[0], geometria[1])
