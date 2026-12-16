@@ -495,6 +495,19 @@ class OrbWindow:
         )
         self._enqueue(codigo)
 
+    def on_vendo_tela(self, vendo: bool) -> None:
+        """Visao de tela leve: selo "vendo sua tela" enquanto captura/entrega.
+
+        Mesmo contrato do ``AssistantObserver``: o nucleo (``jarvis.tela`` via
+        ``LiveAssistant``) chama ``on_vendo_tela(True)`` no instante da captura
+        e ``on_vendo_tela(False)`` ao entregar/expirar o quadro. O selo aparece
+        na janela normal e por cima da pilula do modo mini. O teto de 30s na
+        pagina e so a rede de seguranca (validade do quadro): se o False nao
+        chegar, o selo apaga sozinho em vez de ficar esquecido na tela.
+        """
+        segundos = 30.0 if vendo is True else 0.0
+        self._enqueue(f"window.jarvis.mostrarVendoTela({json.dumps(segundos)})")
+
     def on_aviso_chave(self, message: str) -> None:
         """A chave do Google parou de funcionar: a janela mostra o aviso "Atualizar chave"."""
         self._enqueue(f"window.jarvis.avisoChave({json.dumps(str(message))})")

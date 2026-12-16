@@ -40,6 +40,14 @@ class AssistantObserver(Protocol):
     def on_latency(self, seconds: float) -> None:
         """Atraso, em segundos, entre o fim da fala do senhor e o inicio da resposta."""
 
+    def on_vendo_tela(self, segundos: float = 2.0) -> None:
+        """Visao de tela: mostra o selo "vendo sua tela" por ``segundos`` (0 apaga).
+
+        Opcional (chamado de forma segura, como on_tool/on_latency). O estado
+        momentaneo tambem esta em ``jarvis.tela.vendo_tela()`` e nas
+        transicoes de ``jarvis.tela.registrar_ouvinte()``.
+        """
+
 
 class NullObserver:
     """Observador vazio: usado no modo terminal."""
@@ -57,6 +65,9 @@ class NullObserver:
         """Nao faz nada."""
 
     def on_latency(self, seconds: float) -> None:
+        """Nao faz nada."""
+
+    def on_vendo_tela(self, segundos: float = 2.0) -> None:
         """Nao faz nada."""
 
 

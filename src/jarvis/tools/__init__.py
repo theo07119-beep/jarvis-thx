@@ -37,6 +37,7 @@ from jarvis.tools.novidades_tools import NovidadesTools
 from jarvis.tools.office_tools import OfficeTools
 from jarvis.tools.security import PathGuard
 from jarvis.tools.system_tools import SystemTools
+from jarvis.tools.tela_tools import TelaTools
 from jarvis.tools.tempo_tools import TempoTools
 from jarvis.tools.tradutor_tools import TradutorTools
 from jarvis.tools.util_tools import UtilTools
@@ -176,6 +177,7 @@ class ToolRegistry:
             CalendarioTools(self._settings),
             CriativoTools(self._settings, self._guard),
             ProdutividadeTools(),
+            TelaTools(),
         )
 
         self._tools: dict[str, Callable[..., str]] = {}

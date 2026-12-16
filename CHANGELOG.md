@@ -8,6 +8,17 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.28.0] - 2026-12-16
+
+### Adicionado
+
+- **Visão de tela leve**: com a permissão "Ver a tela" ligada (engrenagem >
+  Permissões, começa desligada), o Jarvis captura um quadro só, na hora do
+  pedido, reduzido (~1024px), pra responder sobre o que está na tela.
+  Nada contínuo, nada salvo em disco, parado não gasta RAM. Selo "vendo sua
+  tela" aparece na janela e no minimizado durante a captura.
+- Confirmação antes de ação arriscada ou sem volta reforçada.
+
 ## [0.27.0] - 2026-12-16
 
 ### Mudado

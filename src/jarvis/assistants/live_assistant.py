@@ -19,6 +19,7 @@ from google.genai import types
 
 from jarvis import avisos, memoria, vozes
 from jarvis import camera as modulo_camera
+from jarvis import tela as modulo_tela
 from jarvis.assistants.audio import MIC_MIME_TYPE, AudioIO
 from jarvis.assistants.elevenlabs_voice import ElevenLabsVoice
 from jarvis.assistants.observer import AssistantObserver, NullObserver, pcm_level
@@ -263,6 +264,12 @@ class LiveAssistant:
                 loop para e quem chamou avisa a pessoa (a janela mostra "Atualizar chave").
         """
         self.audio = AudioIO()
+        # Indicador "vendo a tela": repassa as transicoes ao observador (se ele
+        # tiver on_vendo_tela). Registrado so durante o run(): sem callback
+        # residente nem vazamento entre reinicios do assistente.
+        cancelar_ouvinte_tela = modulo_tela.registrar_ouvinte(
+            lambda vendo: self._notify_optional("on_vendo_tela", 2.0 if vendo else 0.0)
+        )
         try:
             while True:
                 try:
@@ -278,6 +285,7 @@ class LiveAssistant:
                         logger.exception("falha ao tratar a queda; tento de novo")
                         await asyncio.sleep(1)
         finally:
+            cancelar_ouvinte_tela()
             try:
                 self.audio.close()
             except Exception:  # noqa: BLE001 - fechar nunca quebra o encerramento
@@ -783,10 +791,45 @@ class LiveAssistant:
                     scheduling=types.FunctionResponseScheduling.WHEN_IDLE,
                 )
             )
+        # Visao de tela sob demanda: se alguma acao capturou um quadro
+        # (ver_tela), ele vai AGORA, antes do resultado -- assim o modelo ja
+        # tem a imagem quando for responder. Sem quadro, nao custa nada e
+        # nao existe laco de envio de tela.
+        await self._entregar_quadro_tela(session)
         try:
             await session.send_tool_response(function_responses=responses)
         except Exception:  # noqa: BLE001 - sessao caiu no meio da acao: so registra
             logger.exception("nao consegui devolver o resultado da acao")
+
+    async def _entregar_quadro_tela(self, session: Any) -> None:
+        """Manda o quadro de tela pendente (se houver) como entrada realtime.
+
+        Um quadro so, JPEG em memoria (``jarvis.tela``), acompanhado do aviso
+        em silencio (``turn_complete=False``: quem dispara a resposta e o
+        resultado da ferramenta, logo em seguida). Falha ao enviar nao
+        derruba a sessao nem guarda o quadro para depois: tela velha nao
+        pode ser mostrada como se fosse a de agora.
+        """
+        try:
+            jpeg = modulo_tela.pegar_quadro_pendente()
+        except Exception:  # noqa: BLE001 - estado da tela nunca derruba a voz
+            logger.debug("nao consegui pegar o quadro da tela", exc_info=True)
+            return
+        if not jpeg:
+            return
+        try:
+            await session.send_realtime_input(
+                video=types.Blob(data=jpeg, mime_type="image/jpeg")
+            )
+            await session.send_client_content(
+                turns=types.Content(
+                    role="user", parts=[types.Part(text=modulo_tela.AVISO_TELA)]
+                ),
+                turn_complete=False,
+            )
+            logger.info("quadro da tela entregue ao modelo (%d bytes)", len(jpeg))
+        except Exception:  # noqa: BLE001 - sessao caindo: as outras tarefas avisam
+            logger.debug("nao consegui entregar o quadro da tela", exc_info=True)
 
     async def _execute(self, name: str, args: dict[str, Any]) -> str:
         """Executa uma acao da lista fechada numa thread, com tempo maximo. Nunca trava.

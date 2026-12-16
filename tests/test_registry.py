@@ -250,6 +250,7 @@ EXPECTED_NAMES = [
     "plano_do_dia",
     "backup_dados",
     "decidir_por_mim",
+    "ver_tela",
 ]
 
 
@@ -266,6 +267,7 @@ TUDO_LIBERADO = {
     "internet": True,
     "email": True,
     "outros_drives": True,
+    "tela": True,
 }
 
 

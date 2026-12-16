@@ -335,6 +335,41 @@ def test_orb_envia_acoes_e_latencia(orb) -> None:
     assert sum(code.startswith("window.jarvis.setLatency") for code in fake.window.js) == 1
 
 
+def test_html_tem_interruptor_ver_a_tela_desligado_e_selo_da_captura() -> None:
+    """Permissao "tela" no painel (desligada por padrao) + selo "vendo sua tela"."""
+    html = ORB_HTML.read_text(encoding="utf-8")
+    # mesmo modelo das outras permissoes: chave no fim, padrao desligado
+    assert 'const CHAVES_PERM = ["apps", "internet", "email", "outros_drives", "tela"];' in html
+    assert "outros_drives: false, tela: false" in html
+    assert '{ id: "tela", rotulo: "Ver a tela", descricao: ' in html
+    assert (
+        "Só captura a tela quando você pedir, numa imagem reduzida. "
+        "Nada fica gravado e, parado, não gasta RAM." in html
+    )
+    # selo breve da captura: nasce escondido, gancho JS exposto e excecao no mini
+    assert '<div id="tela-selo" role="status" aria-live="polite" hidden>' in html
+    assert "<span>vendo sua tela</span>" in html
+    assert "function mostrarVendoTela(segundos)" in html
+    assert "mostrarVendoTela," in html  # exposto em window.jarvis
+    assert "body.mini > #tela-selo:not([hidden])" in html
+
+
+def test_orb_on_vendo_tela_manda_js_e_ignora_lixo(orb) -> None:
+    """Contrato do observador: True ao capturar (selo), False ao entregar (apaga)."""
+    window, fake = orb
+    _load(fake)
+    window.on_vendo_tela(True)
+    # teto de 30s na pagina: se o False nao chegar, o selo nao fica esquecido
+    assert _wait_js(fake, lambda js: "window.jarvis.mostrarVendoTela(30.0)" in js)
+    window.on_vendo_tela(False)  # entregou/expirou: apaga na hora
+    assert _wait_js(fake, lambda js: "window.jarvis.mostrarVendoTela(0.0)" in js)
+    window.on_vendo_tela("lixo")  # type: ignore[arg-type]  # nao e True: apaga, sem levantar
+    assert _wait_js(
+        fake,
+        lambda js: sum(c.startswith("window.jarvis.mostrarVendoTela") for c in js) == 3,
+    )
+
+
 def test_live_fila_de_textos_envia_na_sessao_e_arma_prazo(live) -> None:
     """Chat por texto: enfileirar de outra thread e enviar como turno do usuario."""
     assistant, _observer = live

@@ -3,7 +3,13 @@
 Modelo (nomes fixos, guardado em ``preferencias.json`` na chave ``"permissoes"``)::
 
     {"arquivos": "nenhum" | "ler" | "ler_gravar" | "ler_gravar_excluir",
-     "apps": bool, "internet": bool, "email": bool, "outros_drives": bool}
+     "apps": bool, "internet": bool, "email": bool, "outros_drives": bool,
+     "tela": bool}
+
+A chave "tela" (ver a tela quando o senhor pedir, um quadro so) chegou depois
+das outras: arquivo/pagina antigos sem ela valem como desligada, e ``validar``
+aceita o modelo antigo sem "tela" (compatibilidade) -- mas nenhuma outra
+chave pode faltar, e chave a mais continua recusando tudo.
 
 Regras:
 - PADRAO TUDO DESLIGADO. Sem chave no arquivo, arquivo corrompido ou valor estranho: desligado.
@@ -32,10 +38,17 @@ CHAVE_APPS = "apps"
 CHAVE_INTERNET = "internet"
 CHAVE_EMAIL = "email"
 CHAVE_OUTROS_DRIVES = "outros_drives"
+CHAVE_TELA = "tela"
 
 # Niveis de Arquivos, do menor para o maior (cada um inclui os anteriores).
 NIVEIS_ARQUIVOS: tuple[str, ...] = ("nenhum", "ler", "ler_gravar", "ler_gravar_excluir")
-CHAVES_BOOL: tuple[str, ...] = (CHAVE_APPS, CHAVE_INTERNET, CHAVE_EMAIL, CHAVE_OUTROS_DRIVES)
+CHAVES_BOOL: tuple[str, ...] = (
+    CHAVE_APPS,
+    CHAVE_INTERNET,
+    CHAVE_EMAIL,
+    CHAVE_OUTROS_DRIVES,
+    CHAVE_TELA,
+)
 CHAVES: tuple[str, ...] = (CHAVE_ARQUIVOS, *CHAVES_BOOL)
 
 PADRAO: Mapping[str, Any] = types.MappingProxyType(
@@ -45,6 +58,7 @@ PADRAO: Mapping[str, Any] = types.MappingProxyType(
         CHAVE_INTERNET: False,
         CHAVE_EMAIL: False,
         CHAVE_OUTROS_DRIVES: False,
+        CHAVE_TELA: False,
     }
 )
 
@@ -122,6 +136,8 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         "salvar_ditado": _GRAVAR,
         "tirar_print": _GRAVAR,
         "descrever_tela": (CHAVE_INTERNET, True),
+        # visao de tela leve: um quadro sob demanda, permissao propria (desligada)
+        "ver_tela": (CHAVE_TELA, True),
         "gerar_quiz": (CHAVE_INTERNET, True),
         "explicar_simples": (CHAVE_INTERNET, True),
         # alexa (gatilho pela internet), agenda (link ICS) e aparelhos da rede
@@ -357,6 +373,7 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "salvar_ditado": "salvar ditados",
         "tirar_print": "tirar print da tela",
         "descrever_tela": "descrever a tela",
+        "ver_tela": "ver a tela quando você pedir",
         "gerar_quiz": "criar quizzes de estudo",
         "explicar_simples": "explicar assuntos",
         "acionar_alexa": "pedir coisas para a Alexa",
@@ -567,6 +584,10 @@ MSG_BLOQUEIO = (
     "Essa ação está desligada nas permissões ({nome}). Para liberar, abra a engrenagem e vá "
     "em Permissões."
 )
+MSG_BLOQUEIO_TELA = (
+    "Ver a tela está desligado nas permissões, senhor. Para liberar, abra a engrenagem, "
+    'vá em Permissões e ligue "Ver a tela". Aí é só pedir de novo.'
+)
 
 # Textos do painel (aba Permissoes e passo do assistente). A pagina tambem tem uma copia
 # fixa, usada fora do app; estes vem do Python via ``permissoes_estado()``.
@@ -603,12 +624,17 @@ DESCRICOES_CHAVES: Mapping[str, tuple[str, str]] = types.MappingProxyType(
         ),
         CHAVE_EMAIL: (
             "E-mails: preparar e ler",
-            "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de "
+            "Deixa o e-mail pronto para você enviar e, se você conectar sua caixa de entrada, "
             "lê e resume os e-mails recentes. Ele nunca envia.",
         ),
         CHAVE_OUTROS_DRIVES: (
             "Outros discos",
             "Também mexe em outros discos, como D: ou pendrive. Desligado: só nas suas pastas.",
+        ),
+        CHAVE_TELA: (
+            "Ver a tela",
+            "Só captura a tela quando você pedir, "
+            "numa imagem reduzida. Nada fica gravado e, parado, não gasta RAM.",
         ),
     }
 )
@@ -646,21 +672,29 @@ def validar(dados: object) -> dict[str, Any] | None:
     """Validacao ESTRITA do que a pagina mandou: devolve o modelo completo ou None.
 
     Diferente de ``normalizar``, aqui qualquer coisa errada recusa tudo: precisa ter
-    EXATAMENTE as 5 chaves, ``arquivos`` com um dos 4 niveis e as outras com bool de verdade.
+    EXATAMENTE as chaves do modelo, ``arquivos`` com um dos 4 niveis e as outras com
+    bool de verdade. Unica excecao (compatibilidade): o modelo antigo, sem a chave
+    "tela", e aceito e vale como tela desligada -- quem grava preserva o valor salvo
+    de "tela" nesse caso (``jarvis.ui.preferencias.salvar_permissoes``).
 
     Args:
         dados: dicionario vindo do JavaScript.
     """
-    if not isinstance(dados, Mapping) or len(dados) != len(CHAVES):
+    if not isinstance(dados, Mapping):
         return None
-    if any(not isinstance(chave, str) or chave not in CHAVES for chave in dados):
+    chaves = set(dados)
+    if chaves != set(CHAVES) and chaves != set(CHAVES) - {CHAVE_TELA}:
         return None
     nivel = dados[CHAVE_ARQUIVOS]
     if not isinstance(nivel, str) or nivel not in NIVEIS_ARQUIVOS:
         return None
-    if any(not isinstance(dados[chave], bool) for chave in CHAVES_BOOL):
+    presentes = [chave for chave in CHAVES_BOOL if chave in dados]
+    if any(not isinstance(dados[chave], bool) for chave in presentes):
         return None
-    return {CHAVE_ARQUIVOS: nivel, **{chave: dados[chave] for chave in CHAVES_BOOL}}
+    return {
+        CHAVE_ARQUIVOS: nivel,
+        **{chave: dados.get(chave, False) for chave in CHAVES_BOOL},
+    }
 
 
 def nome_amigavel(ferramenta: str) -> str:
@@ -689,12 +723,19 @@ def permitido(ferramenta: str, permissoes: object) -> bool:
 
 def mensagem_bloqueio(ferramenta: str) -> str:
     """Frase devolvida a IA quando a ferramenta esta desligada."""
+    if ferramenta == "ver_tela":
+        return MSG_BLOQUEIO_TELA
     return MSG_BLOQUEIO.format(nome=nome_amigavel(ferramenta))
 
 
 def outros_drives(permissoes: object) -> bool:
     """True se o modificador "Outros discos" esta ligado."""
     return normalizar(permissoes)[CHAVE_OUTROS_DRIVES]
+
+
+def tela_ligada(permissoes: object) -> bool:
+    """True se "Ver a tela" esta ligado (padrao: desligado)."""
+    return normalizar(permissoes)[CHAVE_TELA]
 
 
 def descricao_painel() -> dict[str, Any]:

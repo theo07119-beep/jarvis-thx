@@ -31,6 +31,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -355,6 +356,11 @@ def salvar_permissoes(dados: object, caminho: Path | None = None) -> bool:
     if validas is None:
         logger.warning("permissoes invalidas, nao salvei")
         return False
+    # Compatibilidade: pagina antiga manda o modelo sem a chave "tela" (validar
+    # aceita como desligada). Gravar assim desligaria em silencio uma tela que a
+    # pessoa ligou; sem a chave no pedido, vale o que ja estava salvo.
+    if isinstance(dados, Mapping) and permissoes.CHAVE_TELA not in dados:
+        validas[permissoes.CHAVE_TELA] = carregar_permissoes(caminho)[permissoes.CHAVE_TELA]
     if not atualizar({CHAVE_PERMISSOES: validas}, caminho):
         return False
     logger.info("permissoes salvas: %s", validas)
