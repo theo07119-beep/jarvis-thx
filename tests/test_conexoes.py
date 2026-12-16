@@ -95,7 +95,7 @@ def test_ics_parse_unico_semanal_e_dia_todo():
 
 def test_agenda_baixa_ics_e_sem_url_explica(tmp_path):
     agenda = AgendaTools(SimpleNamespace(email_senha_app=""), pasta=tmp_path)
-    assert "Endereço secreto" in agenda.proximos_compromissos()
+    assert "calendário embutido" in agenda.proximos_compromissos()
     integracoes.salvar(
         {"agenda_ics_url": "https://calendar.google.com/calendar/ical/x/segredo/basic.ics"},
         pasta=tmp_path,

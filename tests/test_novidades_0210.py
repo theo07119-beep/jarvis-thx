@@ -50,8 +50,8 @@ def test_total_de_funcoes_e_200() -> None:
     from jarvis.tools import ToolRegistry
 
     registro = ToolRegistry(Settings(api_key="teste"), permissoes_atuais=lambda: {})
-    assert len(registro.names) == 200
-    assert len(set(registro.names)) == 200
+    assert len(registro.names) == 238
+    assert len(set(registro.names)) == 238
     for nome in NovidadesTools.TOOL_NAMES:
         assert nome in registro.names
 

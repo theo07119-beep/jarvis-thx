@@ -23,6 +23,15 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 ## O que tem de novo nesta versão
 
+> **0.26.0:** **abinhas no topo** (Início, Calendário, Criar, Habilidades),
+> **calendário próprio embutido** editável sem login (mês/semana/dia,
+> lembretes, repetições, importar/exportar ICS), **criação para quem desenha**
+> (desenho por código, edição de imagem e capa) e **editor profissional de
+> vídeo** (quiz de botões, storyboard, variantes de gancho, legenda
+> marca-texto, cor HDR viva, voz tratada, música com ducking e loudnorm
+> −14 LUFS, com o FFmpeg gratuito), além de notas, diário, rotinas próprias,
+> copiados, plano do dia e backup. Agora são **238 funções**, todas grátis.
+>
 > **0.25.0:** a interface foi reorganizada — a aba **Conexões** agora é
 > cartões por categoria com selo de status (conectado/não conectado),
 > passo a passos recolhidos e visual mais limpo em todos os temas.

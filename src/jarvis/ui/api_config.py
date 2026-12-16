@@ -14,6 +14,8 @@ Chamadas de Python para a pagina (nivel do microfone, aviso de chave) vao pela f
 from __future__ import annotations
 
 import functools
+import importlib
+import inspect
 import logging
 import os
 import sys
@@ -21,6 +23,7 @@ import threading
 import types
 import webbrowser
 from collections.abc import Callable, Mapping
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
@@ -85,6 +88,9 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "amostra_voz",
     "aplicar_configuracao",
     "atualizar_agora",
+    "calendario_apagar",
+    "calendario_listar",
+    "calendario_salvar",
     "camera_alternar",
     "concluir_configuracao",
     "downloads_estado",
@@ -164,6 +170,17 @@ MSG_TEXTO_SEM_CHAVE = (
 )
 MSG_TEXTO_OCUPADO = "Um instante: ainda estou enviando a mensagem anterior."
 MSG_TEXTO_FALHOU = "Não consegui enviar a mensagem agora. Confira a conexão e tente de novo."
+
+MSG_CAL_INDISPONIVEL = (
+    "O calendário ainda não está disponível nesta versão do Jarvis. "
+    "Você pode ver a grade, mas os compromissos ainda não são salvos."
+)
+MSG_CAL_DADOS = "Confira o compromisso: título, data e horários precisam estar certinhos."
+MSG_CAL_TITULO = "Dê um título ao compromisso (até 120 letras)."
+MSG_CAL_DATA = "Confira a data do compromisso."
+MSG_CAL_HORA = "Confira os horários: o fim precisa ser depois do início."
+MSG_CAL_ID = "Não achei esse compromisso. Atualize o calendário e tente de novo."
+REPETICOES_CAL = ("nenhuma", "diaria", "semanal", "mensal", "anual")
 
 
 class _Janela(Protocol):
@@ -335,6 +352,274 @@ def _seguro(padrao: Callable[[], Any]) -> Callable[[Callable[..., Any]], Callabl
 
 def _falha() -> dict[str, Any]:
     return {"ok": False, "mensagem": MSG_ERRO}
+
+
+# --------------------------------------------------------------------- calendario
+# O modulo jarvis.calendario e de outra frente (criar/editar/apagar/listar periodo).
+# Aqui a chamada e defensiva: modulo ou funcao ausente vira aviso honesto para a
+# tela (nunca excecao), e os nomes de funcao/parametro aceitos cobrem as variacoes
+# provaveis da API (listar_periodo, criar_compromisso, atualizar...), escolhidas
+# pela assinatura real -- sem tentar de novo depois de um erro (nada de duplicar).
+_ALIASES_CAL = {
+    "id": ("id", "serie_id", "compromisso_id", "evento_id", "identificador"),
+    "titulo": ("titulo", "nome", "resumo", "assunto"),
+    "data": ("data", "dia", "data_inicio"),
+    "inicio": ("inicio", "hora_inicio", "hora", "comeco", "horario_inicio"),
+    "fim": ("fim", "hora_fim", "termino", "horario_fim"),
+    "local": ("local", "lugar", "onde"),
+    "lembrete_minutos": (
+        "lembrete_minutos_antes", "lembrete_minutos", "lembrete",
+        "antecedencia_minutos", "aviso_minutos", "lembrar_minutos_antes",
+    ),
+    "repeticao": ("repeticao", "repetir", "recorrencia"),
+}
+
+
+def _modulo_calendario() -> Any | None:
+    """Importa jarvis.calendario se existir; ausente/quebrado devolve None."""
+    try:
+        return importlib.import_module("jarvis.calendario")
+    except Exception:  # noqa: BLE001 - calendario e opcional para a janela
+        logger.debug("modulo jarvis.calendario indisponivel", exc_info=True)
+        return None
+
+
+def _funcao_cal(modulo: Any, nomes: tuple[str, ...]) -> Callable[..., Any] | None:
+    """Primeira funcao publica existente entre ``nomes`` (modulo ou classe Calendario)."""
+    alvos = [modulo]
+    classe = getattr(modulo, "Calendario", None)
+    if isinstance(classe, type):
+        try:
+            alvos.append(classe())
+        except Exception:  # noqa: BLE001
+            logger.debug("Calendario() nao instanciou", exc_info=True)
+    for alvo in alvos:
+        for nome in nomes:
+            funcao = getattr(alvo, nome, None)
+            if callable(funcao):
+                return funcao
+    return None
+
+
+def _chamar_cal(funcao: Callable[..., Any], valores: dict[str, Any]) -> Any:
+    """Chama ``funcao`` casando ``valores`` (chaves canonicas) com a assinatura dela.
+
+    Parametro unico chamado dados/compromisso/evento recebe o dict inteiro;
+    **kwargs recebe tudo; os demais recebem so os nomes (ou apelidos) que pedem.
+    Sem assinatura legivel, chama com o dict.
+    """
+    try:
+        parametros = list(inspect.signature(funcao).parameters.values())
+    except (TypeError, ValueError):
+        return funcao(valores)
+    nomes = [p.name for p in parametros
+             if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
+    if any(p.kind is p.VAR_KEYWORD for p in parametros):
+        return funcao(**valores)
+    if len(nomes) == 1 and nomes[0] in ("dados", "compromisso", "evento", "item"):
+        return funcao(valores)
+    kwargs: dict[str, Any] = {}
+    for canonico, apelidos in _ALIASES_CAL.items():
+        if canonico not in valores:
+            continue
+        for apelido in apelidos:
+            if apelido in nomes:
+                kwargs[apelido] = valores[canonico]
+                break
+    for nome in nomes:  # chaves ja canonicas fora do mapa (ano, mes, periodo...)
+        if nome in valores and nome not in kwargs:
+            kwargs[nome] = valores[nome]
+    if not kwargs and nomes:
+        return funcao(valores)
+    return funcao(**kwargs)
+
+
+def _texto_cal(valor: object, limite: int) -> str:
+    return valor.strip()[:limite] if isinstance(valor, str) else ""
+
+
+def _hora_cal(valor: object) -> str | None:
+    """``"HH:MM"`` valido, ``""`` para vazio, None para lixo."""
+    if valor is None or valor == "":
+        return ""
+    if not isinstance(valor, str):
+        return None
+    partes = valor.strip().split(":")
+    if len(partes) not in (2, 3) or not all(p.isdigit() for p in partes):
+        return None
+    hora, minuto = int(partes[0]), int(partes[1])
+    if not (0 <= hora <= 23 and 0 <= minuto <= 59):
+        return None
+    return f"{hora:02d}:{minuto:02d}"
+
+
+def _validar_compromisso(dados: object) -> tuple[dict[str, Any] | None, str]:
+    """Normaliza o compromisso vindo da tela; devolve (dict, "") ou (None, mensagem)."""
+    if not isinstance(dados, dict):
+        return None, MSG_CAL_DADOS
+    titulo = _texto_cal(dados.get("titulo"), 121)
+    if not titulo or len(titulo) > 120:
+        return None, MSG_CAL_TITULO
+    bruto_data = dados.get("data")
+    try:
+        dia = date.fromisoformat(bruto_data.strip()) if isinstance(bruto_data, str) else None
+    except ValueError:
+        dia = None
+    if dia is None or not 1970 <= dia.year <= 2100:
+        return None, MSG_CAL_DATA
+    inicio = _hora_cal(dados.get("inicio"))
+    fim = _hora_cal(dados.get("fim"))
+    if inicio is None or fim is None or (fim and not inicio) or (inicio and fim and fim <= inicio):
+        return None, MSG_CAL_HORA
+    lembrete = dados.get("lembrete_minutos")
+    if lembrete is not None and (
+        not isinstance(lembrete, int) or isinstance(lembrete, bool)
+        or not 0 <= lembrete <= 10080
+    ):
+        return None, MSG_CAL_DADOS
+    repeticao = dados.get("repeticao") or "nenhuma"
+    if repeticao not in REPETICOES_CAL:
+        return None, MSG_CAL_DADOS
+    limpo: dict[str, Any] = {
+        "titulo": titulo,
+        "data": dia.isoformat(),
+        "inicio": inicio,
+        "fim": fim,
+        "local": _texto_cal(dados.get("local"), 120),
+        "lembrete_minutos": lembrete,
+        "repeticao": repeticao,
+    }
+    ident = dados.get("id")
+    if ident is not None and ident != "":
+        if not isinstance(ident, (str, int)) or isinstance(ident, bool) or len(str(ident)) > 64:
+            return None, MSG_CAL_ID
+        limpo["id"] = str(ident)
+    return limpo, ""
+
+
+def _campo_cal(item: Any, canonico: str) -> Any:
+    for apelido in _ALIASES_CAL[canonico]:
+        valor = item.get(apelido) if isinstance(item, Mapping) else getattr(item, apelido, None)
+        if valor is not None and valor != "":
+            return valor
+    return None
+
+
+def _normalizar_compromisso(item: Any) -> dict[str, Any] | None:
+    """Compromisso do backend (dict ou objeto) -> dict JSON-seguro da tela."""
+    if not isinstance(item, Mapping) and not hasattr(item, "titulo") and not hasattr(item, "nome"):
+        return None
+    titulo = _texto_cal(_campo_cal(item, "titulo"), 200)
+    if not titulo:
+        return None
+    bruto_data = _campo_cal(item, "data")
+    inicio_bruto = _campo_cal(item, "inicio")
+    fim_bruto = _campo_cal(item, "fim")
+
+    def _dia_e_hora(valor: Any) -> tuple[str, str]:
+        if isinstance(valor, datetime):
+            return valor.date().isoformat(), valor.strftime("%H:%M")
+        if isinstance(valor, date):
+            return valor.isoformat(), ""
+        texto = valor.strip() if isinstance(valor, str) else ""
+        if "T" in texto or (" " in texto and ":" in texto):
+            data_parte, _, hora_parte = texto.replace("T", " ").partition(" ")
+            return data_parte[:10], (_hora_cal(hora_parte[:5]) or "")
+        return texto[:10], (_hora_cal(texto) or "")
+
+    dia, hora_inicio = _dia_e_hora(bruto_data)
+    if not dia or len(dia) != 10:
+        dia, hora_inicio = _dia_e_hora(inicio_bruto)
+    _, hora_fim = _dia_e_hora(fim_bruto)
+    if not hora_inicio:
+        _, hora_inicio = _dia_e_hora(inicio_bruto)
+    try:
+        date.fromisoformat(dia)
+    except ValueError:
+        return None
+    dia_inteiro = (
+        item.get("dia_inteiro") if isinstance(item, Mapping)
+        else getattr(item, "dia_inteiro", False)
+    )
+    if dia_inteiro:
+        hora_inicio = hora_fim = ""
+    lembrete = _campo_cal(item, "lembrete_minutos")
+    repeticao = _campo_cal(item, "repeticao")
+    ident = _campo_cal(item, "id")
+    return {
+        "id": str(ident) if ident is not None else "",
+        "titulo": titulo,
+        "data": dia,
+        "inicio": hora_inicio,
+        "fim": hora_fim,
+        "local": _texto_cal(_campo_cal(item, "local"), 200),
+        "lembrete_minutos": (
+            lembrete if isinstance(lembrete, int) and not isinstance(lembrete, bool) else None
+        ),
+        "repeticao": repeticao if repeticao in REPETICOES_CAL else "nenhuma",
+    }
+
+
+def _resultado_cal(resultado: Any, mensagem_ok: str) -> dict[str, Any]:
+    """Resposta do backend (bool/dict/id/None) -> ``{ok, mensagem, compromisso?}``."""
+    if resultado is False or resultado is None:
+        return {"ok": False, "mensagem": MSG_CAL_ID}
+    if isinstance(resultado, Mapping):
+        if resultado.get("ok") is False:
+            msg = resultado.get("mensagem")
+            return {"ok": False, "mensagem": msg if isinstance(msg, str) and msg else MSG_ERRO}
+        compromisso = _normalizar_compromisso(resultado.get("compromisso", resultado))
+        resposta: dict[str, Any] = {"ok": True, "mensagem": mensagem_ok}
+        if compromisso:
+            resposta["compromisso"] = compromisso
+        elif resultado.get("id") is not None:
+            resposta["id"] = str(resultado["id"])
+        return resposta
+    compromisso = _normalizar_compromisso(resultado)
+    resposta = {"ok": True, "mensagem": mensagem_ok}
+    if compromisso:
+        resposta["compromisso"] = compromisso
+    elif isinstance(resultado, (str, int)) and not isinstance(resultado, bool):
+        resposta["id"] = str(resultado)
+    return resposta
+
+
+def _dados_backend_cal(limpo: dict[str, Any]) -> dict[str, Any]:
+    """Compromisso da tela -> formato do jarvis.calendario (inicio/fim ISO)."""
+    dia = limpo["data"]
+    return {
+        "titulo": limpo["titulo"],
+        "inicio": f"{dia}T{limpo['inicio'] or '00:00'}:00",
+        "fim": f"{dia}T{limpo['fim']}:00" if limpo["fim"] else "",
+        "dia_inteiro": not limpo["inicio"],
+        "local": limpo["local"],
+        "lembrete_minutos_antes": limpo["lembrete_minutos"],
+        "repeticao": limpo["repeticao"],
+    }
+
+
+def _chamar_salvar_cal(funcao: Callable[..., Any], limpo: dict[str, Any]) -> Any:
+    """criar(titulo, inicio, **campos) / editar(evento_id, **campos) e variacoes."""
+    backend = _dados_backend_cal(limpo)
+    try:
+        parametros = list(inspect.signature(funcao).parameters.values())
+    except (TypeError, ValueError):
+        return funcao(limpo)
+    nomes = [p.name for p in parametros
+             if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
+    if any(p.kind is p.VAR_KEYWORD for p in parametros):
+        if "evento_id" in nomes and "id" in limpo:
+            return funcao(limpo["id"], **backend)
+        if "titulo" in nomes:
+            return funcao(**backend)
+        return funcao(**limpo)
+    if len(nomes) == 1 and nomes[0] in ("dados", "compromisso", "evento", "item"):
+        return funcao(limpo)
+    junto = {**limpo, **backend, "evento_id": limpo.get("id", "")}
+    kwargs = {nome: junto[nome] for nome in nomes if nome in junto and nome != "caminho"}
+    if "evento_id" in kwargs:
+        kwargs.pop("id", None)
+    return funcao(**kwargs) if kwargs else funcao(limpo)
 
 
 class ApiJs:
@@ -1068,6 +1353,133 @@ class ApiJs:
             texto = AgendaTools(settings).ler_emails(3)
             return {"ok": not texto.startswith("Ainda não"), "mensagem": texto}
         return {"ok": False, "mensagem": MSG_DADOS}
+
+
+    # --------------------------------------------------------------- calendario
+    @_seguro(lambda: {"ok": False, "disponivel": False, "compromissos": [], "mensagem": MSG_ERRO})
+    def calendario_listar(self, ano: object, mes: object) -> dict[str, Any]:
+        """Compromissos da grade do mes (semanas completas ao redor dele).
+
+        Devolve ``{ok, disponivel, compromissos, mensagem}``; cada compromisso e
+        ``{id, titulo, data, inicio, fim, local, lembrete_minutos, repeticao}``
+        (data ISO, horas "HH:MM" ou ""). Sem o modulo jarvis.calendario (ou sem
+        funcao de listar), ``disponivel`` e False e a tela mostra o aviso honesto
+        sobre a grade vazia, sem travar.
+        """
+        if (not isinstance(ano, int) or isinstance(ano, bool)
+                or not isinstance(mes, int) or isinstance(mes, bool)
+                or not 1970 <= ano <= 2100 or not 1 <= mes <= 12):
+            return {"ok": False, "disponivel": True, "compromissos": [],
+                    "mensagem": MSG_CAL_DATA}
+        modulo = _modulo_calendario()
+        funcao = _funcao_cal(modulo, (
+            "listar_periodo", "listar_compromissos", "compromissos_periodo",
+            "eventos_periodo", "listar_mes", "listar", "compromissos",
+        )) if modulo is not None else None
+        if funcao is None:
+            return {"ok": False, "disponivel": False, "compromissos": [],
+                    "mensagem": MSG_CAL_INDISPONIVEL}
+        primeiro = date(ano, mes, 1)
+        # Grade de 6 semanas comecando no domingo: cobre mes, semana e dia vizinhos.
+        inicio_grade = primeiro - timedelta(days=(primeiro.weekday() + 1) % 7)
+        fim_grade = inicio_grade + timedelta(days=42)  # fim exclusivo: grade de 42 dias
+        try:
+            parametros = inspect.signature(funcao).parameters
+        except (TypeError, ValueError):
+            parametros = {}
+        quer_datas = any(nome in parametros for nome in ("inicio", "fim", "de", "ate",
+                                                          "data_inicio", "data_fim"))
+        quer_data_obj = any(
+            "date" in str(parametros[nome].annotation)
+            for nome in parametros if nome in ("inicio", "fim", "de", "ate")
+        )
+        if quer_datas or not any(nome in parametros for nome in ("ano", "mes")):
+            valores: dict[str, Any] = {
+                "inicio": inicio_grade if quer_data_obj else inicio_grade.isoformat(),
+                "fim": fim_grade if quer_data_obj else fim_grade.isoformat(),
+                "de": inicio_grade if quer_data_obj else inicio_grade.isoformat(),
+                "ate": fim_grade if quer_data_obj else fim_grade.isoformat(),
+                "data_inicio": inicio_grade.isoformat(),
+                "data_fim": fim_grade.isoformat(),
+                "ano": ano, "mes": mes,
+            }
+            # _chamar_cal casa por nome; sem assinatura legivel, manda o periodo.
+            args: tuple = () if parametros else (inicio_grade.isoformat(), fim_grade.isoformat())
+            valores_chamada = valores if parametros else {}
+        else:
+            args, valores_chamada = (), {"ano": ano, "mes": mes}
+        try:
+            resultado = _chamar_cal(funcao, valores_chamada) if not args else funcao(*args)
+        except ValueError as erro:
+            return {"ok": False, "disponivel": True, "compromissos": [],
+                    "mensagem": str(erro)[:200] or MSG_ERRO}
+        if isinstance(resultado, Mapping):
+            if resultado.get("ok") is False:
+                msg = resultado.get("mensagem")
+                return {"ok": False, "disponivel": True, "compromissos": [],
+                        "mensagem": msg if isinstance(msg, str) and msg else MSG_ERRO}
+            itens = resultado.get("compromissos") or resultado.get("eventos") or []
+        else:
+            itens = resultado
+        compromissos = []
+        if isinstance(itens, (list, tuple)):
+            for item in itens[:1000]:
+                normalizado = _normalizar_compromisso(item)
+                if normalizado:
+                    compromissos.append(normalizado)
+        compromissos.sort(key=lambda c: (c["data"], c["inicio"], c["titulo"]))
+        return {"ok": True, "disponivel": True, "compromissos": compromissos, "mensagem": ""}
+
+    @_seguro(_falha)
+    def calendario_salvar(self, dados: object) -> dict[str, Any]:
+        """Cria (sem ``id``) ou edita (com ``id``) um compromisso do calendario.
+
+        ``dados``: ``{id?, titulo, data, inicio, fim, local, lembrete_minutos,
+        repeticao}``. Devolve ``{ok, mensagem, compromisso?}``.
+        """
+        limpo, erro = _validar_compromisso(dados)
+        if limpo is None:
+            return {"ok": False, "mensagem": erro}
+        modulo = _modulo_calendario()
+        if modulo is None:
+            return {"ok": False, "disponivel": False, "mensagem": MSG_CAL_INDISPONIVEL}
+        if "id" in limpo:
+            funcao = _funcao_cal(modulo, (
+                "editar_compromisso", "editar", "atualizar_compromisso", "atualizar",
+                "salvar_compromisso", "salvar",
+            ))
+            mensagem_ok = "Compromisso atualizado."
+        else:
+            funcao = _funcao_cal(modulo, (
+                "criar_compromisso", "criar", "adicionar_compromisso", "adicionar",
+                "salvar_compromisso", "salvar", "novo_compromisso",
+            ))
+            mensagem_ok = "Compromisso criado."
+        if funcao is None:
+            return {"ok": False, "disponivel": False, "mensagem": MSG_CAL_INDISPONIVEL}
+        try:
+            return _resultado_cal(_chamar_salvar_cal(funcao, limpo), mensagem_ok)
+        except ValueError as erro:
+            return {"ok": False, "mensagem": str(erro)[:200] or MSG_CAL_DADOS}
+
+    @_seguro(_falha)
+    def calendario_apagar(self, ident: object) -> dict[str, Any]:
+        """Apaga um compromisso pelo id. Devolve ``{ok, mensagem}``."""
+        if (not isinstance(ident, (str, int)) or isinstance(ident, bool)
+                or not str(ident).strip() or len(str(ident)) > 64):
+            return {"ok": False, "mensagem": MSG_CAL_ID}
+        modulo = _modulo_calendario()
+        funcao = _funcao_cal(modulo, (
+            "apagar_compromisso", "apagar", "excluir_compromisso", "excluir",
+            "remover_compromisso", "remover", "deletar",
+        )) if modulo is not None else None
+        if funcao is None:
+            return {"ok": False, "disponivel": False, "mensagem": MSG_CAL_INDISPONIVEL}
+        try:
+            return _resultado_cal(
+                _chamar_cal(funcao, {"id": str(ident)}), "Compromisso apagado.")
+        except ValueError as erro:
+            return {"ok": False, "mensagem": str(erro)[:200] or MSG_CAL_ID}
 
     # ------------------------------------------------------------------- links
     @_seguro(lambda: False)

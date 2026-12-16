@@ -302,13 +302,22 @@ class AgendaTools:
         Args:
             dias: quantos dias à frente olhar (padrão 7, máximo 30).
         """
-        url = integracoes.carregar(self._pasta)["agenda_ics_url"]
-        if not url:
-            return MSG_SEM_AGENDA
         try:
             janela = min(max(int(dias), 1), 30)
         except (TypeError, ValueError):
             janela = 7
+        # Calendario embutido (0.26.0): funciona sem login; a agenda conectada
+        # (link iCal em Conexoes) entra junto quando existir.
+        locais = self._compromissos_locais(janela)
+        url = integracoes.carregar(self._pasta)["agenda_ics_url"]
+        if not url:
+            if locais:
+                return "Próximos compromissos do seu calendário: " + "; ".join(locais) + "."
+            return (
+                "Nenhum compromisso no seu calendário embutido, senhor. "
+                "É só falar: marca reunião amanhã às 14h. Se quiser, também dá "
+                "para conectar uma agenda externa em Conexões."
+            )
         try:
             with httpx.Client(
                 timeout=httpx.Timeout(TIMEOUT_S),
@@ -331,10 +340,33 @@ class AgendaTools:
             )
         agora = datetime.now()
         compromissos = analisar_ics(texto, agora, janela)
-        if not compromissos:
-            return f"Nenhum compromisso nos próximos {janela} dias. Agenda livre!"
         linhas = [f"{_quando(inicio, agora.date())}: {titulo}" for inicio, titulo in compromissos]
-        return "Próximos compromissos: " + "; ".join(linhas) + "."
+        linhas = locais + linhas
+        if not linhas:
+            return f"Nenhum compromisso nos próximos {janela} dias. Agenda livre!"
+        return "Próximos compromissos: " + "; ".join(linhas[:12]) + "."
+
+    def _compromissos_locais(self, janela: int) -> list[str]:
+        """Compromissos do calendario embutido, ja formatados para falar."""
+        try:
+            from jarvis import calendario
+
+            agora = datetime.now()
+            eventos = calendario.Calendario(pasta=self._pasta).listar_periodo(
+                agora, agora + timedelta(days=janela)
+            )
+        except Exception:  # noqa: BLE001 - calendario local nunca trava a agenda
+            logger.debug("calendario embutido indisponivel", exc_info=True)
+            return []
+        linhas = []
+        for evento in eventos[:COMPROMISSOS_MAX]:
+            try:
+                inicio = datetime.fromisoformat(str(evento.get("inicio", "")))
+                quando = _quando(inicio, agora.date())
+            except ValueError:
+                quando = "em breve"
+            linhas.append(f"{quando}: {evento.get('titulo', 'compromisso')}")
+        return linhas
 
     def _ler_emails(self, quantidade: int) -> tuple[bool, str]:
         config = integracoes.carregar(self._pasta)["email"]

@@ -372,3 +372,120 @@ def test_live_estilo_do_perfil_entra_no_prompt(tmp_path: Path) -> None:
     prompt = str(assistant.config.system_instruction)
     assert "Mordomo clássico" in prompt
     assert "mordomo clássico" in prompt
+
+
+def test_html_tem_abinhas_principais_e_paineis() -> None:
+    html = ORB_HTML.read_text(encoding="utf-8")
+    assert 'id="abas-principais" role="tablist"' in html
+    for aba in ("inicio", "calendario", "criar", "habilidades"):
+        assert f'id="aba-{aba}"' in html
+        assert f'id="painel-{aba}"' in html
+        assert f'aria-controls="painel-{aba}"' in html
+    # Calendário mês/semana/dia + formulário completo
+    for trecho in ("data-cal-vista=\"mes\"", "data-cal-vista=\"semana\"", "data-cal-vista=\"dia\"",
+                   "cal-f-titulo", "cal-f-data", "cal-f-inicio", "cal-f-fim", "cal-f-local",
+                   "cal-f-lembrete", "cal-f-repeticao", "cal-dia-lista",
+                   "calendario_listar", "calendario_salvar", "calendario_apagar"):
+        assert trecho in html
+    # Criar (desenho/editar/vídeo) + quiz de botões do briefing de edição
+    for trecho in ("criar-img-desc", "criar-edit-mudar", "criar-video-tema",
+                   "quiz-caminho", "quiz-grupos", "quiz-preset", "quiz-enviar",
+                   "Editar com essas escolhas", "nível referência", "recomendado",
+                   "marca-texto", "karaokê", "texto atrás da cabeça"):
+        assert trecho in html
+    assert 'api("enviar_texto"' in html  # pedidos vão pelo chat existente
+    # Habilidades com exemplos clicáveis
+    for trecho in ("grade-habilidades", "frase-exemplo", "Calendário e lembretes",
+                   "PC e arquivos", "Internet", "Estudo", "Diversão"):
+        assert trecho in html
+    # Assistente da primeira vez continua escondendo barra e painéis
+    assert "body.configurando #abas-principais" in html
+
+
+def test_api_calendario_sem_modulo_avisa_sem_travar(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    from jarvis.ui.api_config import METODOS_PUBLICOS, ApiJs
+
+    for nome in ("calendario_listar", "calendario_salvar", "calendario_apagar"):
+        assert nome in METODOS_PUBLICOS
+    monkeypatch.setitem(sys.modules, "jarvis.calendario", None)  # type: ignore[arg-type]
+    api = ApiJs()
+    listar = api.calendario_listar(2026, 12)
+    assert listar["ok"] is False and listar["disponivel"] is False
+    assert listar["compromissos"] == [] and "calendário" in listar["mensagem"].lower()
+    salvar = api.calendario_salvar(
+        {"titulo": "Dentista", "data": "2026-12-20", "inicio": "14:00", "fim": "15:00",
+         "local": "Centro", "lembrete_minutos": 30, "repeticao": "semanal"}
+    )
+    assert salvar["ok"] is False and salvar["disponivel"] is False
+    assert api.calendario_apagar("abc")["ok"] is False
+    # Dados inválidos são recusados antes de qualquer backend.
+    assert api.calendario_listar("2026", 13)["ok"] is False
+    assert api.calendario_salvar({"titulo": "", "data": "2026-12-20"})["ok"] is False
+    assert api.calendario_salvar(
+        {"titulo": "X", "data": "2026-12-20", "inicio": "15:00", "fim": "14:00"}
+    )["ok"] is False
+
+
+def test_api_calendario_com_backend_falso(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    from jarvis.ui.api_config import ApiJs
+
+    guardados: dict[str, dict] = {}
+    falso = types.ModuleType("jarvis.calendario")
+
+    def criar(titulo, inicio=None, **campos):
+        evento = {"id": "ev1", "titulo": titulo, "inicio": inicio, **campos}
+        guardados["ev1"] = evento
+        return dict(evento)
+
+    def editar(evento_id, **campos):
+        if evento_id not in guardados:
+            return None
+        guardados[evento_id].update(campos)
+        return dict(guardados[evento_id])
+
+    def apagar(evento_id):
+        return guardados.pop(evento_id, None) is not None
+
+    def listar_periodo(inicio, fim):
+        assert inicio < fim
+        return list(guardados.values())
+
+    falso.criar = criar  # type: ignore[attr-defined]
+    falso.editar = editar  # type: ignore[attr-defined]
+    falso.apagar = apagar  # type: ignore[attr-defined]
+    falso.listar_periodo = listar_periodo  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "jarvis.calendario", falso)
+
+    api = ApiJs()
+    criado = api.calendario_salvar(
+        {"titulo": "Dentista", "data": "2026-12-20", "inicio": "14:00", "fim": "15:00",
+         "local": "Centro", "lembrete_minutos": 30, "repeticao": "semanal"}
+    )
+    assert criado["ok"] is True
+    assert criado["compromisso"] == {
+        "id": "ev1", "titulo": "Dentista", "data": "2026-12-20", "inicio": "14:00",
+        "fim": "15:00", "local": "Centro", "lembrete_minutos": 30, "repeticao": "semanal",
+    }
+    # O backend recebeu o formato dele (ISO + lembrete_minutos_antes).
+    assert guardados["ev1"]["inicio"] == "2026-12-20T14:00:00"
+    assert guardados["ev1"]["lembrete_minutos_antes"] == 30
+    listar = api.calendario_listar(2026, 12)
+    assert listar["ok"] is True and listar["disponivel"] is True
+    assert [c["titulo"] for c in listar["compromissos"]] == ["Dentista"]
+    editado = api.calendario_salvar(
+        {"id": "ev1", "titulo": "Dentista (remarcado)", "data": "2026-12-21",
+         "inicio": "16:00", "fim": "17:00", "local": "", "lembrete_minutos": None,
+         "repeticao": "nenhuma"}
+    )
+    assert editado["ok"] is True and editado["compromisso"]["data"] == "2026-12-21"
+    assert api.calendario_salvar(
+        {"id": "sumiu", "titulo": "X", "data": "2026-12-21", "inicio": "", "fim": "",
+         "local": "", "lembrete_minutos": None, "repeticao": "nenhuma"}
+    )["ok"] is False
+    assert api.calendario_apagar("ev1")["ok"] is True
+    assert api.calendario_apagar("ev1")["ok"] is False

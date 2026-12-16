@@ -19,6 +19,9 @@ from jarvis.errors import safe_tool
 from jarvis.logging_setup import registrar_segredos
 from jarvis.tools import permissoes
 from jarvis.tools.agenda_tools import AgendaTools
+from jarvis.tools.calendario_tools import CalendarioTools
+from jarvis.tools.criativo_tools import CriativoTools
+from jarvis.tools.produtividade_tools import ProdutividadeTools
 from jarvis.tools.alexa_tools import AlexaTools
 from jarvis.tools.aparelhos_tools import AparelhosTools
 from jarvis.tools.app_tools import AppTools
@@ -144,6 +147,7 @@ class ToolRegistry:
             self._guard, confirm=confirm, confirm_timeout_s=confirm_timeout_for(settings)
         )
         tempo = TempoTools()
+        tempo.iniciar_verificador()
         providers: tuple[Any, ...] = (
             SystemTools(),
             self._apps,
@@ -169,6 +173,9 @@ class ToolRegistry:
             ExtrasTools(self._settings, self._guard),
             files,
             OfficeTools(self._guard),
+            CalendarioTools(self._settings),
+            CriativoTools(self._settings, self._guard),
+            ProdutividadeTools(),
         )
 
         self._tools: dict[str, Callable[..., str]] = {}

@@ -8,6 +8,31 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 ## [Não publicado]
 
+## [0.26.0] - 2026-12-16
+
+### Adicionado
+
+- **Abinhas no topo da janela**: Início, **Calendário**, **Criar** e
+  **Habilidades**, organizadas e bonitas nos 7 temas.
+- **Calendário próprio embutido, sem login**: marcar reuniões e compromissos,
+  criar/editar/apagar, visão mês/semana/dia, lembretes que apitam, repetições
+  (diária/semanal/mensal/anual), busca e importar/exportar ICS. Salvo no
+  computador e preservado nas atualizações. A agenda conectada em Conexões
+  continua entrando junto nos próximos compromissos.
+- **Criação para quem desenha**: desenho gerado por código, paleta de cores,
+  ideia detalhada passo a passo, edição de imagem (filtros, texto) e capa
+  com título grande.
+- **Editor profissional de vídeo**: quiz de botões (objetivo, legenda
+  marca-texto/karaokê/bloco, motion com texto atrás da cabeça, ritmo, cor
+  viva, música, qualidade, capa), storyboard antes do render, 3 variantes de
+  gancho, legenda marca-texto palavra a palavra, edição completa com o
+  FFmpeg gratuito (pausas apertadas, cor HDR viva sem lavar, voz tratada,
+  música com ducking, loudnorm −14 LUFS, capa e auditoria) e slideshow.
+- **Produtividade**: notas, diário pessoal, rotinas próprias, textos
+  copiados guardados, catálogo de habilidades, plano do dia, backup dos
+  dados e sorteio de decisão.
+- Agora são **238 funções**, todas grátis, Windows e Linux.
+
 ## [0.25.0] - 2026-12-13
 
 ### Mudado

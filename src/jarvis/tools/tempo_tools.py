@@ -364,6 +364,10 @@ class TempoTools:
             return "Senhor, não consegui apagar o lembrete. Tente de novo."
         return f"Lembrete apagado, senhor: {texto}."
 
+    def iniciar_verificador(self) -> None:
+        """Liga o verificador de lembretes e do calendario (chamado ao abrir)."""
+        self._iniciar_verificador()
+
     def _iniciar_verificador(self) -> None:
         with self._trava:
             if self._verificador is not None and self._verificador.is_alive():
@@ -375,8 +379,10 @@ class TempoTools:
             fio.start()
 
     def _verificar_lembretes(self) -> None:
+        ciclos = 0
         while True:
             time.sleep(VERIFICACAO_S)
+            ciclos += 1
             try:
                 lembretes = self._carregar_lembretes()
                 agora = self._agora_dt()
@@ -396,8 +402,38 @@ class TempoTools:
                     for texto in vencidos:
                         logger.info("lembrete venceu: %s", texto)
                         self._apitar(f"Lembrete: {texto}")
+                if ciclos % 60 == 1:  # calendario: conferir ~1x por 30s, nao a cada ciclo
+                    self._verificar_calendario(agora)
             except Exception:  # noqa: BLE001 - verificador nunca pode morrer
                 logger.warning("falha ao verificar lembretes", exc_info=True)
+
+    def _verificar_calendario(self, agora: datetime) -> None:
+        """Apita lembretes do calendario embutido (0.26.0), sem repetir aviso."""
+        try:
+            from jarvis import calendario
+
+            vencendo = calendario.Calendario(pasta=self._pasta).lembretes_vencendo(agora)
+        except Exception:  # noqa: BLE001 - calendario nunca derruba o verificador
+            logger.debug("calendario indisponivel no verificador", exc_info=True)
+            return
+        if not vencendo:
+            return
+        bruto = dados.ler("calendario_avisados.json", {"avisados": []}, pasta=self._pasta)
+        avisados = bruto.get("avisados") if isinstance(bruto, dict) else []
+        avisados = [str(item) for item in avisados] if isinstance(avisados, list) else []
+        novos = []
+        for evento in vencendo:
+            chave = f"{evento.get('serie_id') or evento.get('id')}|{evento.get('ocorrencia_inicio') or evento.get('inicio')}"
+            if chave not in avisados:
+                avisados.append(chave)
+                novos.append(str(evento.get("titulo") or "compromisso"))
+        if novos:
+            dados.gravar(
+                "calendario_avisados.json", {"avisados": avisados[-500:]}, pasta=self._pasta
+            )
+            for titulo in novos:
+                logger.info("lembrete do calendario venceu: %s", titulo)
+                self._apitar(f"Compromisso chegando: {titulo}")
 
     # -- pomodoro --------------------------------------------------------
     def iniciar_pomodoro(self, ciclos: int = 4) -> str:
