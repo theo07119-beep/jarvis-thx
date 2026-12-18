@@ -6,6 +6,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.1] - 2026-12-18
+
+- **Janela nativa, sem WebView2:** no Windows o WebView2 não pintava o
+  conteúdo (barrinha branca, tela branca ao maximizar, só a voz funcionava).
+  A janela agora é desenhada pelo próprio Windows (tkinter): barrinha no
+  topo que abre o painel no hover/clique, conversa, chat, vídeo,
+  configurações, permissões e atividade — sem depender de placa de vídeo,
+  GPU ou cache de navegador. Backend, voz e as 249 funções são os mesmos;
+  instalador continua com escolha de qualquer disco/pasta (C:, D:, HD, SSD).
+
 ## [1.0.0] - 2026-12-18
 
 - **Vértice oficial 1.0.0 — interface simples que abre em qualquer PC:**

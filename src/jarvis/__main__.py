@@ -182,7 +182,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
     )
     from jarvis.prontidao import Prontidao
     from jarvis.ui.api_config import ApiJs
-    from jarvis.ui.orb_window import ICON_FILE, OrbWindow
+    from jarvis.ui.orb_window import ICON_FILE
 
     if not acquire_single_instance("Local\\Vertice.Orb"):
         # Ja tem um Vértice aberto (talvez escondido na bandeja): pede para ele aparecer.
@@ -193,7 +193,18 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
             )
         return
     api = ApiJs(carregar_settings=_carregar_settings_orb)
-    window = OrbWindow(settings, api=api, escondida=escondido)
+    # 1.0.1: janela NATIVA (tkinter), sem WebView2 — no Windows o WebView2
+    # nao pintava conteudo (tela branca). A janela web so entra se o tkinter
+    # nao existir neste Python (ex.: Linux sem python3-tk).
+    try:
+        from jarvis.ui.native_window import NativeWindow
+
+        window = NativeWindow(settings, api=api, escondida=escondido)
+    except Exception:  # noqa: BLE001 - sem tkinter, cai para a janela web antiga
+        logger.warning("janela nativa indisponivel; usando a janela web", exc_info=True)
+        from jarvis.ui.orb_window import OrbWindow
+
+        window = OrbWindow(settings, api=api, escondida=escondido)
     camera = GerenciadorCamera(
         ao_previa=window.on_camera_previa,
         ao_estado=window.on_camera_estado,

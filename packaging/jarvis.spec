@@ -59,7 +59,6 @@ hiddenimports = collect_submodules("jarvis")
 # no Linux, onde o build serve so para conferir o spec) nao derruba o build.
 for pacote in (
     "google.genai",
-    "webview",
     "send2trash",
     "pyaudio",
     "clr_loader",
@@ -98,13 +97,15 @@ hiddenimports += [
     "dotenv",
     "httpx",
     "websockets",
-    "webview.platforms.winforms",
-    "webview.platforms.edgechromium",
+    "tkinter",
+    "tkinter.ttk",
+    "_tkinter",
 ]
 if sys.platform == "win32":
-    hiddenimports += ["clr"]  # pythonnet: o backend WinForms/EdgeChromium do pywebview
+    pass  # Windows sem WebView2/pythonnet desde a 1.0.1 (janela nativa tkinter)
 elif sys.platform.startswith("linux"):
     hiddenimports += [
+        "webview",  # reserva no Linux sem tkinter
         "webview.platforms.gtk",  # janela no Linux (WebKitGTK do sistema)
         "pystray._appindicator",  # bandeja no Linux (quando o ambiente suporta)
         "pystray._xorg",
@@ -120,7 +121,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "pytest", "ruff"],
+    excludes=["pytest", "ruff"],  # tkinter ENTRA: e a janela nativa (1.0.1, sem WebView2)
     noarchive=False,
 )
 pyz = PYZ(a.pure)

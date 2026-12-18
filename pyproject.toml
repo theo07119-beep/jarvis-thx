@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vertice"
-version = "1.0.0"
+version = "1.0.1"
 description = "Vértice: assistente de voz e texto em português com Gemini Live e uma lista fechada de ações seguras no Windows e no Linux."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,7 +27,7 @@ dependencies = [
     "pyaudio>=0.2.14",
     "send2trash>=1.8,<3",
     "httpx>=0.27,<1",
-    "pywebview>=5,<7; sys_platform == 'win32' or sys_platform == 'linux'",
+    "pywebview>=5,<7; sys_platform == 'linux'"  # reserva Linux sem tkinter; Windows: janela nativa,
     "pystray>=0.19,<1; sys_platform == 'win32' or sys_platform == 'linux'",
     "Pillow>=10,<13",
     "pygrabber>=0.2,<1; sys_platform == 'win32'",  # webcam via DirectShow (traz comtypes+numpy)
