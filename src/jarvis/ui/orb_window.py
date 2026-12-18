@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 UI_DIR = pasta_pacote() / "ui"  # congelado: sys._MEIPASS/jarvis/ui
 ORB_HTML = UI_DIR / "orb.html"
 VISUAIS_DIR = UI_DIR / "visuais"
-ICON_FILE = UI_DIR / "jarvis.ico"
+ICON_FILE = UI_DIR / "vertice.ico"
 
 WINDOW_SIZE = (1280, 760)
 MIN_SIZE = (900, 600)  # tamanho minimo do modo normal (restaurado ao expandir)
@@ -171,7 +171,7 @@ def posicao_barrinha_restaurada(
         if tela_do_ponto is not None:
             return _prender_na_tela(tela_do_ponto, ponto, tamanho)
     return _topo_centralizado(principal, tamanho)
-BACKGROUND = "#030605"
+BACKGROUND = "#F4F1EA"
 LEVEL_INTERVAL_S = 1 / 15  # volume no maximo 15x/s (PC fraco: evaluate_js e caro)
 COMANDOS_FILA_MAX = 1000  # teto da fila de JS: janela travada nao enche a RAM
 LEVEL_MIN_CHANGE = 0.02
@@ -307,7 +307,7 @@ class OrbWindow:
     def __init__(
         self,
         settings: Settings | None = None,
-        title: str = "Jarvis",
+        title: str = "Vértice",
         api: ApiJs | None = None,
         escondida: bool = False,
     ) -> None:

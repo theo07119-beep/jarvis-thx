@@ -6,6 +6,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.35.0] - 2026-12-18
+
+- **Reformulação clara e leve:** interface clara (sem tela preta), barrinha branca com sombra suave, erro contido nunca deixa a janela morta.
+- **Barrinha responde:** hover/clique em qualquer ponto abre o painel, com nova tentativa se a ponte interna atrasar.
+- **Nome Vértice na janela:** título, ícone e instância única Vértice.
+- **Mais leve:** barrinha em espera parada, 8 fps na barrinha, desenho em 1x.
+- **Atualização pelo app:** instalador `Vertice-Setup` da release oficial, com reserva de nome antigo.
+
+## [0.34.2] - 2026-12-18
+
+- **Barrinha responde:** hover/clique em qualquer ponto da janelinha abre o painel, com nova tentativa se a ponte interna atrasar no primeiro toque.
+- **Nome Vértice na janela:** título, ícone e instância única agora são Vértice (processo antigo do Jarvis não bloqueia mais a abertura).
+- **Mais leve:** barrinha em espera/sem conexão fica parada (sem animação), teto de 8 fps na barrinha e resolução de desenho limitada a 1x.
+
 ## [0.34.1] - 2026-12-18
 
 - **Instalador Windows com escolha de pasta/disco:** dá pra instalar no C:, no D:, em outro SSD/HD ou em qualquer pasta (ex.: `D:\Vertice`). O padrão continua sendo a pasta do usuário, sem administrador; se a pessoa escolher uma pasta protegida (Arquivos de Programas), o instalador oferece elevar. Atualizações silenciosas reutilizam a pasta já escolhida. Desinstalar remove só os arquivos que o instalador colocou, sem apagar a pasta inteira escolhida.

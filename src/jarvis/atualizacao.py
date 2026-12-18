@@ -188,7 +188,7 @@ def analisar_release(
     candidatos = (
         [f"Vertice-Linux-{texto_versao}.tar.gz", f"Vertice-Linux-{texto_versao}.tar.gz"]
         if plat.startswith("linux")
-        else [f"Vertice-Setup-{texto_versao}.exe", f"Vertice-Setup-{texto_versao}.exe"]
+        else [f"Vertice-Setup-{texto_versao}.exe", f"Jarvis-Setup-{texto_versao}.exe"]
     )
     assets = dados.get("assets")
     if not isinstance(assets, list):

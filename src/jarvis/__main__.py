@@ -184,7 +184,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
     from jarvis.ui.api_config import ApiJs
     from jarvis.ui.orb_window import ICON_FILE, OrbWindow
 
-    if not acquire_single_instance("Local\\JarvisSemHype.Orb"):
+    if not acquire_single_instance("Local\\Vertice.Orb"):
         # Ja tem um Jarvis aberto (talvez escondido na bandeja): pede para ele aparecer.
         if not sinalizar_mostrar():
             _tell_user(

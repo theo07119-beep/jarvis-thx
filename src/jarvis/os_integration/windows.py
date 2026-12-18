@@ -310,7 +310,7 @@ def acquire_single_instance(name: str) -> bool:
     return True
 
 
-EVENTO_MOSTRAR = "Local\\JarvisSemHype.Mostrar"
+EVENTO_MOSTRAR = "Local\\Vertice.Mostrar"
 _evento_mostrar_handle: int | None = None  # mantido vivo enquanto o programa roda
 
 

@@ -1424,6 +1424,15 @@
     #btn-resumo span { display: none; }
     #topo { gap: 7px; padding: 0 10px 0 14px; }
   }
+
+  /* Reformulacao 0.35: interface clara e leve (sem tela preta). */
+  body, body[data-paleta], body[data-tema] {
+    --fundo:#F4F1EA; --superficie:#FFFFFF; --linha:#DDD6C8; --texto:#1C2420;
+    --texto2:#5C6B62; --primaria:#0E7A5F; --escura:#0A5C47; --destaque:#E86A17;
+    --erro:#C0392B; --vidro:rgba(255,255,255,.82); --vidro-forte:rgba(255,255,255,.96);
+    background:#F4F1EA; color:#1C2420;
+  }
+  body.mini #mini-pilula { background:#FFFFFF; border:1px solid #DDD6C8; box-shadow:0 6px 24px rgba(28,36,32,.14); }
 </style>
 
 <script>
@@ -2494,7 +2503,7 @@
   const errosLogados = new Set();
   const area = { x: 0, y: 0, w: 1, h: 1 };
   // DPR com teto: zoom de 150% nao pode custar 2,25x pixels por quadro.
-  const dprLeve = () => Math.min(window.devicePixelRatio || 1, 1.25);
+  const dprLeve = () => Math.min(window.devicePixelRatio || 1, 1);
   let dpr = dprLeve();
 
   const inicio = performance.now();
@@ -2601,7 +2610,13 @@
     calcularArea();
     ajustarPaineis();
     desenharLatencia();
-    renderConversa();
+    window.addEventListener("error", (e) => {
+    document.body.style.background = "#F4F1EA";
+    const m = document.getElementById("mini-estado");
+    if (m) m.textContent = "Vértice pronto — clique para abrir";
+    console.error("Vértice: erro contido", e && e.message);
+  });
+  renderConversa();
     atualizarTextosPeriodicos(performance.now());
     desenharLinhasDoTempo(performance.now());
     desenharHistNivel();
@@ -3064,7 +3079,7 @@
     if (document.hidden) return;
     // Teto de fps por modo (PC fraco): barrinha so mexe nas barrinhas do
     // nivel; painel/janela grande a 30fps ja e suave e custa metade de 60.
-    const intervaloMin = corpo.classList.contains("mini") ? 1000 / 12 : 1000 / 30;
+    const intervaloMin = corpo.classList.contains("mini") ? 1000 / 8 : 1000 / 30;
     if (agora - ultimoQuadro < intervaloMin - 1) { agendar(); return; }
     const dt = limitar((agora - ultimoQuadro) / 1000, 0, 0.1);
     ultimoQuadro = agora;
@@ -3113,7 +3128,11 @@
     agendar();
   }
   function agendar() {
-    if (!rafId && !document.hidden) rafId = requestAnimationFrame(quadro);
+    if (rafId || document.hidden) return;
+    // Barrinha em espera/sem conexao: tela parada, zero animacao (RAM/CPU).
+    if (corpo.classList.contains("mini") && (estado === "idle" || estado === "offline")
+        && alvoNivel <= 0.001) return;
+    rafId = requestAnimationFrame(quadro);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -4580,7 +4599,7 @@
     if (modo !== "normal") janelaGrandePedida = false;
     if (modo === "painel") painelAbertoEm = performance.now();
     if (focar && modo === "mini") el.miniPilula.focus();
-    if (modo !== "mini") redimensionar();
+    if (modo !== "mini") { redimensionar(); agendar(); }
   }
   async function alternarModo(modo, explicito) {
     if (modoJanela === modo && !modoOcupado) return;
@@ -4589,7 +4608,11 @@
     modoOcupado = true;
     aplicarModo(modo, true);
     if (modo === "normal" && explicito) janelaGrandePedida = true;
-    const r = await api("janela_modo", modo);
+    let r = await api("janela_modo", modo);
+    if (!deuCerto(r)) {  // ponte do pywebview pode atrasar no 1o hover/clique
+      await new Promise((res) => setTimeout(res, 700));
+      r = await api("janela_modo", modo);
+    }
     modoOcupado = false;
     if (!deuCerto(r)) {
       aplicarModo(anterior, true);
@@ -4609,6 +4632,17 @@
   el.miniPilula.addEventListener("click", () => {
     clearTimeout(hoverTimer);
     alternarModo("painel");
+  });
+  // Rede de seguranca: clique/hover em qualquer ponto da janelinha mini abre.
+  document.addEventListener("click", () => {
+    if (barrinhaLigada && modoJanela === "mini") alternarModo("painel");
+  });
+  document.addEventListener("mousemove", () => {
+    if (!barrinhaLigada || modoJanela !== "mini" || hoverTimer) return;
+    hoverTimer = setTimeout(() => {
+      hoverTimer = null;
+      if (barrinhaLigada && modoJanela === "mini") alternarModo("painel");
+    }, barrinhaAbrirMs);
   });
   $("btn-janela-grande").addEventListener("click", () => { alternarModo("normal", true); });
   // Barrinha LIGADA por padrao (nasce onde foi deixada); desligar e opcao.
@@ -5230,10 +5264,12 @@
       el.entradaEstado.textContent = novo === "listening" ? "ouvindo" : "—";
       atualizarCorEstado();
       atualizarCamadas(performance.now());
+      agendar();  // acorda a animacao so quando ha o que animar
     },
     setLevel(valor) {
       const v = Number(valor);
       alvoNivel = Number.isFinite(v) ? limitar(v, 0, 1) : 0;
+      if (alvoNivel > 0.001) agendar();
       if (estado !== "speaking" && estado !== "offline" && alvoNivel > sessao.picoEntrada) {
         sessao.picoEntrada = alvoNivel;
         setTexto(el.entradaPico, porcento(alvoNivel));
