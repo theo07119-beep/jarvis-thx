@@ -45,18 +45,18 @@ jobs:
 
           **Linux**
           1. Baixe o **Vertice-Linux-$versao.tar.gz** aqui embaixo e extraia numa pasta sua.
-          2. Rode **./Jarvis** dentro da pasta (ou `bash instalar.sh` para criar atalhos no menu).
+          2. Rode **./Vertice** dentro da pasta (ou `bash instalar.sh` para criar atalhos no menu).
           3. Abra o Vértice e cole sua chave grátis do Gemini. Dependências do sistema estão no LEIA-ME-LINUX.txt dentro do pacote.
 
-          Assistente de IA por voz e texto, grátis e em português, com 200 funções: controle do PC, câmera, WhatsApp, temas, ferramentas de YouTube e muito mais.
+          Assistente de IA por voz e texto, grátis e em português, com 249 funções: controle do PC, câmera, WhatsApp, temas, ferramentas de YouTube e muito mais.
 
           Criado por Theo Marques Melo (Thx).
           "@
           gh release view "v$versao" *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --clobber
+            gh release upload "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" --clobber
           } else {
-            gh release create "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --title "Vértice $versao" --notes $notas
+            gh release create "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" --title "Vértice $versao" --notes $notas
           }
 
   pacote-linux:
@@ -87,6 +87,4 @@ jobs:
           versao="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' pyproject.toml | head -1)"
           gh release upload "v$versao" \
             "dist/Vertice-Linux-$versao.tar.gz" \
-            "dist/Vertice-Linux-$versao.tar.gz.sha256.txt" \
-            "dist/Jarvis-Linux-$versao.tar.gz" \
-            "dist/Jarvis-Linux-$versao.tar.gz.sha256.txt" --clobber
+            "dist/Vertice-Linux-$versao.tar.gz.sha256.txt" --clobber
