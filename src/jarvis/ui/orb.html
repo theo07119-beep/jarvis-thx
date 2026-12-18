@@ -1134,7 +1134,7 @@
      em espera a ilha fica parada (residente o dia todo, PC fraco). O fundo da
      janelinha e o mesmo tom da ilha, entao os cantos nao denunciam um retangulo. */
   #mini-pilula { display: none; }
-  body.mini > *:not(#mini-pilula) { display: none !important; }
+  body.mini > *:not(#mini-pilula):not(#fallback):not(#inicio-simples) { display: none !important; }
   body.mini { background: var(--fundo); }
   body.mini #mini-pilula {
     position: fixed; top: 6px; left: 6px; right: 6px; height: 64px; z-index: 30;
@@ -1437,6 +1437,34 @@
     font-size: 15px; font-weight: 700; padding: 10px 22px; border-radius: 999px;
     background: #0E7A5F; color: #FFFFFF; border: 1px solid #0A5C47; cursor: pointer;
   }
+
+  /* ---------- 0.35.2: conteudo garantido, sem depender de canvas/JS ----------
+     A tela branca era: janela grande/maximizada com body.mini (resize do
+     Python recusado ou maximizacao nativa) escondia TUDO menos a barrinha,
+     e o fallback era escondido pela mesma regra. Agora o conteudo inicial
+     e HTML estatico visivel sempre que a janela tem altura de janela, e o
+     fallback nasce visivel (o script principal esconde ao terminar). */
+  #fallback { display: flex; }
+  @media (max-height: 200px) { body.mini #fallback { display: none !important; } }
+  #inicio-simples {
+    position: fixed; left: 50%; top: 120px; transform: translateX(-50%);
+    z-index: 5; width: min(560px, calc(100% - 32px)); text-align: center;
+    background: #FFFFFF; color: #1C2420; border: 1px solid #DDD6C8;
+    border-radius: 24px; padding: 28px 24px 22px;
+    box-shadow: 0 18px 50px rgba(28,36,32,.14);
+    font-family: "Segoe UI", sans-serif;
+  }
+  #inicio-simples .logo { font-size: 13px; font-weight: 800; letter-spacing: .38em; color: #0A5C47; }
+  #inicio-simples h1 { margin: 10px 0 6px; font-size: 30px; line-height: 1.15; color: #1C2420; }
+  #inicio-simples p { margin: 0 0 18px; font-size: 15.5px; line-height: 1.5; color: #34423A; }
+  #inicio-simples .acoes { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+  #inicio-simples button {
+    font-size: 15px; font-weight: 700; padding: 11px 20px; border-radius: 999px;
+    background: #FFFFFF; color: #0A5C47; border: 1.5px solid #0E7A5F; cursor: pointer;
+  }
+  #inicio-simples button.primario { background: #0E7A5F; color: #FFFFFF; }
+  @media (max-height: 200px) { #inicio-simples { display: none !important; } }
+  body.configurando #inicio-simples, body:not([data-aba-principal="inicio"]) #inicio-simples { display: none !important; }
 </style>
 
 <script>
@@ -1499,6 +1527,19 @@
   }, 2500);
 })();
 </script>
+
+<section id="inicio-simples" aria-label="Início do Vértice">
+  <div class="logo">VÉRTICE</div>
+  <h1>Oi! Eu sou o Vértice.</h1>
+  <p>Fale comigo pela voz, escreva aqui embaixo, ou toque num botão.
+     Eu abro programas, vejo sua tela quando você pede, cuido da agenda
+     e crio e edito vídeos — grátis, leve no seu PC.</p>
+  <div class="acoes">
+    <button type="button" class="primario" onclick="var c=document.getElementById('chat-entrada'); if(c){c.focus();}">Escrever pra mim</button>
+    <button type="button" onclick="var b=document.getElementById('aba-video'); if(b){b.click();}">Vídeo</button>
+    <button type="button" onclick="var b=document.getElementById('btn-config'); if(b){b.click();}">Configurações</button>
+  </div>
+</section>
 <canvas id="cena" aria-hidden="true"></canvas>
 
 <header id="topo">
@@ -4640,7 +4681,8 @@
     }
     modoOcupado = false;
     if (!deuCerto(r)) {
-      aplicarModo(anterior, true);
+      // Janela grande de verdade nunca volta pro mini (era a tela branca).
+      if (!(modo !== "mini" && window.innerHeight > 220)) aplicarModo(anterior, true);
       mostrarAvisoCamera(mensagemDe(r, modo === "mini"
         ? "Não consegui minimizar para a barrinha neste computador."
         : modo === "painel"
@@ -4683,6 +4725,15 @@
     });
   }
   if (barrinhaLigada) aplicarModo("mini", false);
+
+  // Guarda anti-tela-branca: se a janela esta grande (maximizou na mao ou o
+  // resize do Python foi recusado), o visual sai do mini NA HORA, sem ponte.
+  function guardaTamanho() {
+    if (modoJanela === "mini" && window.innerHeight > 220) aplicarModo("normal", false);
+  }
+  window.addEventListener("resize", guardaTamanho);
+  setInterval(guardaTamanho, 1000);
+
   // Histerese do hover (mouse rapido nao pisca nem trava): abrir pede o
   // mouse parado um instante na barrinha; recolher espera bem mais, e o
   // "mouseleave" que o proprio resize gera embaixo do cursor e ignorado.

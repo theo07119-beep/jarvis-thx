@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.35.2] - 2026-12-18
+
+- **Fim da tela branca (causa achada):** janela grande/maximizada com o visual ainda em modo barrinha escondia tudo menos a barrinha no topo, e o fallback era escondido pela mesma regra. Agora há conteúdo inicial estático visível sem depender de canvas/JS, o fallback nasce visível e é isento da regra do mini, uma guarda de tamanho tira o visual do mini se a janela está grande, e falha da ponte nunca volta pro mini com a janela grande.
+
 ## [0.35.1] - 2026-12-18
 
 - **Interface nunca branca vazia:** fallback visível com botão Recarregar se o script principal falhar/demorar (watchdog independente); barrinha com cores explícitas, sem depender de `color-mix`/animação, altura travada ao maximizar; canvas claro atrás do conteúdo; marca VÉRTICE no topo.
