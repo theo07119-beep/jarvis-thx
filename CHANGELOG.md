@@ -6,6 +6,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.0] - 2026-12-18
+
+- **Vértice oficial 1.0.0 — interface simples que abre em qualquer PC:**
+  a janela foi refeita em HTML simples, sem animação pesada: o conteúdo
+  nasce visível na página (mesmo se algo falhar, nunca é tela preta/branca
+  vazia), a barrinha só vale em janela baixa de verdade (janela grande
+  nunca fica escondida atrás dela) e o WebView2 roda em modo software,
+  com pasta de cache nova — funciona com ou sem placa de vídeo, com pouca
+  ou muita RAM. Instalador continua com escolha de qualquer disco/pasta
+  (C:, D:, HD, SSD) e atualização pelo próprio app.
+- **Tudo continua:** voz, conversa por texto, resumo do dia, criar vídeo,
+  câmera, permissões, voz do dono, confirmação por "sim" e as 249 funções.
+
 ## [0.36.0] - 2026-12-18
 
 - **Base que funcionava, cara nova:** a interface voltou à base estável da era

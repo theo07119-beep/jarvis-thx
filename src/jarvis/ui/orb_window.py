@@ -12,6 +12,7 @@ visual de ``ui/visuais/*.js``.
 from __future__ import annotations
 
 import html
+import os
 import json
 import logging
 import math
@@ -25,7 +26,7 @@ from typing import TYPE_CHECKING, Any
 
 from jarvis import atualizacao
 from jarvis.assistants.observer import Speaker, State
-from jarvis.config import pasta_pacote
+from jarvis.config import pasta_pacote, pasta_usuario
 from jarvis.errors import ConfigError
 from jarvis.ui import preferencias
 from jarvis.ui.api_config import ApiJs, estado_config, ponte_js
@@ -171,7 +172,7 @@ def posicao_barrinha_restaurada(
         if tela_do_ponto is not None:
             return _prender_na_tela(tela_do_ponto, ponto, tamanho)
     return _topo_centralizado(principal, tamanho)
-BACKGROUND = "#020A05"
+BACKGROUND = "#F4F1EA"
 LEVEL_INTERVAL_S = 1 / 15  # volume no maximo 15x/s (PC fraco: evaluate_js e caro)
 COMANDOS_FILA_MAX = 1000  # teto da fila de JS: janela travada nao enche a RAM
 LEVEL_MIN_CHANGE = 0.02
@@ -286,11 +287,9 @@ def montar_html(
         pagina = pagina.replace(MARCADOR_CONFIG, injecao, 1)
     else:
         logger.warning("orb.html sem o marcador %s: configuracao nao injetada", MARCADOR_CONFIG)
-    if MARCADOR_VISUAIS in pagina:
-        scripts = _scripts_dos_visuais(visuais_dir or VISUAIS_DIR)
-        pagina = pagina.replace(MARCADOR_VISUAIS, scripts, 1)
-    else:
-        logger.warning("orb.html sem o marcador %s: visuais nao injetados", MARCADOR_VISUAIS)
+    # 1.0.0: interface simples, sem visuais animados (eram a tela preta/branca
+    # em PC com/sem placa de video). O marcador some sem injetar script algum.
+    pagina = pagina.replace(MARCADOR_VISUAIS, "", 1)
     return pagina
 
 
@@ -311,6 +310,13 @@ class OrbWindow:
         api: ApiJs | None = None,
         escondida: bool = False,
     ) -> None:
+        # WebView2 em modo software: com/sem placa de video, pouca ou muita
+        # RAM, a janela pinta igual (GPU era a tela preta). Nao sobrescreve
+        # uma escolha explicita da pessoa no ambiente.
+        os.environ.setdefault(
+            "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+            "--disable-gpu --disable-gpu-compositing",
+        )
         try:
             import webview
         except ImportError as error:  # pragma: no cover - depende do ambiente
@@ -420,7 +426,16 @@ class OrbWindow:
         ).start()
         icon = str(ICON_FILE) if ICON_FILE.exists() else None
         try:
-            self._webview.start(thread.start, icon=icon)
+            # Pasta nova do WebView2 na 1.0.0: cache/perfil antigo corrompido
+            # nao pode trazer a tela vazia de volta.
+            try:
+                pasta_web = pasta_usuario() / "webview-1.0.0"
+                pasta_web.mkdir(parents=True, exist_ok=True)
+                self._webview.start(
+                    thread.start, icon=icon, storage_path=str(pasta_web)
+                )
+            except TypeError:
+                self._webview.start(thread.start, icon=icon)
         finally:
             self._api._encerrar()  # janela fechada: solta o microfone do teste
 
