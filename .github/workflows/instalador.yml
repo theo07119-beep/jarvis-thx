@@ -39,14 +39,14 @@ jobs:
           ## Como instalar
 
           **Windows**
-          1. Baixe o **Jarvis-Setup-$versao.exe** aqui embaixo, nos arquivos da release.
+          1. Baixe o **Vertice-Setup-$versao.exe** aqui embaixo, nos arquivos da release.
           2. Dê dois cliques nele. Se aparecer a tela azul "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo** (acontece porque o instalador não tem assinatura digital paga).
-          3. Abra o Jarvis e cole sua chave grátis do Gemini (pegue no Google AI Studio) no assistente de configuração.
+          3. Abra o Vértice e cole sua chave grátis do Gemini (pegue no Google AI Studio) no assistente de configuração.
 
           **Linux**
-          1. Baixe o **Jarvis-Linux-$versao.tar.gz** aqui embaixo e extraia numa pasta sua.
+          1. Baixe o **Vertice-Linux-$versao.tar.gz** aqui embaixo e extraia numa pasta sua.
           2. Rode **./Jarvis** dentro da pasta (ou `bash instalar.sh` para criar atalhos no menu).
-          3. Abra o Jarvis e cole sua chave grátis do Gemini. Dependências do sistema estão no LEIA-ME-LINUX.txt dentro do pacote.
+          3. Abra o Vértice e cole sua chave grátis do Gemini. Dependências do sistema estão no LEIA-ME-LINUX.txt dentro do pacote.
 
           Assistente de IA por voz e texto, grátis e em português, com 200 funções: controle do PC, câmera, WhatsApp, temas, ferramentas de YouTube e muito mais.
 
@@ -54,9 +54,9 @@ jobs:
           "@
           gh release view "v$versao" *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "v$versao" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --clobber
+            gh release upload "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --clobber
           } else {
-            gh release create "v$versao" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --title "Jarvis $versao" --notes $notas
+            gh release create "v$versao" "dist\Vertice-Setup-$versao.exe" "dist\Vertice-Setup-$versao.exe.sha256.txt" "dist\Jarvis-Setup-$versao.exe" "dist\Jarvis-Setup-$versao.exe.sha256.txt" --title "Vértice $versao" --notes $notas
           }
 
   pacote-linux:
@@ -86,5 +86,7 @@ jobs:
         run: |
           versao="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' pyproject.toml | head -1)"
           gh release upload "v$versao" \
+            "dist/Vertice-Linux-$versao.tar.gz" \
+            "dist/Vertice-Linux-$versao.tar.gz.sha256.txt" \
             "dist/Jarvis-Linux-$versao.tar.gz" \
             "dist/Jarvis-Linux-$versao.tar.gz.sha256.txt" --clobber
