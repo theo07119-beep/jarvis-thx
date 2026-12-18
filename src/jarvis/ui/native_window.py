@@ -1,4 +1,8 @@
-"""Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
+"""1.0.6 PREMIUM: visual HUD premium (ideias OpenJarvis/OpenUltron/Kobi,
+marca Vértice), página Funções, comandos instantâneos, mutar/câmera em
+destaque e botão Atualizar agora de um clique (checa, baixa, instala na mesma pasta e reabre).
+
+Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
 
 1.0.5: principal bonito — orbe grande com brilho/gradiente simulado,
 cartões de vidro, tipografia maior, marca Vértice (juntando Jarvis antigo,
@@ -58,8 +62,8 @@ def _pal(fundo, cartao, cartao2, tinta, acento, esc, claro, cinza, borda, campo,
             "cinza": cinza, "borda": borda, "campo": campo, "claro_txt": claro_txt}
 
 PALETAS = {
-    "verde": _pal("#06120B", "#0C2115", "#102C1B", "#EDF8F0", "#22C55E", "#15803D",
-                  "#123B24", "#A7C4B0", "#1F5C36", "#081A10", "#7CF2A3"),
+    "verde": _pal("#030D07", "#081C11", "#0D2B19", "#F2FFF5", "#2EE66B", "#16A34A",
+                  "#0F3D22", "#9FD8B4", "#1E7A45", "#05150C", "#8FF7B0"),
     "azul": _pal("#050B18", "#0A1830", "#10264A", "#EAF2FF", "#3B82F6", "#1D4ED8",
                  "#132E57", "#A9BEDD", "#2456A6", "#071228", "#93C5FD"),
     "roxo": _pal("#0E0618", "#1B0F30", "#271647", "#F3EAFF", "#A855F7", "#7E22CE",
@@ -142,6 +146,7 @@ class NativeWindow:
         self._hover_job = None
         self._recolher_job = None
         self._arrasto = None
+        self._atualizando = False
 
         root = tk.Tk()
         self._root = root
@@ -207,7 +212,7 @@ class NativeWindow:
         self._app = app
 
         # ---------- menu lateral ----------
-        lado = tk.Frame(app, bg=pal["campo"], width=302,
+        lado = tk.Frame(app, bg=pal["campo"], width=332,
                         highlightbackground=pal["borda"], highlightthickness=1)
         lado.pack(side="left", fill="y")
         lado.pack_propagate(False)
@@ -228,16 +233,26 @@ class NativeWindow:
         self._vendo_lbl = tk.Label(lado, text="", bg=pal["campo"], fg=LARANJA,
                                    font=("Segoe UI", 9, "bold"))
         self._vendo_lbl.pack(pady=(2, 10))
+        toggles = tk.Frame(lado, bg=pal["campo"])
+        toggles.pack(fill="x", padx=18, pady=(0, 12))
+        self._btn_mudo_lado = tk.Button(toggles, text="🎙  Mutar", relief="flat", bg=pal["cartao2"],
+            fg=pal["tinta"], activebackground=pal["acento_esc"], font=("Segoe UI", 10, "bold"),
+            padx=10, pady=8, command=self._alternar_mudo)
+        self._btn_mudo_lado.pack(side="left", expand=True, fill="x", padx=(0, 4))
+        self._btn_camera_lado = tk.Button(toggles, text="📷  Câmera", relief="flat", bg=pal["cartao2"],
+            fg=pal["tinta"], activebackground=pal["acento_esc"], font=("Segoe UI", 10, "bold"),
+            padx=10, pady=8, command=self._alternar_camera)
+        self._btn_camera_lado.pack(side="left", expand=True, fill="x", padx=(4, 0))
 
         self._nav_botoes: dict[str, Any] = {}
         self._paginas: dict[str, Any] = {}
-        for chave, nome in (("conversa", "💬   Conversa"), ("video", "🎬   Vídeo"),
+        for chave, nome in (("conversa", "💬   Conversa"), ("funcoes", "✦   Funções"), ("video", "🎬   Vídeo"),
                             ("aparencia", "🎨   Aparência"), ("config", "⚙   Configurações"),
                             ("permissoes", "🛡   Permissões"), ("atividade", "📋   Atividade")):
             botao = tk.Button(lado, text=nome, anchor="w", relief="flat",
                               bg=pal["campo"], fg=pal["tinta"],
                               activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
-                              font=("Segoe UI", 12, "bold"), padx=18, pady=11,
+                              font=("Segoe UI", 12, "bold"), padx=18, pady=8,
                               command=lambda c=chave: self._mostrar_pagina(c))
             botao.pack(fill="x", padx=16, pady=3)
             self._nav_botoes[chave] = botao
@@ -256,7 +271,8 @@ class NativeWindow:
         config = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         permissoes_aba = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         atividade = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
-        for chave, pagina in (("conversa", conversa), ("video", video),
+        funcoes = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        for chave, pagina in (("conversa", conversa), ("funcoes", funcoes), ("video", video),
                               ("aparencia", aparencia), ("config", config),
                               ("permissoes", permissoes_aba), ("atividade", atividade)):
             pagina.place(x=14, y=14, relwidth=1, relheight=1, width=-28, height=-28)
@@ -271,9 +287,11 @@ class NativeWindow:
         atalhos = tk.Frame(conversa, bg=pal["cartao"])
         atalhos.pack(fill="x", padx=18, pady=(8, 2))
         for rotulo, acao in (("☀  Resumo do dia", self._resumo),
-                             ("🎬  Criar vídeo", lambda: self._mostrar_pagina("video")),
-                             ("🎨  Aparência", lambda: self._mostrar_pagina("aparencia")),
-                             ("⬆  Atualizar", lambda: self._chamar_api("verificar_atualizacao"))):
+                             ("🌦  Clima", lambda: self._comando("Como está o clima hoje?")),
+                             ("👁  Ver minha tela", lambda: self._comando("Olha minha tela e me explica o que está nela")),
+                             ("⚡  Otimizar PC", lambda: self._comando("Otimiza meu PC agora")),
+                             ("🎯  Modo foco", lambda: self._comando("Ativa o modo foco")),
+                             ("⬆  Atualizar agora", self._atualizar_agora)):
             tk.Button(atalhos, text=rotulo, relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
                       activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
                       font=("Segoe UI", 10, "bold"), padx=12, pady=7,
@@ -298,6 +316,43 @@ class NativeWindow:
         self._btn_camera = ttk.Button(botoes, text="Ligar câmera", command=self._alternar_camera)
         self._btn_camera.pack(side="left")
 
+        tk.Label(funcoes, text="✦  Tudo que eu sei fazer", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=18, pady=(18, 2))
+        tk.Label(funcoes, text="Toque num cartão pra eu fazer agora — ou só fale comigo por voz.",
+                 bg=pal["cartao"], fg=pal["cinza"], font=("Segoe UI", 10)).pack(anchor="w", padx=18, pady=(0, 10))
+        grade = tk.Frame(funcoes, bg=pal["cartao"])
+        grade.pack(fill="both", expand=True, padx=14, pady=4)
+        cartoes = [
+            ("☀  Resumo do dia", "Clima, agenda e recados", None),
+            ("👁  Ver a tela", "Explico o que está nela", "Olha minha tela e me explica o que está nela"),
+            ("🖥  Controlar o PC", "Abrir programas e arquivos", "Abre o navegador pra mim"),
+            ("🎵  Música e volume", "Tocar, pausar, volume", "Pausa a música"),
+            ("📅  Calendário", "Compromissos sem login", "O que eu tenho hoje no calendário?"),
+            ("✉  E-mail", "Ler e resumir mensagens", "Resume meus e-mails novos"),
+            ("💬  WhatsApp", "Preparo e você confirma", "Quero mandar um WhatsApp"),
+            ("🎬  Criar vídeo", "Vídeo com IA pra baixar", None),
+            ("✂  Editar vídeo", "Editor profissional", "Quero editar um vídeo"),
+            ("🧠  Memória", "Lembro do que importa", "O que você lembra de mim?"),
+            ("🎯  Foco e rotina", "Foco, lembretes, hábitos", "Ativa o modo foco"),
+            ("⚡  PC leve", "Otimizar e saúde do PC", "Como está a saúde do meu PC?"),
+        ]
+        for i, (titulo, desc, cmd) in enumerate(cartoes):
+            if titulo.startswith("☀"):
+                acao = self._resumo
+            elif titulo.startswith("🎬"):
+                acao = lambda: self._mostrar_pagina("video")
+            else:
+                acao = (lambda c=cmd: self._comando(c))
+            b = tk.Button(grade, text=f"{titulo}\n{desc}", relief="flat", bg=pal["cartao2"],
+                          fg=pal["tinta"], activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
+                          font=("Segoe UI", 11, "bold"), padx=14, pady=16, anchor="w", justify="left",
+                          highlightbackground=pal["borda"], highlightthickness=1, command=acao)
+            b.grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=6)
+        for c in range(3):
+            grade.columnconfigure(c, weight=1)
+        for r in range(4):
+            grade.rowconfigure(r, weight=1)
+
         tk.Label(video, text="Criar vídeo com IA", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 6))
         tk.Label(video, text="Tema do vídeo:", bg=pal["cartao"], fg=pal["tinta"]).pack(anchor="w", padx=14)
@@ -320,10 +375,12 @@ class NativeWindow:
         linha_cfg.pack(anchor="w", padx=14, pady=6)
         ttk.Button(linha_cfg, text="Salvar chave e começar", style="Verde.TButton",
                    command=self._salvar_chave).pack(side="left")
-        ttk.Button(linha_cfg, text="Verificar atualização",
-                   command=lambda: self._chamar_api("verificar_atualizacao")).pack(side="left", padx=6)
-        ttk.Button(linha_cfg, text="Atualizar agora",
-                   command=lambda: self._chamar_api("atualizar_agora")).pack(side="left")
+        self._btn_verificar = ttk.Button(linha_cfg, text="Verificar atualização",
+                   command=lambda: self._chamar_api("verificar_atualizacao"))
+        self._btn_verificar.pack(side="left", padx=6)
+        self._btn_atualizar = ttk.Button(linha_cfg, text="Atualizar agora", style="Verde.TButton",
+                   command=self._atualizar_agora)
+        self._btn_atualizar.pack(side="left")
         self._config_msg = tk.Label(config, text=self._texto_chave(), bg=pal["cartao"], fg=pal["cinza"],
                                     wraplength=640, justify="left")
         self._config_msg.pack(anchor="w", padx=14, pady=8)
@@ -703,6 +760,12 @@ class NativeWindow:
             if resultado.get("disponivel"):
                 extra = f" Versão nova: {resultado.get('versao_nova', '')}."
             self._config_msg.configure(text=(mensagem or "Pronto.") + extra)
+            if nome == "atualizar_agora" and not resultado.get("fechar"):
+                self._atualizando = False
+                if hasattr(self, "_btn_atualizar"):
+                    self._btn_atualizar.configure(state="normal", text="Atualizar agora")
+                if hasattr(self, "_btn_verificar"):
+                    self._btn_verificar.configure(state="normal")
             return
         if nome in ("salvar_preferencias", "salvar_visual"):
             if hasattr(self, "_aparencia_msg"):
@@ -720,11 +783,33 @@ class NativeWindow:
         if mensagem:
             self._escrever_conversa(mensagem)
 
+    def _atualizar_agora(self) -> None:
+        """Um clique: checa a release oficial, baixa, confere, instala na mesma
+        pasta em silencio e reabre. Sem clique duplo enquanto trabalha."""
+        if self._atualizando:
+            return
+        self._atualizando = True
+        self._mostrar_pagina("config")
+        for btn, texto in ((getattr(self, "_btn_atualizar", None), "Baixando atualização…"),
+                           (getattr(self, "_btn_verificar", None), None)):
+            if btn is not None:
+                btn.configure(state="disabled", **({"text": texto} if texto else {}))
+        if hasattr(self, "_config_msg"):
+            self._config_msg.configure(
+                text="Procurando atualização… se houver versão nova, baixo, instalo "
+                     "na mesma pasta e o Vértice reabre sozinho.")
+        self._chamar_api("atualizar_agora")
+
     def _enviar_chat(self) -> None:
         texto = self._chat.get().strip()
         if not texto:
             return
         self._chat.delete(0, "end")
+        self._escrever_conversa(f"Você: {texto}")
+        self._chamar_api("enviar_texto", texto)
+
+    def _comando(self, texto: str) -> None:
+        self._mostrar_pagina("conversa")
         self._escrever_conversa(f"Você: {texto}")
         self._chamar_api("enviar_texto", texto)
 
@@ -735,11 +820,17 @@ class NativeWindow:
     def _alternar_mudo(self) -> None:
         self._mutado = not self._mutado
         self._btn_mudo.configure(text="Ativar microfone" if self._mutado else "Silenciar microfone")
+        if hasattr(self, "_btn_mudo_lado"):
+            self._btn_mudo_lado.configure(text="🎙  Desmutar" if self._mutado else "🎙  Mutar",
+                                          bg="#7F1D1D" if self._mutado else self._pal["cartao2"])
         self._chamar_api("microfone_mutar", self._mutado)
 
     def _alternar_camera(self) -> None:
         self._camera_ligada = not self._camera_ligada
         self._btn_camera.configure(text="Desligar câmera" if self._camera_ligada else "Ligar câmera")
+        if hasattr(self, "_btn_camera_lado"):
+            self._btn_camera_lado.configure(text="📷  Câmera ON" if self._camera_ligada else "📷  Câmera",
+                                            bg=self._pal["acento_esc"] if self._camera_ligada else self._pal["cartao2"])
         self._chamar_api("camera_alternar", self._camera_ligada)
 
     def _criar_video(self) -> None:

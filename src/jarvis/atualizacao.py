@@ -345,10 +345,13 @@ def _conteudo_ajudante(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) ->
         '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Vértice fechado; '
         "iniciando o instalador silencioso.\r\n"
         'start /wait "" "%JARVIS_INSTALADOR_ATUALIZACAO%" /VERYSILENT '
-        '/SUPPRESSMSGBOXES /NORESTART /LOG="%JARVIS_LOG_INSTALADOR%"\r\n'
+        '/SUPPRESSMSGBOXES /NORESTART /DIR="%JARVIS_PASTA_PROGRAMA%" '
+        '/LOG="%JARVIS_LOG_INSTALADOR%"\r\n'
         'set "codigo=%ERRORLEVEL%"\r\n'
         '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Instalador terminou '
         "com codigo %codigo%.\r\n"
+        'if exist "%JARVIS_PASTA_PROGRAMA%\\Vertice.exe" start "" '
+        '"%JARVIS_PASTA_PROGRAMA%\\Vertice.exe"\r\n'
         "endlocal\r\n"
     )
 
@@ -359,6 +362,7 @@ def _lancar_ajudante(
     *,
     pids: Iterable[int] | None = None,
     espera_s: int = _ESPERA_FECHAR_S,
+    pasta_programa: Path | None = None,
     popen: Callable[..., Any] | None = None,
 ) -> Path:
     """Grava e lanca o ajudante destacado; devolve o caminho do script criado."""
@@ -374,6 +378,11 @@ def _lancar_ajudante(
     ambiente["JARVIS_INSTALADOR_ATUALIZACAO"] = str(caminho)
     ambiente["JARVIS_LOG_ATUALIZACAO"] = str(caminho_log)
     ambiente["JARVIS_LOG_INSTALADOR"] = str(caminho_log.with_name("instalador.log"))
+    # Mesma pasta do programa atual (C:, D:, HD/SSD, qualquer pasta): /DIR garante
+    # mesmo se o registro do Inno nao tiver a pasta anterior.
+    ambiente["JARVIS_PASTA_PROGRAMA"] = str(
+        pasta_programa or Path(sys.executable).resolve().parent
+    )
     opcoes: dict[str, Any] = {
         "close_fds": True,
         "cwd": str(caminho.parent),
