@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.4] - 2026-12-18
+
+- Janela reorganizada e premium: menu lateral organizado, abre direto no painel bonito como programa normal, barrinha só opcional e sem recolher sozinho.
+
 ## [1.0.3] - 2026-12-18
 
 - **Lindão de volta, na janela nativa:** aba Aparência com os 9 temas de cor

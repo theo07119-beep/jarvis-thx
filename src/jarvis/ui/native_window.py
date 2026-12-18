@@ -1,5 +1,6 @@
 """Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
 
+1.0.4: organizado premium, abre direto no painel (barrinha opcional).
 1.0.3: lindão de volta na janela nativa — aba Aparência com 9 temas, 21
 visuais do orbe, perfis de voz + 30 vozes, pessoinha editável e barrinha do
 topo configurável (hover, tempos, largura, posição/arrastar).
@@ -34,8 +35,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 MINI_SIZE = (480, 76)
-PAINEL_SIZE = (460, 560)
-WINDOW_SIZE = (980, 680)
+PAINEL_SIZE = (860, 620)
+WINDOW_SIZE = (1060, 700)
 FUNDO = "#06120B"
 CARTAO = "#0C2115"
 CARTAO2 = "#102C1B"
@@ -119,13 +120,9 @@ class NativeWindow:
         self._estado: State = "idle"
         self._mutado = False
         self._camera_ligada = False
-        nasce_mini = bool(
-            not escondida
-            and settings is not None
-            and settings.has_api_key
-            and preferencias.barrinha_ligada()
-        )
-        self._modo = "mini" if nasce_mini else "normal"
+        # 1.0.4: abre direto no painel bonito, como programa normal.
+        # Barrinha é opcional (botão/Ctrl+B), nunca obrigatória ao nascer.
+        self._modo = "normal"
         try:
             self._cfg = self._api.estado_config() or {}
         except Exception:  # noqa: BLE001 - sem config, usa os padrões
@@ -185,7 +182,7 @@ class NativeWindow:
                                     fg=self._pal["cinza"], font=("Segoe UI", 9), anchor="w")
         self._barra_fala.pack(fill="x")
         ttk.Button(barra, text="Abrir", style="Verde.TButton",
-                   command=lambda: self._aplicar_modo("painel")).pack(side="right", padx=10)
+                   command=lambda: self._aplicar_modo("normal")).pack(side="right", padx=10)
         for widget in (barra, meio, self._barra_estado, self._barra_fala, self._orbe_barra):
             widget.bind("<Enter>", lambda _e: self._hover_abrir())
             widget.bind("<Leave>", lambda _e: self._hover_cancelar())
@@ -196,100 +193,151 @@ class NativeWindow:
         self._root.bind("<Enter>", lambda _e: self._cancelar_recolher())
 
     def _montar_app(self) -> None:
+        """1.0.4: layout organizado premium — menu lateral fixo + conteúdo.
+
+        Sem abas apertadas: à esquerda identidade, orbe, estado e navegação;
+        à direita só a página escolhida, com respiro. Abre direto aqui.
+        """
         tk, ttk = self._tk, self._tk.ttk
-        app = tk.Frame(self._root, bg=self._pal["fundo"])
+        pal = self._pal
+        app = tk.Frame(self._root, bg=pal["fundo"])
         self._app = app
-        topo = tk.Frame(app, bg=self._pal["cartao"], highlightbackground=self._pal["borda"], highlightthickness=1)
-        topo.pack(fill="x", padx=14, pady=(12, 6))
-        self._orbe = tk.Canvas(topo, width=88, height=88, bg=self._pal["cartao"], highlightthickness=0)
-        self._orbe.pack(side="left", padx=6, pady=4)
-        titulos = tk.Frame(topo, bg=self._pal["cartao"])
-        titulos.pack(side="left", fill="both", expand=True, pady=14)
-        tk.Label(titulos, text="VÉRTICE", bg=self._pal["cartao"], fg="#FFFFFF",
-                 font=("Segoe UI", 24, "bold")).pack(anchor="w")
-        tk.Label(titulos, text=f"versão {__version__}  ·  249 funções  ·  leve e grátis", bg=self._pal["cartao"],
-                 fg=self._pal["acento"], font=("Segoe UI", 10, "bold")).pack(anchor="w")
-        tk.Label(titulos, text="Seu assistente de IA no computador", bg=self._pal["cartao"],
-                 fg=self._pal["cinza"], font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 0))
-        ttk.Button(topo, text="Barrinha", command=lambda: self._aplicar_modo("mini")).pack(side="right", padx=12)
-        self._estado_lbl = tk.Label(app, text="●  Em espera", bg=self._pal["acento_claro"], fg=self._pal["claro_txt"],
-                                    font=("Segoe UI", 11, "bold"), anchor="w", padx=10, pady=6)
-        self._estado_lbl.pack(fill="x", padx=16, pady=6)
-        self._nivel = ttk.Progressbar(app, maximum=100)
-        self._nivel.pack(fill="x", padx=16)
-        self._vendo_lbl = tk.Label(app, text="", bg=self._pal["fundo"], fg=LARANJA, font=("Segoe UI", 9, "bold"))
-        self._vendo_lbl.pack(anchor="w", padx=16)
 
-        abas = ttk.Notebook(app)
-        abas.pack(fill="both", expand=True, padx=16, pady=8)
-        self._abas = abas
-        conversa = tk.Frame(abas, bg=self._pal["cartao"])
-        video = tk.Frame(abas, bg=self._pal["cartao"])
-        aparencia = tk.Frame(abas, bg=self._pal["cartao"])
-        config = tk.Frame(abas, bg=self._pal["cartao"])
-        permissoes_aba = tk.Frame(abas, bg=self._pal["cartao"])
-        atividade = tk.Frame(abas, bg=self._pal["cartao"])
-        for aba, nome in ((conversa, "Conversa"), (video, "Vídeo"), (aparencia, "Aparência"),
-                          (config, "Configurações"),
-                          (permissoes_aba, "Permissões"), (atividade, "Atividade")):
-            abas.add(aba, text=nome)
+        # ---------- menu lateral ----------
+        lado = tk.Frame(app, bg=pal["campo"], width=232,
+                        highlightbackground=pal["borda"], highlightthickness=1)
+        lado.pack(side="left", fill="y")
+        lado.pack_propagate(False)
+        self._orbe = tk.Canvas(lado, width=118, height=118, bg=pal["campo"], highlightthickness=0)
+        self._orbe.pack(pady=(22, 4))
+        tk.Label(lado, text="VÉRTICE", bg=pal["campo"], fg="#FFFFFF",
+                 font=("Segoe UI", 22, "bold")).pack()
+        tk.Label(lado, text=f"versão {__version__}", bg=pal["campo"], fg=pal["acento"],
+                 font=("Segoe UI", 10, "bold")).pack()
+        tk.Label(lado, text="249 funções · leve · grátis", bg=pal["campo"], fg=pal["cinza"],
+                 font=("Segoe UI", 9)).pack(pady=(2, 12))
+        self._estado_lbl = tk.Label(lado, text="●  Em espera", bg=pal["acento_claro"],
+                                    fg=pal["claro_txt"], font=("Segoe UI", 10, "bold"),
+                                    padx=12, pady=6)
+        self._estado_lbl.pack(fill="x", padx=18)
+        self._nivel = ttk.Progressbar(lado, maximum=100)
+        self._nivel.pack(fill="x", padx=18, pady=(6, 2))
+        self._vendo_lbl = tk.Label(lado, text="", bg=pal["campo"], fg=LARANJA,
+                                   font=("Segoe UI", 9, "bold"))
+        self._vendo_lbl.pack(pady=(2, 10))
 
-        self._conversa = tk.Text(conversa, height=10, wrap="word", bg=self._pal["campo"], fg=self._pal["tinta"], insertbackground=self._pal["acento"], selectbackground=self._pal["acento_esc"],
-                                 font=("Segoe UI", 11), state="disabled", relief="flat", padx=8, pady=8)
-        self._conversa.pack(fill="both", expand=True, padx=10, pady=10)
+        self._nav_botoes: dict[str, Any] = {}
+        self._paginas: dict[str, Any] = {}
+        for chave, nome in (("conversa", "💬   Conversa"), ("video", "🎬   Vídeo"),
+                            ("aparencia", "🎨   Aparência"), ("config", "⚙   Configurações"),
+                            ("permissoes", "🛡   Permissões"), ("atividade", "📋   Atividade")):
+            botao = tk.Button(lado, text=nome, anchor="w", relief="flat",
+                              bg=pal["campo"], fg=pal["tinta"],
+                              activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
+                              font=("Segoe UI", 11, "bold"), padx=16, pady=9,
+                              command=lambda c=chave: self._mostrar_pagina(c))
+            botao.pack(fill="x", padx=12, pady=2)
+            self._nav_botoes[chave] = botao
+        tk.Frame(lado, bg=pal["campo"]).pack(fill="both", expand=True)
+        tk.Button(lado, text="Minimizar pra barrinha", relief="flat", bg=pal["campo"],
+                  fg=pal["cinza"], activebackground=pal["acento_claro"],
+                  font=("Segoe UI", 9), command=lambda: self._aplicar_modo("mini")).pack(
+                      fill="x", padx=12, pady=(0, 14))
+
+        # ---------- conteúdo ----------
+        conteudo = tk.Frame(app, bg=pal["fundo"])
+        conteudo.pack(side="left", fill="both", expand=True)
+        conversa = tk.Frame(conteudo, bg=pal["cartao"])
+        video = tk.Frame(conteudo, bg=pal["cartao"])
+        aparencia = tk.Frame(conteudo, bg=pal["cartao"])
+        config = tk.Frame(conteudo, bg=pal["cartao"])
+        permissoes_aba = tk.Frame(conteudo, bg=pal["cartao"])
+        atividade = tk.Frame(conteudo, bg=pal["cartao"])
+        for chave, pagina in (("conversa", conversa), ("video", video),
+                              ("aparencia", aparencia), ("config", config),
+                              ("permissoes", permissoes_aba), ("atividade", atividade)):
+            pagina.place(x=14, y=14, relwidth=1, relheight=1, width=-28, height=-28)
+            self._paginas[chave] = pagina
+        self._pagina_atual = "conversa"
+
+        tk.Label(conversa, text="Conversa", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 0))
+        tk.Label(conversa, text="Fale por voz ou escreva. Eu já estou ouvindo.",
+                 bg=pal["cartao"], fg=pal["cinza"], font=("Segoe UI", 10)).pack(
+                     anchor="w", padx=14, pady=(2, 4))
+        self._conversa = tk.Text(conversa, height=10, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
+                                 font=("Segoe UI", 11), state="disabled", relief="flat", padx=10, pady=10)
+        self._conversa.pack(fill="both", expand=True, padx=14, pady=8)
         self._escrever_conversa("Oi! Eu sou o Vértice. Fale comigo por voz ou escreva aqui embaixo.")
-        linha = tk.Frame(conversa, bg=self._pal["cartao"])
-        linha.pack(fill="x", padx=10, pady=(0, 10))
+        linha = tk.Frame(conversa, bg=pal["cartao"])
+        linha.pack(fill="x", padx=14, pady=(0, 8))
         self._chat = ttk.Entry(linha, font=("Segoe UI", 11))
         self._chat.pack(side="left", fill="x", expand=True)
         self._chat.bind("<Return>", lambda _e: self._enviar_chat())
         ttk.Button(linha, text="Enviar", style="Verde.TButton",
                    command=self._enviar_chat).pack(side="left", padx=(8, 0))
-        botoes = tk.Frame(conversa, bg=self._pal["cartao"])
-        botoes.pack(fill="x", padx=10, pady=(0, 10))
+        botoes = tk.Frame(conversa, bg=pal["cartao"])
+        botoes.pack(fill="x", padx=14, pady=(0, 14))
         ttk.Button(botoes, text="Resumo do dia", command=self._resumo).pack(side="left")
         self._btn_mudo = ttk.Button(botoes, text="Silenciar microfone", command=self._alternar_mudo)
         self._btn_mudo.pack(side="left", padx=6)
         self._btn_camera = ttk.Button(botoes, text="Ligar câmera", command=self._alternar_camera)
         self._btn_camera.pack(side="left")
 
-        tk.Label(video, text="Criar vídeo com IA", bg=self._pal["cartao"], fg=self._pal["tinta"],
-                 font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=12, pady=12)
-        tk.Label(video, text="Tema do vídeo:", bg=self._pal["cartao"], fg=self._pal["tinta"]).pack(anchor="w", padx=12)
+        tk.Label(video, text="Criar vídeo com IA", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 6))
+        tk.Label(video, text="Tema do vídeo:", bg=pal["cartao"], fg=pal["tinta"]).pack(anchor="w", padx=14)
         self._video_tema = ttk.Entry(video, font=("Segoe UI", 11))
-        self._video_tema.pack(fill="x", padx=12, pady=6)
+        self._video_tema.pack(fill="x", padx=14, pady=6)
         ttk.Button(video, text="Criar o vídeo agora", style="Verde.TButton",
-                   command=self._criar_video).pack(anchor="w", padx=12, pady=6)
+                   command=self._criar_video).pack(anchor="w", padx=14, pady=6)
         ttk.Button(video, text="Abrir pasta de vídeos",
-                   command=lambda: self._chamar_api("abrir_pasta_videos")).pack(anchor="w", padx=12)
-        self._video_msg = tk.Label(video, text="", bg=self._pal["cartao"], fg=self._pal["cinza"], wraplength=640, justify="left")
-        self._video_msg.pack(anchor="w", padx=12, pady=10)
+                   command=lambda: self._chamar_api("abrir_pasta_videos")).pack(anchor="w", padx=14)
+        self._video_msg = tk.Label(video, text="", bg=pal["cartao"], fg=pal["cinza"], wraplength=640, justify="left")
+        self._video_msg.pack(anchor="w", padx=14, pady=10)
 
-        tk.Label(config, text="Chave grátis do Gemini (Google AI Studio)", bg=self._pal["cartao"], fg=self._pal["tinta"],
-                 font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=12, pady=12)
+        tk.Label(config, text="Configurações", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 6))
+        tk.Label(config, text="Chave grátis do Gemini (Google AI Studio)", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=14)
         self._chave = ttk.Entry(config, show="•", font=("Segoe UI", 11))
-        self._chave.pack(fill="x", padx=12, pady=4)
-        linha_cfg = tk.Frame(config, bg=self._pal["cartao"])
-        linha_cfg.pack(anchor="w", padx=12, pady=6)
+        self._chave.pack(fill="x", padx=14, pady=6)
+        linha_cfg = tk.Frame(config, bg=pal["cartao"])
+        linha_cfg.pack(anchor="w", padx=14, pady=6)
         ttk.Button(linha_cfg, text="Salvar chave e começar", style="Verde.TButton",
                    command=self._salvar_chave).pack(side="left")
         ttk.Button(linha_cfg, text="Verificar atualização",
                    command=lambda: self._chamar_api("verificar_atualizacao")).pack(side="left", padx=6)
         ttk.Button(linha_cfg, text="Atualizar agora",
                    command=lambda: self._chamar_api("atualizar_agora")).pack(side="left")
-        self._config_msg = tk.Label(config, text=self._texto_chave(), bg=self._pal["cartao"], fg=self._pal["cinza"],
+        self._config_msg = tk.Label(config, text=self._texto_chave(), bg=pal["cartao"], fg=pal["cinza"],
                                     wraplength=640, justify="left")
-        self._config_msg.pack(anchor="w", padx=12, pady=8)
+        self._config_msg.pack(anchor="w", padx=14, pady=8)
 
         self._montar_aparencia(aparencia)
 
-        self._perm_frame = tk.Frame(permissoes_aba, bg=self._pal["cartao"])
-        self._perm_frame.pack(fill="both", expand=True, padx=12, pady=12)
+        tk.Label(permissoes_aba, text="Permissões", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 0))
+        self._perm_frame = tk.Frame(permissoes_aba, bg=pal["cartao"])
+        self._perm_frame.pack(fill="both", expand=True, padx=14, pady=8)
         self._montar_permissoes()
 
-        self._atividade = tk.Text(atividade, height=10, wrap="word", bg=self._pal["campo"], fg=self._pal["tinta"], insertbackground=self._pal["acento"], selectbackground=self._pal["acento_esc"],
-                                  font=("Segoe UI", 10), state="disabled", relief="flat", padx=8, pady=8)
-        self._atividade.pack(fill="both", expand=True, padx=10, pady=10)
+        tk.Label(atividade, text="Atividade", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 4))
+        self._atividade = tk.Text(atividade, height=10, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
+                                  font=("Segoe UI", 10), state="disabled", relief="flat", padx=10, pady=10)
+        self._atividade.pack(fill="both", expand=True, padx=14, pady=(4, 14))
+        self._mostrar_pagina("conversa")
+
+    def _mostrar_pagina(self, chave: str) -> None:
+        self._pagina_atual = chave
+        for nome, pagina in self._paginas.items():
+            if nome == chave:
+                pagina.lift()
+        for nome, botao in self._nav_botoes.items():
+            ativo = nome == chave
+            botao.configure(bg=self._pal["acento_esc"] if ativo else self._pal["campo"],
+                            fg="#FFFFFF" if ativo else self._pal["tinta"])
 
     def _texto_chave(self) -> str:
         if self._settings is not None and self._settings.has_api_key:
@@ -416,7 +464,7 @@ class NativeWindow:
         rolagem.bind("<Configure>", lambda e: rolagem.itemconfigure(janela, width=e.width))
         rolagem.bind_all("<MouseWheel>",
                          lambda e: rolagem.yview_scroll(int(-e.delta / 120) or (-1 if e.delta > 0 else 1), "units")
-                         if self._abas.select() == str(aba) else None)
+                         if getattr(self, "_pagina_atual", "") == "aparencia" else None)
 
         tk.Label(corpo, text="Deixe o Vértice com a sua cara", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 15, "bold")).pack(anchor="w", padx=12, pady=(12, 0))
@@ -821,7 +869,7 @@ class NativeWindow:
             if self._modo == "mini":
                 self._desenhar_orbe(self._orbe_barra, 62)
             else:
-                self._desenhar_orbe(self._orbe, 88)
+                self._desenhar_orbe(self._orbe, 118)
         except Exception:  # noqa: BLE001
             pass
         espera = 130 if self._estado in ("listening", "speaking", "thinking") else 420
@@ -837,7 +885,7 @@ class NativeWindow:
         self._hover_cancelar()
         self._hover_job = self._root.after(
             max(0, self._barrinha_abrir_ms),
-            lambda: self._modo == "mini" and self._aplicar_modo("painel"))
+            lambda: self._modo == "mini" and self._aplicar_modo("normal"))
 
     def _hover_cancelar(self) -> None:
         if self._hover_job is not None:
@@ -849,6 +897,8 @@ class NativeWindow:
 
     def _agendar_recolher(self) -> None:
         # Painel aberto pela barrinha recolhe sozinho quando o mouse sai de verdade.
+        if True:  # 1.0.4: fica aberto, não recolhe sozinho
+            return
         if self._modo != "painel" or not self._barrinha_hover:
             return
         self._cancelar_recolher()
@@ -905,7 +955,7 @@ class NativeWindow:
             except Exception:  # noqa: BLE001
                 logger.debug("não salvei a posição da barrinha", exc_info=True)
         elif self._modo == "mini":
-            self._aplicar_modo("painel")
+            self._aplicar_modo("normal")
 
     def _alternar_barrinha(self) -> None:
         self._aplicar_modo("normal" if self._modo == "mini" else "mini")
@@ -938,7 +988,7 @@ class NativeWindow:
             tamanho = PAINEL_SIZE if self._modo == "painel" else WINDOW_SIZE
             x = max(0, (largura_tela - tamanho[0]) // 2)
             root.geometry(f"{tamanho[0]}x{tamanho[1]}+{x}+40")
-            root.minsize(420, 480)
+            root.minsize(760, 540)
             root.attributes("-topmost", self._modo == "painel")
         if not inicial:
             root.deiconify()
@@ -1103,7 +1153,7 @@ class NativeWindow:
             self._aplicar_modo(str(args[0]))
         elif nome == "configuracao":
             self._aplicar_modo("normal")
-            self._abas.select({"permissoes": 4, "aparencia": 2, "visual": 2, "tema": 2, "voz": 2}.get(str(args[0]) if args else "", 3))
+            self._mostrar_pagina({"permissoes": "permissoes", "aparencia": "aparencia", "visual": "aparencia", "tema": "aparencia", "voz": "aparencia"}.get(str(args[0]) if args else "", "config"))
         elif nome == "estado":
             texto = ESTADOS.get(str(args[0]), str(args[0]))
             self._estado_lbl.configure(text="●  " + texto)
@@ -1125,7 +1175,7 @@ class NativeWindow:
             self._vendo_lbl.configure(text="● Vendo sua tela agora" if args[0] else "")
         elif nome == "aviso_chave":
             self._aplicar_modo("normal")
-            self._abas.select(3)
+            self._mostrar_pagina("config")
             self._config_msg.configure(text=str(args[0]))
         elif nome == "resultado_api":
             api_nome, resultado, ao_voltar = args
