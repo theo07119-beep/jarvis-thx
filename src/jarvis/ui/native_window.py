@@ -1,5 +1,8 @@
 """Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
 
+1.0.5: principal bonito — orbe grande com brilho/gradiente simulado,
+cartões de vidro, tipografia maior, marca Vértice (juntando Jarvis antigo,
+Ultron e Kobi só como ideia, sem copiar identidade).
 1.0.4: organizado premium, abre direto no painel (barrinha opcional).
 1.0.3: lindão de volta na janela nativa — aba Aparência com 9 temas, 21
 visuais do orbe, perfis de voz + 30 vozes, pessoinha editável e barrinha do
@@ -35,8 +38,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 MINI_SIZE = (480, 76)
-PAINEL_SIZE = (860, 620)
-WINDOW_SIZE = (1060, 700)
+PAINEL_SIZE = (920, 660)
+WINDOW_SIZE = (1180, 760)
 FUNDO = "#06120B"
 CARTAO = "#0C2115"
 CARTAO2 = "#102C1B"
@@ -204,17 +207,17 @@ class NativeWindow:
         self._app = app
 
         # ---------- menu lateral ----------
-        lado = tk.Frame(app, bg=pal["campo"], width=232,
+        lado = tk.Frame(app, bg=pal["campo"], width=302,
                         highlightbackground=pal["borda"], highlightthickness=1)
         lado.pack(side="left", fill="y")
         lado.pack_propagate(False)
-        self._orbe = tk.Canvas(lado, width=118, height=118, bg=pal["campo"], highlightthickness=0)
-        self._orbe.pack(pady=(22, 4))
+        self._orbe = tk.Canvas(lado, width=196, height=196, bg=pal["campo"], highlightthickness=0)
+        self._orbe.pack(pady=(18, 2))
         tk.Label(lado, text="VÉRTICE", bg=pal["campo"], fg="#FFFFFF",
-                 font=("Segoe UI", 22, "bold")).pack()
+                 font=("Segoe UI", 27, "bold")).pack()
         tk.Label(lado, text=f"versão {__version__}", bg=pal["campo"], fg=pal["acento"],
                  font=("Segoe UI", 10, "bold")).pack()
-        tk.Label(lado, text="249 funções · leve · grátis", bg=pal["campo"], fg=pal["cinza"],
+        tk.Label(lado, text="249 funções · leve · grátis · seu assistente", bg=pal["campo"], fg=pal["cinza"],
                  font=("Segoe UI", 9)).pack(pady=(2, 12))
         self._estado_lbl = tk.Label(lado, text="●  Em espera", bg=pal["acento_claro"],
                                     fg=pal["claro_txt"], font=("Segoe UI", 10, "bold"),
@@ -234,9 +237,9 @@ class NativeWindow:
             botao = tk.Button(lado, text=nome, anchor="w", relief="flat",
                               bg=pal["campo"], fg=pal["tinta"],
                               activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
-                              font=("Segoe UI", 11, "bold"), padx=16, pady=9,
+                              font=("Segoe UI", 12, "bold"), padx=18, pady=11,
                               command=lambda c=chave: self._mostrar_pagina(c))
-            botao.pack(fill="x", padx=12, pady=2)
+            botao.pack(fill="x", padx=16, pady=3)
             self._nav_botoes[chave] = botao
         tk.Frame(lado, bg=pal["campo"]).pack(fill="both", expand=True)
         tk.Button(lado, text="Minimizar pra barrinha", relief="flat", bg=pal["campo"],
@@ -247,12 +250,12 @@ class NativeWindow:
         # ---------- conteúdo ----------
         conteudo = tk.Frame(app, bg=pal["fundo"])
         conteudo.pack(side="left", fill="both", expand=True)
-        conversa = tk.Frame(conteudo, bg=pal["cartao"])
-        video = tk.Frame(conteudo, bg=pal["cartao"])
-        aparencia = tk.Frame(conteudo, bg=pal["cartao"])
-        config = tk.Frame(conteudo, bg=pal["cartao"])
-        permissoes_aba = tk.Frame(conteudo, bg=pal["cartao"])
-        atividade = tk.Frame(conteudo, bg=pal["cartao"])
+        conversa = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        video = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        aparencia = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        config = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        permissoes_aba = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        atividade = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         for chave, pagina in (("conversa", conversa), ("video", video),
                               ("aparencia", aparencia), ("config", config),
                               ("permissoes", permissoes_aba), ("atividade", atividade)):
@@ -260,11 +263,22 @@ class NativeWindow:
             self._paginas[chave] = pagina
         self._pagina_atual = "conversa"
 
-        tk.Label(conversa, text="Conversa", bg=pal["cartao"], fg=pal["tinta"],
-                 font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 0))
-        tk.Label(conversa, text="Fale por voz ou escreva. Eu já estou ouvindo.",
+        tk.Label(conversa, text="Olá! Eu sou o Vértice ✦", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 21, "bold")).pack(anchor="w", padx=18, pady=(18, 0))
+        tk.Label(conversa, text="Fale por voz ou escreva — eu já estou ouvindo e pronto pra ajudar.",
                  bg=pal["cartao"], fg=pal["cinza"], font=("Segoe UI", 10)).pack(
                      anchor="w", padx=14, pady=(2, 4))
+        atalhos = tk.Frame(conversa, bg=pal["cartao"])
+        atalhos.pack(fill="x", padx=18, pady=(8, 2))
+        for rotulo, acao in (("☀  Resumo do dia", self._resumo),
+                             ("🎬  Criar vídeo", lambda: self._mostrar_pagina("video")),
+                             ("🎨  Aparência", lambda: self._mostrar_pagina("aparencia")),
+                             ("⬆  Atualizar", lambda: self._chamar_api("verificar_atualizacao"))):
+            tk.Button(atalhos, text=rotulo, relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
+                      activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
+                      font=("Segoe UI", 10, "bold"), padx=12, pady=7,
+                      highlightbackground=pal["borda"], highlightthickness=1,
+                      command=acao).pack(side="left", padx=(0, 8))
         self._conversa = tk.Text(conversa, height=10, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
                                  font=("Segoe UI", 11), state="disabled", relief="flat", padx=10, pady=10)
         self._conversa.pack(fill="both", expand=True, padx=14, pady=8)
@@ -768,6 +782,18 @@ class NativeWindow:
                       outline=pal["claro_txt"], width=4, style="arc")
         cv.create_arc(c-(c-16), c-(c-16), c+(c-16), c+(c-16), start=ini+180, extent=70,
                       outline=LARANJA, width=3, style="arc")
+        # brilho/vidro: halos concêntricos simulando gradiente (leve, sem GPU)
+        for k in range(6, 0, -1):
+            r = c - 2 - k * 3
+            cor = pal["acento_claro"] if k % 2 else pal["cartao2"]
+            cv.create_oval(c-r, c-r, c+r, c+r, fill=cor, outline="")
+        # marcas de relógio ao redor (cara de reator premium)
+        for i in range(36):
+            ang = math.radians(i * 10 + self._fase * 2)
+            r1, r2 = c - 6, c - (13 if i % 3 == 0 else 9)
+            cv.create_line(c + r1 * math.cos(ang), c + r1 * math.sin(ang),
+                           c + r2 * math.cos(ang), c + r2 * math.sin(ang),
+                           fill=pal["acento"] if i % 3 == 0 else pal["borda"], width=2)
         raio = c - 24
         if visual in ("galaxia", "nebula", "estrelas", "cometa"):
             for i in range(42):
@@ -820,10 +846,21 @@ class NativeWindow:
         if visual == "pessoinha":
             self._desenhar_pessoinha(cv, tam, c, ativo)
         elif visual != "codigo":
+            for k in range(5, 0, -1):
+                r = tam * 0.15 * k / 5
+                cor = (pal["acento"], pal["acento_esc"], pal["acento_claro"],
+                       pal["cartao2"], pal["campo"])[5 - k]
+                cv.create_oval(c-r, c-r, c+r, c+r, fill=cor, outline="")
             cv.create_oval(c-tam*0.15, c-tam*0.15, c+tam*0.15, c+tam*0.15,
-                           fill=pal["acento_esc"], outline=pal["acento"], width=2)
+                           outline=pal["claro_txt"], width=2)
             cv.create_text(c, c, text="V", fill="#FFFFFF",
-                           font=("Segoe UI", max(10, tam//6), "bold"))
+                           font=("Segoe UI", max(12, tam//5), "bold"))
+            if ativo:  # onda de voz embaixo do núcleo
+                for i in range(9):
+                    h = 4 + abs(math.sin(self._fase / 2 + i)) * tam * 0.05
+                    x = c + (i - 4) * tam * 0.045
+                    cv.create_line(x, c + tam*0.24 - h/2, x, c + tam*0.24 + h/2,
+                                   fill=pal["claro_txt"], width=3, capstyle="round")
 
     def _desenhar_pessoinha(self, cv, tam: int, c: float, ativo: bool) -> None:
         pal = self._pal
@@ -869,7 +906,7 @@ class NativeWindow:
             if self._modo == "mini":
                 self._desenhar_orbe(self._orbe_barra, 62)
             else:
-                self._desenhar_orbe(self._orbe, 118)
+                self._desenhar_orbe(self._orbe, 196)
         except Exception:  # noqa: BLE001
             pass
         espera = 130 if self._estado in ("listening", "speaking", "thinking") else 420
