@@ -321,6 +321,17 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         "barrinha_fechar_ms": _tempo_barrinha(prefs, preferencias.CHAVE_BARRINHA_FECHAR_MS,
             preferencias.BARRINHA_FECHAR_MS_MIN, preferencias.BARRINHA_FECHAR_MS_MAX,
             preferencias.BARRINHA_FECHAR_MS_PADRAO),
+        "barrinha_hover": prefs.get(preferencias.CHAVE_BARRINHA_HOVER, True) is not False,
+        "barrinha_largura": (
+            prefs.get(preferencias.CHAVE_BARRINHA_LARGURA)
+            if isinstance(prefs.get(preferencias.CHAVE_BARRINHA_LARGURA), int)
+            and 360 <= prefs[preferencias.CHAVE_BARRINHA_LARGURA] <= 680 else 480
+        ),
+        "barrinha_posicao": (
+            prefs.get(preferencias.CHAVE_BARRINHA_POSICAO)
+            if prefs.get(preferencias.CHAVE_BARRINHA_POSICAO) in preferencias.BARRINHA_POSICOES
+            else "centro"
+        ),
         "pessoinha": preferencias.pessoinha_valida(prefs.get(preferencias.CHAVE_PESSOINHA))
         or dict(preferencias.PESSOINHA_PADRAO),
     }
@@ -1106,6 +1117,19 @@ class ApiJs:
                 if valor_ms is None:
                     return {"ok": False, "mensagem": MSG_DADOS}
                 alteracoes[chave_ms] = valor_ms
+        if "barrinha_hover" in dados:
+            if not isinstance(dados["barrinha_hover"], bool):
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes[preferencias.CHAVE_BARRINHA_HOVER] = dados["barrinha_hover"]
+        if "barrinha_largura" in dados:
+            larg = dados["barrinha_largura"]
+            if isinstance(larg, bool) or not isinstance(larg, int) or not 360 <= larg <= 680:
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes[preferencias.CHAVE_BARRINHA_LARGURA] = larg
+        if "barrinha_posicao" in dados:
+            if dados["barrinha_posicao"] not in preferencias.BARRINHA_POSICOES:
+                return {"ok": False, "mensagem": MSG_DADOS}
+            alteracoes[preferencias.CHAVE_BARRINHA_POSICAO] = dados["barrinha_posicao"]
         if "pessoinha" in dados:
             pessoinha = preferencias.pessoinha_valida(dados["pessoinha"])
             if pessoinha is None:

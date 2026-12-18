@@ -1,5 +1,8 @@
 """Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
 
+1.0.3: lindão de volta na janela nativa — aba Aparência com 9 temas, 21
+visuais do orbe, perfis de voz + 30 vozes, pessoinha editável e barrinha do
+topo configurável (hover, tempos, largura, posição/arrastar).
 1.0.2: visual bonitão escuro verde, orbe/pessoinha em canvas nativo leve.
 1.0.1: no PC do Theo o WebView2 não pintava conteúdo nenhum (barrinha branca,
 maximizar branco total, voz funcionando). A interface agora é desenhada pelo
@@ -44,6 +47,44 @@ LARANJA = "#FF8A3D"
 CINZA = "#A7C4B0"
 BORDA = "#1F5C36"
 
+# Paletas dos 9 temas (mesmos ids de preferencias.TEMAS_COR). Verde = padrão Vértice.
+def _pal(fundo, cartao, cartao2, tinta, acento, esc, claro, cinza, borda, campo, claro_txt):
+    return {"fundo": fundo, "cartao": cartao, "cartao2": cartao2, "tinta": tinta,
+            "acento": acento, "acento_esc": esc, "acento_claro": claro,
+            "cinza": cinza, "borda": borda, "campo": campo, "claro_txt": claro_txt}
+
+PALETAS = {
+    "verde": _pal("#06120B", "#0C2115", "#102C1B", "#EDF8F0", "#22C55E", "#15803D",
+                  "#123B24", "#A7C4B0", "#1F5C36", "#081A10", "#7CF2A3"),
+    "azul": _pal("#050B18", "#0A1830", "#10264A", "#EAF2FF", "#3B82F6", "#1D4ED8",
+                 "#132E57", "#A9BEDD", "#2456A6", "#071228", "#93C5FD"),
+    "roxo": _pal("#0E0618", "#1B0F30", "#271647", "#F3EAFF", "#A855F7", "#7E22CE",
+                 "#2E1A52", "#C4AEE0", "#5B21B6", "#150A28", "#D8B4FE"),
+    "vermelho": _pal("#160607", "#2A0D10", "#3D1418", "#FFF0F0", "#EF4444", "#B91C1C",
+                     "#4A171C", "#E0AAAA", "#7F1D1D", "#1E090B", "#FCA5A5"),
+    "dourado": _pal("#141003", "#261C05", "#382A08", "#FFF7E0", "#F59E0B", "#B45309",
+                    "#453208", "#E3CD96", "#92400E", "#1C1404", "#FCD34D"),
+    "rosa": _pal("#180612", "#2C0E22", "#3F1531", "#FFF0F7", "#EC4899", "#BE185D",
+                 "#4D1A3A", "#E3A9C6", "#9D174D", "#210A19", "#F9A8D4"),
+    "ferro": _pal("#0B0D10", "#171B20", "#21272F", "#EDF2F7", "#94A3B8", "#64748B",
+                  "#2A323C", "#A8B3C0", "#475569", "#10141A", "#CBD5E1"),
+    "oceano": _pal("#02141A", "#062630", "#0A3644", "#E6FAFF", "#06B6D4", "#0E7490",
+                   "#0C4254", "#9CCBD6", "#155E75", "#041C24", "#67E8F9"),
+    "claro": _pal("#F4F1EA", "#FFFFFF", "#E9F5EC", "#1C2420", "#16A34A", "#15803D",
+                  "#DCFCE7", "#5B6B60", "#BBD8C2", "#FFFFFF", "#15803D"),
+}
+TEMAS_ROTULOS = {"verde": "Verde Vértice", "azul": "Azul", "roxo": "Roxo",
+                 "vermelho": "Vermelho", "dourado": "Dourado", "rosa": "Rosa",
+                 "ferro": "Ferro", "oceano": "Oceano", "claro": "Claro"}
+VISUAIS_ROTULOS = {
+    "galaxia": "Galáxia", "globo": "Globo", "cortex": "Córtex", "reator": "Reator",
+    "holograma": "Holograma", "mapa": "Mapa", "esfera": "Esfera", "aura": "Aura",
+    "cerebro": "Cérebro", "onda": "Onda", "aurora": "Aurora", "codigo": "Código",
+    "aneis": "Anéis", "nebula": "Nebulosa", "cristal": "Cristal", "mar": "Mar",
+    "cometa": "Cometa", "prisma": "Prisma", "duplo": "Duplo", "estrelas": "Estrelas",
+    "pessoinha": "Pessoinha",
+}
+
 ESTADOS = {
     "idle": "Em espera",
     "listening": "Ouvindo você",
@@ -85,11 +126,27 @@ class NativeWindow:
             and preferencias.barrinha_ligada()
         )
         self._modo = "mini" if nasce_mini else "normal"
+        try:
+            self._cfg = self._api.estado_config() or {}
+        except Exception:  # noqa: BLE001 - sem config, usa os padrões
+            self._cfg = {}
+        self._tema = self._cfg.get("tema_cor") if self._cfg.get("tema_cor") in PALETAS else "verde"
+        self._pal = dict(PALETAS[self._tema])
+        self._visual = self._cfg.get("visual") or "galaxia"
+        self._pessoinha = dict(self._cfg.get("pessoinha") or {})
+        self._barrinha_hover = self._cfg.get("barrinha_hover", True) is not False
+        self._barrinha_abrir_ms = int(self._cfg.get("barrinha_abrir_ms") or 130)
+        self._barrinha_fechar_ms = int(self._cfg.get("barrinha_fechar_ms") or 650)
+        self._barrinha_largura = int(self._cfg.get("barrinha_largura") or 480)
+        self._barrinha_posicao = self._cfg.get("barrinha_posicao") or "centro"
+        self._hover_job = None
+        self._recolher_job = None
+        self._arrasto = None
 
         root = tk.Tk()
         self._root = root
         root.title(title)
-        root.configure(bg=FUNDO)
+        root.configure(bg=self._pal["fundo"])
         try:
             from jarvis.ui.orb_window import ICON_FILE
 
@@ -97,27 +154,8 @@ class NativeWindow:
                 root.iconbitmap(str(ICON_FILE))
         except Exception:  # noqa: BLE001 - ícone é capricho, nunca impede abrir
             logger.debug("sem ícone na janela nativa", exc_info=True)
-        estilo = ttk.Style(root)
-        try:
-            estilo.theme_use("clam")
-        except Exception:  # noqa: BLE001
-            pass
-        estilo.configure("TButton", font=("Segoe UI", 10, "bold"), padding=(12, 7),
-                         background=CARTAO2, foreground=TINTA, bordercolor=BORDA, focusthickness=0)
-        estilo.map("TButton", background=[("active", VERDE_CLARO)], foreground=[("active", "#FFFFFF")])
-        estilo.configure("Verde.TButton", background=VERDE_ESCURO, foreground="#FFFFFF", bordercolor=VERDE)
-        estilo.map("Verde.TButton", background=[("active", VERDE)])
-        estilo.configure("TLabel", background=FUNDO, foreground=TINTA, font=("Segoe UI", 10))
-        estilo.configure("Cartao.TLabel", background=CARTAO)
-        estilo.configure("TCheckbutton", background=CARTAO, foreground=TINTA, indicatorbackground=CARTAO2, indicatorforeground=VERDE)
-        estilo.map("TCheckbutton", background=[("active", CARTAO)])
-        estilo.configure("TRadiobutton", background=CARTAO, foreground=TINTA, indicatorbackground=CARTAO2, indicatorforeground=VERDE)
-        estilo.map("TRadiobutton", background=[("active", CARTAO)])
-        estilo.configure("TEntry", fieldbackground="#081A10", foreground=TINTA, insertcolor=VERDE, bordercolor=BORDA, padding=7)
-        estilo.configure("TNotebook", background=FUNDO, bordercolor=BORDA, tabmargins=(2, 6, 2, 0))
-        estilo.configure("TNotebook.Tab", background="#0A1F13", foreground=CINZA, font=("Segoe UI", 10, "bold"), padding=(14, 8), bordercolor=BORDA)
-        estilo.map("TNotebook.Tab", background=[("selected", VERDE_ESCURO)], foreground=[("selected", "#FFFFFF")])
-        estilo.configure("Horizontal.TProgressbar", background=VERDE, troughcolor="#0A1F13", bordercolor=BORDA, thickness=8)
+        self._estilo = ttk.Style(root)
+        self._estilizar()
         self._fase = 0
 
         self._montar_barrinha()
@@ -134,73 +172,80 @@ class NativeWindow:
     # ------------------------------------------------------------------ montagem
     def _montar_barrinha(self) -> None:
         tk, ttk = self._tk, self._tk.ttk
-        barra = tk.Frame(self._root, bg="#081A10", highlightbackground=VERDE, highlightthickness=2)
+        barra = tk.Frame(self._root, bg=self._pal["campo"], highlightbackground=self._pal["acento"], highlightthickness=2)
         self._barra = barra
-        self._orbe_barra = tk.Canvas(barra, width=62, height=62, bg="#081A10", highlightthickness=0)
+        self._orbe_barra = tk.Canvas(barra, width=62, height=62, bg=self._pal["campo"], highlightthickness=0)
         self._orbe_barra.pack(side="left", padx=(8, 2), pady=4)
-        meio = tk.Frame(barra, bg="#081A10")
+        meio = tk.Frame(barra, bg=self._pal["campo"])
         meio.pack(side="left", fill="both", expand=True, padx=8, pady=8)
-        self._barra_estado = tk.Label(meio, text="VÉRTICE — Em espera", bg="#081A10", fg="#FFFFFF",
+        self._barra_estado = tk.Label(meio, text="VÉRTICE — Em espera", bg=self._pal["campo"], fg="#FFFFFF",
                                       font=("Segoe UI", 12, "bold"), anchor="w")
         self._barra_estado.pack(fill="x")
-        self._barra_fala = tk.Label(meio, text="Passe o mouse ou clique para abrir", bg="#081A10",
-                                    fg=CINZA, font=("Segoe UI", 9), anchor="w")
+        self._barra_fala = tk.Label(meio, text="Passe o mouse ou clique para abrir", bg=self._pal["campo"],
+                                    fg=self._pal["cinza"], font=("Segoe UI", 9), anchor="w")
         self._barra_fala.pack(fill="x")
         ttk.Button(barra, text="Abrir", style="Verde.TButton",
                    command=lambda: self._aplicar_modo("painel")).pack(side="right", padx=10)
         for widget in (barra, meio, self._barra_estado, self._barra_fala, self._orbe_barra):
             widget.bind("<Enter>", lambda _e: self._hover_abrir())
-            widget.bind("<Button-1>", lambda _e: self._aplicar_modo("painel"))
+            widget.bind("<Leave>", lambda _e: self._hover_cancelar())
+            widget.bind("<ButtonPress-1>", self._arrasto_inicio)
+            widget.bind("<B1-Motion>", self._arrasto_mover)
+            widget.bind("<ButtonRelease-1>", self._arrasto_fim)
+        self._root.bind("<Leave>", lambda _e: self._agendar_recolher())
+        self._root.bind("<Enter>", lambda _e: self._cancelar_recolher())
 
     def _montar_app(self) -> None:
         tk, ttk = self._tk, self._tk.ttk
-        app = tk.Frame(self._root, bg=FUNDO)
+        app = tk.Frame(self._root, bg=self._pal["fundo"])
         self._app = app
-        topo = tk.Frame(app, bg=CARTAO, highlightbackground=BORDA, highlightthickness=1)
+        topo = tk.Frame(app, bg=self._pal["cartao"], highlightbackground=self._pal["borda"], highlightthickness=1)
         topo.pack(fill="x", padx=14, pady=(12, 6))
-        self._orbe = tk.Canvas(topo, width=88, height=88, bg=CARTAO, highlightthickness=0)
+        self._orbe = tk.Canvas(topo, width=88, height=88, bg=self._pal["cartao"], highlightthickness=0)
         self._orbe.pack(side="left", padx=6, pady=4)
-        titulos = tk.Frame(topo, bg=CARTAO)
+        titulos = tk.Frame(topo, bg=self._pal["cartao"])
         titulos.pack(side="left", fill="both", expand=True, pady=14)
-        tk.Label(titulos, text="VÉRTICE", bg=CARTAO, fg="#FFFFFF",
+        tk.Label(titulos, text="VÉRTICE", bg=self._pal["cartao"], fg="#FFFFFF",
                  font=("Segoe UI", 24, "bold")).pack(anchor="w")
-        tk.Label(titulos, text=f"versão {__version__}  ·  249 funções  ·  leve e grátis", bg=CARTAO,
-                 fg=VERDE, font=("Segoe UI", 10, "bold")).pack(anchor="w")
-        tk.Label(titulos, text="Seu assistente de IA no computador", bg=CARTAO,
-                 fg=CINZA, font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 0))
+        tk.Label(titulos, text=f"versão {__version__}  ·  249 funções  ·  leve e grátis", bg=self._pal["cartao"],
+                 fg=self._pal["acento"], font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        tk.Label(titulos, text="Seu assistente de IA no computador", bg=self._pal["cartao"],
+                 fg=self._pal["cinza"], font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 0))
         ttk.Button(topo, text="Barrinha", command=lambda: self._aplicar_modo("mini")).pack(side="right", padx=12)
-        self._estado_lbl = tk.Label(app, text="●  Em espera", bg=VERDE_CLARO, fg="#7CF2A3",
+        self._estado_lbl = tk.Label(app, text="●  Em espera", bg=self._pal["acento_claro"], fg=self._pal["claro_txt"],
                                     font=("Segoe UI", 11, "bold"), anchor="w", padx=10, pady=6)
         self._estado_lbl.pack(fill="x", padx=16, pady=6)
         self._nivel = ttk.Progressbar(app, maximum=100)
         self._nivel.pack(fill="x", padx=16)
-        self._vendo_lbl = tk.Label(app, text="", bg=FUNDO, fg=LARANJA, font=("Segoe UI", 9, "bold"))
+        self._vendo_lbl = tk.Label(app, text="", bg=self._pal["fundo"], fg=LARANJA, font=("Segoe UI", 9, "bold"))
         self._vendo_lbl.pack(anchor="w", padx=16)
 
         abas = ttk.Notebook(app)
         abas.pack(fill="both", expand=True, padx=16, pady=8)
         self._abas = abas
-        conversa = tk.Frame(abas, bg=CARTAO)
-        video = tk.Frame(abas, bg=CARTAO)
-        config = tk.Frame(abas, bg=CARTAO)
-        permissoes_aba = tk.Frame(abas, bg=CARTAO)
-        atividade = tk.Frame(abas, bg=CARTAO)
-        for aba, nome in ((conversa, "Conversa"), (video, "Vídeo"), (config, "Configurações"),
+        conversa = tk.Frame(abas, bg=self._pal["cartao"])
+        video = tk.Frame(abas, bg=self._pal["cartao"])
+        aparencia = tk.Frame(abas, bg=self._pal["cartao"])
+        config = tk.Frame(abas, bg=self._pal["cartao"])
+        permissoes_aba = tk.Frame(abas, bg=self._pal["cartao"])
+        atividade = tk.Frame(abas, bg=self._pal["cartao"])
+        for aba, nome in ((conversa, "Conversa"), (video, "Vídeo"), (aparencia, "Aparência"),
+                          (config, "Configurações"),
                           (permissoes_aba, "Permissões"), (atividade, "Atividade")):
             abas.add(aba, text=nome)
 
-        self._conversa = tk.Text(conversa, height=10, wrap="word", bg="#081A10", fg=TINTA, insertbackground=VERDE, selectbackground=VERDE_ESCURO,
+        self._conversa = tk.Text(conversa, height=10, wrap="word", bg=self._pal["campo"], fg=self._pal["tinta"], insertbackground=self._pal["acento"], selectbackground=self._pal["acento_esc"],
                                  font=("Segoe UI", 11), state="disabled", relief="flat", padx=8, pady=8)
         self._conversa.pack(fill="both", expand=True, padx=10, pady=10)
         self._escrever_conversa("Oi! Eu sou o Vértice. Fale comigo por voz ou escreva aqui embaixo.")
-        linha = tk.Frame(conversa, bg=CARTAO)
+        linha = tk.Frame(conversa, bg=self._pal["cartao"])
         linha.pack(fill="x", padx=10, pady=(0, 10))
         self._chat = ttk.Entry(linha, font=("Segoe UI", 11))
         self._chat.pack(side="left", fill="x", expand=True)
         self._chat.bind("<Return>", lambda _e: self._enviar_chat())
         ttk.Button(linha, text="Enviar", style="Verde.TButton",
                    command=self._enviar_chat).pack(side="left", padx=(8, 0))
-        botoes = tk.Frame(conversa, bg=CARTAO)
+        botoes = tk.Frame(conversa, bg=self._pal["cartao"])
         botoes.pack(fill="x", padx=10, pady=(0, 10))
         ttk.Button(botoes, text="Resumo do dia", command=self._resumo).pack(side="left")
         self._btn_mudo = ttk.Button(botoes, text="Silenciar microfone", command=self._alternar_mudo)
@@ -208,23 +253,23 @@ class NativeWindow:
         self._btn_camera = ttk.Button(botoes, text="Ligar câmera", command=self._alternar_camera)
         self._btn_camera.pack(side="left")
 
-        tk.Label(video, text="Criar vídeo com IA", bg=CARTAO, fg=TINTA,
+        tk.Label(video, text="Criar vídeo com IA", bg=self._pal["cartao"], fg=self._pal["tinta"],
                  font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=12, pady=12)
-        tk.Label(video, text="Tema do vídeo:", bg=CARTAO, fg=TINTA).pack(anchor="w", padx=12)
+        tk.Label(video, text="Tema do vídeo:", bg=self._pal["cartao"], fg=self._pal["tinta"]).pack(anchor="w", padx=12)
         self._video_tema = ttk.Entry(video, font=("Segoe UI", 11))
         self._video_tema.pack(fill="x", padx=12, pady=6)
         ttk.Button(video, text="Criar o vídeo agora", style="Verde.TButton",
                    command=self._criar_video).pack(anchor="w", padx=12, pady=6)
         ttk.Button(video, text="Abrir pasta de vídeos",
                    command=lambda: self._chamar_api("abrir_pasta_videos")).pack(anchor="w", padx=12)
-        self._video_msg = tk.Label(video, text="", bg=CARTAO, fg=CINZA, wraplength=640, justify="left")
+        self._video_msg = tk.Label(video, text="", bg=self._pal["cartao"], fg=self._pal["cinza"], wraplength=640, justify="left")
         self._video_msg.pack(anchor="w", padx=12, pady=10)
 
-        tk.Label(config, text="Chave grátis do Gemini (Google AI Studio)", bg=CARTAO, fg=TINTA,
+        tk.Label(config, text="Chave grátis do Gemini (Google AI Studio)", bg=self._pal["cartao"], fg=self._pal["tinta"],
                  font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=12, pady=12)
         self._chave = ttk.Entry(config, show="•", font=("Segoe UI", 11))
         self._chave.pack(fill="x", padx=12, pady=4)
-        linha_cfg = tk.Frame(config, bg=CARTAO)
+        linha_cfg = tk.Frame(config, bg=self._pal["cartao"])
         linha_cfg.pack(anchor="w", padx=12, pady=6)
         ttk.Button(linha_cfg, text="Salvar chave e começar", style="Verde.TButton",
                    command=self._salvar_chave).pack(side="left")
@@ -232,15 +277,17 @@ class NativeWindow:
                    command=lambda: self._chamar_api("verificar_atualizacao")).pack(side="left", padx=6)
         ttk.Button(linha_cfg, text="Atualizar agora",
                    command=lambda: self._chamar_api("atualizar_agora")).pack(side="left")
-        self._config_msg = tk.Label(config, text=self._texto_chave(), bg=CARTAO, fg=CINZA,
+        self._config_msg = tk.Label(config, text=self._texto_chave(), bg=self._pal["cartao"], fg=self._pal["cinza"],
                                     wraplength=640, justify="left")
         self._config_msg.pack(anchor="w", padx=12, pady=8)
 
-        self._perm_frame = tk.Frame(permissoes_aba, bg=CARTAO)
+        self._montar_aparencia(aparencia)
+
+        self._perm_frame = tk.Frame(permissoes_aba, bg=self._pal["cartao"])
         self._perm_frame.pack(fill="both", expand=True, padx=12, pady=12)
         self._montar_permissoes()
 
-        self._atividade = tk.Text(atividade, height=10, wrap="word", bg="#081A10", fg=TINTA, insertbackground=VERDE, selectbackground=VERDE_ESCURO,
+        self._atividade = tk.Text(atividade, height=10, wrap="word", bg=self._pal["campo"], fg=self._pal["tinta"], insertbackground=self._pal["acento"], selectbackground=self._pal["acento_esc"],
                                   font=("Segoe UI", 10), state="disabled", relief="flat", padx=8, pady=8)
         self._atividade.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -257,11 +304,11 @@ class NativeWindow:
             estado = {}
         atuais = estado.get("permissoes") or {}
         self._perm_vars: dict[str, Any] = {}
-        tk.Label(self._perm_frame, text="O que o Vértice pode fazer neste PC", bg=CARTAO, fg=TINTA,
+        tk.Label(self._perm_frame, text="O que o Vértice pode fazer neste PC", bg=self._pal["cartao"], fg=self._pal["tinta"],
                  font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 8))
         niveis = estado.get("niveis") or []
         if niveis:
-            tk.Label(self._perm_frame, text="Arquivos:", bg=CARTAO, fg=TINTA).pack(anchor="w")
+            tk.Label(self._perm_frame, text="Arquivos:", bg=self._pal["cartao"], fg=self._pal["tinta"]).pack(anchor="w")
             var_nivel = tk.StringVar(value=str(atuais.get("arquivos", niveis[0]["id"])))
             self._perm_vars["arquivos"] = var_nivel
             for nivel in niveis:
@@ -274,8 +321,294 @@ class NativeWindow:
                             variable=var).pack(anchor="w", pady=2)
         ttk.Button(self._perm_frame, text="Salvar permissões", style="Verde.TButton",
                    command=self._salvar_permissoes).pack(anchor="w", pady=10)
-        self._perm_msg = tk.Label(self._perm_frame, text="", bg=CARTAO, fg=CINZA, wraplength=640)
+        self._perm_msg = tk.Label(self._perm_frame, text="", bg=self._pal["cartao"], fg=self._pal["cinza"], wraplength=640)
         self._perm_msg.pack(anchor="w")
+
+    # ------------------------------------------------------------------ aparência
+    def _estilizar(self) -> None:
+        pal = self._pal
+        estilo = self._estilo
+        try:
+            estilo.theme_use("clam")
+        except Exception:  # noqa: BLE001
+            pass
+        estilo.configure("TButton", font=("Segoe UI", 10, "bold"), padding=(12, 7),
+                         background=pal["cartao2"], foreground=pal["tinta"],
+                         bordercolor=pal["borda"], focusthickness=0)
+        estilo.map("TButton", background=[("active", pal["acento_claro"])],
+                   foreground=[("active", pal["tinta"])])
+        estilo.configure("Verde.TButton", background=pal["acento_esc"], foreground="#FFFFFF",
+                         bordercolor=pal["acento"])
+        estilo.map("Verde.TButton", background=[("active", pal["acento"])])
+        estilo.configure("TLabel", background=pal["fundo"], foreground=pal["tinta"],
+                         font=("Segoe UI", 10))
+        estilo.configure("Cartao.TLabel", background=pal["cartao"])
+        for nome in ("TCheckbutton", "TRadiobutton"):
+            estilo.configure(nome, background=pal["cartao"], foreground=pal["tinta"],
+                             indicatorbackground=pal["cartao2"], indicatorforeground=pal["acento"])
+            estilo.map(nome, background=[("active", pal["cartao"])])
+        estilo.configure("TEntry", fieldbackground=pal["campo"], foreground=pal["tinta"],
+                         insertcolor=pal["acento"], bordercolor=pal["borda"], padding=7)
+        estilo.configure("TCombobox", fieldbackground=pal["campo"], foreground=pal["tinta"],
+                         background=pal["cartao2"], bordercolor=pal["borda"], padding=6)
+        estilo.configure("Horizontal.TScale", background=pal["cartao"],
+                         troughcolor=pal["campo"], bordercolor=pal["borda"])
+        estilo.configure("TNotebook", background=pal["fundo"], bordercolor=pal["borda"],
+                         tabmargins=(2, 6, 2, 0))
+        estilo.configure("TNotebook.Tab", background=pal["campo"], foreground=pal["cinza"],
+                         font=("Segoe UI", 10, "bold"), padding=(14, 8), bordercolor=pal["borda"])
+        estilo.map("TNotebook.Tab", background=[("selected", pal["acento_esc"])],
+                   foreground=[("selected", "#FFFFFF")])
+        estilo.configure("Horizontal.TProgressbar", background=pal["acento"],
+                         troughcolor=pal["campo"], bordercolor=pal["borda"], thickness=8)
+
+    def _aplicar_tema(self, tema: str, salvar: bool = True) -> None:
+        if tema not in PALETAS:
+            return
+        velha = dict(self._pal)
+        self._tema = tema
+        self._pal = dict(PALETAS[tema])
+        mapa = {velha[k]: self._pal[k] for k in velha if velha[k] != self._pal[k]}
+
+        def repintar(widget) -> None:
+            for opcao in ("bg", "fg", "highlightbackground", "insertbackground",
+                          "selectbackground", "activebackground", "activeforeground"):
+                try:
+                    atual = str(widget.cget(opcao))
+                except Exception:  # noqa: BLE001
+                    continue
+                if atual in mapa:
+                    try:
+                        widget.configure(**{opcao: mapa[atual]})
+                    except Exception:  # noqa: BLE001
+                        pass
+            for filho in widget.winfo_children():
+                repintar(filho)
+
+        repintar(self._root)
+        self._root.configure(bg=self._pal["fundo"])
+        self._estilizar()
+        if salvar:
+            self._chamar_api("salvar_preferencias", {"tema_cor": tema})
+
+    def _secao(self, pai, titulo: str, dica: str = ""):
+        tk = self._tk
+        tk.Label(pai, text=titulo, bg=self._pal["cartao"], fg=self._pal["tinta"],
+                 font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=12, pady=(14, 2))
+        if dica:
+            tk.Label(pai, text=dica, bg=self._pal["cartao"], fg=self._pal["cinza"],
+                     font=("Segoe UI", 9), wraplength=700, justify="left").pack(anchor="w", padx=12)
+        quadro = tk.Frame(pai, bg=self._pal["cartao"])
+        quadro.pack(fill="x", padx=12, pady=6)
+        return quadro
+
+    def _montar_aparencia(self, aba) -> None:
+        tk, ttk = self._tk, self._tk.ttk
+        pal = self._pal
+        rolagem = tk.Canvas(aba, bg=pal["cartao"], highlightthickness=0)
+        barra_rol = ttk.Scrollbar(aba, orient="vertical", command=rolagem.yview)
+        rolagem.configure(yscrollcommand=barra_rol.set)
+        barra_rol.pack(side="right", fill="y")
+        rolagem.pack(side="left", fill="both", expand=True)
+        corpo = tk.Frame(rolagem, bg=pal["cartao"])
+        janela = rolagem.create_window((0, 0), window=corpo, anchor="nw")
+        corpo.bind("<Configure>", lambda _e: rolagem.configure(scrollregion=rolagem.bbox("all")))
+        rolagem.bind("<Configure>", lambda e: rolagem.itemconfigure(janela, width=e.width))
+        rolagem.bind_all("<MouseWheel>",
+                         lambda e: rolagem.yview_scroll(int(-e.delta / 120) or (-1 if e.delta > 0 else 1), "units")
+                         if self._abas.select() == str(aba) else None)
+
+        tk.Label(corpo, text="Deixe o Vértice com a sua cara", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 15, "bold")).pack(anchor="w", padx=12, pady=(12, 0))
+        self._aparencia_msg = tk.Label(corpo, text="Tudo aqui salva sozinho e vale na hora.",
+                                       bg=pal["cartao"], fg=pal["claro_txt"],
+                                       font=("Segoe UI", 10, "bold"), wraplength=700, justify="left")
+        self._aparencia_msg.pack(anchor="w", padx=12, pady=4)
+
+        # Temas de cor
+        quadro = self._secao(corpo, "Tema de cor", "Verde Vértice é o oficial. Toque num tema e a janela inteira muda.")
+        for i, tema in enumerate(("verde",) + tuple(t for t in preferencias.TEMAS_COR if t != "verde")):
+            cor = PALETAS[tema]["acento"]
+            botao = tk.Button(quadro, text="●  " + TEMAS_ROTULOS.get(tema, tema),
+                              bg=PALETAS[tema]["cartao2"], fg=PALETAS[tema]["tinta"],
+                              activebackground=PALETAS[tema]["acento_esc"], activeforeground="#FFFFFF",
+                              relief="flat", font=("Segoe UI", 10, "bold"), padx=10, pady=7,
+                              command=lambda t=tema: self._aplicar_tema(t))
+            botao.grid(row=i // 3, column=i % 3, sticky="ew", padx=4, pady=4)
+            quadro.columnconfigure(i % 3, weight=1)
+
+        # Visuais / perfis do orbe
+        quadro = self._secao(corpo, "Visual do orbe", "São os 21 perfis bonitões de antes, desenhados leves aqui na janela.")
+        self._visual_var = tk.StringVar(value=self._visual)
+        for i, visual in enumerate(preferencias.VISUAIS):
+            ttk.Radiobutton(quadro, text=VISUAIS_ROTULOS.get(visual, visual), value=visual,
+                            variable=self._visual_var,
+                            command=lambda v=visual: self._escolher_visual(v)).grid(
+                                row=i // 4, column=i % 4, sticky="w", padx=6, pady=3)
+
+        # Perfis de voz prontos
+        quadro = self._secao(corpo, "Perfil de voz", "Um toque e ele já fala nesse estilo. Ouça a amostra antes, se quiser.")
+        self._perfil_var = tk.StringVar(value=str(self._cfg.get("perfil_voz") or ""))
+        perfis = self._cfg.get("perfis_voz") or []
+        for i, perfil in enumerate(perfis):
+            linha = tk.Frame(quadro, bg=pal["cartao"])
+            linha.pack(fill="x", pady=2)
+            ttk.Radiobutton(linha, text=f"{perfil.get('nome', perfil.get('id'))} — {perfil.get('descricao', '')}",
+                            value=perfil.get("id", ""), variable=self._perfil_var,
+                            command=lambda p=perfil: self._escolher_perfil(p)).pack(side="left")
+            ttk.Button(linha, text="Ouvir", command=lambda v=perfil.get("voz", ""): self._ouvir_voz(v)).pack(side="right")
+
+        # Vozes avulsas
+        quadro = self._secao(corpo, "Vozes", "As 30 vozes do Gemini. Escolher uma voz avulsa limpa o perfil.")
+        vozes = self._cfg.get("vozes") or []
+        self._vozes_map = {f"{v.get('id')} — {v.get('descricao', '')}": v.get("id") for v in vozes}
+        atual = str(self._cfg.get("voz") or "Charon")
+        rotulo_atual = next((r for r, i in self._vozes_map.items() if i == atual), "")
+        self._voz_var = tk.StringVar(value=rotulo_atual)
+        combo = ttk.Combobox(quadro, textvariable=self._voz_var, values=list(self._vozes_map),
+                             state="readonly", width=52, font=("Segoe UI", 10))
+        combo.pack(side="left", fill="x", expand=True)
+        ttk.Button(quadro, text="Ouvir", command=lambda: self._ouvir_voz(
+            self._vozes_map.get(self._voz_var.get(), ""))).pack(side="left", padx=6)
+        ttk.Button(quadro, text="Usar esta voz", style="Verde.TButton",
+                   command=self._escolher_voz).pack(side="left")
+
+        # Pessoinha editável
+        quadro = self._secao(corpo, "Pessoinha", "Roupa, cabelo e gesto do boneco do orbe (visual Pessoinha).")
+        tk.Label(quadro, text="Cor da roupa:", bg=pal["cartao"], fg=pal["tinta"]).pack(side="left")
+        for cor in ("#15803D", "#2363EB", "#7E22CE", "#B91C1C", "#EA580C", "#BE185D"):
+            tk.Button(quadro, bg=cor, activebackground=cor, relief="flat", width=3,
+                      command=lambda c=cor: self._salvar_pessoinha("roupa_cor", c)).pack(side="left", padx=3)
+        linha = tk.Frame(corpo, bg=pal["cartao"])
+        linha.pack(fill="x", padx=12, pady=4)
+        self._pessoinha_vars = {}
+        for chave, rotulo in (("roupa_estilo", "Roupa"), ("cabelo", "Cabelo"), ("gesto", "Gesto")):
+            tk.Label(linha, text=rotulo + ":", bg=pal["cartao"], fg=pal["tinta"]).pack(side="left", padx=(0, 4))
+            var = tk.StringVar(value=str(self._pessoinha.get(chave) or preferencias.PESSOINHA_OPCOES[chave][0]))
+            self._pessoinha_vars[chave] = var
+            caixa = ttk.Combobox(linha, textvariable=var, values=list(preferencias.PESSOINHA_OPCOES[chave]),
+                                 state="readonly", width=11)
+            caixa.pack(side="left", padx=(0, 10))
+            caixa.bind("<<ComboboxSelected>>",
+                       lambda _e, c=chave, v=var: self._salvar_pessoinha(c, v.get()))
+
+        # Barrinha do topo configurável
+        quadro = self._secao(corpo, "Barrinha do topo",
+                             "A telinha que fica no topo: passe o mouse e ela abre o painel; "
+                             "tire o mouse e ela recolhe. Dá pra arrastar a barrinha pra onde quiser.")
+        self._barra_ligada_var = tk.BooleanVar(value=self._cfg.get("modo_barrinha", True) is not False)
+        ttk.Checkbutton(quadro, text="Nascer como barrinha no topo", variable=self._barra_ligada_var).pack(anchor="w")
+        self._barra_hover_var = tk.BooleanVar(value=self._barrinha_hover)
+        ttk.Checkbutton(quadro, text="Passar o mouse abre o painel (hover)",
+                        variable=self._barra_hover_var).pack(anchor="w")
+        self._barra_escalas = {}
+        for chave, rotulo, minimo, maximo, valor in (
+            ("barrinha_abrir_ms", "Tempo pra abrir no hover (ms)", 0, 1000, self._barrinha_abrir_ms),
+            ("barrinha_fechar_ms", "Tempo pra recolher ao tirar o mouse (ms)", 200, 3000, self._barrinha_fechar_ms),
+            ("barrinha_largura", "Largura da barrinha (px)", 360, 680, self._barrinha_largura),
+        ):
+            linha = tk.Frame(quadro, bg=pal["cartao"])
+            linha.pack(fill="x", pady=3)
+            tk.Label(linha, text=rotulo, bg=pal["cartao"], fg=pal["tinta"], width=42,
+                     anchor="w").pack(side="left")
+            var = tk.IntVar(value=int(valor))
+            self._barra_escalas[chave] = var
+            rotulo_valor = tk.Label(linha, text=str(int(valor)), bg=pal["cartao"],
+                                    fg=pal["claro_txt"], font=("Segoe UI", 10, "bold"), width=6)
+            ttk.Scale(linha, from_=minimo, to=maximo, variable=var,
+                      command=lambda v, r=rotulo_valor: r.configure(text=str(int(float(v))))).pack(
+                          side="left", fill="x", expand=True)
+            rotulo_valor.pack(side="left")
+        linha = tk.Frame(quadro, bg=pal["cartao"])
+        linha.pack(fill="x", pady=4)
+        tk.Label(linha, text="Posição:", bg=pal["cartao"], fg=pal["tinta"]).pack(side="left", padx=(0, 6))
+        self._barra_pos_var = tk.StringVar(value=self._barrinha_posicao)
+        for pos, rotulo in (("centro", "Centro"), ("esquerda", "Esquerda"),
+                            ("direita", "Direita"), ("livre", "Onde eu arrastar")):
+            ttk.Radiobutton(linha, text=rotulo, value=pos, variable=self._barra_pos_var).pack(side="left", padx=4)
+        linha = tk.Frame(quadro, bg=pal["cartao"])
+        linha.pack(fill="x", pady=6)
+        ttk.Button(linha, text="Salvar barrinha", style="Verde.TButton",
+                   command=self._salvar_barrinha).pack(side="left")
+        ttk.Button(linha, text="Testar barrinha agora",
+                   command=lambda: (self._salvar_barrinha(), self._aplicar_modo("mini"))).pack(side="left", padx=6)
+        tk.Label(corpo, text="", bg=pal["cartao"]).pack(pady=8)
+
+    def _escolher_visual(self, visual: str) -> None:
+        self._visual = visual
+        self._chamar_api("salvar_visual", visual)
+
+    def _escolher_perfil(self, perfil: dict) -> None:
+        self._chamar_api("salvar_preferencias", {"perfil_voz": perfil.get("id", "")})
+
+    def _escolher_voz(self) -> None:
+        voz = self._vozes_map.get(self._voz_var.get(), "")
+        if voz:
+            self._perfil_var.set("")
+            self._chamar_api("salvar_preferencias", {"voz": voz, "perfil_voz": ""})
+
+    def _ouvir_voz(self, voz: str) -> None:
+        if not voz:
+            return
+        self._aparencia_msg.configure(text=f"Gerando a amostra da voz {voz}…")
+        self._chamar_api("amostra_voz", voz)
+
+    def _tocar_amostra(self, dados: str) -> None:
+        import base64
+        try:
+            bruto = base64.b64decode(dados.split(",", 1)[-1])
+        except Exception:  # noqa: BLE001
+            return
+        try:
+            import winsound
+
+            winsound.PlaySound(bruto, winsound.SND_MEMORY | winsound.SND_ASYNC)
+            self._aparencia_msg.configure(text="Tocando a amostra…")
+            return
+        except Exception:  # noqa: BLE001 - fora do Windows, tenta tocador do sistema
+            pass
+        try:
+            import subprocess
+            import tempfile
+
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as arq:
+                arq.write(bruto)
+                caminho = arq.name
+            for tocador in ("paplay", "aplay", "ffplay"):
+                try:
+                    subprocess.Popen([tocador, caminho], stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL)
+                    break
+                except Exception:  # noqa: BLE001
+                    continue
+        except Exception:  # noqa: BLE001
+            logger.debug("sem tocador para a amostra", exc_info=True)
+
+    def _salvar_pessoinha(self, chave: str, valor: str) -> None:
+        self._pessoinha[chave] = valor
+        dados = dict(preferencias.PESSOINHA_PADRAO)
+        dados.update({k: v for k, v in self._pessoinha.items() if v})
+        self._pessoinha = dados
+        self._visual = "pessoinha"
+        if hasattr(self, "_visual_var"):
+            self._visual_var.set("pessoinha")
+        self._chamar_api("salvar_preferencias", {"pessoinha": dados})
+        self._chamar_api("salvar_visual", "pessoinha")
+
+    def _salvar_barrinha(self) -> None:
+        self._barrinha_hover = bool(self._barra_hover_var.get())
+        self._barrinha_abrir_ms = int(self._barra_escalas["barrinha_abrir_ms"].get())
+        self._barrinha_fechar_ms = int(self._barra_escalas["barrinha_fechar_ms"].get())
+        self._barrinha_largura = int(self._barra_escalas["barrinha_largura"].get())
+        self._barrinha_posicao = self._barra_pos_var.get()
+        self._chamar_api("salvar_preferencias", {
+            "modo_barrinha": bool(self._barra_ligada_var.get()),
+            "barrinha_hover": self._barrinha_hover,
+            "barrinha_abrir_ms": self._barrinha_abrir_ms,
+            "barrinha_fechar_ms": self._barrinha_fechar_ms,
+            "barrinha_largura": self._barrinha_largura,
+            "barrinha_posicao": self._barrinha_posicao,
+        })
 
     # ------------------------------------------------------------------ ações da tela
     def _chamar_api(self, nome: str, *args: Any, ao_voltar: Callable[[Any], None] | None = None) -> None:
@@ -308,6 +641,16 @@ class NativeWindow:
             if resultado.get("disponivel"):
                 extra = f" Versão nova: {resultado.get('versao_nova', '')}."
             self._config_msg.configure(text=(mensagem or "Pronto.") + extra)
+            return
+        if nome in ("salvar_preferencias", "salvar_visual"):
+            if hasattr(self, "_aparencia_msg"):
+                self._aparencia_msg.configure(text=mensagem or "Salvo! Já vale agora.")
+            return
+        if nome == "amostra_voz":
+            if resultado.get("ok") and resultado.get("dados"):
+                self._tocar_amostra(str(resultado["dados"]))
+            elif hasattr(self, "_aparencia_msg"):
+                self._aparencia_msg.configure(text=mensagem or "Não consegui gerar a amostra.")
             return
         if nome == "salvar_permissoes":
             self._perm_msg.configure(text=mensagem or "Permissões salvas.")
@@ -362,21 +705,92 @@ class NativeWindow:
     # ------------------------------------------------------------------ orbe/pessoinha
     def _desenhar_orbe(self, cv, tam: int) -> None:
         import math
+        pal = self._pal
         cv.delete("all")
         c = tam / 2
         pulso = 3 * math.sin(self._fase / 3)
         ativo = self._estado in ("listening", "speaking", "thinking")
-        for r, cor, larg in ((c-4, BORDA, 2), (c-12, VERDE_ESCURO, 2), (c-20+pulso, VERDE, 3)):
+        visual = self._visual or "galaxia"
+        # anéis base (todos os visuais)
+        for r, cor, larg in ((c-4, pal["borda"], 2), (c-12, pal["acento_esc"], 2),
+                             (c-20+pulso, pal["acento"], 3)):
             cv.create_oval(c-r, c-r, c+r, c+r, outline=cor, width=larg)
         ini = (self._fase * 24) % 360
         cv.create_arc(c-(c-8), c-(c-8), c+(c-8), c+(c-8), start=ini, extent=110,
-                      outline="#7CF2A3", width=4, style="arc")
+                      outline=pal["claro_txt"], width=4, style="arc")
         cv.create_arc(c-(c-16), c-(c-16), c+(c-16), c+(c-16), start=ini+180, extent=70,
                       outline=LARANJA, width=3, style="arc")
-        # pessoinha
+        raio = c - 24
+        if visual in ("galaxia", "nebula", "estrelas", "cometa"):
+            for i in range(42):
+                ang = i * 2.399 + self._fase * 0.02
+                dist = raio * ((i * 37 % 100) / 100) ** 0.7
+                x, y = c + dist * math.cos(ang), c + dist * math.sin(ang)
+                tam_p = 1 + (i % 3)
+                cor = pal["claro_txt"] if i % 4 else LARANJA
+                cv.create_oval(x-tam_p, y-tam_p, x+tam_p, y+tam_p, fill=cor, outline="")
+            if visual == "cometa":
+                ang = math.radians(ini)
+                x, y = c + raio * math.cos(ang), c + raio * math.sin(ang)
+                cv.create_line(c, c, x, y, fill=pal["claro_txt"], width=3)
+                cv.create_oval(x-4, y-4, x+4, y+4, fill="#FFFFFF", outline="")
+        elif visual in ("onda", "mar", "aurora"):
+            for k in range(3):
+                pontos = []
+                for i in range(25):
+                    x = c - raio + 2 * raio * i / 24
+                    y = c + (k - 1) * tam * 0.11 + math.sin(i / 3 + self._fase / 2 + k) * tam * 0.05
+                    pontos += [x, y]
+                cv.create_line(*pontos, fill=(pal["acento"], pal["claro_txt"], LARANJA)[k],
+                               width=3, smooth=True)
+        elif visual in ("cristal", "prisma"):
+            pontos = []
+            for i in range(6):
+                ang = math.radians(60 * i + self._fase * 4)
+                pontos += [c + raio * math.cos(ang), c + raio * math.sin(ang)]
+            cv.create_polygon(*pontos, outline=pal["acento"], fill=pal["acento_claro"], width=3)
+            for i in range(6):
+                cv.create_line(c, c, pontos[2*i], pontos[2*i+1], fill=pal["claro_txt"], width=1)
+        elif visual in ("globo", "esfera", "holograma", "mapa"):
+            for f in (0.35, 0.7, 1.0):
+                cv.create_oval(c-raio*f, c-raio, c+raio*f, c+raio, outline=pal["acento"], width=1)
+                cv.create_oval(c-raio, c-raio*f, c+raio, c+raio*f, outline=pal["acento"], width=1)
+        elif visual in ("reator", "cortex", "cerebro", "codigo"):
+            for i in range(8):
+                ang = math.radians(45 * i + self._fase * 6)
+                cv.create_line(c + raio*0.35*math.cos(ang), c + raio*0.35*math.sin(ang),
+                               c + raio*math.cos(ang), c + raio*math.sin(ang),
+                               fill=pal["acento"], width=3)
+            if visual == "codigo":
+                cv.create_text(c, c, text="</>", fill=pal["claro_txt"],
+                               font=("Consolas", max(10, tam//6), "bold"))
+        elif visual in ("aneis", "duplo", "aura"):
+            for k, f in enumerate((0.55, 0.8, 1.0)):
+                r = raio * f + (pulso if k == 2 else 0)
+                cv.create_oval(c-r, c-r*0.55, c+r, c+r*0.55,
+                               outline=(pal["acento"], pal["claro_txt"], LARANJA)[k], width=3)
+        if visual == "pessoinha":
+            self._desenhar_pessoinha(cv, tam, c, ativo)
+        elif visual != "codigo":
+            cv.create_oval(c-tam*0.15, c-tam*0.15, c+tam*0.15, c+tam*0.15,
+                           fill=pal["acento_esc"], outline=pal["acento"], width=2)
+            cv.create_text(c, c, text="V", fill="#FFFFFF",
+                           font=("Segoe UI", max(10, tam//6), "bold"))
+
+    def _desenhar_pessoinha(self, cv, tam: int, c: float, ativo: bool) -> None:
+        pal = self._pal
+        pele = str(self._pessoinha.get("pele") or "#F2C29B")
+        roupa = str(self._pessoinha.get("roupa_cor") or pal["acento_esc"])
+        cabelo = str(self._pessoinha.get("cabelo") or "espetado")
         r = tam * 0.16
-        cv.create_oval(c-r, c-r-6, c+r, c+r-6, fill="#FFE0BD", outline="")
-        cv.create_arc(c-r, c-r-8, c+r, c+r-4, start=0, extent=180, fill="#173B24", outline="")
+        cv.create_oval(c-r, c-r-6, c+r, c+r-6, fill=pele, outline="")
+        if cabelo != "careca":
+            cor_cabelo = LARANJA if cabelo == "bone" else "#173B24"
+            cv.create_arc(c-r, c-r-8, c+r, c+r-4, start=0, extent=180, fill=cor_cabelo, outline="")
+            if cabelo == "espetado":
+                for dx in (-r*0.6, 0, r*0.6):
+                    cv.create_line(c+dx, c-r-4, c+dx*1.3, c-r-14, fill=cor_cabelo, width=4,
+                                   capstyle="round")
         pisca = (self._fase % 28) in (0, 1)
         for dx in (-r*0.38, r*0.38):
             if pisca:
@@ -386,14 +800,18 @@ class NativeWindow:
         if self._estado == "speaking":
             cv.create_oval(c-5, c+4, c+5, c+12, fill="#7A3B2E", outline="")
         else:
-            cv.create_arc(c-7, c, c+7, c+12, start=200, extent=140, outline="#7A3B2E", width=2, style="arc")
+            cv.create_arc(c-7, c, c+7, c+12, start=200, extent=140, outline="#7A3B2E",
+                          width=2, style="arc")
         corpo = tam * 0.20
-        cv.create_oval(c-corpo, c+r-8, c+corpo, c+corpo+r+16, fill=VERDE_ESCURO, outline="")
-        cv.create_text(c, c+r+12, text="V", fill="#FFFFFF", font=("Segoe UI", max(9, tam//9), "bold"))
+        cv.create_oval(c-corpo, c+r-8, c+corpo, c+corpo+r+16, fill=roupa, outline="")
+        cv.create_text(c, c+r+12, text="V", fill="#FFFFFF",
+                       font=("Segoe UI", max(9, tam//9), "bold"))
         onda = 6 if ativo else 0
-        cv.create_line(c-corpo, c+r+8, c-corpo-10, c+r-2-onda, fill="#FFE0BD", width=5, capstyle="round")
-        cv.create_line(c+corpo, c+r+8, c+corpo+10, c+r-2-(onda if self._fase % 2 else 0),
-                       fill="#FFE0BD", width=5, capstyle="round")
+        cv.create_line(c-corpo, c+r+8, c-corpo-10, c+r-2-onda, fill=pele, width=5,
+                       capstyle="round")
+        cv.create_line(c+corpo, c+r+8, c+corpo+10,
+                       c+r-2-(onda if self._fase % 2 else 0), fill=pele, width=5,
+                       capstyle="round")
 
     def _animar(self) -> None:
         if self._fechando:
@@ -414,8 +832,80 @@ class NativeWindow:
 
     # ------------------------------------------------------------------ modos
     def _hover_abrir(self) -> None:
-        if self._modo == "mini":
-            self._root.after(250, lambda: self._modo == "mini" and self._aplicar_modo("painel"))
+        if self._modo != "mini" or not self._barrinha_hover:
+            return
+        self._hover_cancelar()
+        self._hover_job = self._root.after(
+            max(0, self._barrinha_abrir_ms),
+            lambda: self._modo == "mini" and self._aplicar_modo("painel"))
+
+    def _hover_cancelar(self) -> None:
+        if self._hover_job is not None:
+            try:
+                self._root.after_cancel(self._hover_job)
+            except Exception:  # noqa: BLE001
+                pass
+            self._hover_job = None
+
+    def _agendar_recolher(self) -> None:
+        # Painel aberto pela barrinha recolhe sozinho quando o mouse sai de verdade.
+        if self._modo != "painel" or not self._barrinha_hover:
+            return
+        self._cancelar_recolher()
+        self._recolher_job = self._root.after(max(200, self._barrinha_fechar_ms),
+                                              self._recolher_se_fora)
+
+    def _cancelar_recolher(self) -> None:
+        if self._recolher_job is not None:
+            try:
+                self._root.after_cancel(self._recolher_job)
+            except Exception:  # noqa: BLE001
+                pass
+            self._recolher_job = None
+
+    def _recolher_se_fora(self) -> None:
+        self._recolher_job = None
+        if self._modo != "painel":
+            return
+        try:
+            px, py = self._root.winfo_pointerxy()
+            x, y = self._root.winfo_rootx(), self._root.winfo_rooty()
+            dentro = x <= px <= x + self._root.winfo_width() and y <= py <= y + self._root.winfo_height()
+        except Exception:  # noqa: BLE001
+            dentro = True
+        if not dentro:
+            self._aplicar_modo("mini")
+
+    def _arrasto_inicio(self, evento) -> None:
+        self._arrasto = (evento.x_root - self._root.winfo_rootx(),
+                         evento.y_root - self._root.winfo_rooty(),
+                         evento.x_root, evento.y_root, False)
+
+    def _arrasto_mover(self, evento) -> None:
+        if not self._arrasto:
+            return
+        dx, dy, x0, y0, _ = self._arrasto
+        if abs(evento.x_root - x0) + abs(evento.y_root - y0) > 6:
+            self._arrasto = (dx, dy, x0, y0, True)
+            self._hover_cancelar()
+            self._root.geometry(f"+{evento.x_root - dx}+{evento.y_root - dy}")
+
+    def _arrasto_fim(self, _evento) -> None:
+        arrasto, self._arrasto = self._arrasto, None
+        if arrasto and arrasto[4]:
+            self._barrinha_posicao = "livre"
+            if hasattr(self, "_barra_pos_var"):
+                self._barra_pos_var.set("livre")
+            try:
+                preferencias.atualizar({
+                    preferencias.CHAVE_BARRINHA_POSICAO: "livre",
+                    preferencias.CHAVE_POSICAO_BARRINHA: {
+                        "x": self._root.winfo_rootx(), "y": self._root.winfo_rooty(), "tela": None},
+                })
+            except Exception:  # noqa: BLE001
+                logger.debug("não salvei a posição da barrinha", exc_info=True)
+        elif self._modo == "mini":
+            self._aplicar_modo("painel")
 
     def _alternar_barrinha(self) -> None:
         self._aplicar_modo("normal" if self._modo == "mini" else "mini")
@@ -428,9 +918,19 @@ class NativeWindow:
         if self._modo == "mini":
             self._app.pack_forget()
             self._barra.pack(fill="both", expand=True)
-            x = max(0, (largura_tela - MINI_SIZE[0]) // 2)
-            root.geometry(f"{MINI_SIZE[0]}x{MINI_SIZE[1]}+{x}+16")
-            root.minsize(*MINI_SIZE)
+            largura = max(360, min(680, self._barrinha_largura))
+            if self._barrinha_posicao == "esquerda":
+                x, y = 16, 16
+            elif self._barrinha_posicao == "direita":
+                x, y = max(0, largura_tela - largura - 16), 16
+            elif self._barrinha_posicao == "livre":
+                salva = preferencias.carregar().get(preferencias.CHAVE_POSICAO_BARRINHA) or {}
+                x = int(salva.get("x", (largura_tela - largura) // 2))
+                y = int(salva.get("y", 16))
+            else:
+                x, y = max(0, (largura_tela - largura) // 2), 16
+            root.geometry(f"{largura}x{MINI_SIZE[1]}+{x}+{y}")
+            root.minsize(360, MINI_SIZE[1])
             root.attributes("-topmost", True)
         else:
             self._barra.pack_forget()
@@ -603,7 +1103,7 @@ class NativeWindow:
             self._aplicar_modo(str(args[0]))
         elif nome == "configuracao":
             self._aplicar_modo("normal")
-            self._abas.select(3 if args and args[0] == "permissoes" else 2)
+            self._abas.select({"permissoes": 4, "aparencia": 2, "visual": 2, "tema": 2, "voz": 2}.get(str(args[0]) if args else "", 3))
         elif nome == "estado":
             texto = ESTADOS.get(str(args[0]), str(args[0]))
             self._estado_lbl.configure(text="●  " + texto)
@@ -625,7 +1125,7 @@ class NativeWindow:
             self._vendo_lbl.configure(text="● Vendo sua tela agora" if args[0] else "")
         elif nome == "aviso_chave":
             self._aplicar_modo("normal")
-            self._abas.select(2)
+            self._abas.select(3)
             self._config_msg.configure(text=str(args[0]))
         elif nome == "resultado_api":
             api_nome, resultado, ao_voltar = args

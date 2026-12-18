@@ -135,6 +135,10 @@ BARRINHA_ABRIR_MS_PADRAO = 130
 BARRINHA_FECHAR_MS_PADRAO = 650
 BARRINHA_ABRIR_MS_MIN, BARRINHA_ABRIR_MS_MAX = 0, 1000
 BARRINHA_FECHAR_MS_MIN, BARRINHA_FECHAR_MS_MAX = 200, 3000
+CHAVE_BARRINHA_HOVER = "barrinha_hover"  # passar o mouse abre o painel (padrao ligado)
+CHAVE_BARRINHA_LARGURA = "barrinha_largura"  # 360..680 px
+CHAVE_BARRINHA_POSICAO = "barrinha_posicao"  # centro|esquerda|direita|livre
+BARRINHA_POSICOES = ("centro", "esquerda", "direita", "livre")
 CHAVE_PESSOINHA = "pessoinha"
 PESSOINHA_PADRAO = {
     "roupa_cor": "#2363EB", "roupa_estilo": "moletom", "cabelo": "espetado",

@@ -6,6 +6,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.3] - 2026-12-18
+
+- **Lindão de volta, na janela nativa:** aba Aparência com os 9 temas de cor
+  (verde Vértice padrão), os 21 visuais/perfis do orbe desenhados em canvas
+  nativo leve, os perfis de voz prontos + as 30 vozes com amostra, pessoinha
+  editável e barrinha do topo configurável (hover liga/desliga, tempos de
+  abrir/recolher, largura, posição centro/esquerda/direita/arrastada).
+  Continua sem WebView2 — nada de tela branca/preta — leve e com 249 funções.
+
 ## [1.0.2] - 2026-12-18
 
 - **Visual bonitão:** tema escuro verde Vértice, orbe animado leve com
