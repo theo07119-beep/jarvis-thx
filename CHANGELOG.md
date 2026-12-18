@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.35.1] - 2026-12-18
+
+- **Interface nunca branca vazia:** fallback visível com botão Recarregar se o script principal falhar/demorar (watchdog independente); barrinha com cores explícitas, sem depender de `color-mix`/animação, altura travada ao maximizar; canvas claro atrás do conteúdo; marca VÉRTICE no topo.
+
 ## [0.35.0] - 2026-12-18
 
 - **Reformulação clara e leve:** interface clara (sem tela preta), barrinha branca com sombra suave, erro contido nunca deixa a janela morta.

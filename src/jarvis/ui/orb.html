@@ -105,7 +105,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   canvas { display: block; }
-  #cena { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
   button {
     font: inherit; color: inherit; cursor: pointer;
@@ -1137,20 +1137,16 @@
   body.mini > *:not(#mini-pilula) { display: none !important; }
   body.mini { background: var(--fundo); }
   body.mini #mini-pilula {
-    position: fixed; inset: 6px; z-index: 30;
+    position: fixed; top: 6px; left: 6px; right: 6px; height: 64px; z-index: 30;
+    color: #1C2420;
     display: flex; align-items: center; gap: 13px; padding: 8px 13px 8px 11px;
     text-align: left; border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--estado) 42%, var(--linha));
-    background:
-      radial-gradient(120px 64px at 34px 50%,
-        color-mix(in srgb, var(--estado) 20%, transparent), transparent 72%),
-      linear-gradient(165deg,
-        color-mix(in srgb, var(--superficie) 92%, transparent), var(--vidro-forte));
+    border: 1px solid #C9C2B2;
+    background: #FFFFFF;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52),
       0 0 26px color-mix(in srgb, var(--estado) 22%, transparent),
       inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: border-color 0.25s, box-shadow 0.25s, transform 0.18s;
-    animation: ilha-chega 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.15);
   }
   @keyframes ilha-chega {
     from { opacity: 0; transform: scale(0.94); }
@@ -1173,18 +1169,12 @@
     position: absolute; inset: 0; border-radius: 50%; display: block;
   }
   .mini-orbe-anel {
-    border: 2px solid color-mix(in srgb, var(--estado) 80%, transparent);
-    box-shadow: 0 0 calc(8px + var(--nivel) * 16px)
-      color-mix(in srgb, var(--estado) 65%, transparent),
-      inset 0 0 12px color-mix(in srgb, var(--estado) 30%, transparent);
+    border: 2px solid #0E7A5F;
     transition: border-color 0.4s;
   }
   .mini-orbe-nucleo {
     inset: 9px;
-    background: radial-gradient(circle at 38% 32%,
-      color-mix(in srgb, var(--estado) 92%, white),
-      color-mix(in srgb, var(--estado) 55%, transparent) 62%, transparent 82%);
-    transform: scale(calc(1 + var(--nivel) * 0.34));
+    background: #0E7A5F;
     transition: transform 0.12s linear, background 0.4s;
   }
   .mini-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1193,18 +1183,18 @@
   }
   .mini-marca {
     flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: 0.32em;
-    color: var(--primaria);
+    color: #0A5C47;
   }
   .mini-sep { flex: none; color: var(--texto2); opacity: 0.6; font-size: 12px; }
   #mini-estado {
     min-width: 0; font-size: 15.5px; font-weight: 700; letter-spacing: 0.01em;
-    color: color-mix(in srgb, var(--estado) 62%, var(--texto));
+    color: #1C2420;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: color 0.4s;
   }
   /* transcricao curta: altura reservada (nada pula quando o texto entra/sai) */
   #mini-transcricao {
-    min-height: 17px; font-size: 12.5px; line-height: 1.35; color: var(--texto2);
+    min-height: 17px; font-size: 12.5px; line-height: 1.35; color: #5C6B62;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #mini-transcricao:empty::after {
@@ -1433,6 +1423,20 @@
     background:#F4F1EA; color:#1C2420;
   }
   body.mini #mini-pilula { background:#FFFFFF; border:1px solid #DDD6C8; box-shadow:0 6px 24px rgba(28,36,32,.14); }
+  /* Fallback visivel sempre: se o script principal falhar, isto aparece
+     (watchdog independente abaixo do elemento). Cores explicitas, sem var(). */
+  #fallback {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; background: #F4F1EA; color: #1C2420;
+    font-family: "Segoe UI", sans-serif; text-align: center; padding: 24px;
+  }
+  #fallback .caixa { max-width: 420px; }
+  #fallback .logo { font-size: 28px; font-weight: 800; letter-spacing: 0.3em; color: #0A5C47; }
+  #fallback p { font-size: 15px; line-height: 1.5; color: #34423A; }
+  #fallback button {
+    font-size: 15px; font-weight: 700; padding: 10px 22px; border-radius: 999px;
+    background: #0E7A5F; color: #FFFFFF; border: 1px solid #0A5C47; cursor: pointer;
+  }
 </style>
 
 <script>
@@ -1468,10 +1472,37 @@
 </script>
 </head>
 <body data-paleta="petroleo" data-tema="azul" data-hud="false" data-aba-principal="inicio">
+<div id="fallback" role="alert">
+  <div class="caixa">
+    <div class="logo">VÉRTICE</div>
+    <p id="fallback-texto">Carregando a interface…</p>
+    <button type="button" onclick="location.reload()">Recarregar</button>
+  </div>
+</div>
+<script>
+// Watchdog independente: se o script principal nao marcar pronto em 2,5 s
+// (erro de JS/ponte), mostra o fallback em vez de janela branca vazia.
+(function () {
+  function mostrar(msg) {
+    var f = document.getElementById("fallback");
+    if (!f || window.__verticePronto) return;
+    if (msg) document.getElementById("fallback-texto").textContent = msg;
+    f.style.display = "flex";
+  }
+  window.__verticeFallback = mostrar;
+  window.addEventListener("error", function (e) {
+    mostrar("A interface teve um erro ao abrir (" + (e.message || "erro") +
+      "). A voz continua funcionando. Toque em Recarregar.");
+  });
+  setTimeout(function () {
+    mostrar("A interface demorou para abrir. A voz continua funcionando. Toque em Recarregar.");
+  }, 2500);
+})();
+</script>
 <canvas id="cena" aria-hidden="true"></canvas>
 
 <header id="topo">
-  <span id="marca">J A R V I S</span>
+  <span id="marca">V É R T I C E</span>
   <span class="separador" aria-hidden="true"></span>
   <span id="nome-visual" class="rotulo"></span>
   <span class="espaco"></span>
@@ -1588,7 +1619,7 @@
       <div id="grade-sessao">
         <div class="cel"><div class="rotulo">Ligado</div><div class="valor" id="ses-ligado">—</div><div class="sub" id="ses-desde">—</div></div>
         <div class="cel"><div class="rotulo">Agora</div><div class="valor" id="ses-hora">—</div><div class="sub" id="ses-data">—</div></div>
-        <div class="cel"><div class="rotulo">Falas</div><div class="valor" id="ses-falas">—</div><div class="sub">você · jarvis</div></div>
+        <div class="cel"><div class="rotulo">Falas</div><div class="valor" id="ses-falas">—</div><div class="sub">você · vértice</div></div>
         <div class="cel"><div class="rotulo">Ações</div><div class="valor" id="ses-acoes">—</div><div class="sub">ok · falhas</div></div>
       </div>
     </section>
@@ -1637,7 +1668,7 @@
     <canvas id="cv-min-tempo" aria-hidden="true"></canvas>
   </section>
   <div id="letreiro">
-    <div class="grande">J.A.R.V.I.S</div>
+    <div class="grande">V.É.R.T.I.C.E</div>
     <div class="rotulo">Assistente pessoal</div>
   </div>
   <div id="linha-min" aria-live="polite"><span class="rotulo">Vértice</span><span class="txt">—</span></div>
@@ -2610,13 +2641,7 @@
     calcularArea();
     ajustarPaineis();
     desenharLatencia();
-    window.addEventListener("error", (e) => {
-    document.body.style.background = "#F4F1EA";
-    const m = document.getElementById("mini-estado");
-    if (m) m.textContent = "Vértice pronto — clique para abrir";
-    console.error("Vértice: erro contido", e && e.message);
-  });
-  renderConversa();
+    renderConversa();
     atualizarTextosPeriodicos(performance.now());
     desenharLinhasDoTempo(performance.now());
     desenharHistNivel();
@@ -2696,7 +2721,7 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.shadowBlur = 0;
-    ctx.fillStyle = q.cores.fundo;
+    ctx.fillStyle = "#F4F1EA";
     ctx.fillRect(0, 0, W, H);
     if (!instAtual) return;
 
@@ -5995,6 +6020,9 @@
     setTimeout(() => { verificarAtualizacao(false); }, 1500);
   }
   agendar();
+  window.__verticePronto = true;
+  const fb = document.getElementById("fallback");
+  if (fb) fb.style.display = "none";
 })();
 </script>
 </body>
