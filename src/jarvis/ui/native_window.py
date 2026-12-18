@@ -172,6 +172,9 @@ class NativeWindow:
         root.protocol("WM_DELETE_WINDOW", self._ao_clicar_x)
         root.bind("<Control-b>", lambda _e: self._alternar_barrinha())
         root.bind("<Control-m>", lambda _e: self._alternar_mudo())
+        for _i, _pg in enumerate(("conversa", "funcoes", "video", "aparencia",
+                                  "conexoes", "config", "permissoes", "atividade"), 1):
+            root.bind(f"<Control-Key-{_i}>", lambda _e, pg=_pg: self._mostrar_pagina(pg))
         root.after(50, self._bombear)
         root.after(120, self._animar)
 
@@ -287,8 +290,8 @@ class NativeWindow:
         for rotulo, acao in (("☀  Resumo do dia", self._resumo),
                              ("🌦  Clima", lambda: self._comando("Como está o clima hoje?")),
                              ("👁  Ver minha tela", lambda: self._comando("Olha minha tela e me explica o que está nela")),
+                             ("📅  Agenda de hoje", lambda: self._comando("O que eu tenho hoje no calendário?")),
                              ("⚡  Otimizar PC", lambda: self._comando("Otimiza meu PC agora")),
-                             ("🎯  Modo foco", lambda: self._comando("Ativa o modo foco")),
                              ("⬆  Atualizar agora", self._atualizar_agora)):
             tk.Button(atalhos, text=rotulo, relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
                       activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
@@ -1034,6 +1037,10 @@ class NativeWindow:
         cv.create_text(34, 50, text="249 FUNÇÕES · LEVE · GRÁTIS", anchor="w", fill=pal["cinza"], font=("Consolas", 8, "bold"))
         cv.create_text(w-34, 30, text=ESTADOS.get(self._estado, "").upper(), anchor="e", fill=pal["claro_txt"], font=("Consolas", 10, "bold"))
         cv.create_text(cx, h-24, text="Fale comigo — eu já estou ouvindo", fill=pal["cinza"], font=("Segoe UI", 11))
+        import datetime
+        agora = datetime.datetime.now()
+        cv.create_text(w-34, 50, text=agora.strftime("%d/%m · %H:%M"), anchor="e",
+                       fill=pal["cinza"], font=("Consolas", 9, "bold"))
 
     def _desenhar_pessoinha(self, cv, tam: int, c: float, ativo: bool) -> None:
         pal = self._pal
