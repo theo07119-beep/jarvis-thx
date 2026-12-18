@@ -1,0 +1,5 @@
+Vértice — assistente de voz e texto
+Criado por Theo Marques Melo (Thx).
+
+Abra o Vértice pelo atalho e cole sua chave grátis do Gemini no assistente
+de configuração. Suas configurações ficam preservadas nas atualizações.

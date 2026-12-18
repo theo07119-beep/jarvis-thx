@@ -122,6 +122,7 @@ Conferir "O PyInstaller"
 $Exe = Join-Path $PastaApp "Jarvis.exe"
 if (-not (Test-Path $Exe)) { Falhar "o PyInstaller terminou, mas nao achei $Exe." }
 Escrever "Executavel pronto: $Exe"
+Copy-Item -Force (Join-Path $PSScriptRoot "LEIA-ME-INSTALADOR.txt") (Join-Path $PastaApp "LEIA-ME-INSTALADOR.txt")
 
 if ($SoExecutavel) {
     Escrever "Parando aqui (-SoExecutavel). Teste abrindo $Exe"
