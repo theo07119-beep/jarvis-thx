@@ -169,6 +169,7 @@ class NativeWindow:
 
         self._montar_barrinha()
         self._montar_app()
+        self._montar_entrada()
         self._aplicar_modo(inicial=True)
         if escondida:
             root.withdraw()
@@ -182,6 +183,31 @@ class NativeWindow:
         root.after(120, self._animar)
 
     # ------------------------------------------------------------------ montagem
+    def _montar_entrada(self) -> None:
+        """Entrada estilo referências: tela cheia bonita, boneco, Entrar + modo segurança."""
+        tk=self._tk; pal=self._pal
+        entrada=tk.Frame(self._root,bg="#050807")
+        self._entrada=entrada
+        entrada.place(x=0,y=0,relwidth=1,relheight=1)
+        cv=tk.Canvas(entrada,bg="#050807",highlightthickness=0,height=430)
+        cv.pack(fill="x",pady=(30,0)); self._entrada_cv=cv
+        def desenhar():
+            cv.delete("all"); w=max(cv.winfo_width(),900); cx=w//2
+            for r,cor in ((190,"#0d2b1a"),(160,"#123d24"),(132,"#175c33")):
+                cv.create_oval(cx-r,215-r,cx+r,215+r,outline=cor,width=2)
+            import math
+            for i in range(90):
+                a=i*2.399; rr=40+(i*37)%150
+                cv.create_oval(cx+rr*math.cos(a)-2,215+rr*math.sin(a)*.72-2,cx+rr*math.cos(a)+2,215+rr*math.sin(a)*.72+2,fill="#2ee06f",outline="")
+            self._desenhar_boneco_vertice(cv,cx,215)
+            cv.create_text(cx,408,text="V É R T I C E",fill="#FFFFFF",font=("Segoe UI",30,"bold"))
+        cv.bind("<Configure>",lambda _e:desenhar()); entrada.after(80,desenhar)
+        tk.Label(entrada,text="Seu assistente de IA no PC — fala, faz e protege.",bg="#050807",fg="#A7B8AD",font=("Segoe UI",13)).pack(pady=(4,18))
+        self._modo_seguro=tk.BooleanVar(value=True)
+        tk.Checkbutton(entrada,text="🛡  Modo segurança ligado  (câmera, tela e WhatsApp pedem confirmação)",variable=self._modo_seguro,bg="#050807",fg="#D7FFE3",selectcolor="#123d24",activebackground="#050807",activeforeground="#FFFFFF",font=("Segoe UI",11,"bold")).pack(pady=6)
+        tk.Button(entrada,text="Entrar  ➤",relief="flat",bg="#16A34A",fg="#FFFFFF",activebackground="#15803D",font=("Segoe UI",16,"bold"),padx=70,pady=14,command=lambda:entrada.destroy()).pack(pady=18)
+        tk.Label(entrada,text="249 funções · leve e grátis · Windows e Linux",bg="#050807",fg="#6B7D70",font=("Segoe UI",10)).pack()
+
     def _montar_barrinha(self) -> None:
         tk, ttk = self._tk, self._tk.ttk
         barra = tk.Frame(self._root, bg=self._pal["campo"], highlightbackground=self._pal["acento"], highlightthickness=2)
