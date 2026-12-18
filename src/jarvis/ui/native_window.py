@@ -1,4 +1,5 @@
-"""1.0.9 BONECO VÉRTICE + WHATSAPP SEGURO: mascote original central, detalhes flutuantes, página WhatsApp preparar/conferir/confirmar.
+"""1.1.0 OFICIAL DO DIA: redesign premium da tela principal — boneco grande, saudação, menu largo legível, paleta suave, sem caixas duras nem botões duplicados.
+1.0.9 BONECO VÉRTICE + WHATSAPP SEGURO: mascote original central, detalhes flutuantes, página WhatsApp preparar/conferir/confirmar.
 1.0.8 VISUAL PREMIUM (skills de site: hierarquia tipográfica, respiro 8pt, um acento, foco visível, bolhas de conversa, entrada bonita com placeholder).
 1.0.7 ANTIGO BONITO + iOS: tela inicial estilo Jarvis antigo/Ultron (orbe HUD central, poeira neural, transcrição), PWA iOS em docs/vertice-ios.
 1.0.6 PREMIUM: visual HUD premium (ideias OpenJarvis/OpenUltron/Kobi,
@@ -65,8 +66,8 @@ def _pal(fundo, cartao, cartao2, tinta, acento, esc, claro, cinza, borda, campo,
             "cinza": cinza, "borda": borda, "campo": campo, "claro_txt": claro_txt}
 
 PALETAS = {
-    "verde": _pal("#030D07", "#081C11", "#0D2B19", "#F2FFF5", "#2EE66B", "#16A34A",
-                  "#0F3D22", "#9FD8B4", "#1E7A45", "#05150C", "#8FF7B0"),
+    "verde": _pal("#08110C", "#0E1B13", "#15261B", "#F4F7F4", "#3ECF7A", "#1E7A46",
+                  "#1A3826", "#9DB4A6", "#24402F", "#0B1710", "#8FE6B2"),
     "azul": _pal("#050B18", "#0A1830", "#10264A", "#EAF2FF", "#3B82F6", "#1D4ED8",
                  "#132E57", "#A9BEDD", "#2456A6", "#071228", "#93C5FD"),
     "roxo": _pal("#0E0618", "#1B0F30", "#271647", "#F3EAFF", "#A855F7", "#7E22CE",
@@ -218,50 +219,54 @@ class NativeWindow:
         self._app = app
 
         # ---------- menu lateral ----------
-        lado = tk.Frame(app, bg=pal["campo"], width=104,
+        lado = tk.Frame(app, bg=pal["campo"], width=188,
                         highlightbackground=pal["borda"], highlightthickness=1)
         lado.pack(side="left", fill="y")
         lado.pack_propagate(False)
-        tk.Label(lado, text="V", bg=pal["campo"], fg=pal["acento"],
-                 font=("Segoe UI", 34, "bold")).pack(pady=(16, 0))
-        tk.Label(lado, text="VÉRTICE", bg=pal["campo"], fg="#FFFFFF",
-                 font=("Segoe UI", 10, "bold")).pack()
-        tk.Label(lado, text=f"{__version__}", bg=pal["campo"], fg=pal["acento"],
-                 font=("Consolas", 9, "bold")).pack(pady=(2, 12))
+        marca = tk.Frame(lado, bg=pal["campo"])
+        marca.pack(fill="x", padx=20, pady=(24, 18))
+        tk.Label(marca, text="V", bg=pal["acento_esc"], fg="#FFFFFF",
+                 font=("Segoe UI", 20, "bold"), padx=12, pady=6).pack(side="left")
+        nome = tk.Frame(marca, bg=pal["campo"])
+        nome.pack(side="left", padx=(12, 0))
+        tk.Label(nome, text="Vértice", bg=pal["campo"], fg="#FFFFFF",
+                 font=("Segoe UI", 17, "bold"), anchor="w").pack(fill="x")
+        tk.Label(nome, text=f"versão {__version__}", bg=pal["campo"], fg=pal["cinza"],
+                 font=("Segoe UI", 9), anchor="w").pack(fill="x")
         self._estado_lbl = tk.Label(lado, text="●  Em espera", bg=pal["acento_claro"],
-                                    fg=pal["claro_txt"], font=("Segoe UI", 8, "bold"), wraplength=84,
-                                    padx=4, pady=6)
-        self._estado_lbl.pack(fill="x", padx=8)
+                                    fg=pal["claro_txt"], font=("Segoe UI", 10, "bold"), wraplength=140,
+                                    padx=10, pady=9)
+        self._estado_lbl.pack(fill="x", padx=16)
         self._nivel = ttk.Progressbar(lado, maximum=100)
-        self._nivel.pack(fill="x", padx=8, pady=(6, 2))
+        self._nivel.pack(fill="x", padx=16, pady=(8, 2))
         self._vendo_lbl = tk.Label(lado, text="", bg=pal["campo"], fg=LARANJA,
                                    font=("Segoe UI", 9, "bold"))
         self._vendo_lbl.pack(pady=(2, 10))
         toggles = tk.Frame(lado, bg=pal["campo"])
-        toggles.pack(fill="x", padx=8, pady=(0, 12))
-        self._btn_mudo_lado = tk.Button(toggles, text="🎙", relief="flat", bg=pal["cartao2"],
+        toggles.pack(fill="x", padx=16, pady=(4, 16))
+        self._btn_mudo_lado = tk.Button(toggles, text="🎙 Mudo", relief="flat", bg=pal["cartao2"],
             fg=pal["tinta"], activebackground=pal["acento_esc"], font=("Segoe UI", 10, "bold"),
-            padx=10, pady=8, command=self._alternar_mudo)
+            padx=4, pady=9, command=self._alternar_mudo)
         self._btn_mudo_lado.pack(side="left", expand=True, fill="x", padx=(0, 4))
-        self._btn_camera_lado = tk.Button(toggles, text="📷", relief="flat", bg=pal["cartao2"],
+        self._btn_camera_lado = tk.Button(toggles, text="📷 Câmera", relief="flat", bg=pal["cartao2"],
             fg=pal["tinta"], activebackground=pal["acento_esc"], font=("Segoe UI", 10, "bold"),
-            padx=10, pady=8, command=self._alternar_camera)
+            padx=4, pady=9, command=self._alternar_camera)
         self._btn_camera_lado.pack(side="left", expand=True, fill="x", padx=(4, 0))
 
         self._nav_botoes: dict[str, Any] = {}
         self._paginas: dict[str, Any] = {}
-        for chave, nome in (("conversa", "💬\nConversa"), ("funcoes", "✦\nFunções"), ("video", "🎬\nVídeo"),
-                            ("aparencia", "🎨\nVisual"), ("conexoes", "🔗\nConexões"), ("config", "⚙\nAjustes"),
-                            ("permissoes", "🛡\nPermissões"), ("atividade", "📋\nAtividade")):
-            botao = tk.Button(lado, text=nome, relief="flat", justify="center",
+        for chave, nome in (("conversa", "💬   Conversa"), ("funcoes", "✦   Funções"), ("video", "🎬   Vídeo"),
+                            ("aparencia", "🎨   Visual"), ("conexoes", "🔗   Conexões"), ("config", "⚙   Ajustes"),
+                            ("permissoes", "🛡   Permissões"), ("atividade", "📋   Atividade")):
+            botao = tk.Button(lado, text=nome, relief="flat", justify="left", anchor="w",
                               bg=pal["campo"], fg=pal["cinza"],
                               activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
-                              font=("Segoe UI", 9, "bold"), padx=2, pady=7,
+                              font=("Segoe UI", 11), padx=16, pady=10,
                               command=lambda c=chave: self._mostrar_pagina(c))
-            botao.pack(fill="x", padx=10, pady=3)
+            botao.pack(fill="x", padx=12, pady=2)
             self._nav_botoes[chave] = botao
         tk.Frame(lado, bg=pal["campo"]).pack(fill="both", expand=True)
-        tk.Button(lado, text="—", relief="flat", bg=pal["campo"],
+        tk.Button(lado, text="Minimizar pra barrinha", relief="flat", bg=pal["campo"],
                   fg=pal["cinza"], activebackground=pal["acento_claro"],
                   font=("Segoe UI", 9), command=lambda: self._aplicar_modo("mini")).pack(
                       fill="x", padx=12, pady=(0, 14))
@@ -285,30 +290,28 @@ class NativeWindow:
             self._paginas[chave] = pagina
         self._pagina_atual = "conversa"
 
-        self._hero = tk.Canvas(conversa, height=262, bg=pal["fundo"], highlightthickness=0)
+        self._hero = tk.Canvas(conversa, height=308, bg=pal["fundo"], highlightthickness=0)
         self._hero.pack(fill="x", padx=0, pady=0)
         self._orbe = self._hero
         atalhos = tk.Frame(conversa, bg=pal["cartao"])
-        atalhos.pack(fill="x", padx=18, pady=(8, 2))
+        atalhos.pack(fill="x", padx=24, pady=(14, 4))
         for rotulo, acao in (("☀  Resumo do dia", self._resumo),
-                             ("🌦  Clima", lambda: self._comando("Como está o clima hoje?")),
                              ("👁  Ver minha tela", lambda: self._comando("Olha minha tela e me explica o que está nela")),
                              ("📅  Agenda de hoje", lambda: self._comando("O que eu tenho hoje no calendário?")),
-                             ("⚡  Otimizar PC", lambda: self._comando("Otimiza meu PC agora")),
                              ("💬  WhatsApp", lambda: self._mostrar_pagina("whatsapp")),
-                             ("⬆  Atualizar agora", self._atualizar_agora)):
+                             ("⬆  Atualizar", self._atualizar_agora)):
             tk.Button(atalhos, text=rotulo, relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
                       activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
-                      font=("Segoe UI", 10, "bold"), padx=12, pady=7,
+                      font=("Segoe UI", 11), padx=16, pady=10,
                       highlightbackground=pal["borda"], highlightthickness=1,
-                      command=acao).pack(side="left", padx=(0, 8))
-        self._conversa = tk.Text(conversa, height=6, wrap="word", bg=pal["fundo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
+                      command=acao).pack(side="left", expand=True, fill="x", padx=(0, 10))
+        self._conversa = tk.Text(conversa, height=5, wrap="word", bg=pal["fundo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
                                  font=("Segoe UI", 11), state="disabled", relief="flat", padx=18, pady=14,
                                  spacing1=4, spacing3=10)
-        self._conversa.pack(fill="both", expand=True, padx=14, pady=8)
-        self._conversa.tag_configure("quem", font=("Consolas", 8, "bold"), foreground=pal["acento"],
+        self._conversa.pack(fill="both", expand=True, padx=24, pady=10)
+        self._conversa.tag_configure("quem", font=("Segoe UI", 9, "bold"), foreground=pal["acento"],
                                      spacing1=10, spacing3=2)
-        self._conversa.tag_configure("quem_voce", font=("Consolas", 8, "bold"), foreground=LARANJA,
+        self._conversa.tag_configure("quem_voce", font=("Segoe UI", 9, "bold"), foreground=LARANJA,
                                      spacing1=10, spacing3=2, justify="right")
         self._conversa.tag_configure("fala", font=("Segoe UI", 12), foreground=pal["tinta"],
                                      background=pal["cartao2"], lmargin1=14, lmargin2=14,
@@ -318,7 +321,7 @@ class NativeWindow:
                                      rmargin=14, spacing1=8, spacing3=8, justify="right")
         self._escrever_conversa("Oi! Eu sou o Vértice. Fale comigo por voz ou escreva aqui embaixo.")
         linha = tk.Frame(conversa, bg=pal["cartao"])
-        linha.pack(fill="x", padx=18, pady=(2, 10))
+        linha.pack(fill="x", padx=24, pady=(2, 22))
         caixa = tk.Frame(linha, bg=pal["campo"], highlightbackground=pal["borda"], highlightthickness=1)
         caixa.pack(side="left", fill="both", expand=True)
         tk.Label(caixa, text="💬", bg=pal["campo"], fg=pal["acento"],
@@ -343,13 +346,14 @@ class NativeWindow:
                   activebackground=pal["acento"], activeforeground="#FFFFFF",
                   font=("Segoe UI", 11, "bold"), padx=20, pady=12,
                   command=self._enviar_chat).pack(side="left", padx=(10, 0))
-        botoes = tk.Frame(conversa, bg=pal["cartao"])
-        botoes.pack(fill="x", padx=14, pady=(0, 14))
-        ttk.Button(botoes, text="Resumo do dia", command=self._resumo).pack(side="left")
-        self._btn_mudo = ttk.Button(botoes, text="Silenciar microfone", command=self._alternar_mudo)
-        self._btn_mudo.pack(side="left", padx=6)
-        self._btn_camera = ttk.Button(botoes, text="Ligar câmera", command=self._alternar_camera)
-        self._btn_camera.pack(side="left")
+        self._btn_mudo = tk.Button(linha, text="🎙", relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
+                                   activebackground=pal["acento_esc"], font=("Segoe UI", 13),
+                                   padx=14, pady=10, command=self._alternar_mudo)
+        self._btn_mudo.pack(side="left", padx=(10, 0))
+        self._btn_camera = tk.Button(linha, text="📷", relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
+                                     activebackground=pal["acento_esc"], font=("Segoe UI", 13),
+                                     padx=14, pady=10, command=self._alternar_camera)
+        self._btn_camera.pack(side="left", padx=(8, 0))
 
         tk.Label(funcoes, text="✦  Tudo que eu sei fazer", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=18, pady=(18, 2))
@@ -966,17 +970,17 @@ class NativeWindow:
 
     def _alternar_mudo(self) -> None:
         self._mutado = not self._mutado
-        self._btn_mudo.configure(text="Ativar microfone" if self._mutado else "Silenciar microfone")
+        self._btn_mudo.configure(text="🔇" if self._mutado else "🎙")
         if hasattr(self, "_btn_mudo_lado"):
-            self._btn_mudo_lado.configure(text="🔇" if self._mutado else "🎙",
+            self._btn_mudo_lado.configure(text="🔇 Mudo" if self._mutado else "🎙 Mudo",
                                           bg="#7F1D1D" if self._mutado else self._pal["cartao2"])
         self._chamar_api("microfone_mutar", self._mutado)
 
     def _alternar_camera(self) -> None:
         self._camera_ligada = not self._camera_ligada
-        self._btn_camera.configure(text="Desligar câmera" if self._camera_ligada else "Ligar câmera")
+        self._btn_camera.configure(text="📷●" if self._camera_ligada else "📷")
         if hasattr(self, "_btn_camera_lado"):
-            self._btn_camera_lado.configure(text="📷●" if self._camera_ligada else "📷",
+            self._btn_camera_lado.configure(text="📷 Ligada" if self._camera_ligada else "📷 Câmera",
                                             bg=self._pal["acento_esc"] if self._camera_ligada else self._pal["cartao2"])
         self._chamar_api("camera_alternar", self._camera_ligada)
 
@@ -1167,65 +1171,63 @@ class NativeWindow:
             cv.create_line(cx+dx, cy+dy-t, cx+dx, cy+dy+t, fill=cor, width=2, capstyle="round")
 
     def _desenhar_hero(self) -> None:
-        """Tela inicial estilo antigo/Ultron: orbe HUD central, poeira neural
-        que reage ao estado, anéis, cantos HUD e transcrição do estado."""
+        """1.1.0 tela principal premium: boneco grande à esquerda, saudação
+        e estado à direita, respiro de verdade — sem HUD apertado."""
+        import datetime
         import math
         cv, pal = self._hero, self._pal
-        w = max(cv.winfo_width(), 640); h = 262
+        w = max(cv.winfo_width(), 640); h = 308
         cv.delete("all")
-        # grade de pontos + vinheta simulada
-        for x in range(24, w, 36):
-            for y in range(18, h, 36):
-                cv.create_oval(x, y, x+2, y+2, fill=pal["borda"], outline="")
-        cx, cy = w/2, 122
-        ativo = self._estado in ("listening", "speaking", "thinking")
-        pulso = (6 if ativo else 2) * math.sin(self._fase/2.5)
-        # halos
-        for r, cor in ((112, pal["campo"]), (100, pal["cartao"]), (88, pal["acento_claro"])):
+        # fundo com brilho suave atrás do boneco (halos, sem GPU)
+        cx, cy = int(w * 0.30), 158
+        for r, cor in ((168, pal["campo"]), (138, pal["cartao2"]), (108, pal["acento_claro"])):
             cv.create_oval(cx-r, cy-r, cx+r, cy+r, fill=cor, outline="")
-        # poeira neural (ideia OpenUltron, desenho nosso leve)
-        aperto = 0.72 if self._estado == "thinking" else 1.0
-        for i in range(150):
-            ang = i*2.399 + self._fase*(0.012 if ativo else 0.004)
-            dist = 82*aperto*((i*53 % 100)/100)**0.62
-            onda = math.sin(self._fase/2 + i)* (7 if self._estado == "speaking" else 2)
-            x, y = cx+(dist+onda)*math.cos(ang), cy+(dist+onda)*0.92*math.sin(ang)
-            t = 1+(i % 3)
-            cv.create_oval(x-t, y-t, x+t, y+t, fill=pal["claro_txt"] if i%5 else LARANJA, outline="")
-        # anéis HUD girando (ferramenta/pensando gira mais)
-        vel = 14 if self._estado == "thinking" else 5
-        for r, ext, cor, larg, off in ((108,120,pal["acento"],3,0),(97,80,LARANJA,3,180),(86,200,pal["claro_txt"],2,90)):
-            ini = (self._fase*vel+off) % 360
-            cv.create_arc(cx-r, cy-r, cx+r, cy+r, start=ini, extent=ext, outline=cor, width=larg, style="arc")
-        for i in range(48):
-            ang = math.radians(i*7.5 + self._fase*1.5)
-            r1, r2 = 114, 121 if i%4==0 else 118
-            cv.create_line(cx+r1*math.cos(ang), cy+r1*math.sin(ang), cx+r2*math.cos(ang), cy+r2*math.sin(ang),
-                           fill=pal["acento"] if i%4==0 else pal["borda"], width=2)
-        # boneco do Vértice no centro (perfilzinho vivo) + onda de voz
-        self._desenhar_boneco_vertice(cv, cx, cy-6)
-        if ativo:
-            for i in range(13):
-                hh = 5+abs(math.sin(self._fase/2+i))*18
-                x = cx+(i-6)*13
-                cv.create_line(x, cy+102-hh/2, x, cy+102+hh/2, fill=pal["claro_txt"], width=4, capstyle="round")
-        # detalhes flutuantes originais
-        for dx, dy, rotulo in ((-178,-54,"✦ 249 funções"),(178,-54,"🎙 voz viva"),(-178,58,"💬 WhatsApp seguro"),(178,58,"📅 seu dia")):
-            x, y = cx+dx, cy+dy+math.sin(self._fase/3+dx)*3
-            cv.create_oval(x-62, y-17, x+62, y+17, fill=pal["cartao2"], outline=pal["borda"], width=1)
-            cv.create_text(x, y, text=rotulo, fill=pal["tinta"], font=("Segoe UI", 9, "bold"))
-        # cantos HUD + textos espaçados estilo antigo
-        for x, y, dx, dy in ((18,16,1,1),(w-18,16,-1,1),(18,h-16,1,-1),(w-18,h-16,-1,-1)):
-            cv.create_line(x, y, x+34*dx, y, fill=pal["acento"], width=2)
-            cv.create_line(x, y, x, y+24*dy, fill=pal["acento"], width=2)
-        cv.create_text(36, 34, text="V É R T I C E", anchor="w", fill="#FFFFFF", font=("Segoe UI", 17, "bold"))
-        cv.create_text(36, 58, text="249 FUNÇÕES · LEVE · GRÁTIS", anchor="w", fill=pal["cinza"], font=("Consolas", 8, "bold"))
-        cv.create_text(w-34, 30, text=ESTADOS.get(self._estado, "").upper(), anchor="e", fill=pal["claro_txt"], font=("Consolas", 10, "bold"))
-        cv.create_text(cx, h-26, text="Fale comigo — eu já estou ouvindo", fill=pal["tinta"], font=("Segoe UI", 12, "bold"))
-        import datetime
+        ativo = self._estado in ("listening", "speaking", "thinking")
+        # anel fino girando devagar + poeira leve
+        ini = (self._fase * (10 if self._estado == "thinking" else 4)) % 360
+        cv.create_arc(cx-150, cy-150, cx+150, cy+150, start=ini, extent=120,
+                      outline=pal["acento"], width=3, style="arc")
+        cv.create_arc(cx-150, cy-150, cx+150, cy+150, start=ini+200, extent=60,
+                      outline=LARANJA, width=3, style="arc")
+        for i in range(46):
+            ang = i * 2.399 + self._fase * 0.006
+            dist = 96 + (i * 37 % 52)
+            x, y = cx + dist * math.cos(ang), cy + dist * 0.94 * math.sin(ang)
+            t = 1 + (i % 2)
+            cv.create_oval(x-t, y-t, x+t, y+t, fill=pal["claro_txt"] if i % 5 else LARANJA, outline="")
+        # boneco grande (escala os itens recém-desenhados)
+        antes = set(cv.find_all())
+        self._desenhar_boneco_vertice(cv, cx, cy - 4)
+        for item in set(cv.find_all()) - antes:
+            cv.scale(item, cx, cy - 4, 1.32, 1.32)
+        if ativo:  # onda de voz sob o boneco
+            for i in range(11):
+                hh = 5 + abs(math.sin(self._fase / 2 + i)) * 16
+                x = cx + (i - 5) * 14
+                cv.create_line(x, h - 26 - hh/2, x, h - 26 + hh/2,
+                               fill=pal["claro_txt"], width=4, capstyle="round")
+        # saudação + estado + chips à direita
+        tx = int(w * 0.52)
         agora = datetime.datetime.now()
-        cv.create_text(w-34, 50, text=agora.strftime("%d/%m · %H:%M"), anchor="e",
-                       fill=pal["cinza"], font=("Consolas", 9, "bold"))
+        hora = agora.hour
+        saudacao = "Bom dia" if hora < 12 else "Boa tarde" if hora < 18 else "Boa noite"
+        cv.create_text(tx, 78, text=f"{saudacao}! Eu sou o", anchor="w",
+                       fill=pal["tinta"], font=("Segoe UI", 25, "bold"))
+        cv.create_text(tx, 118, text="Vértice", anchor="w",
+                       fill=pal["acento"], font=("Segoe UI", 34, "bold"))
+        cv.create_text(tx, 154, text="Fale comigo por voz ou escreva aqui embaixo.",
+                       anchor="w", fill=pal["cinza"], font=("Segoe UI", 12))
+        estado = ESTADOS.get(self._estado, "")
+        rotulo = f"●  {estado}   ·   {agora.strftime('%d/%m · %H:%M')}"
+        cv.create_polygon(tx+17,178, tx+235,178, tx+252,195, tx+235,212, tx+17,212, tx,195,
+                          smooth=True, fill=pal["acento_claro"], outline="")
+        cv.create_text(tx + 126, 195, text=rotulo, fill=pal["claro_txt"],
+                       font=("Segoe UI", 11, "bold"))
+        for i, chip in enumerate(("249 funções", "leve e grátis", "Windows e Linux")):
+            x = tx + i * 138
+            cv.create_polygon(x+16,230, x+110,230, x+126,246, x+110,262, x+16,262, x,246,
+                              smooth=True, fill=pal["cartao2"], outline=pal["borda"], width=1)
+            cv.create_text(x + 63, 246, text=chip, fill=pal["tinta"], font=("Segoe UI", 10, "bold"))
 
     def _desenhar_pessoinha(self, cv, tam: int, c: float, ativo: bool) -> None:
         pal = self._pal
@@ -1575,7 +1577,7 @@ class NativeWindow:
         elif nome == "ferramenta":
             self._escrever_atividade(f"{'✓' if args[1] else '✗'} {args[0]}")
         elif nome == "camera_estado":
-            self._btn_camera.configure(text="Desligar câmera" if args[0] else "Ligar câmera")
+            self._btn_camera.configure(text="📷●" if args[0] else "📷")
             if args[1]:
                 self._escrever_conversa(str(args[1]))
         elif nome == "vendo_tela":

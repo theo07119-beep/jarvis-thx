@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.1.0] - 2026-12-18
+
+- **Oficial do dia — tela principal redesenhada:** boneco do Vértice grande com saudação, menu lateral largo e legível, paleta verde suave premium, fontes e espaçamento caprichados, atalhos enxutos e sem botões duplicados. Mesmas 249 funções, janela nativa leve, atualizar dentro do app e instalação em qualquer disco/pasta.
+
 ## [1.0.9] - 2026-12-18
 
 - **Boneco do Vértice na tela inicial:** mascote original no centro do HUD (antena em V, fone, visor com olhos que piscam, boca que acompanha a fala, moletom verde com V, cachecol laranja e bracinhos acenando), com detalhes flutuantes e visual premium na janela nativa leve.
