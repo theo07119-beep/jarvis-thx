@@ -21,7 +21,7 @@ from jarvis.ui import preferencias
 def test_preferencias_respeita_xdg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     assert preferencias.caminho_preferencias() == (
-        tmp_path / "config" / "jarvis" / "preferencias.json"
+        tmp_path / "config" / "vertice" / "preferencias.json"
     )
 
 
@@ -222,8 +222,8 @@ def test_camera_linux_adapter() -> None:
 
 # ------------------------------------------------------------------ atualizacao
 def _release_linux(versao: str = "0.25.0") -> dict:
-    nome = f"Jarvis-Linux-{versao}.tar.gz"
-    base = f"https://github.com/theo07119-beep/jarvis-thx/releases/download/v{versao}"
+    nome = f"Vertice-Linux-{versao}.tar.gz"
+    base = f"https://github.com/theo07119-beep/vertice/releases/download/v{versao}"
     return {
         "tag_name": f"v{versao}",
         "assets": [
@@ -236,7 +236,7 @@ def _release_linux(versao: str = "0.25.0") -> dict:
 def test_analisar_release_linux() -> None:
     resultado = atualizacao.analisar_release(_release_linux(), "0.24.0", plataforma="linux")
     assert resultado is not None
-    assert resultado.nome_instalador == "Jarvis-Linux-0.25.0.tar.gz"
+    assert resultado.nome_instalador == "Vertice-Linux-0.25.0.tar.gz"
     assert resultado.plataforma == "linux"
     # Release so com asset Windows nao serve para o Linux.
     assert atualizacao.analisar_release(_release_linux(), "0.24.0", plataforma="win32") is None
@@ -254,11 +254,11 @@ def _tar_gz(membros: dict[str, bytes]) -> bytes:
 
 def test_pacote_linux_seguro(tmp_path: Path) -> None:
     bom = tmp_path / "bom.tar.gz"
-    bom.write_bytes(_tar_gz({"Jarvis/Jarvis": b"exe", "Jarvis/_internal/x": b"y"}))
+    bom.write_bytes(_tar_gz({"Vertice/Vertice": b"exe", "Vertice/_internal/x": b"y"}))
     assert atualizacao._pacote_linux_seguro(bom) is True
-    for nome_ruim in ("../fora", "/etc/passwd", "Outro/Jarvis", "Jarvis/../../x"):
+    for nome_ruim in ("../fora", "/etc/passwd", "Outro/Vertice", "Vertice/../../x"):
         ruim = tmp_path / "ruim.tar.gz"
-        ruim.write_bytes(_tar_gz({"Jarvis/Jarvis": b"exe", nome_ruim: b"x"}))
+        ruim.write_bytes(_tar_gz({"Vertice/Vertice": b"exe", nome_ruim: b"x"}))
         assert atualizacao._pacote_linux_seguro(ruim) is False, nome_ruim
 
 

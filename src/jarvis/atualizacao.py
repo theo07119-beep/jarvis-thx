@@ -1,6 +1,6 @@
 """Atualizacao automatica do Jarvis instalado, a partir das releases oficiais no GitHub.
 
-O repositorio e fixo no codigo (``theo07119-beep/jarvis-thx``): nenhuma outra origem e
+O repositorio e fixo no codigo (``theo07119-beep/vertice``): nenhuma outra origem e
 aceita. A verificacao le a release mais recente, compara a versao e so aceita os assets
 da plataforma: ``Vertice-Setup-<versao>.exe`` no Windows e
 ``Vertice-Linux-<versao>.tar.gz`` no Linux (os nomes antigos ``Jarvis-*``
@@ -9,7 +9,7 @@ Antes de executar qualquer coisa, o SHA-256 do pacote baixado e conferido contra
 arquivo publicado; se nao bater, o download e apagado e nada roda. No Linux o
 pacote e conferido por dentro tambem (so arquivos ``Jarvis/...``, sem caminho
 absoluto nem ``..``) e um ajudante troca os arquivos depois que o app fecha;
-os dados do usuario (``~/.config/jarvis``) nao sao tocados.
+os dados do usuario (``~/.config/vertice``) nao sao tocados.
 
 Isto e uma funcao interna do app (botao na aba Sobre e aviso ao abrir), nao uma
 ferramenta do Jarvis: nao entra na lista fechada de ferramentas nem nas permissoes.
@@ -46,7 +46,7 @@ from jarvis import __version__
 
 logger = logging.getLogger(__name__)
 
-REPOSITORIO = "theo07119-beep/jarvis-thx"
+REPOSITORIO = "theo07119-beep/vertice"
 URL_RELEASE_MAIS_RECENTE = f"https://api.github.com/repos/{REPOSITORIO}/releases/latest"
 # Hosts de onde o download pode vir: a URL inicial e sempre github.com (conferida em
 # analisar_release); o GitHub redireciona o asset para estes hosts de entrega.
@@ -67,7 +67,7 @@ MSG_SO_INSTALADO = (
     "A atualização automática é do programa instalado. Rodando pelo código-fonte, "
     "atualize o projeto pelo GitHub."
 )
-MSG_SEM_ATUALIZACAO = "Você já está com a versão mais nova do Jarvis."
+MSG_SEM_ATUALIZACAO = "Você já está com a versão mais nova do Vértice."
 MSG_ERRO_VERIFICAR = (
     "Não consegui verificar atualizações agora. Confira a internet e tente de novo."
 )
@@ -186,9 +186,9 @@ def analisar_release(
         plat = "linux" if _sistema.IS_LINUX else "win32"
     # Prefere o nome novo (Vertice-*); aceita o antigo (Jarvis-*) p/ transicao.
     candidatos = (
-        [f"Vertice-Linux-{texto_versao}.tar.gz", f"Jarvis-Linux-{texto_versao}.tar.gz"]
+        [f"Vertice-Linux-{texto_versao}.tar.gz", f"Vertice-Linux-{texto_versao}.tar.gz"]
         if plat.startswith("linux")
-        else [f"Vertice-Setup-{texto_versao}.exe", f"Jarvis-Setup-{texto_versao}.exe"]
+        else [f"Vertice-Setup-{texto_versao}.exe", f"Vertice-Setup-{texto_versao}.exe"]
     )
     assets = dados.get("assets")
     if not isinstance(assets, list):
@@ -226,7 +226,7 @@ def _cliente_padrao(timeout_s: float) -> httpx.Client:
         follow_redirects=True,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": f"Jarvis/{__version__}",
+            "User-Agent": f"Vertice/{__version__}",
         },
     )
 
@@ -404,22 +404,27 @@ def _pacote_linux_seguro(caminho: Path) -> bool:
         return False
     if not membros or len(membros) > 5000:
         return False
+    raizes = set()
     for membro in membros:
-        nome = membro.name
+        nome = membro.name.removeprefix("./")
         if nome.startswith(("/", "\\")) or ".." in Path(nome).parts:
             return False
-        if not (nome == "Jarvis" or nome.startswith("Jarvis/")):
+        raiz = nome.split("/", 1)[0]
+        if raiz not in ("Vertice", "Jarvis"):  # Jarvis: pacote antigo, só p/ transição
             return False
+        raizes.add(raiz)
         if membro.issym() or membro.islnk() or membro.isdev():
             return False
-    return any(m.name in ("Jarvis/Jarvis", "./Jarvis/Jarvis") for m in membros)
+    return len(raizes) == 1 and any(
+        m.name.removeprefix("./") in ("Vertice/Vertice", "Jarvis/Jarvis") for m in membros
+    )
 
 
 def _conteudo_ajudante_linux(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) -> str:
     """Script sh destacado: espera o Jarvis fechar, troca os arquivos e reabre.
 
     Caminhos vao por variaveis de ambiente (sem embutir no script). So copia
-    por cima da pasta do programa; os dados em ~/.config/jarvis nao sao tocados.
+    por cima da pasta do programa; os dados em ~/.config/vertice nao sao tocados.
     """
     lista = " ".join(str(int(pid)) for pid in pids if int(pid) > 0)
     limite = max(1, int(espera_s))
@@ -438,11 +443,13 @@ def _conteudo_ajudante_linux(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR
         "extraido=$(mktemp -d)\n"
         'tar -xzf "$JARVIS_PACOTE_ATUALIZACAO" -C "$extraido" || exit 1\n'
         'mkdir -p "$JARVIS_PASTA_PROGRAMA"\n'
-        'cp -a "$extraido/Jarvis/." "$JARVIS_PASTA_PROGRAMA/" || exit 1\n'
-        'chmod +x "$JARVIS_PASTA_PROGRAMA/Jarvis"\n'
+        'pasta="$extraido/Vertice"; exe=Vertice\n'
+        'if [ ! -d "$pasta" ]; then pasta="$extraido/Jarvis"; exe=Jarvis; fi\n'
+        'cp -a "$pasta/." "$JARVIS_PASTA_PROGRAMA/" || exit 1\n'
+        'chmod +x "$JARVIS_PASTA_PROGRAMA/$exe"\n'
         'rm -rf "$extraido"\n'
-        'echo "$(date) Jarvis atualizado e reabrindo." >> "$JARVIS_LOG_ATUALIZACAO"\n'
-        'nohup "$JARVIS_PASTA_PROGRAMA/Jarvis" >/dev/null 2>&1 &\n'
+        'echo "$(date) Vértice atualizado e reabrindo." >> "$JARVIS_LOG_ATUALIZACAO"\n'
+        'nohup "$JARVIS_PASTA_PROGRAMA/$exe" >/dev/null 2>&1 &\n'
     )
 
 
@@ -551,7 +558,7 @@ def baixar_e_instalar(
         _registrar_log("Erro: URL fora do repositorio oficial; nada foi baixado.", log)
         return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_BAIXAR)
 
-    pasta = pasta_temp or Path(tempfile.mkdtemp(prefix="jarvis-atualizacao-"))
+    pasta = pasta_temp or Path(tempfile.mkdtemp(prefix="vertice-atualizacao-"))
     destino = pasta / atualizacao.nome_instalador
     proprio = cliente is None
     http = cliente or _cliente_padrao(_TIMEOUT_DOWNLOAD_S)

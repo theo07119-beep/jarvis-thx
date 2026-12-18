@@ -1,7 +1,7 @@
 """Iniciar com o sistema: chave ``Run`` no Windows, ``.desktop`` de autostart no Linux.
 
 Ligar grava ``HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`` -> ``Jarvis``
-com o comando que abre o Jarvis escondido na bandeja (``--bandeja``), de
+com o comando que abre o Vértice escondido na bandeja (``--bandeja``), de
 prontidao para as duas palmas. Desligar apaga o valor. E reversivel a qualquer
 momento pelo interruptor nas configuracoes (ou pelo Gerenciador de Tarefas >
 Aplicativos de inicializacao).
@@ -82,10 +82,10 @@ def _registro_padrao() -> Registro | None:
 
 # --------------------------------------------------------------------- Linux
 def caminho_autostart_linux() -> Path:
-    """``~/.config/autostart/jarvis.desktop`` (respeita ``XDG_CONFIG_HOME``)."""
+    """``~/.config/autostart/vertice.desktop`` (respeita ``XDG_CONFIG_HOME``)."""
     base = os.environ.get("XDG_CONFIG_HOME", "").strip()
     raiz = Path(base) if base else Path.home() / ".config"
-    return raiz / "autostart" / "jarvis.desktop"
+    return raiz / "autostart" / "vertice.desktop"
 
 
 def conteudo_autostart_linux(comando: str) -> str:
@@ -93,8 +93,8 @@ def conteudo_autostart_linux(comando: str) -> str:
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Jarvis\n"
-        "Comment=Jarvis de prontidão (duas palmas para acordar)\n"
+        "Name=Vértice\n"
+        "Comment=Vértice de prontidão (duas palmas para acordar)\n"
         f"Exec={comando}\n"
         "Terminal=false\n"
         "X-GNOME-Autostart-enabled=true\n"
@@ -104,7 +104,7 @@ def conteudo_autostart_linux(comando: str) -> str:
 def comando_inicializacao_linux(
     executavel: str | None = None, congelado: bool | None = None
 ) -> str:
-    """Comando do autostart no Linux: o Jarvis escondido na bandeja."""
+    """Comando do autostart no Linux: o Vértice escondido na bandeja."""
     exe = executavel or sys.executable
     eh_congelado = congelado if congelado is not None else bool(getattr(sys, "frozen", False))
     if eh_congelado:
@@ -134,9 +134,9 @@ def _definir_linux(ligar: bool, caminho: Path | None = None, comando: str | None
 
 
 def comando_inicializacao(executavel: str | None = None, congelado: bool | None = None) -> str:
-    """Comando que o Windows roda ao ligar: o Jarvis escondido na bandeja.
+    """Comando que o Windows roda ao ligar: o Vértice escondido na bandeja.
 
-    Congelado (instalador): ``"Jarvis.exe" --bandeja``. Pelo codigo: o Python
+    Congelado (instalador): ``"Vertice.exe" --bandeja``. Pelo codigo: o Python
     sem console (``pythonw.exe``) com ``-m jarvis --bandeja``.
     """
     exe = executavel or sys.executable
@@ -150,7 +150,7 @@ def comando_inicializacao(executavel: str | None = None, congelado: bool | None 
 
 
 def ligado(registro: Registro | None = None) -> bool:
-    """True se o Jarvis esta na inicializacao do sistema."""
+    """True se o Vértice esta na inicializacao do sistema."""
     if registro is None and sys.platform.startswith("linux"):
         return _ligado_linux()
     reg = registro if registro is not None else _registro_padrao()

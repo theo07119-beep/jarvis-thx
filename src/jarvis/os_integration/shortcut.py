@@ -1,6 +1,6 @@
-"""Cria o atalho "Jarvis" na Area de Trabalho (Windows: .lnk; Linux: .desktop).
+"""Cria o atalho "Vértice" na Area de Trabalho (Windows: .lnk; Linux: .desktop).
 
-O atalho abre o Jarvis no modo orb sem janela de terminal. Nunca sobrescreve
+O atalho abre o Vértice no modo orb sem janela de terminal. Nunca sobrescreve
 um atalho que ja existe. No Linux o mesmo .desktop tambem vai para o menu de
 aplicativos (``~/.local/share/applications``).
 """
@@ -19,7 +19,7 @@ from jarvis.os_integration.windows import IS_LINUX, IS_WINDOWS
 
 logger = logging.getLogger(__name__)
 
-SHORTCUT_NAME = "Jarvis.lnk"
+SHORTCUT_NAME = "Vértice.lnk"
 SHORTCUT_ARGS = "-m jarvis --modo orb"
 
 # O PowerShell le os valores de variaveis de ambiente: sem problema com aspas ou acentos.
@@ -33,7 +33,7 @@ $lnk.TargetPath = $env:JARVIS_LNK_TARGET
 $lnk.Arguments = $env:JARVIS_LNK_ARGS
 $lnk.WorkingDirectory = $env:JARVIS_LNK_DIR
 if ($env:JARVIS_LNK_ICON) { $lnk.IconLocation = $env:JARVIS_LNK_ICON }
-$lnk.Description = 'Jarvis - assistente de voz'
+$lnk.Description = 'Vértice - assistente de voz'
 $lnk.Save()
 Write-Output "CRIADO|$path"
 """
@@ -78,14 +78,14 @@ def create_desktop_shortcut(project_root: Path, icon: Path | None = None) -> str
     status, _, where = result.stdout.strip().partition("|")
     if status == "CRIADO":
         logger.info("atalho criado em %s", where)
-        return f"Atalho criado: {where}. Dê dois cliques nele para abrir o Jarvis."
+        return f"Atalho criado: {where}. Dê dois cliques nele para abrir o Vértice."
     if status == "EXISTE":
         return (
             f"Já existe um atalho em {where}. Não sobrescrevi. "
             "Se quiser recriar, apague o antigo e rode o comando de novo."
         )
     logger.error("falha ao criar atalho: %s %s", result.stdout, result.stderr)
-    return "Não consegui criar o atalho. Os detalhes ficaram no log do Jarvis."
+    return "Não consegui criar o atalho. Os detalhes ficaram no log do Vértice."
 
 
 def conteudo_desktop_linux(comando: str, icone: str = "") -> str:
@@ -93,8 +93,8 @@ def conteudo_desktop_linux(comando: str, icone: str = "") -> str:
     linhas = [
         "[Desktop Entry]",
         "Type=Application",
-        "Name=Jarvis",
-        "Comment=Jarvis - assistente de voz",
+        "Name=Vértice",
+        "Comment=Vértice - assistente de voz",
         f"Exec={comando}",
         "Terminal=false",
         "Categories=Utility;",
@@ -121,8 +121,8 @@ def _create_desktop_shortcut_linux(project_root: Path, icon: Path | None = None)
     # O .ico do Windows nao serve de icone no Linux; sem icone, o tema decide.
     conteudo = conteudo_desktop_linux(comando)
     destinos = [
-        _pasta_area_trabalho_linux() / "jarvis.desktop",
-        Path.home() / ".local" / "share" / "applications" / "jarvis.desktop",
+        _pasta_area_trabalho_linux() / "vertice.desktop",
+        Path.home() / ".local" / "share" / "applications" / "vertice.desktop",
     ]
     criados: list[Path] = []
     for destino in destinos:
@@ -138,10 +138,10 @@ def _create_desktop_shortcut_linux(project_root: Path, icon: Path | None = None)
     if criados:
         logger.info("atalho criado em %s", criados[0])
         return (
-            f"Atalho criado: {criados[0]}. Dê dois cliques nele para abrir o Jarvis "
+            f"Atalho criado: {criados[0]}. Dê dois cliques nele para abrir o Vértice "
             '(se o sistema perguntar, escolha "Permitir lançamento").'
         )
     return (
-        "Já existe um atalho do Jarvis. Não sobrescrevi. "
+        "Já existe um atalho do Vértice. Não sobrescrevi. "
         "Se quiser recriar, apague o antigo e rode o comando de novo."
     )

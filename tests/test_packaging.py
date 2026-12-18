@@ -111,7 +111,7 @@ def test_spec_onedir_sem_console_e_coleta_dependencias() -> None:
     texto = _ler(SPEC)
     assert "console=False" in texto
     assert "COLLECT(" in texto  # onedir
-    assert 'name="Jarvis"' in texto
+    assert 'name="Vertice"' in texto
     for pacote in ("google.genai", "webview", "send2trash", "pyaudio"):
         assert f'"{pacote}"' in texto
     assert "webview.platforms.edgechromium" in texto
@@ -130,7 +130,7 @@ def test_entry_chama_main() -> None:
 def test_iss_sem_admin_e_na_pasta_do_usuario() -> None:
     texto = _ler(ISS)
     assert re.search(r"^PrivilegesRequired=lowest\s*$", texto, re.MULTILINE)
-    assert re.search(r"^DefaultDirName=\{localappdata\}\\Programs\\Jarvis\s*$", texto, re.MULTILINE)
+    assert re.search(r"^DefaultDirName=\{localappdata\}\\Programs\\Vertice\s*$", texto, re.MULTILINE)
     assert "BrazilianPortuguese.isl" in texto
     assert "AppVersion={#AppVersion}" in texto
     assert "#ifndef AppVersion" in texto
@@ -153,7 +153,7 @@ def test_iss_nao_apaga_configuracao_sem_perguntar() -> None:
         assert "appdata" not in linha.lower()
     assert 'Name: "{app}"' in secao
     codigo = _secao(texto, "Code")
-    assert "{userappdata}\\Jarvis" in codigo
+    assert "{userappdata}\\Vértice" in codigo
     # O DelTree so roda dentro do "if MsgBox(...) = IDYES".
     assert codigo.index("MsgBox(") < codigo.index("IDYES") < codigo.index("DelTree(")
     assert "MB_DEFBUTTON2" in codigo  # "Nao" e o botao padrao
@@ -438,7 +438,7 @@ def test_iss_atualizacao_silenciosa_nao_aborta_com_app_aberto() -> None:
 def test_atualizar_preserva_todos_os_dados_do_usuario() -> None:
     """0.18.0: memoria, preferencias, financas e conexoes sobrevivem a atualizacao.
 
-    Os dados vivem em %APPDATA%\\Jarvis; o programa, em {localappdata}\\Programs\\Jarvis.
+    Os dados vivem em %APPDATA%\\Vértice; o programa, em {localappdata}\\Programs\\Vertice.
     Instalar/atualizar so escreve na pasta do programa. O unico DelTree da pasta de
     dados fica na desinstalacao MANUAL, atras de pergunta com "Nao" padrao, e nunca
     roda no modo silencioso (o da atualizacao automatica).

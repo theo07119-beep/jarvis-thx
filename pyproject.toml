@@ -3,8 +3,8 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jarvis-thx"
-version = "0.33.1"
+name = "vertice"
+version = "0.34.0"
 description = "Vértice: assistente de voz e texto em português com Gemini Live e uma lista fechada de ações seguras no Windows e no Linux."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -38,13 +38,14 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/theo07119-beep/jarvis-thx"
-Issues = "https://github.com/theo07119-beep/jarvis-thx/issues"
+Repository = "https://github.com/theo07119-beep/vertice"
+Issues = "https://github.com/theo07119-beep/vertice/issues"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 
 [project.scripts]
+vertice = "jarvis.__main__:main"
 jarvis = "jarvis.__main__:main"
 
 [tool.setuptools]
@@ -55,7 +56,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 jarvis = [
-    "ui/orb.html", "ui/jarvis.ico", "ui/vertice.ico", "ui/logo-vertice.svg", "ui/visuais/*.js", "ui/amostras/*.wav", "ui/amostras/LEIA.md",
+    "ui/orb.html", "ui/vertice.ico", "ui/logo-vertice.svg", "ui/visuais/*.js", "ui/amostras/*.wav", "ui/amostras/LEIA.md",
     "avisos/*.wav",
     "avisos/LEIA.md",
 ]

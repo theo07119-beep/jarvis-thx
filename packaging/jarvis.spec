@@ -1,8 +1,8 @@
-# PyInstaller spec do Jarvis (pasta "onedir", sem console) — Windows e Linux.
+# PyInstaller spec do Vértice (pasta "onedir", sem console) — Windows e Linux.
 #
 # Gerar (na raiz do projeto):  pyinstaller --noconfirm --clean packaging/jarvis.spec
-# Resultado: dist/Jarvis/Jarvis.exe (Windows) ou dist/Jarvis/Jarvis (Linux),
-# + dist/Jarvis/_internal/. O build.ps1 (Windows) e o build-linux.sh fazem tudo.
+# Resultado: dist/Vertice/Vertice.exe (Windows) ou dist/Vertice/Vertice (Linux),
+# + dist/Vertice/_internal/. O build.ps1 (Windows) e o build-linux.sh fazem tudo.
 #
 # Os arquivos da interface vao para jarvis/ui/ dentro do pacote: o codigo os acha pelo
 # __file__ dos modulos (sys._MEIPASS/jarvis/ui/...), igual em desenvolvimento.
@@ -130,7 +130,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="Jarvis",
+    name="Vertice",
     icon=str(ICONE) if sys.platform == "win32" else None,
     console=False,
     debug=False,
@@ -144,5 +144,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="Jarvis",
+    name="Vertice",
 )

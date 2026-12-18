@@ -1,6 +1,6 @@
-"""Indicador de downloads do Jarvis, mostrado na aba Sobre das configurações.
+"""Indicador de downloads do Vértice, mostrado na aba Sobre das configurações.
 
-Soma o ``download_count`` público dos assets ``Jarvis-Setup-*.exe`` das
+Soma o ``download_count`` público dos assets ``Vertice-Setup-*.exe`` das
 releases oficiais no GitHub. É só isso — downloads, não "pessoas online
 agora": sem servidor próprio não dá para saber quem está usando neste
 momento, e nenhum dado de quem usa é coletado. O número fica em cache local
@@ -20,7 +20,7 @@ from jarvis import dados
 logger = logging.getLogger(__name__)
 
 ARQUIVO_CACHE_DOWNLOADS = "downloads_cache.json"
-REPOSITORIO = "theo07119-beep/jarvis-thx"
+REPOSITORIO = "theo07119-beep/vertice"
 URL_RELEASES = f"https://api.github.com/repos/{REPOSITORIO}/releases?per_page=100"
 CACHE_DOWNLOADS_HORAS = 6
 _TIMEOUT_DOWNLOADS_S = 5.0
@@ -62,7 +62,7 @@ def somar_downloads(releases: object) -> int | None:
             contagem = asset.get("download_count")
             if (
                 isinstance(nome, str)
-                and nome.startswith("Jarvis-Setup-")
+                and nome.startswith(("Vertice-Setup-", "Jarvis-Setup-"))
                 and nome.endswith(".exe")
                 and isinstance(contagem, int)
                 and not isinstance(contagem, bool)
@@ -106,7 +106,7 @@ def downloads_instalador(
                 timeout=httpx.Timeout(_TIMEOUT_DOWNLOADS_S),
                 headers={
                     "Accept": "application/vnd.github+json",
-                    "User-Agent": "Jarvis",
+                    "User-Agent": "Vertice",
                 },
             )
         resposta = http.get(URL_RELEASES)

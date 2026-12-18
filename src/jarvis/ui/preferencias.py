@@ -19,7 +19,7 @@ foi deixada: ``{"x", "y", "tela"}`` em pixels logicos, ver ``CHAVE_POSICAO_BARRI
 As chaves de API ficam no ``.env`` da mesma pasta (veja ``jarvis.armazenamento``).
 
 O arquivo fica em ``%APPDATA%\\Jarvis\\preferencias.json`` no Windows e em
-``~/.config/jarvis/preferencias.json`` nos outros sistemas. Ele e pequeno, em JSON, e pode
+``~/.config/vertice/preferencias.json`` nos outros sistemas. Ele e pequeno, em JSON, e pode
 ganhar outras chaves no futuro: salvar uma preferencia nunca apaga as outras.
 
 Nenhuma funcao daqui levanta excecao: erro de disco vira log + valor seguro
@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -265,15 +266,25 @@ def pessoinha_inicial(caminho: Path | None = None) -> dict[str, str]:
 NOME_MAX = 40
 
 
+def _com_migracao(nova: Path, antiga: Path) -> Path:
+    """Nova identidade: copia dados antigos uma vez, sem apagar os originais."""
+    try:
+        if antiga.is_dir() and not nova.exists():
+            shutil.copytree(antiga, nova)
+    except OSError:
+        logger.warning("nao consegui migrar dados antigos para %s", nova, exc_info=True)
+    return nova
+
+
 def caminho_preferencias() -> Path:
     """Devolve o caminho do arquivo de preferencias conforme o sistema operacional."""
     if sys.platform == "win32":
         appdata = os.getenv("APPDATA", "").strip()
         base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
-        return base / "Jarvis" / ARQUIVO
+        return _com_migracao(base / "Vértice", base / "Jarvis") / ARQUIVO
     xdg = os.getenv("XDG_CONFIG_HOME", "").strip()
     base = Path(xdg) if xdg else Path.home() / ".config"
-    return base / "jarvis" / ARQUIVO
+    return _com_migracao(base / "vertice", base / "jarvis") / ARQUIVO
 
 
 def visual_valido(id_visual: object) -> bool:

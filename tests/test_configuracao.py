@@ -359,7 +359,7 @@ def congelado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     meipass.mkdir(parents=True)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(meipass), raising=False)
-    monkeypatch.setattr(sys, "executable", str(tmp_path / "Jarvis" / "Jarvis.exe"))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "Jarvis" / "Vertice.exe"))
     monkeypatch.setattr(
         preferencias, "caminho_preferencias", lambda: tmp_path / "AppData" / "preferencias.json"
     )
@@ -370,17 +370,17 @@ def test_congelado_acha_arquivos_no_meipass(congelado: Path) -> None:
     from jarvis.logging_setup import caminho_log_padrao
 
     assert config.congelado() is True
-    assert config.pasta_pacote() == congelado / "Jarvis" / "_internal" / "jarvis"
+    assert config.pasta_pacote() == congelado / "Vertice" / "_internal" / "jarvis"
     assert (
-        vozes.pasta_amostras() == congelado / "Jarvis" / "_internal" / "jarvis" / "ui" / "amostras"
+        vozes.pasta_amostras() == congelado / "Vertice" / "_internal" / "jarvis" / "ui" / "amostras"
     )
-    assert config.raiz_projeto() == congelado / "Jarvis"
+    assert config.raiz_projeto() == congelado / "Vertice"
     assert config.pasta_logs() == congelado / "AppData" / "logs"
     assert caminho_log_padrao() == congelado / "AppData" / "logs" / "jarvis.log"
 
 
 def test_congelado_ignora_env_de_projeto_e_loga_no_appdata(congelado: Path) -> None:
-    (congelado / "Jarvis" / ".env").write_text(f"GEMINI_API_KEY={CHAVE}\n", "utf-8")
+    (congelado / "Vertice" / ".env").write_text(f"GEMINI_API_KEY={CHAVE}\n", "utf-8")
     settings = _settings()
     assert settings.api_key == ""
     assert settings.log_file == congelado / "AppData" / "logs" / "jarvis.log"
@@ -1050,7 +1050,7 @@ def test_abrir_link_lista_fechada(pastas: dict[str, Path]) -> None:
     assert urls == [
         "https://aistudio.google.com/apikey",
         "https://elevenlabs.io",
-        "https://github.com/theo07119-beep/jarvis-thx",
+        "https://github.com/theo07119-beep/vertice",
     ]
     assert api.abrir_link("pasta_config") is True
     assert api.abrir_link("pasta_logs") is True

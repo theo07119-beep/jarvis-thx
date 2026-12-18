@@ -34,9 +34,9 @@ def _tell_user(message: str) -> None:
         if sys.stdout is None:  # pythonw.exe / instalado: nao existe console
             from jarvis.os_integration.windows import show_message
 
-            show_message("Jarvis", message)
+            show_message("Vértice", message)
         else:
-            print(f"Jarvis: {message}")
+            print(f"Vértice: {message}")
     except Exception:  # noqa: BLE001 - avisar nunca pode derrubar o Jarvis
         logger.warning("nao consegui mostrar a mensagem ao usuario", exc_info=True)
 
@@ -58,8 +58,8 @@ def _log_hint(log_file: Path | None) -> str:
 def _build_parser() -> argparse.ArgumentParser:
     """Cria o parser de argumentos da CLI."""
     parser = argparse.ArgumentParser(
-        prog="jarvis",
-        description="Jarvis: assistente pessoal de voz com Gemini.",
+        prog="vertice",
+        description="Vértice: assistente pessoal de voz com Gemini.",
     )
     parser.add_argument(
         "--modo",
@@ -75,7 +75,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--criar-atalho",
         action="store_true",
-        help="cria o atalho 'Jarvis' na Área de Trabalho e sai.",
+        help="cria o atalho 'Vértice' na Área de Trabalho e sai.",
+    )
+    parser.add_argument(
+        "--diagnostico",
+        action="store_true",
+        help="mostra versão, sistema e pasta de dados (sem segredos) e sai.",
     )
     parser.add_argument(
         "--versao",
@@ -101,6 +106,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if reconfigure is not None:
         reconfigure(errors="replace")
 
+    if args.diagnostico:
+        from jarvis.armazenamento import pasta_usuario
+
+        _print_safe(f"Vértice {__version__}")
+        _print_safe(f"Sistema: {sys.platform}")
+        _print_safe(f"Dados: {pasta_usuario()}")
+        _print_safe("Atualizações: Vertice-Setup (Windows) / Vertice-Linux (Linux)")
+        return 0
     if args.criar_atalho:
         return _create_shortcut()
 
@@ -109,7 +122,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # No modo orb a janela abre mesmo sem chave (ela mesma pede a chave).
         settings = Settings.from_env(exigir_chave=args.modo != "orb")
         log_file = setup_logging(settings.log_file)
-        logger.info("Jarvis %s iniciando no modo %s", __version__, args.modo)
+        logger.info("Vértice %s iniciando no modo %s", __version__, args.modo)
 
         if args.modo == "orb":
             _run_orb(settings, escondido=args.bandeja)
@@ -175,7 +188,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
         # Ja tem um Jarvis aberto (talvez escondido na bandeja): pede para ele aparecer.
         if not sinalizar_mostrar():
             _tell_user(
-                "O Jarvis já está aberto, senhor. Procure a janela dele na barra de tarefas "
+                "O Vértice já está aberto, senhor. Procure a janela dele na barra de tarefas "
                 "ou o ícone perto do relógio."
             )
         return

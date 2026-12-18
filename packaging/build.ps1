@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Gera o instalador do Jarvis: dist\Vertice-Setup-<versao>.exe (+ copia Jarvis-Setup p/ updater antigo)
+    Gera o instalador do Jarvis: dist\Vertice-Setup-<versao>.exe
 
 .DESCRIPTION
     1. cria (ou reaproveita) o ambiente de build .venv-build na raiz do projeto;
-    2. instala nele as versoes EXATAS de packaging\requirements-build.txt (Jarvis, PyInstaller
-       e todas as dependencias) e depois o Jarvis sem dependencias extras;
-    3. roda o PyInstaller com packaging\jarvis.spec (gera dist\Jarvis\Jarvis.exe);
+    2. instala nele as versoes EXATAS de packaging\requirements-build.txt (Vértice, PyInstaller
+       e todas as dependencias) e depois o Vértice sem dependencias extras;
+    3. roda o PyInstaller com packaging\jarvis.spec (gera dist\Vertice\Vertice.exe);
     4. acha o ISCC.exe do Inno Setup 6 e compila packaging\jarvis.iss;
     5. mostra o caminho e o SHA-256 do instalador (para o VirusTotal e a pagina de download).
 
@@ -49,7 +49,7 @@ $Requisitos = Join-Path $PSScriptRoot "requirements-build.txt"
 $Venv = Join-Path $Raiz ".venv-build"
 $Dist = Join-Path $Raiz "dist"
 $Work = Join-Path $Raiz "build"
-$PastaApp = Join-Path $Dist "Jarvis"
+$PastaApp = Join-Path $Dist "Vertice"
 
 Set-Location $Raiz
 
@@ -58,7 +58,7 @@ $linhaVersao = Select-String -Path (Join-Path $Raiz "pyproject.toml") -Pattern '
     Select-Object -First 1
 if (-not $linhaVersao) { Falhar "nao achei a linha version = ""..."" no pyproject.toml." }
 $Versao = $linhaVersao.Matches[0].Groups[1].Value
-Escrever "Jarvis versao $Versao"
+Escrever "Vertice versao $Versao"
 
 # --- Python e ambiente de build ----------------------------------------------------------
 if ($Limpar -and (Test-Path $Venv)) {
@@ -85,9 +85,9 @@ if (-not (Test-Path $Requisitos)) { Falhar "nao achei $Requisitos (versoes fixas
 Escrever "Instalando as versoes fixas de packaging\requirements-build.txt"
 & $PyVenv -m pip install --require-virtualenv --quiet -r $Requisitos
 Conferir "A instalacao das dependencias (versoes fixas)"
-Escrever "Instalando o Jarvis (sem buscar outras versoes de dependencias)"
+Escrever "Instalando o Vértice (sem buscar outras versoes de dependencias)"
 & $PyVenv -m pip install --require-virtualenv --quiet --no-deps $Raiz
-Conferir "A instalacao do Jarvis"
+Conferir "A instalacao do Vértice"
 & $PyVenv -m pip check
 Conferir "A conferencia das dependencias (pip check)"
 
@@ -112,14 +112,14 @@ if (-not (Test-Path $Icone)) {
 }
 
 # --- PyInstaller ---------------------------------------------------------------------------
-Escrever "Baixando o FFmpeg que vai embutido no Jarvis (video sem instalar nada)"
+Escrever "Baixando o FFmpeg que vai embutido no Vértice (video sem instalar nada)"
 & $PyVenv (Join-Path $Raiz "scripts\baixar_ffmpeg.py")
 Conferir "O download do FFmpeg embutido"
 
 Escrever "Gerando o executavel com o PyInstaller (demora alguns minutos)"
 & $PyVenv -m PyInstaller --noconfirm --clean --distpath $Dist --workpath $Work $Spec
 Conferir "O PyInstaller"
-$Exe = Join-Path $PastaApp "Jarvis.exe"
+$Exe = Join-Path $PastaApp "Vertice.exe"
 if (-not (Test-Path $Exe)) { Falhar "o PyInstaller terminou, mas nao achei $Exe." }
 Escrever "Executavel pronto: $Exe"
 Copy-Item -Force (Join-Path $PSScriptRoot "LEIA-ME-INSTALADOR.txt") (Join-Path $PastaApp "LEIA-ME-INSTALADOR.txt")
@@ -149,14 +149,10 @@ Conferir "O Inno Setup"
 
 $Setup = Join-Path $Dist "Vertice-Setup-$Versao.exe"
 if (-not (Test-Path $Setup)) { Falhar "o Inno Setup terminou, mas nao achei $Setup." }
-# Copia com nome antigo: quem tem Jarvis instalado procura Jarvis-Setup-*.
-$SetupAntigo = Join-Path $Dist "Jarvis-Setup-$Versao.exe"
-Copy-Item -Force $Setup $SetupAntigo
 
 $Hash = (Get-FileHash -Algorithm SHA256 -Path $Setup).Hash.ToLower()
 $ArquivoHash = "$Setup.sha256.txt"
 "$Hash  Vertice-Setup-$Versao.exe" | Out-File -FilePath $ArquivoHash -Encoding ascii
-"$Hash  Jarvis-Setup-$Versao.exe" | Out-File -FilePath "$SetupAntigo.sha256.txt" -Encoding ascii
 
 Write-Host ""
 Write-Host "Instalador pronto!" -ForegroundColor Green

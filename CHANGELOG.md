@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.34.0] - 2026-12-18
+
+- **Identidade Vértice em tudo que aparece:** assets só `Vertice-Setup`/`Vertice-Linux`, executável `Vertice.exe`/`./Vertice`, pasta `Vertice`, atalhos e dados em `Vértice`/`vertice` (dados antigos copiados automaticamente, sem apagar).
+- **Novo `--diagnostico`:** mostra versão, sistema e pasta de dados, sem segredos.
+- **Migração limpa:** instalador copia configurações antigas e atalhos Linux antigos são removidos pelo `instalar.sh`.
+
 ## [0.33.0] - 2026-12-18
 
 - **Novo nome e logo: Vértice.** O assistente criado pelo Theo agora tem identidade própria (logo V com ponto de luz). Vídeos futuros usam Vértice. Configurações, memória e atualização de quem já tinha são preservadas.
@@ -165,8 +171,8 @@ em [docs/DIARIO.md](docs/DIARIO.md).
   feriados, cotação de cripto, chuva nas próximas horas) e diversão (forca,
   quiz de capitais). Agora são **200 ferramentas**, todas grátis.
 - **Linux**: o Jarvis funciona no Linux além do Windows — pacote portátil
-  `Jarvis-Linux-<versão>.tar.gz` nas Releases (extrair e rodar, sem root),
-  dados em `~/.config/jarvis`, câmera via OpenCV, abrir apps pelo menu
+  `Vertice-Linux-<versão>.tar.gz` nas Releases (extrair e rodar, sem root),
+  dados em `~/.config/vertice`, câmera via OpenCV, abrir apps pelo menu
   (.desktop) e xdg-open, teclado/mouse via xdotool (X11; no Wayland ele
   explica o limite), bandeja, iniciar com o sistema, atalhos, lixeira
   freedesktop, confirmações com zenity/kdialog e atualização automática
@@ -194,7 +200,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
   dados da loja, agenda de clientes, vendas/pedidos, caixa do dia, estoque
   com aviso de estoque baixo e respostas prontas para o WhatsApp) agora são
   gratuitas para todo mundo, sem ativação nenhuma — é só falar. Os dados já
-  salvos em `%APPDATA%\Jarvis\comercio.json` continuam valendo. A aba
+  salvos em `%APPDATA%\Vértice\comercio.json` continuam valendo. A aba
   **Comércios** da engrenagem virou a tela dessas funções, com o tutorial
   completo e um indicador simples e honesto de uso: quantos downloads o
   instalador já teve (contagem pública das releases no GitHub, com cache
@@ -456,10 +462,10 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 - **Atualização automática que fechava sem atualizar**: o instalador silencioso começava
   com o Jarvis ainda aberto e, por causa do `AppMutex`, desistia sem instalar nada e sem
   reabrir o programa. O instalador não usa mais `AppMutex` (o Restart Manager fecha o
-  Jarvis aberto, instala por cima e reabre atualizado, preservando `%APPDATA%\Jarvis`) e o
+  Jarvis aberto, instala por cima e reabre atualizado, preservando `%APPDATA%\Vértice`) e o
   aplicativo agora lança um ajudante destacado que espera o Jarvis fechar (até 30 segundos)
   antes de rodar o instalador. Cada tentativa grava diagnóstico em
-  `%APPDATA%\Jarvis\logs\atualizacao.log` (e o log do instalador em `instalador.log`).
+  `%APPDATA%\Vértice\logs\atualizacao.log` (e o log do instalador em `instalador.log`).
   Ao clicar em **Atualizar agora**, o botão mostra "Baixando atualização…" desabilitado,
   sem clique duplo.
 
@@ -472,7 +478,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
   TEA nível 1, QI 128 — e o Jarvis sabe responder se perguntarem quem o criou.
 
 - **Memória persistente**: o Jarvis guarda coisas simples que você conta (nome, cidade,
-  gostos) em `%APPDATA%\Jarvis\memoria.json` e lembra mesmo depois de fechar e abrir o
+  gostos) em `%APPDATA%\Vértice\memoria.json` e lembra mesmo depois de fechar e abrir o
   programa. Novas ferramentas da lista fechada: `lembrar`, `esquecer` e `o_que_voce_lembra`
   (funcionam de cara, sem permissão de arquivos — só tocam a pasta de dados do próprio
   Jarvis). Na engrenagem › Geral › **Memória** dá para ver tudo que ele lembra e apagar um
@@ -480,7 +486,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 - **12 vozes novas do Google** (20 no total): Achernar, Algenib, Autonoe, Callirhoe,
   Enceladus, Gacrux, Iapetus, Laomedeia, Pulcherrima, Sadaltager, Sulafat e Umbriel. Ao
   clicar em **Ouvir** numa voz nova, a amostra é gerada na hora com o TTS do Gemini usando
-  a sua própria chave e guardada em `%APPDATA%\Jarvis\amostras\` para as próximas vezes
+  a sua própria chave e guardada em `%APPDATA%\Vértice\amostras\` para as próximas vezes
   (sem chave ou sem internet, o botão avisa em vez de sumir).
 
 ### Alterado
@@ -495,9 +501,9 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 - **Atualização automática (0.11.0).** O programa instalado procura versão nova ao abrir
   (interruptor na engrenagem › Sobre › Atualizações, ligado por padrão) e avisa na janela;
   **Atualizar agora** baixa o instalador da release mais recente do repositório oficial
-  (theo07119-beep/jarvis-thx), confere o SHA-256 publicado antes de executar qualquer
+  (theo07119-beep/vertice), confere o SHA-256 publicado antes de executar qualquer
   coisa, instala em silêncio por cima e reabre já atualizado, preservando as
-  configurações em `%APPDATA%\Jarvis`. Na aba Sobre também há o botão **Verificar
+  configurações em `%APPDATA%\Vértice`. Na aba Sobre também há o botão **Verificar
   atualizações**. Rodando pelo código-fonte, nada é baixado. Vale a partir da 0.11.0:
   quem está na 0.10.0 instala esta uma vez pelo instalador e depois recebe as próximas
   sozinho.
@@ -505,7 +511,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 - **Ferramentas de YouTube.** Seis ferramentas novas (todas começam desligadas, na permissão "Abrir sites, pesquisar e YouTube"): `ideia_video`, `titulo_video`, `roteiro_shorts`, `descricao_hashtags`, `abrir_youtube_studio` e `abrir_meu_canal` (abre o canal configurado na engrenagem › Geral › "Seu canal no YouTube"). O roteiro e as ideias podem ser salvos num `.md` novo com `create_text_file` (nunca sobrescreve).
 - **Mais YouTube.** Três ferramentas novas na mesma permissão: `ideia_thumbnail` (5 textos curtos para thumbnail), `roteiro_video_longo` (roteiro de 8 a 10 minutos) e `planejar_semana` (plano de 1 semana: 3 Shorts + 1 vídeo longo).
-- **Ferramentas gerais.** `resumir_texto` e `traduzir` (na permissão "Abrir sites, pesquisar e YouTube") e `anotar` (salva anotações com data e hora em `Documentos/Jarvis/anotacoes.md`, acrescentando no final; exige Arquivos em "Ler e gravar").
+- **Ferramentas gerais.** `resumir_texto` e `traduzir` (na permissão "Abrir sites, pesquisar e YouTube") e `anotar` (salva anotações com data e hora em `Documentos/Vértice/anotacoes.md`, acrescentando no final; exige Arquivos em "Ler e gravar").
 - **Modo YouTube.** Opção nova na engrenagem › Geral: com ele ligado, o Jarvis responde já pensando no seu canal — ideias, títulos e roteiros de Shorts sem precisar pedir o modo. Vale depois de "Salvar e aplicar".
 - **Guia do Jarvis** em `docs/guia/index.html`: passo a passo interativo para quem não programa,
   do download até a primeira conversa (instalação, aviso do Windows, chave grátis, primeira
@@ -622,7 +628,7 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
   ela pode ter terminado e pede para conferir antes de repetir.
 - O log apaga o valor exato das chaves em uso, de qualquer formato.
 - Build com versões fixas (`packaging/requirements-build.txt` + `pip check`); o instalador
-  recusa `/DIR=` fora de `%LOCALAPPDATA%\Programs\Jarvis` e o desinstalador não apaga pasta
+  recusa `/DIR=` fora de `%LOCALAPPDATA%\Programs\Vertice` e o desinstalador não apaga pasta
   inesperada.
 
 ### Adicionado
@@ -649,10 +655,10 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
   ElevenLabs sem apagar a chave do ElevenLabs.
 - Aviso **"Atualizar chave"** na janela quando o Google recusa a chave; o assistente para em
   vez de ficar reconectando.
-- Chaves salvas pela janela em `%APPDATA%\Jarvis\.env` (`~/.config/jarvis/.env` fora do
+- Chaves salvas pela janela em `%APPDATA%\Vértice\.env` (`~/.config/vertice/.env` fora do
   Windows), com escrita atômica e só caracteres seguros.
-- **Instalador para Windows** (`Jarvis-Setup-<versão>.exe`): PyInstaller (pasta onedir, sem
-  console) + Inno Setup 6, sem pedir administrador, em `%LOCALAPPDATA%\Programs\Jarvis`, com
+- **Instalador para Windows** (`Vertice-Setup-<versão>.exe`): PyInstaller (pasta onedir, sem
+  console) + Inno Setup 6, sem pedir administrador, em `%LOCALAPPDATA%\Programs\Vertice`, com
   atalhos na Área de Trabalho e no Menu Iniciar. O desinstalador pergunta antes de apagar as
   configurações. `packaging/build.ps1` gera tudo num comando e mostra o SHA-256.
 - `scripts/gerar_amostras_voz.py`: gera as amostras das 8 vozes com o TTS do Gemini.
@@ -666,12 +672,12 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
 - `jarvis` (modo orb) **abre a janela mesmo sem chave**, para ela mesma pedir a configuração.
   Os modos `--modo voz` e `--modo texto` continuam exigindo a chave.
 - Ordem de leitura das configurações: variáveis de ambiente > `.env` do projeto >
-  `%APPDATA%\Jarvis\.env`; para voz, nome e fone, depois disso vale a escolha da janela
+  `%APPDATA%\Vértice\.env`; para voz, nome e fone, depois disso vale a escolha da janela
   (`preferencias.json`) e, por fim, o padrão.
 - No programa instalado não existe `.env` de projeto, e os logs ficam em
-  `%APPDATA%\Jarvis\logs\jarvis.log`.
+  `%APPDATA%\Vértice\logs\jarvis.log`.
 - A janela recebe só uma ponte com 15 funções (`ponte_js`), e não o objeto da API inteiro.
-- A pasta das configurações (`%APPDATA%\Jarvis`) passou a ser protegida contra as ações da IA.
+- A pasta das configurações (`%APPDATA%\Vértice`) passou a ser protegida contra as ações da IA.
 - O log apaga chaves de API de qualquer texto antes de gravar.
 - `.env` lido à mão aceita UTF-8 com BOM, UTF-16 e ANSI (Bloco de Notas/PowerShell).
 - **README reescrito**: caminho 1 (instalador, para leigos) e caminho 2 (código, Python 3.12);
@@ -708,7 +714,7 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
 
 - **Visuais escolhíveis**: 7 visuais para a janela (globo, córtex, reator, holograma, mapa,
   esfera, aura), tela "Escolha o visual do Jarvis" com prévia animada e botão "Trocar visual".
-- Escolha salva fora do projeto, em `%APPDATA%\Jarvis\preferencias.json`.
+- Escolha salva fora do projeto, em `%APPDATA%\Vértice\preferencias.json`.
 - `JARVIS_VISUAL` no `.env` para forçar um visual.
 - Painéis com dados reais: conversa, volume do microfone, latência até cada resposta,
   ações executadas, linha do tempo dos estados, ranking de ferramentas.
@@ -730,8 +736,8 @@ Correção das falhas encontradas no teste de ataque de 25/11/2026 (regras compl
 - Voz opcional do ElevenLabs (o Gemini ouve e pensa, o ElevenLabs fala), com volta automática
   para a voz do Google se falhar.
 
-[Não publicado]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/theo07119-beep/jarvis-thx/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/theo07119-beep/jarvis-thx/releases/tag/v0.5.0
+[Não publicado]: https://github.com/theo07119-beep/vertice/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/theo07119-beep/vertice/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/theo07119-beep/vertice/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/theo07119-beep/vertice/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/theo07119-beep/vertice/releases/tag/v0.5.0

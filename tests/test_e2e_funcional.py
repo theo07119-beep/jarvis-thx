@@ -44,7 +44,7 @@ VOZ_PROJETO = "VozDoProjeto12345"
 @pytest.fixture
 def pastas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     """Pasta do usuario com acento e espaco (como C:\\Users\\Joao Silva\\AppData\\Roaming)."""
-    usuario = tmp_path / "João Silva" / "AppData" / "Roaming" / "Jarvis"
+    usuario = tmp_path / "João Silva" / "AppData" / "Roaming" / "Vértice"
     projeto = tmp_path / "Meus Projetos" / "jarvis"
     projeto.mkdir(parents=True)
     monkeypatch.setattr(preferencias, "caminho_preferencias", lambda: usuario / "preferencias.json")
@@ -247,9 +247,9 @@ def test_appdata_ausente_no_windows(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         else:
             monkeypatch.setenv("APPDATA", valor)
         caminho = preferencias.caminho_preferencias()
-        assert caminho == casa / "AppData" / "Roaming" / "Jarvis" / "preferencias.json"
+        assert caminho == casa / "AppData" / "Roaming" / "Vértice" / "preferencias.json"
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
-    assert preferencias.caminho_preferencias().parent == tmp_path / "Roaming" / "Jarvis"
+    assert preferencias.caminho_preferencias().parent == tmp_path / "Roaming" / "Vértice"
     assert preferencias.salvar_visual("cortex") and preferencias.carregar()["visual"] == "cortex"
 
 
@@ -597,7 +597,7 @@ def test_modo_terminal_com_chave_roda_o_assistente(
 
     if onde == "ambiente":
         monkeypatch.setenv("GEMINI_API_KEY", CHAVE)
-    else:  # a chave que a janela salvou em %APPDATA%\Jarvis\.env tambem vale no terminal
+    else:  # a chave que a janela salvou em %APPDATA%\Vértice\.env tambem vale no terminal
         armazenamento.salvar_segredos({armazenamento.GEMINI_API_KEY: CHAVE})
     rodou: list[tuple[str, str]] = []
 

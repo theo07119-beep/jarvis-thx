@@ -28,7 +28,7 @@ from jarvis.ui.preferencias import VISUAIS
 @pytest.fixture
 def pref(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Aponta o arquivo de preferencias para uma pasta temporaria (que ainda nao existe)."""
-    arquivo = tmp_path / "config" / "jarvis" / "preferencias.json"
+    arquivo = tmp_path / "config" / "vertice" / "preferencias.json"
     monkeypatch.setattr(preferencias, "caminho_preferencias", lambda: arquivo)
     return arquivo
 
@@ -65,11 +65,11 @@ def test_caminho_fica_fora_do_projeto(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setattr(preferencias.sys, "platform", "win32")
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
     assert preferencias.caminho_preferencias() == (
-        tmp_path / "Roaming" / "Jarvis" / "preferencias.json"
+        tmp_path / "Roaming" / "Vértice" / "preferencias.json"
     )
     monkeypatch.setattr(preferencias.sys, "platform", "linux")
     caminho = preferencias.caminho_preferencias()
-    assert caminho.parts[-3:] == (".config", "jarvis", "preferencias.json")
+    assert caminho.parts[-3:] == (".config", "vertice", "preferencias.json")
 
 
 def test_sem_arquivo_carrega_vazio(pref: Path) -> None:

@@ -66,8 +66,8 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 
 O Vértice foi criado por Theo Marques Melo (Thx). É grátis e de código aberto, com licença MIT (veja o arquivo [LICENSE](LICENSE)).
 
-- **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Jarvis e nunca sobrescreve outro.
-- **Ferramentas gerais** (também começam desligadas): "resume este texto", "traduz este texto para inglês" e "anota: comprar pilhas". As anotações vão para `Documentos/Jarvis/anotacoes.md`, com data e hora, sem apagar as anteriores. Resumir e traduzir usam a permissão "Abrir sites, pesquisar e YouTube"; anotar usa Arquivos em "Ler e gravar".
+- **Ferramentas de YouTube** (todas começam desligadas, em Permissões › "Abrir sites, pesquisar e YouTube"): peça "me dá 5 ideias de vídeo sobre placa de vídeo barata", "cria 5 títulos para esse tema", "cria um roteiro de Shorts" ou "cria a descrição e as hashtags". Novas nesta versão: "cria 5 textos para thumbnail", "cria um roteiro de vídeo longo" e "planeja minha semana de vídeos" (3 Shorts + 1 vídeo longo). Ele também abre o YouTube Studio e o seu canal no navegador (configure o canal na engrenagem › Geral › "Seu canal no YouTube"). Para salvar um roteiro ou as ideias num arquivo, deixe Arquivos em "Ler e gravar" e peça para salvar: ele cria um `.md` novo em Documentos/Vértice e nunca sobrescreve outro.
+- **Ferramentas gerais** (também começam desligadas): "resume este texto", "traduz este texto para inglês" e "anota: comprar pilhas". As anotações vão para `Documentos/Vértice/anotacoes.md`, com data e hora, sem apagar as anteriores. Resumir e traduzir usam a permissão "Abrir sites, pesquisar e YouTube"; anotar usa Arquivos em "Ler e gravar".
 - **Modo YouTube**: ligue na engrenagem › Geral › "Modo YouTube" e ele passa a responder já pensando no seu canal, sugerindo ideias e títulos sem você pedir o modo toda vez. Vale depois de clicar em "Salvar e aplicar" (ele reconecta com as configurações novas).
 - **Memória** (a partir da 0.12.0): conte coisas simples — "meu nome é Ana", "moro em
   Goiânia", "gosto de futebol" — e o Vértice guarda para lembrar mesmo depois de fechar e
@@ -256,7 +256,7 @@ de configuração. Você **não** precisa criar nem editar arquivo `.env`.
 
 ### Caminho 1 — Instalador para Windows (recomendado)
 
-> O instalador sai na página de [Releases do GitHub](https://github.com/theo07119-beep/jarvis-thx/releases)
+> O instalador sai na página de [Releases do GitHub](https://github.com/theo07119-beep/vertice/releases)
 > quando a versão for publicada. Enquanto não houver um `Vértice-Setup-<versão>.exe` lá, use o
 > caminho 2.
 
@@ -274,7 +274,7 @@ de configuração. Você **não** precisa criar nem editar arquivo `.env`.
 ### Caminho 1B — Pacote para Linux
 
 1. Baixe o arquivo `Vértice-Linux-<versão>.tar.gz` na página de
-   [Releases](https://github.com/theo07119-beep/jarvis-thx/releases) e extraia
+   [Releases](https://github.com/theo07119-beep/vertice/releases) e extraia
    numa pasta sua (ex.: `~/Vértice`).
 2. Dentro da pasta, rode `./Vértice`. Quer atalho no menu e na Área de
    Trabalho? Rode uma vez `bash instalar.sh` (só cria atalhos na sua pasta
@@ -292,13 +292,13 @@ use `./Vértice --modo texto` no terminal; microfone usa **PortAudio**
 Vértice avisa); bandeja do sistema depende do ambiente (GNOME precisa da
 extensão AppIndicator); confirmar apagar arquivo usa **zenity** ou
 **kdialog**; copiar/colar usa **xclip** (X11) ou **wl-clipboard** (Wayland).
-Seus dados ficam em `~/.config/jarvis` e continuam lá ao atualizar.
+Seus dados ficam em `~/.config/vertice` e continuam lá ao atualizar.
 
 ### Atualização automática
 
 A partir da versão **0.11.0**, o programa instalado se atualiza sozinho: ao abrir, ele
 confere a release mais recente no repositório oficial
-([theo07119-beep/jarvis-thx](https://github.com/theo07119-beep/jarvis-thx)) e, se houver
+([theo07119-beep/vertice](https://github.com/theo07119-beep/vertice)) e, se houver
 versão nova, mostra um aviso na janela. Clicando em **Atualizar agora**, ele baixa o
 instalador (Windows) ou o pacote portátil (Linux), confere o **SHA-256** contra o arquivo publicado (se não bater, não executa
 nada), instala em silêncio por cima da versão atual — suas configurações, chave e
@@ -341,18 +341,18 @@ lugar de `python` no passo 3.
 
 - **Com Git:**
   ```powershell
-  git clone https://github.com/theo07119-beep/jarvis-thx.git
-  cd jarvis-thx
+  git clone https://github.com/theo07119-beep/vertice.git
+  cd vertice
   ```
 - **Sem Git (ZIP):** no GitHub clique em **Code > Download ZIP** e extraia. **Atenção:** a
-  pasta extraída se chama **`jarvis-thx-main`** (e às vezes fica uma `jarvis-thx-main` dentro de outra).
+  pasta extraída se chama **`vertice-main`** (e às vezes fica uma `vertice-main` dentro de outra).
   Entre na pasta que tem o arquivo `pyproject.toml`, por exemplo:
   ```powershell
-  cd "$env:USERPROFILE\Downloads\jarvis-thx-main"
+  cd "$env:USERPROFILE\Downloads\vertice-main"
   dir pyproject.toml
   ```
-  Se o `dir` disser que não achou o arquivo, entre na `jarvis-thx-main` de dentro
-  (`cd jarvis-thx-main`) e confira de novo.
+  Se o `dir` disser que não achou o arquivo, entre na `vertice-main` de dentro
+  (`cd vertice-main`) e confira de novo.
 
 **3. Crie e ative o ambiente virtual** (uma "caixinha" só para as bibliotecas do Vértice):
 
@@ -627,8 +627,8 @@ atualiza o Vértice). Na engrenagem > **Sobre** há botões para abrir essas pas
 
 | O quê | Windows | Outros sistemas |
 |---|---|---|
-| Chaves (Google e ElevenLabs) | `%APPDATA%\Vértice\.env` | `~/.config/jarvis/.env` |
-| Preferências (voz, nome, fone, visual, permissões) | `%APPDATA%\Vértice\preferencias.json` | `~/.config/jarvis/preferencias.json` |
+| Chaves (Google e ElevenLabs) | `%APPDATA%\Vértice\.env` | `~/.config/vertice/.env` |
+| Preferências (voz, nome, fone, visual, permissões) | `%APPDATA%\Vértice\preferencias.json` | `~/.config/vertice/preferencias.json` |
 | Logs do programa instalado (caminho 1) | `%APPDATA%\Vértice\logs\jarvis.log` | — |
 | Logs pelo código (caminho 2) | `logs\jarvis.log`, na pasta do projeto | `logs/jarvis.log` |
 
@@ -868,7 +868,7 @@ nova fora da lista fechada de ferramentas e nada de enfraquecer as permissões.
 | "O Windows protegeu o computador" ao instalar | Clique em **"Mais informações"** e depois em **"Executar assim mesmo"** (o instalador não tem assinatura paga). |
 | `python` não é reconhecido | Reinstale o Python 3.12 marcando **"Add python.exe to PATH"** e abra um PowerShell novo. |
 | "a execução de scripts foi desabilitada" | Rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e confirme com `S`. |
-| `pip install` diz que não achou `pyproject.toml` | Você está na pasta errada. No ZIP, entre na `jarvis-thx-main` que tem o `pyproject.toml` (veja o passo 2 do caminho 2). |
+| `pip install` diz que não achou `pyproject.toml` | Você está na pasta errada. No ZIP, entre na `vertice-main` que tem o `pyproject.toml` (veja o passo 2 do caminho 2). |
 | Erro ao instalar o `pyaudio` | Quase sempre é Python novo demais. Instale o **Python 3.12**, apague a pasta `.venv` e refaça os passos 3 e 4. |
 | `jarvis` não é reconhecido | Ative o ambiente (`.venv\Scripts\activate`) ou use `python -m jarvis`. |
 | O assistente de configuração não apareceu | Já existe uma chave em algum lugar: no `.env` da pasta do projeto ou numa variável `GEMINI_API_KEY`. Para usar a janela, apague essa linha/variável. |
