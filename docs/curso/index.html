@@ -1432,7 +1432,7 @@
               <div class="arch-component" data-desc="Microfone e alto-falante (assistants/audio.py). O áudio sai daqui em pedacinhos e a resposta falada volta para cá.">
                 <div class="arch-icon">🎙️</div><span>Microfone e alto-falante</span>
               </div>
-              <div class="arch-component" data-desc="Os arquivos %APPDATA%\Jarvis\.env (sua chave) e preferencias.json (voz, visual, permissões). Ficam no seu disco e não vão para a internet.">
+              <div class="arch-component" data-desc="Os arquivos %APPDATA%\Vértice\.env (sua chave) e preferencias.json (voz, visual, permissões). Ficam no seu disco e não vão para a internet.">
                 <div class="arch-icon">🔐</div><span>Chave e preferências</span>
               </div>
             </div>
@@ -1639,7 +1639,7 @@
           <div class="step-card">
             <div class="step-num">3</div>
             <div class="step-body">
-              <strong><code>%APPDATA%\Jarvis\.env</code></strong>
+              <strong><code>%APPDATA%\Vértice\.env</code></strong>
               <p>Onde a janela salva a chave quando você cola e clica em Testar. É a gaveta normal. (<span class="term" data-definition="%APPDATA% é um atalho do Windows para a pasta de dados dos programas do seu usuário, geralmente C:\Users\SeuNome\AppData\Roaming. Fica fora da pasta do programa, então nada se perde ao atualizar.">%APPDATA%</span> é a pasta de dados do seu usuário.)</p>
             </div>
           </div>
@@ -1785,7 +1785,7 @@
           </div>
 
           <div class="quiz-question-block" data-correct="c"
-               data-explanation-right="A gaveta do projeto (.env) vem antes da gaveta do usuário (%APPDATA%\Jarvis\.env). Enquanto a linha GEMINI_API_KEY estiver lá, ela ganha. Apague a linha e a janela volta a mandar."
+               data-explanation-right="A gaveta do projeto (.env) vem antes da gaveta do usuário (%APPDATA%\Vértice\.env). Enquanto a linha GEMINI_API_KEY estiver lá, ela ganha. Apague a linha e a janela volta a mandar."
                data-explanation-wrong="Lembre da ordem das gavetas: ambiente, depois .env do projeto, depois %APPDATA%. A primeira que tem a chave ganha, então a chave antiga do .env do projeto continua vencendo.">
             <div class="scenario-block">
               <div class="scenario-context">
@@ -1929,7 +1929,7 @@
           </div>
         </div>
 
-        <p>O pulo do gato: cada ferramenta é "embrulhada" num porteiro que lê as permissões <strong>na hora da chamada</strong>, do arquivo <span class="term" data-definition="preferencias.json é o arquivo, na pasta %APPDATA%\Jarvis, onde a janela guarda suas escolhas: voz, visual, nome e permissões. JSON é um formato de texto organizado em pares nome: valor.">preferencias.json</span>. Mudou na engrenagem, vale no próximo pedido, sem reiniciar.</p>
+        <p>O pulo do gato: cada ferramenta é "embrulhada" num porteiro que lê as permissões <strong>na hora da chamada</strong>, do arquivo <span class="term" data-definition="preferencias.json é o arquivo, na pasta %APPDATA%\Vértice, onde a janela guarda suas escolhas: voz, visual, nome e permissões. JSON é um formato de texto organizado em pares nome: valor.">preferencias.json</span>. Mudou na engrenagem, vale no próximo pedido, sem reiniciar.</p>
 
         <p class="code-caption" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-text-muted);margin:var(--space-6) 0 calc(-1 * var(--space-6))">📄 src/jarvis/tools/__init__.py · linhas 80–87</p>
         <div class="translation-block animate-in">
@@ -1965,7 +1965,7 @@
               <div class="ft-folder"><span class="ft-name">Program Files\ e ProgramData\</span><span class="ft-desc">🚫 programas instalados</span></div>
               <div class="ft-folder"><span class="ft-name">Users\Ana\</span><span class="ft-desc">✅ suas pastas pessoais (Área de Trabalho, Documentos, Downloads...)</span>
                 <div class="ft-children">
-                  <div class="ft-folder"><span class="ft-name">AppData\</span><span class="ft-desc">🚫 inclui %APPDATA%\Jarvis, onde mora a sua chave</span></div>
+                  <div class="ft-folder"><span class="ft-name">AppData\</span><span class="ft-desc">🚫 inclui %APPDATA%\Vértice, onde mora a sua chave</span></div>
                   <div class="ft-folder"><span class="ft-name">.ssh\ .aws\ .azure\ ...</span><span class="ft-desc">🚫 pastas de chaves de outros programas</span></div>
                   <div class="ft-file"><span class="ft-name">qualquer .env, .pem, .key...</span><span class="ft-desc">🚫 arquivos de senha, em qualquer pasta</span></div>
                 </div>
@@ -2321,7 +2321,7 @@
               </div>
             </div>
           </div>
-          <div class="ft-folder"><span class="ft-name">Programa instalado (caminho 1)</span><span class="ft-desc">%APPDATA%\Jarvis</span>
+          <div class="ft-folder"><span class="ft-name">Programa instalado (caminho 1)</span><span class="ft-desc">%APPDATA%\Vértice</span>
             <div class="ft-children">
               <div class="ft-folder"><span class="ft-name">logs\</span>
                 <div class="ft-children"><div class="ft-file"><span class="ft-name">jarvis.log</span><span class="ft-desc">engrenagem › Sobre › Logs › Abrir pasta</span></div></div>
@@ -2342,7 +2342,7 @@
               <p class="tl">Onde fica a pasta dos logs?</p>
               <p class="tl">(Explicação: depende de como o Jarvis está rodando.)</p>
               <p class="tl">Se é o programa instalado (<span class="term" data-definition="'Congelado' (frozen) é como se chama um programa Python empacotado num instalador .exe: o Python e as bibliotecas vão juntos, e a pessoa não precisa instalar nada.">congelado</span>)...</p>
-              <p class="tl">...fica em %APPDATA%\Jarvis\logs.</p>
+              <p class="tl">...fica em %APPDATA%\Vértice\logs.</p>
               <p class="tl">Senão (rodando pelo código), fica em logs, dentro da pasta do projeto.</p>
             </div>
           </div>

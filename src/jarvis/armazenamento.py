@@ -1,6 +1,6 @@
 """Segredos do Jarvis (chaves de API) no ``.env`` da pasta do usuario.
 
-O arquivo fica em ``%APPDATA%\\Jarvis\\.env`` no Windows (``~/.config/jarvis/.env`` nos outros
+O arquivo fica em ``%APPDATA%\\Jarvis\\.env`` no Windows (``~/.config/vertice/.env`` nos outros
 sistemas), ao lado do ``preferencias.json``. A janela de configuracao grava SEMPRE aqui; o
 ``.env`` da pasta do projeto (modo desenvolvedor) nunca e alterado.
 

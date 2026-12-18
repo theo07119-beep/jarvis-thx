@@ -3,7 +3,7 @@
 ``resumir_texto`` e ``traduzir`` pedem ao provedor de texto escolhido
 (``jarvis.provedores``; Gemini por padrao) e
 devolvem o texto pronto. ``anotar`` guarda uma anotacao rapida em
-``Documentos/Jarvis/anotacoes.md`` (cria o arquivo se nao existir e acrescenta no final se
+``Documentos/Vértice/anotacoes.md`` (cria o arquivo se nao existir e acrescenta no final se
 ja existir; nunca apaga nem sobrescreve o que ja esta la).
 """
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-ARQUIVO_ANOTACOES = "documentos/Jarvis/anotacoes.md"
+ARQUIVO_ANOTACOES = "documentos/Vértice/anotacoes.md"
 TEXTO_MAX_CHARS = 20_000
 TEXTO_MIN_CHARS = 50
 MSG_TEXTO_VAZIO = "Diga o texto, senhor."
@@ -121,7 +121,7 @@ class GeralTools:
             return MSG_IA_FALHOU
 
     def anotar(self, nota: str) -> str:
-        """Salva uma anotação rápida em Documentos/Jarvis/anotacoes.md (acrescenta no final).
+        """Salva uma anotação rápida em Documentos/Vértice/anotacoes.md (acrescenta no final).
 
         Args:
             nota: a anotação a salvar.
@@ -144,4 +144,4 @@ class GeralTools:
             logger.warning("falha ao salvar anotação", exc_info=True)
             return MSG_ANOTAR_FALHOU
         logger.info("anotação salva: %s", alvo)
-        return f"Anotado em Documentos/Jarvis/anotacoes.md: {texto}"
+        return f"Anotado em Documentos/Vértice/anotacoes.md: {texto}"

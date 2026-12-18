@@ -75,7 +75,7 @@ reserva quando o principal responde com erro 5xx.
    - No modo **orb** (`exigir_chave=False`), sem chave ele **não sai**: devolve `api_key=""` e
      a janela abre no assistente de configuração.
 3. `setup_logging()` liga o log rotativo (`logs/jarvis.log` do projeto; no programa instalado,
-   `%APPDATA%\Jarvis\logs\jarvis.log`). Todo texto passa por `redigir`, que troca chaves por `…`.
+   `%APPDATA%\Vértice\logs\jarvis.log`). Todo texto passa por `redigir`, que troca chaves por `…`.
 4. Modo escolhido:
    - **orb** (padrão): `_run_orb()` garante uma janela só (`acquire_single_instance`), cria a
      `ApiJs`, a `OrbWindow` (thread principal) e o `Controlador`. Se já houver chave, o
@@ -91,7 +91,7 @@ de exemplo como `cole_sua_chave_aqui` contam como "não definido"):
 
 1. variáveis de ambiente do processo;
 2. `.env` da pasta do projeto (só em desenvolvimento; congelado, não é procurado);
-3. `.env` da pasta do usuário, `%APPDATA%\Jarvis\.env` (`~/.config/jarvis/.env` fora do
+3. `.env` da pasta do usuário, `%APPDATA%\Vértice\.env` (`~/.config/vertice/.env` fora do
    Windows), que é **onde a janela grava as chaves** (`armazenamento.py`).
 
 Para **voz, nome e fone**, se nenhuma fonte acima definir, vale o `preferencias.json` (escolha
@@ -99,7 +99,7 @@ da janela) e, por fim, o padrão (`Charon`, vazio, sem fone). A **fonte de voz**
 `google` ou `elevenlabs`) só existe no `preferencias.json`: com `google`, a chave do ElevenLabs
 pode continuar guardada, mas o Jarvis fala com a voz do Google (`Settings.elevenlabs_pausado`).
 
-| Configuração | Ambiente | `.env` do projeto | `%APPDATA%\Jarvis\.env` | `preferencias.json` | Padrão |
+| Configuração | Ambiente | `.env` do projeto | `%APPDATA%\Vértice\.env` | `preferencias.json` | Padrão |
 |---|---|---|---|---|---|
 | `GEMINI_API_KEY`, `ELEVENLABS_*` | 1º | 2º | 3º | — | vazio |
 | `JARVIS_VOZ`, `JARVIS_NOME_USUARIO`, `JARVIS_FONE` | 1º | 2º | 3º | 4º (`voz`, `nome`, `fone`) | `Charon` / vazio / sem fone |
@@ -219,8 +219,8 @@ O instalador empacota o Jarvis com PyInstaller (pasta "onedir", sem console) e I
 
 - `pasta_pacote()` aponta para `sys._MEIPASS/jarvis` (onde ficam `ui/orb.html`, `ui/visuais` e
   `ui/amostras`); em desenvolvimento, para a pasta do pacote;
-- o `.env` do projeto **não** é procurado (só ambiente e `%APPDATA%\Jarvis\.env`);
-- os logs vão para `%APPDATA%\Jarvis\logs`;
+- o `.env` do projeto **não** é procurado (só ambiente e `%APPDATA%\Vértice\.env`);
+- os logs vão para `%APPDATA%\Vértice\logs`;
 - `packaging/jarvis_entry.py` chama a mesma `main()` da CLI; sem argumentos, abre a janela;
 - sem console (`sys.stdout` é `None`), as mensagens para o usuário viram uma caixa do Windows.
 
@@ -322,7 +322,7 @@ lógica de voz.
 | `jarvis/ui/api_config.py` | `ApiJs` (os 19 métodos que a página chama, incluindo `permissoes_estado` e `salvar_permissoes`), `estado_config()` (resumo sem chaves) e `ponte_js()` (a fachada que o pywebview recebe). |
 | `jarvis/ui/orb.html` | A "casca" da janela: assistente de 6 passos (com o passo Permissões), engrenagem com 5 abas (com a aba Permissões), tela de escolha com prévias, botão "Trocar visual", aviso "Atualizar chave", painel (conversa, volume, latência, camadas, atividade) e legenda. Sem bibliotecas nem internet. |
 | `jarvis/ui/visuais/*.js` | Um arquivo por visual (`galaxia`, `globo`, `cortex`, `reator`, `holograma`, `mapa`, `esfera`, `aura`, `cerebro`), em Canvas 2D puro. Cada um reage aos 5 estados e ao volume. |
-| `jarvis/ui/preferencias.py` | `preferencias.json`: `VISUAIS`, `VISUAL_PADRAO`, chaves `visual`, `voz`, `nome`, `fone`, `configurado`, `fonte_voz`, `elevenlabs_voz_nome`, `permissoes`; `carregar()`, `atualizar()` e `salvar_visual()` (atômicos, nunca levantam), `nome_valido()`, `visual_inicial()`. Arquivo em `%APPDATA%\Jarvis\` no Windows ou `~/.config/jarvis/` nos outros. |
+| `jarvis/ui/preferencias.py` | `preferencias.json`: `VISUAIS`, `VISUAL_PADRAO`, chaves `visual`, `voz`, `nome`, `fone`, `configurado`, `fonte_voz`, `elevenlabs_voz_nome`, `permissoes`; `carregar()`, `atualizar()` e `salvar_visual()` (atômicos, nunca levantam), `nome_valido()`, `visual_inicial()`. Arquivo em `%APPDATA%\Vértice\` no Windows ou `~/.config/vertice/` nos outros. |
 | `jarvis/avisos.py` e `jarvis/avisos/` | Falas de aviso já gravadas (offline): `internet_<Voz>.wav` nas 8 vozes e `elevenlabs_Charon.wav`. `avisos.py` acha o arquivo certo (cai para Charon) e toca sem travar; o aviso de internet toca no máximo 1 vez a cada 30 s. Gerados por `scripts/gerar_avisos_voz.py`. |
 | `jarvis/ui/amostras/` | `<Voz>.wav` de cada voz do Google (geradas por `scripts/gerar_amostras_voz.py`). |
 | `jarvis/assistants/voice_output.py` | `VoiceOutput`: decide quem fala. Sem ElevenLabs, o áudio do Gemini toca direto; com ElevenLabs, o texto da resposta vira frases (`split_sentences`) faladas pelo ElevenLabs e o áudio do Gemini fica de reserva. Se o ElevenLabs falhar, volta para o Gemini sem travar. Interrupções descartam frases pendentes. |
@@ -331,7 +331,7 @@ lógica de voz.
 | `jarvis/assistants/audio.py` | `AudioIO`: microfone 16 kHz e saída 24 kHz (PCM16 mono, blocos de 512). |
 | `jarvis/assistants/live_assistant.py` | `LiveAssistant`: sessão do Gemini Live, envio de áudio, fila de reprodução, chamadas de ferramenta em thread com tempo máximo, interrupção, transcrições e reconexão. Vigia o tempo de resposta: se o modelo não responder em `resposta_timeout_s` (12 s) depois da fala, toca o aviso de internet e reconecta. Conectar tem limite de 15 s; fechar microfone e alto-falante, de 1 s. Chave recusada levanta `ChaveInvalidaError` (reconectar não resolve). |
 | `jarvis/assistants/text_assistant.py` | `TextAssistant`: chat no terminal com as mesmas ferramentas e fallback de modelo. |
-| `jarvis/tools/__init__.py` | `ToolRegistry`: cria as classes, aplica o `safe_tool` e a **checagem de permissão na hora da chamada**, protege a pasta do projeto **e** a pasta do usuário (`%APPDATA%\Jarvis`), expõe `functions`, `names`, `get()`, `timeout_for()`. |
+| `jarvis/tools/__init__.py` | `ToolRegistry`: cria as classes, aplica o `safe_tool` e a **checagem de permissão na hora da chamada**, protege a pasta do projeto **e** a pasta do usuário (`%APPDATA%\Vértice`), expõe `functions`, `names`, `get()`, `timeout_for()`. |
 | `jarvis/tools/security.py` | `PathGuard` (atalhos "área de trabalho", "documentos", "downloads"; pastas protegidas), processos protegidos, extensões executáveis, `normalize()`. |
 | `jarvis/tools/permissoes.py` | Modelo das permissões (`arquivos` em 4 níveis, `apps`, `internet`, `email`, `outros_drives`), padrão tudo desligado, mapa ferramenta → exigência (ferramenta fora do mapa = bloqueada), mensagens e a lista "Sempre bloqueado" do painel. |
 | `jarvis/tools/office_tools.py` | `draft_email`: `mailto:` quando cabe, senão `.eml` com `X-Unsent: 1` em `Documentos\Jarvis\Rascunhos`. Nunca envia. |
@@ -348,7 +348,7 @@ lógica de voz.
   método novo + nome em `TOOL_NAMES` + teste. A página da janela também tem a sua lista
   fechada: os 19 métodos da `PonteJs`.
 - **Configuração sem arquivo.** Quem não é programador nunca precisa abrir um `.env`: a janela
-  testa e grava as chaves em `%APPDATA%\Jarvis\.env` e as escolhas em `preferencias.json`,
+  testa e grava as chaves em `%APPDATA%\Vértice\.env` e as escolhas em `preferencias.json`,
   fora da pasta do programa (sobrevivem a atualizações e reinstalações).
 - **Live na API `v1beta`.** Na SDK `google-genai` 3.x o padrão é `v1`, e o Live responde
   HTTP 404. O cliente do Live é criado com `HttpOptions(api_version="v1beta")`.

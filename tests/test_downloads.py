@@ -60,20 +60,20 @@ def _releases() -> list[dict[str, Any]]:
         {
             "tag_name": "v0.24.0",
             "assets": [
-                {"name": "Jarvis-Setup-0.24.0.exe", "download_count": 40},
-                {"name": "Jarvis-Setup-0.24.0.exe.sha256.txt", "download_count": 40},
+                {"name": "Vertice-Setup-0.24.0.exe", "download_count": 40},
+                {"name": "Vertice-Setup-0.24.0.exe.sha256.txt", "download_count": 40},
             ],
         },
         {
             "tag_name": "v0.23.0",
-            "assets": [{"name": "Jarvis-Setup-0.23.0.exe", "download_count": 2}],
+            "assets": [{"name": "Vertice-Setup-0.23.0.exe", "download_count": 2}],
         },
     ]
 
 
 def _cliente(resposta: httpx.Response | Exception) -> httpx.Client:
     def responder(request: httpx.Request) -> httpx.Response:
-        assert "api.github.com/repos/theo07119-beep/jarvis-thx/releases" in str(request.url)
+        assert "api.github.com/repos/theo07119-beep/vertice/releases" in str(request.url)
         if isinstance(resposta, Exception):
             raise resposta
         return resposta
@@ -139,7 +139,7 @@ def test_somar_downloads_rejeita_formato_ruim() -> None:
     )
     assert (
         downloads.somar_downloads(
-            [{"assets": [{"name": "Jarvis-Setup-1.exe", "download_count": "muitos"}]}]
+            [{"assets": [{"name": "Vertice-Setup-1.exe", "download_count": "muitos"}]}]
         )
         is None
     )

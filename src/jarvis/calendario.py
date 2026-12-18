@@ -817,7 +817,7 @@ def _exportar_ics(eventos: list[dict[str, Any]]) -> str:
     linhas = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Jarvis//Calendario//PT-BR",
+        "PRODID:-//Vertice//Calendario//PT-BR",
         "CALSCALE:GREGORIAN",
     ]
     carimbo = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")

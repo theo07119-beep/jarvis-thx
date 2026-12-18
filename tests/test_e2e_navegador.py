@@ -467,7 +467,7 @@ def test_engrenagem_abas_salvar_e_aplicar(abrir: Any, pastas: dict[str, Path]) -
     for botao in ("#cfg-abrir-repo", "#cfg-abrir-config", "#cfg-abrir-logs"):
         m.pg.click(botao)
     assert m.ate("true", 200)
-    assert m.links[0] == "https://github.com/theo07119-beep/jarvis-thx"
+    assert m.links[0] == "https://github.com/theo07119-beep/vertice"
     assert "João Silva" in m.links[1]
     # fechar com mudanca pendente pede confirmacao
     m.pg.click("#cfg-aba-geral")

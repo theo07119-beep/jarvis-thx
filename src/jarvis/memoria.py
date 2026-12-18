@@ -1,7 +1,7 @@
 """Memoria do Jarvis: fatos simples que ele guarda entre uma abertura e outra.
 
 O arquivo fica em ``%APPDATA%\\Jarvis\\memoria.json`` no Windows
-(``~/.config/jarvis/memoria.json`` nos outros sistemas), ao lado do
+(``~/.config/vertice/memoria.json`` nos outros sistemas), ao lado do
 ``preferencias.json``. E texto puro (JSON) e fica so neste computador. A memoria so muda
 conversando com o Jarvis (lembrar/esquecer/o_que_voce_lembra): nao ha secao de memoria
 nas configuracoes (removida na 0.18.0, a pedido do Theo).

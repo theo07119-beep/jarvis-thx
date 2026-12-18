@@ -1,7 +1,7 @@
 # Instalador do Jarvis (Windows)
 
-Como gerar o `Jarvis-Setup-<versão>.exe`, testar e publicar. O instalador não pede
-administrador, instala em `%LOCALAPPDATA%\Programs\Jarvis` e cria atalhos na Área de Trabalho e
+Como gerar o `Vertice-Setup-<versão>.exe`, testar e publicar. O instalador não pede
+administrador, instala em `%LOCALAPPDATA%\Programs\Vertice` e cria atalhos na Área de Trabalho e
 no Menu Iniciar.
 
 Arquivos envolvidos (pasta `packaging/`):
@@ -48,10 +48,10 @@ No PowerShell, na raiz do projeto:
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-No fim aparecem o caminho (`dist\Jarvis-Setup-<versão>.exe`) e o **SHA-256** (também salvo em
-`dist\Jarvis-Setup-<versão>.exe.sha256.txt`). A versão vem do `pyproject.toml`.
+No fim aparecem o caminho (`dist\Vertice-Setup-<versão>.exe`) e o **SHA-256** (também salvo em
+`dist\Vertice-Setup-<versão>.exe.sha256.txt`). A versão vem do `pyproject.toml`.
 
-Opções: `-SoExecutavel` (para depois do PyInstaller; teste `dist\Jarvis\Jarvis.exe` direto),
+Opções: `-SoExecutavel` (para depois do PyInstaller; teste `dist\Vertice\Vertice.exe` direto),
 `-Limpar` (recria o `.venv-build` do zero), `-Python "C:\caminho\python.exe"`.
 
 ## 3. Testar numa máquina limpa
@@ -59,7 +59,7 @@ Opções: `-SoExecutavel` (para depois do PyInstaller; teste `dist\Jarvis\Jarvis
 Use um PC sem Python, ou uma máquina virtual / **Windows Sandbox** (Recursos do Windows >
 "Área Restrita do Windows"):
 
-1. Copie o `Jarvis-Setup-<versão>.exe` e dê dois cliques. Não deve pedir senha de administrador.
+1. Copie o `Vertice-Setup-<versão>.exe` e dê dois cliques. Não deve pedir senha de administrador.
 2. Confira: atalho **Jarvis** na Área de Trabalho e no Menu Iniciar, com o ícone.
 3. Abra: deve aparecer o assistente de configuração em 6 passos (boas-vindas → chave →
    microfone → personalizar → permissões, tudo desligado → pronto). Teste a chave, o microfone
@@ -67,7 +67,7 @@ Use um PC sem Python, ou uma máquina virtual / **Windows Sandbox** (Recursos do
 4. Feche e abra de novo: deve ir direto para o visual salvo, sem configuração.
 5. Rode o instalador de novo por cima (atualização): as configurações continuam.
 6. Desinstale (Configurações > Aplicativos): ele pergunta se quer apagar as configurações.
-   "Não" mantém `%APPDATA%\Jarvis`; "Sim" apaga.
+   "Não" mantém `%APPDATA%\Vértice`; "Sim" apaga.
 
 Se a janela não abrir, veja o log (abaixo). No Windows 10 antigo pode faltar o **WebView2**
 ([developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/microsoft-edge/webview2/)).
@@ -86,21 +86,21 @@ em executáveis do PyInstaller; o UPX fica desligado para reduzir isso.
 
 ## Enviar ao VirusTotal e publicar
 
-1. Abra [virustotal.com](https://www.virustotal.com), aba **File**, envie o `Jarvis-Setup-<versão>.exe`.
+1. Abra [virustotal.com](https://www.virustotal.com), aba **File**, envie o `Vertice-Setup-<versão>.exe`.
 2. Espere a análise e copie o link da página do resultado (ela mostra o mesmo SHA-256 do build).
 3. Na release do GitHub (ou na página de download), publique: o instalador, o SHA-256 e o link
    do VirusTotal. Para quem quiser conferir no próprio PC:
    ```powershell
-   Get-FileHash .\Jarvis-Setup-<versão>.exe -Algorithm SHA256
+   Get-FileHash .\Vertice-Setup-<versão>.exe -Algorithm SHA256
    ```
 
 ## Onde ficam os dados do usuário
 
 | O quê | Onde |
 |---|---|
-| Programa | `%LOCALAPPDATA%\Programs\Jarvis\` (apagado ao desinstalar) |
-| Chave do Google e do ElevenLabs | `%APPDATA%\Jarvis\.env` |
-| Preferências (voz, nome, visual, fone) | `%APPDATA%\Jarvis\preferencias.json` |
-| Logs | `%APPDATA%\Jarvis\logs\jarvis.log` |
+| Programa | `%LOCALAPPDATA%\Programs\Vertice\` (apagado ao desinstalar) |
+| Chave do Google e do ElevenLabs | `%APPDATA%\Vértice\.env` |
+| Preferências (voz, nome, visual, fone) | `%APPDATA%\Vértice\preferencias.json` |
+| Logs | `%APPDATA%\Vértice\logs\jarvis.log` |
 
-A pasta `%APPDATA%\Jarvis` **não** é apagada pelo desinstalador sem perguntar.
+A pasta `%APPDATA%\Vértice` **não** é apagada pelo desinstalador sem perguntar.

@@ -24,7 +24,7 @@
               <div class="arch-component" data-desc="Microfone e alto-falante (assistants/audio.py). O áudio sai daqui em pedacinhos e a resposta falada volta para cá.">
                 <div class="arch-icon">🎙️</div><span>Microfone e alto-falante</span>
               </div>
-              <div class="arch-component" data-desc="Os arquivos %APPDATA%\Jarvis\.env (sua chave) e preferencias.json (voz, visual, permissões). Ficam no seu disco e não vão para a internet.">
+              <div class="arch-component" data-desc="Os arquivos %APPDATA%\Vértice\.env (sua chave) e preferencias.json (voz, visual, permissões). Ficam no seu disco e não vão para a internet.">
                 <div class="arch-icon">🔐</div><span>Chave e preferências</span>
               </div>
             </div>
@@ -231,7 +231,7 @@
           <div class="step-card">
             <div class="step-num">3</div>
             <div class="step-body">
-              <strong><code>%APPDATA%\Jarvis\.env</code></strong>
+              <strong><code>%APPDATA%\Vértice\.env</code></strong>
               <p>Onde a janela salva a chave quando você cola e clica em Testar. É a gaveta normal. (<span class="term" data-definition="%APPDATA% é um atalho do Windows para a pasta de dados dos programas do seu usuário, geralmente C:\Users\SeuNome\AppData\Roaming. Fica fora da pasta do programa, então nada se perde ao atualizar.">%APPDATA%</span> é a pasta de dados do seu usuário.)</p>
             </div>
           </div>
@@ -377,7 +377,7 @@
           </div>
 
           <div class="quiz-question-block" data-correct="c"
-               data-explanation-right="A gaveta do projeto (.env) vem antes da gaveta do usuário (%APPDATA%\Jarvis\.env). Enquanto a linha GEMINI_API_KEY estiver lá, ela ganha. Apague a linha e a janela volta a mandar."
+               data-explanation-right="A gaveta do projeto (.env) vem antes da gaveta do usuário (%APPDATA%\Vértice\.env). Enquanto a linha GEMINI_API_KEY estiver lá, ela ganha. Apague a linha e a janela volta a mandar."
                data-explanation-wrong="Lembre da ordem das gavetas: ambiente, depois .env do projeto, depois %APPDATA%. A primeira que tem a chave ganha, então a chave antiga do .env do projeto continua vencendo.">
             <div class="scenario-block">
               <div class="scenario-context">

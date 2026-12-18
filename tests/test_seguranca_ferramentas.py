@@ -421,7 +421,7 @@ def test_a1_dunders_da_pywebview_nao_servem_para_nada() -> None:
     assert _nested(ponte, "abrir_link")("x") is False
     assert dict(vars(api_config)) == globais_antes
     assert _nested(ponte, "abrir_link")("repositorio") is True  # continua funcionando
-    assert abertos == ["https://github.com/theo07119-beep/jarvis-thx"]
+    assert abertos == ["https://github.com/theo07119-beep/vertice"]
 
 
 def test_a1_pywebview_enxerga_exatamente_as_funcoes_publicas() -> None:
@@ -524,7 +524,7 @@ def test_a1_csp_no_chrome_bloqueia_rede_e_deixa_o_pywebview_funcionar(tmp_path: 
 _JANELAS = [
     windows.Window("WINWORD.EXE", "Tese_final.docx - Word", 1),
     windows.Window("chrome.exe", "Banco - Google Chrome", 2),
-    windows.Window("Jarvis.exe", "Jarvis", 3),
+    windows.Window("Vertice.exe", "Jarvis", 3),
     windows.Window("sihost.exe", "x", 4),
     windows.Window("msedge.exe", "Notas da Tese - Edge", 5),
     windows.Window("notepad.exe", "lista.txt - Bloco de Notas", 6),
@@ -577,7 +577,7 @@ def test_a2_forcar_um_programa_so(janelas) -> None:
 
 def test_a2_jarvis_e_sistema_nunca(janelas) -> None:
     fechadas, mortos = janelas
-    for nome in ("jarvis", "Jarvis.exe", "sihost"):
+    for nome in ("jarvis", "Vertice.exe", "sihost"):
         assert "Nao achei" in AppTools().close_app(nome, forcar=True)
     assert fechadas == [] and mortos == []
 

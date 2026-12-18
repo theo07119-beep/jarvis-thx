@@ -713,7 +713,7 @@ class CriativoTools:
 
     # ------------------------------------------------------------- desenho
     def criar_desenho(self, tema: str, paleta: str = "", estilo: str = "") -> str:
-        """Cria um desenho por código (arte procedural) e salva PNG em Imagens/Jarvis.
+        """Cria um desenho por código (arte procedural) e salva PNG em Imagens/Vértice.
 
         É ilustração gerada com formas, gradiente e paleta — não é imagem
         fotorealista de IA, e eu digo isso ao entregar.
@@ -730,7 +730,7 @@ class CriativoTools:
         try:
             imagem = self._desenhar(assunto, paleta, estilo)
             nome = f"desenho-{_slug(assunto)}-{self._carimbo()}.png"
-            alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
+            alvo = self._destino(f"imagens/Vértice/{nome}", nome, "Pictures")
             if not self._preparar_saida(alvo):
                 return MSG_DESENHO_FALHOU
             imagem.save(alvo, format="PNG")
@@ -738,7 +738,7 @@ class CriativoTools:
             logger.warning("falha ao criar desenho", exc_info=True)
             return MSG_DESENHO_FALHOU
         return (
-            f"Desenho criado, senhor: Imagens/Jarvis/{nome}. É arte gerada por "
+            f"Desenho criado, senhor: Imagens/Vértice/{nome}. É arte gerada por "
             "código aqui no computador (formas e paleta), não imagem fotorealista "
             "de IA. Se quiser outra paleta ou estilo, é só pedir."
         )
@@ -986,14 +986,14 @@ class CriativoTools:
                 return MSG_IMAGEM_IA_FALHOU
             extensao = ".jpg" if "jpeg" in mime or "jpg" in mime else ".png"
             nome = f"imagem-ia-{_slug(pedido)}-{self._carimbo()}{extensao}"
-            alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
+            alvo = self._destino(f"imagens/Vértice/{nome}", nome, "Pictures")
             if not self._preparar_saida(alvo):
                 return MSG_IMAGEM_IA_FALHOU
             alvo.write_bytes(dados)
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao gerar imagem de IA", exc_info=True)
             return MSG_IMAGEM_IA_FALHOU
-        return f"Imagem gerada com IA, senhor: Imagens/Jarvis/{nome}."
+        return f"Imagem gerada com IA, senhor: Imagens/Vértice/{nome}."
 
     @staticmethod
     def _extrair_imagem_resposta(resposta: Any) -> tuple[bytes, str]:
@@ -1020,7 +1020,7 @@ class CriativoTools:
         capa: bool = False,
         titulo: str = "",
     ) -> str:
-        """Edita uma imagem e salva uma cópia nova em Imagens/Jarvis (original intacto).
+        """Edita uma imagem e salva uma cópia nova em Imagens/Vértice (original intacto).
 
         Args:
             caminho: onde a imagem está, ex.: "imagens/foto.jpg".
@@ -1088,7 +1088,7 @@ class CriativoTools:
             elif str(texto or "").strip():
                 imagem = self._escrever_na_imagem(imagem, str(texto).strip())
             nome = f"{_slug(arquivo.stem)}-editada-{self._carimbo()}.png"
-            alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
+            alvo = self._destino(f"imagens/Vértice/{nome}", nome, "Pictures")
             if not self._preparar_saida(alvo):
                 return MSG_EDITAR_FALHOU
             imagem.save(alvo, format="PNG")
@@ -1096,7 +1096,7 @@ class CriativoTools:
             if capa:
                 mini = imagem.resize((120, 213), Image.LANCZOS)
                 nome_mini = nome.replace(".png", "-120px.png")
-                alvo_mini = self._destino(f"imagens/Jarvis/{nome_mini}", nome_mini, "Pictures")
+                alvo_mini = self._destino(f"imagens/Vértice/{nome_mini}", nome_mini, "Pictures")
                 if self._preparar_saida(alvo_mini):
                     mini.save(alvo_mini, format="PNG")
                     extra = f" Também salvei o teste de 120 px ({nome_mini}) pra conferir na grade."
@@ -1104,7 +1104,7 @@ class CriativoTools:
             logger.warning("falha ao editar imagem", exc_info=True)
             return MSG_EDITAR_FALHOU
         return (
-            f"Imagem editada, senhor: Imagens/Jarvis/{nome} "
+            f"Imagem editada, senhor: Imagens/Vértice/{nome} "
             f"({imagem.width}x{imagem.height}). O original ficou intacto.{aviso_capa}{extra}"
         )
 
@@ -1199,7 +1199,7 @@ class CriativoTools:
         Sem respostas, devolvo o quiz inteiro pra conduzir pergunta a pergunta
         (a opção marcada como recomendada é o preset padrão). Com as respostas
         (ex.: "objetivo: crescer o canal; legenda: marca-texto; capa: sim"),
-        aplico o preset no que faltar, salvo a ficha em Documentos/Jarvis e
+        aplico o preset no que faltar, salvo a ficha em Documentos/Vértice e
         devolvo a confirmação pra aprovar antes de renderizar. Dizer "você
         escolhe" pula o quiz e aplica o preset inteiro.
 
@@ -1243,9 +1243,9 @@ class CriativoTools:
                 "não vira regra permanente sem o senhor dizer 'sempre assim'.\n"
             )
         )
-        salvo = self._salvar_texto(f"documentos/Jarvis/{nome}", nome, "Documents", conteudo)
+        salvo = self._salvar_texto(f"documentos/Vértice/{nome}", nome, "Documents", conteudo)
         resumo = "; ".join(f"{item['id']}: {ficha[item['id']]}" for item in PERGUNTAS_BRIEFING)
-        onde = f" Ficha salva em Documentos/Jarvis/{nome}." if salvo else ""
+        onde = f" Ficha salva em Documentos/Vértice/{nome}." if salvo else ""
         return (
             f"Fechado assim, senhor: {resumo}.{onde} Posso editar assim, ou quer "
             "mudar uma coisa? A estimativa de término eu digo com a duração do "
@@ -1305,7 +1305,7 @@ class CriativoTools:
         return beats
 
     def storyboard_video(self, tema: str = "", duracao_segundos: float = 30, cta: str = "") -> str:
-        """Monta o storyboard (beat map) antes do render e salva em Documentos/Jarvis.
+        """Monta o storyboard (beat map) antes do render e salva em Documentos/Vértice.
 
         Args:
             tema: assunto do vídeo, ex.: "erro comum em Python".
@@ -1337,10 +1337,10 @@ class CriativoTools:
         ]
         nome = f"storyboard-{_slug(assunto)}-{self._carimbo()}.md"
         salvo = self._salvar_texto(
-            f"documentos/Jarvis/{nome}", nome, "Documents", "\n".join(linhas) + "\n"
+            f"documentos/Vértice/{nome}", nome, "Documents", "\n".join(linhas) + "\n"
         )
         resumo = "; ".join(f"{tempo}: {fala}" for tempo, fala, _, _ in beats)
-        onde = f" Salvei em Documentos/Jarvis/{nome}." if salvo else ""
+        onde = f" Salvei em Documentos/Vértice/{nome}." if salvo else ""
         return f"Storyboard de {assunto}, senhor: {resumo}.{onde} Aprova assim ou mudo um beat?"
 
     def variantes_gancho(self, tema: str, palavra_chave: str = "") -> str:
@@ -1373,8 +1373,8 @@ class CriativoTools:
             "e escolher pelo teste do mudo (entendeu assunto + por que ficar?).\n"
         )
         nome = f"ganchos-{_slug(assunto)}-{self._carimbo()}.md"
-        salvo = self._salvar_texto(f"documentos/Jarvis/{nome}", nome, "Documents", conteudo)
-        onde = f" Detalhe salvo em Documentos/Jarvis/{nome}." if salvo else ""
+        salvo = self._salvar_texto(f"documentos/Vértice/{nome}", nome, "Documents", conteudo)
+        onde = f" Detalhe salvo em Documentos/Vértice/{nome}." if salvo else ""
         return (
             f"Três ganchos pra {assunto}, senhor: A) antes/depois com slider e o "
             f"resultado já no frame 1; B) número tela cheia contando ({chave}), só "
@@ -1464,9 +1464,9 @@ class CriativoTools:
         ]
         nome = f"plano-edicao-{_slug(assunto)}-{self._carimbo()}.md"
         salvo = self._salvar_texto(
-            f"documentos/Jarvis/{nome}", nome, "Documents", "\n".join(linhas) + "\n"
+            f"documentos/Vértice/{nome}", nome, "Documents", "\n".join(linhas) + "\n"
         )
-        onde = f" Salvei o plano completo em Documentos/Jarvis/{nome}." if salvo else ""
+        onde = f" Salvei o plano completo em Documentos/Vértice/{nome}." if salvo else ""
         return (
             f"Plano de edição de {assunto}, senhor ({resolucao}, "
             f"{_fmt_numero(duracao, 0)} s): quiz de briefing primeiro, storyboard "
@@ -1480,7 +1480,7 @@ class CriativoTools:
     def gerar_legenda_video(
         self, caminho_video: str = "", texto: str = "", duracao_segundos: float = 0
     ) -> str:
-        """Gera legenda .ass marca-texto palavra a palavra (+ .srt) em Vídeos/Jarvis.
+        """Gera legenda .ass marca-texto palavra a palavra (+ .srt) em Vídeos/Vértice.
 
         Com ``texto`` e duração, distribuo as palavras no tempo. Com
         ``caminho_video``, transcrevo local com faster-whisper se ele estiver
@@ -1540,14 +1540,14 @@ class CriativoTools:
         nome_ass = f"legenda-{rotulo}-{carimbo}.ass"
         nome_srt = f"legenda-{rotulo}-{carimbo}.srt"
         salvo_ass = self._salvar_texto(
-            f"videos/Jarvis/{nome_ass}", nome_ass, "Videos", gerar_ass(palavras)
+            f"videos/Vértice/{nome_ass}", nome_ass, "Videos", gerar_ass(palavras)
         )
         salvo_srt = self._salvar_texto(
-            f"videos/Jarvis/{nome_srt}", nome_srt, "Videos", gerar_srt(palavras)
+            f"videos/Vértice/{nome_srt}", nome_srt, "Videos", gerar_srt(palavras)
         )
         if not salvo_ass and not salvo_srt:
             return MSG_EDITAR_FALHOU
-        arquivos = f"Vídeos/Jarvis/{nome_ass} e Vídeos/Jarvis/{nome_srt}"
+        arquivos = f"Vídeos/Vértice/{nome_ass} e Vídeos/Vértice/{nome_srt}"
         if apenas_arquivos:
             return f"salvei um modelo de legenda em {arquivos}."
         return (
@@ -1746,7 +1746,7 @@ class CriativoTools:
 
     def _saida_video(self, rotulo: str) -> Path | None:
         nome = f"{rotulo}-{self._carimbo()}.mp4"
-        alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+        alvo = self._destino(f"videos/Vértice/{nome}", nome, "Videos")
         return alvo if self._preparar_saida(alvo) else None
 
     def editar_video(
@@ -1839,7 +1839,7 @@ class CriativoTools:
         if capa:
             extra = self._gerar_capa_frame(ffmpeg, arquivo, "", segundo_capa)
         resumo = ", ".join(feitos) if feitos else "reexportado leve com faststart"
-        return f"Vídeo pronto, senhor: Vídeos/Jarvis/{alvo.name} ({resumo}).{extra}"
+        return f"Vídeo pronto, senhor: Vídeos/Vértice/{alvo.name} ({resumo}).{extra}"
 
     def _gerar_capa_frame(
         self, ffmpeg: str, arquivo: Path, titulo: str, segundo: float = 0.5
@@ -1850,7 +1850,7 @@ class CriativoTools:
         except (TypeError, ValueError):
             momento = 0.5
         nome = f"capa-{_slug(arquivo.stem)}-{self._carimbo()}.jpg"
-        alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
+        alvo = self._destino(f"imagens/Vértice/{nome}", nome, "Pictures")
         if not self._preparar_saida(alvo):
             return " Não consegui gerar a capa."
         resultado = self._rodar(
@@ -1881,13 +1881,13 @@ class CriativoTools:
             capa, aviso = self._montar_capa(imagem, titulo)
             capa.save(alvo, format="JPEG", quality=90)
             nome_mini = nome.replace(".jpg", "-120px.jpg")
-            alvo_mini = self._destino(f"imagens/Jarvis/{nome_mini}", nome_mini, "Pictures")
+            alvo_mini = self._destino(f"imagens/Vértice/{nome_mini}", nome_mini, "Pictures")
             if self._preparar_saida(alvo_mini):
                 capa.resize((120, 213), Image.LANCZOS).save(alvo_mini, format="JPEG", quality=88)
-                return f" Capa em Imagens/Jarvis/{nome} com teste de 120 px ({nome_mini}).{aviso}"
+                return f" Capa em Imagens/Vértice/{nome} com teste de 120 px ({nome_mini}).{aviso}"
         except Exception:  # noqa: BLE001 - capa bruta já existe
             logger.warning("falha ao montar capa do frame", exc_info=True)
-        return f" Capa em Imagens/Jarvis/{nome}."
+        return f" Capa em Imagens/Vértice/{nome}."
 
     def criar_video_slideshow(
         self, imagens: str, texto: str = "", segundos_por_imagem: float = 3
@@ -1988,7 +1988,7 @@ class CriativoTools:
                 except OSError:
                     pass
         return (
-            f"Slideshow pronto, senhor: Vídeos/Jarvis/{alvo.name} "
+            f"Slideshow pronto, senhor: Vídeos/Vértice/{alvo.name} "
             f"({len(arquivos)} imagens, {_fmt_numero(segundos, 0)} s cada, 1080x1920)."
         )
 
@@ -1997,7 +1997,7 @@ class CriativoTools:
 
         Boneco + robozinho conversando com boca mexendo, legenda marca-texto
         palavra a palavra, narração com vozes do Google (chave do usuário) e
-        música gerada local baixinha. Salva em Vídeos/Jarvis o MP4, a capa e o
+        música gerada local baixinha. Salva em Vídeos/Vértice o MP4, a capa e o
         roteiro em texto. Use SEMPRE que pedirem para criar/fazer um vídeo do
         zero — nunca devolva só roteiro/storyboard nesse caso. Se você já
         escreveu o roteiro, passe em ``roteiro`` com uma fala por linha no
@@ -2016,7 +2016,7 @@ class CriativoTools:
         from jarvis import video_criacao
 
         nome = f"video-animado-{_slug(assunto or 'novo')}-{self._carimbo()}.mp4"
-        alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+        alvo = self._destino(f"videos/Vértice/{nome}", nome, "Videos")
         if not self._preparar_saida(alvo):
             return MSG_VIDEO_FALHOU
         chave = str(getattr(self._settings, "api_key", "") or "").strip()
@@ -2028,10 +2028,10 @@ class CriativoTools:
             return f"Senhor, {resultado.get('mensagem', 'não consegui criar o vídeo agora.')}"
         voz = "com narração" if resultado.get("tem_voz") else "sem narração (TTS indisponível), só legenda e música"
         return (
-            f"Vídeo CRIADO de verdade, senhor: Vídeos/Jarvis/{nome} "
+            f"Vídeo CRIADO de verdade, senhor: Vídeos/Vértice/{nome} "
             f"({_fmt_numero(float(resultado.get('duracao', 0)), 0)} s, 720x1280, {voz}). "
-            f"A capa ficou em Vídeos/Jarvis/{nome[:-4]}-capa.jpg e o roteiro em "
-            f"Vídeos/Jarvis/{nome[:-4]}.roteiro.txt. Na aba Vídeo ele aparece na tela "
+            f"A capa ficou em Vídeos/Vértice/{nome[:-4]}-capa.jpg e o roteiro em "
+            f"Vídeos/Vértice/{nome[:-4]}.roteiro.txt. Na aba Vídeo ele aparece na tela "
             "para assistir e baixar."
         )
 
@@ -2067,7 +2067,7 @@ class CriativoTools:
                 )
                 y += (caixa[3] - caixa[1]) + 40
             nome = f".cartao-titulo-{self._carimbo()}.png"
-            alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+            alvo = self._destino(f"videos/Vértice/{nome}", nome, "Videos")
             if not self._preparar_saida(alvo):
                 return None
             imagem.save(alvo, format="PNG")
@@ -2184,7 +2184,7 @@ class CriativoTools:
                 )
                 y += (caixa[3] - caixa[1]) + 30
             nome = f".gancho-{self._carimbo()}.png"
-            alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+            alvo = self._destino(f"videos/Vértice/{nome}", nome, "Videos")
             if not self._preparar_saida(alvo):
                 return None
             imagem.save(alvo, format="PNG")
@@ -2221,7 +2221,7 @@ class CriativoTools:
         Args:
             caminho: vídeo bruto, ex.: "videos/bruto.mp4".
             tema: assunto, pro storyboard/auditoria.
-            legenda: arquivo .ass/.srt já gerado, ex.: "videos/Jarvis/legenda.ass".
+            legenda: arquivo .ass/.srt já gerado, ex.: "videos/Vértice/legenda.ass".
             musica: trilha livre que o senhor já tem, ex.: "musicas/trilha.mp3"
                 (confira a licença; eu nunca baixo música com direitos).
             titulo_capa: até 3 palavras pra capa.
@@ -2390,9 +2390,9 @@ class CriativoTools:
             feitos.append("música com ducking sidechain sob a voz")
         aviso_txt = (" Avisos honestos: " + "; ".join(avisos) + ".") if avisos else ""
         return (
-            f"Edição profissional pronta, senhor: Vídeos/Jarvis/{alvo.name} "
+            f"Edição profissional pronta, senhor: Vídeos/Vértice/{alvo.name} "
             f"({', '.join(feitos)}).{capa_txt}{folha_txt} "
-            f"Auditoria em Vídeos/Jarvis/{auditoria_nome}. {storyboard}"
+            f"Auditoria em Vídeos/Vértice/{auditoria_nome}. {storyboard}"
             f"{aviso_txt} Revisão final: assista mudo, ouça só o áudio e veja "
             "completo no celular antes de postar."
         )
@@ -2524,7 +2524,7 @@ class CriativoTools:
 
     def _folha_contato(self, ffmpeg: str, arquivo: Path) -> tuple[str, str]:
         nome = f"folha-contato-{_slug(arquivo.stem)}-{self._carimbo()}.jpg"
-        alvo = self._destino(f"videos/Jarvis/{nome}", nome, "Videos")
+        alvo = self._destino(f"videos/Vértice/{nome}", nome, "Videos")
         if not self._preparar_saida(alvo):
             return " Folha de contato não gerada.", ""
         resultado = self._rodar(
@@ -2545,7 +2545,7 @@ class CriativoTools:
         )
         if resultado is None or resultado.returncode != 0 or not alvo.is_file():
             return " Folha de contato não gerada.", ""
-        return f" Folha de contato em Vídeos/Jarvis/{nome}.", nome
+        return f" Folha de contato em Vídeos/Vértice/{nome}.", nome
 
     def _salvar_auditoria(
         self,
@@ -2604,5 +2604,5 @@ class CriativoTools:
         ]
         linhas += [f"- {aviso}" for aviso in avisos] or ["- Nenhum desvio conhecido."]
         nome = f"auditoria-{_slug(alvo.stem)}-{self._carimbo()}.md"
-        self._salvar_texto(f"videos/Jarvis/{nome}", nome, "Videos", "\n".join(linhas) + "\n")
+        self._salvar_texto(f"videos/Vértice/{nome}", nome, "Videos", "\n".join(linhas) + "\n")
         return nome

@@ -57,8 +57,8 @@ Nada é criado, movido, copiado para dentro ou apagado em:
 - a pasta do **Windows** (`%SystemRoot%`);
 - **Arquivos de Programas** e **Arquivos de Programas (x86)**;
 - **ProgramData**;
-- a **pasta do próprio Jarvis** (o código ou, no instalado, `%LOCALAPPDATA%\Programs\Jarvis`);
-- a **pasta das configurações**, `%APPDATA%\Jarvis` (onde ficam o `.env` com as chaves, o
+- a **pasta do próprio Jarvis** (o código ou, no instalado, `%LOCALAPPDATA%\Programs\Vertice`);
+- a **pasta das configurações**, `%APPDATA%\Vértice` (onde ficam o `.env` com as chaves, o
   `preferencias.json` e, no instalado, os logs).
 
 A verificação é feita pelo `PathGuard.is_protected()` (`src/jarvis/tools/security.py`),
@@ -85,7 +85,7 @@ Fechar **à força** só acontece quando você pede explicitamente.
 ## 6. Onde fica a sua chave
 
 - Quem configura pela janela: a chave do Google (e a do ElevenLabs, se usar) fica em
-  **`%APPDATA%\Jarvis\.env`** (`~/.config/jarvis/.env` fora do Windows). Essa pasta é sua,
+  **`%APPDATA%\Vértice\.env`** (`~/.config/vertice/.env` fora do Windows). Essa pasta é sua,
   fica fora da pasta do programa e é **protegida** contra as ações da IA (seção 3).
 - Quem é desenvolvedor pode ter também um `.env` na pasta do projeto ou uma variável de
   ambiente `GEMINI_API_KEY`. O `.env` está no `.gitignore` e **nunca** vai para o GitHub; o
@@ -100,7 +100,7 @@ Fechar **à força** só acontece quando você pede explicitamente.
 - Em gravações e lives, **nunca abra o `.env` na tela** e não use o botão **Mostrar** do campo
   da chave. Se a chave vazar, apague-a no Google AI Studio e crie outra (engrenagem > **Chave
   do Google**).
-- Ao desinstalar, o instalador **pergunta** antes de apagar `%APPDATA%\Jarvis`.
+- Ao desinstalar, o instalador **pergunta** antes de apagar `%APPDATA%\Vértice`.
 
 ## 7. A janela só faz o que está na lista
 
@@ -129,7 +129,7 @@ executaria **qualquer** função que a página pedisse, por isso:
 - Resultados longos são cortados em 700 caracteres para não encher a conversa.
 - Cada ferramenta tem tempo máximo (20 s; 120 s para apagar, com a janela de confirmação
   fechando sozinha 10 s antes). Se passar disso, o Jarvis desiste e avisa.
-- Logs: `logs\jarvis.log` na pasta do projeto (código) ou `%APPDATA%\Jarvis\logs\jarvis.log`
+- Logs: `logs\jarvis.log` na pasta do projeto (código) ou `%APPDATA%\Vértice\logs\jarvis.log`
   (instalado).
 
 ## 9. Instalador
@@ -283,7 +283,7 @@ uso (carregadas das configurações ou coladas na janela), qualquer que seja o f
 - `packaging\build.ps1` instala as **versões exatas** de `packaging\requirements-build.txt`
   (todas as dependências e o PyInstaller), instala o Jarvis com `--no-deps` e roda
   `pip check`.
-- O instalador recusa instalar fora de `%LOCALAPPDATA%\Programs\Jarvis` (mesmo com
+- O instalador recusa instalar fora de `%LOCALAPPDATA%\Programs\Vertice` (mesmo com
   `/DIR=`), e o desinstalador não apaga nada se o Jarvis estiver em outra pasta — porque o
   desinstalador apaga a pasta do programa inteira.
 

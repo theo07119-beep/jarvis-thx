@@ -55,7 +55,7 @@ LINKS: Mapping[str, str] = types.MappingProxyType(
     {
         "chave_google": "https://aistudio.google.com/apikey",
         "elevenlabs": "https://elevenlabs.io",
-        "repositorio": "https://github.com/theo07119-beep/jarvis-thx",
+        "repositorio": "https://github.com/theo07119-beep/vertice",
         "groq": "https://console.groq.com/keys",
         "openrouter": "https://openrouter.ai/keys",
         "openai": "https://platform.openai.com/api-keys",
@@ -902,7 +902,7 @@ class ApiJs:
 
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
     def abrir_pasta_videos(self) -> dict[str, Any]:
-        """Abre a pasta Vídeos/Jarvis no explorador de arquivos."""
+        """Abre a pasta Vídeos/Vértice no explorador de arquivos."""
         pasta = Path.home() / "Videos" / "Jarvis"
         pasta.mkdir(parents=True, exist_ok=True)
         return {"ok": bool(self._abrir_pasta(pasta)), "mensagem": "", "pasta": str(pasta)}

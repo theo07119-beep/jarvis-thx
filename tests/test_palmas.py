@@ -223,9 +223,9 @@ def test_autostart_liga_e_desliga_no_registro() -> None:
 
 def test_comando_inicializacao_congelado_e_codigo() -> None:
     congelado = inicializacao.comando_inicializacao(
-        r"C:\Users\Theo\AppData\Local\Programs\Jarvis\Jarvis.exe", congelado=True
+        r"C:\Users\Theo\AppData\Local\Programs\Vertice\Vertice.exe", congelado=True
     )
-    assert congelado == r'"C:\Users\Theo\AppData\Local\Programs\Jarvis\Jarvis.exe" --bandeja'
+    assert congelado == r'"C:\Users\Theo\AppData\Local\Programs\Vertice\Vertice.exe" --bandeja'
     codigo = inicializacao.comando_inicializacao(r"C:\Python312\python.exe", congelado=False)
     assert codigo == r'"C:\Python312\pythonw.exe" -m jarvis --bandeja'
 

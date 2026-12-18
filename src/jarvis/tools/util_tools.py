@@ -567,7 +567,7 @@ class UtilTools:
         return Path.home() / pasta_padrao / "Jarvis" / nome_arquivo
 
     def salvar_ditado(self, texto: str) -> str:
-        """Salva um ditado em Documentos/Jarvis/ditados.md (acrescenta, nunca apaga).
+        """Salva um ditado em Documentos/Vértice/ditados.md (acrescenta, nunca apaga).
 
         Args:
             texto: o texto ditado a guardar, com data e hora.
@@ -576,7 +576,7 @@ class UtilTools:
         if not limpo:
             return MSG_DITADO_VAZIO
         try:
-            alvo = self._destino("documentos/Jarvis/ditados.md", "ditados.md", "Documents")
+            alvo = self._destino("documentos/Vértice/ditados.md", "ditados.md", "Documents")
             if self._guard is not None and self._guard.is_protected(alvo):
                 return MSG_DITADO_FALHOU
             alvo.parent.mkdir(parents=True, exist_ok=True)
@@ -586,7 +586,7 @@ class UtilTools:
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao salvar ditado", exc_info=True)
             return MSG_DITADO_FALHOU
-        return "Ditado salvo em Documentos/Jarvis/ditados.md, senhor."
+        return "Ditado salvo em Documentos/Vértice/ditados.md, senhor."
 
     def _capturar_tela(self) -> Any | None:
         """Imagem da tela (PIL): ImageGrab no Windows/X11; ferramenta do Linux se preciso."""
@@ -630,13 +630,13 @@ class UtilTools:
         return None
 
     def tirar_print(self) -> str:
-        """Tira um print da tela e salva em Imagens/Jarvis como PNG."""
+        """Tira um print da tela e salva em Imagens/Vértice como PNG."""
         imagem = self._capturar_tela()
         if imagem is None:
             return MSG_PRINT_FALHOU
         nome = datetime.now().strftime("print-%Y-%m-%d-%H%M%S.png")
         try:
-            alvo = self._destino(f"imagens/Jarvis/{nome}", nome, "Pictures")
+            alvo = self._destino(f"imagens/Vértice/{nome}", nome, "Pictures")
             if self._guard is not None and self._guard.is_protected(alvo):
                 return MSG_PRINT_FALHOU
             alvo.parent.mkdir(parents=True, exist_ok=True)
@@ -644,7 +644,7 @@ class UtilTools:
         except Exception:  # noqa: BLE001 - a ferramenta nunca levanta
             logger.warning("falha ao salvar print", exc_info=True)
             return MSG_PRINT_FALHOU
-        return f"Print salvo em Imagens/Jarvis/{nome}, senhor."
+        return f"Print salvo em Imagens/Vértice/{nome}, senhor."
 
     def descrever_tela(self) -> str:
         """Olha a tela agora e descreve o que está aberto (o print não e salvo)."""
