@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.34.1] - 2026-12-18
+
+- **Instalador Windows com escolha de pasta/disco:** dá pra instalar no C:, no D:, em outro SSD/HD ou em qualquer pasta (ex.: `D:\Vertice`). O padrão continua sendo a pasta do usuário, sem administrador; se a pessoa escolher uma pasta protegida (Arquivos de Programas), o instalador oferece elevar. Atualizações silenciosas reutilizam a pasta já escolhida. Desinstalar remove só os arquivos que o instalador colocou, sem apagar a pasta inteira escolhida.
+
 ## [0.34.0] - 2026-12-18
 
 - **Identidade Vértice em tudo que aparece:** assets só `Vertice-Setup`/`Vertice-Linux`, executável `Vertice.exe`/`./Vertice`, pasta `Vertice`, atalhos e dados em `Vértice`/`vertice` (dados antigos copiados automaticamente, sem apagar).

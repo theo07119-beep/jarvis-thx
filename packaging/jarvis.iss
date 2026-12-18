@@ -3,7 +3,8 @@
 ; Normalmente rodado pelo packaging\build.ps1, que passa a versao lida do pyproject.toml:
 ;   ISCC.exe /DAppVersion=0.12.1 /DDistDir=<raiz>\dist\Vertice packaging\jarvis.iss
 ;
-; Instala SEM pedir administrador, na pasta do usuario. A desinstalacao remove o programa,
+; Por padrao instala SEM pedir administrador, na pasta do usuario, mas a pessoa pode
+; escolher qualquer disco/pasta (C:, D:, outro SSD/HD). A desinstalacao remove o programa,
 ; mas NAO apaga as configuracoes (%APPDATA%\Vértice: chave, preferencias e logs) sem perguntar.
 
 #ifndef AppVersion
@@ -26,10 +27,15 @@ AppSupportURL=https://github.com/theo07119-beep/vertice
 DefaultDirName={localappdata}\Programs\Vertice
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
-; Pasta fixa: o [UninstallDelete] apaga {app} inteiro, entao a pessoa nao pode escolher
-; uma pasta com outras coisas dentro (ex.: Documentos).
-DisableDirPage=yes
+; A pessoa escolhe onde instalar: C:, D:, outro SSD/HD ou qualquer pasta.
+; O padrao acima e a pasta do usuario (sem administrador). UsePreviousAppDir
+; faz a atualizacao silenciosa reutilizar a pasta ja escolhida.
+DisableDirPage=no
+UsePreviousAppDir=yes
+DirExistsWarning=no
 PrivilegesRequired=lowest
+; Se escolher pasta protegida (ex.: Arquivos de Programas), oferece elevar.
+PrivilegesRequiredOverridesAllowed=dialog commandline
 OutputDir=..\dist
 OutputBaseFilename=Vertice-Setup-{#AppVersion}
 SetupIconFile=..\src\jarvis\ui\vertice.ico
@@ -69,22 +75,28 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 ; so a desinstalacao manual pergunta se apaga (veja CurUninstallStepChanged).
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall
 
-[UninstallDelete]
-; Somente a pasta do programa. %APPDATA%\Vértice e tratado no [Code], perguntando antes.
-Type: filesandordirs; Name: "{app}"
-
-[Code]
-// Pasta unica aceita. DisableDirPage esconde a escolha, mas "Vertice-Setup.exe /DIR=..." ainda
-// mudaria {app}; como o [UninstallDelete] apaga {app} inteiro, outra pasta (ex.: Documentos)
-// seria apagada ao desinstalar. Por isso instalar e desinstalar fora dela e recusado.
-function PastaEsperada(): String;
+; Sem [UninstallDelete] de {app} inteiro: como a pessoa pode escolher qualquer
+; pasta, desinstalar remove so os arquivos que o instalador colocou (registro
+; do Inno), nunca outros arquivos que estejam na mesma pasta.
+; %APPDATA%\Vértice e tratado no [Code]
+// A pessoa pode instalar em qualquer disco/pasta (C:, D:, outro SSD/HD).
+// So recusamos lugares onde misturar os arquivos do programa faria bagunca
+// ou risco: raiz de um disco, pasta do Windows/sistema e a raiz das pastas
+// pessoais. Nesses casos pedimos uma subpasta, ex.: D:\Vertice.
+function PastaProibida(Pasta: String): Boolean;
+var
+  P: String;
 begin
-  Result := ExpandConstant('{localappdata}\Programs\Vertice');
-end;
-
-function PastaDoAppValida(): Boolean;
-begin
-  Result := CompareText(RemoveBackslashUnlessRoot(ExpandConstant('{app}')), PastaEsperada()) = 0;
+  P := RemoveBackslashUnlessRoot(Pasta);
+  Result :=
+    (Length(P) <= 3) or  // raiz de disco: C:\, D:\ etc.
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{win}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{sys}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userprofile}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userdocs}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userdesktop}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userappdata}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{localappdata}'))) = 0);
 end;
 
 procedure MigrarConfigAntiga();
@@ -105,18 +117,11 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   MigrarConfigAntiga();
   Result := '';
-  if not PastaDoAppValida() then
-    Result := 'O Vértice só pode ser instalado em ' + PastaEsperada() + '.' + #13#10 +
-              'Rode o instalador sem o parâmetro /DIR.';
-end;
-
-function InitializeUninstall(): Boolean;
-begin
-  Result := PastaDoAppValida();
-  if not Result then
-    MsgBox('Este Vértice está numa pasta inesperada (' + ExpandConstant('{app}') + ').' + #13#10 +
-           'Para não apagar outros arquivos, a desinstalação automática foi cancelada.' + #13#10 +
-           'Apague manualmente só os arquivos do Vértice.', mbError, MB_OK);
+  if PastaProibida(ExpandConstant('{app}')) then
+    Result := 'Escolha uma pasta própria para o Vértice, em qualquer disco.' + #13#10 +
+              'Exemplo: D:\Vertice' + #13#10 + #13#10 +
+              'Não instale direto na raiz do disco nem dentro do Windows ou ' +
+              'das suas pastas pessoais (Documentos, Área de Trabalho).';
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

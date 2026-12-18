@@ -40,7 +40,7 @@ jobs:
 
           **Windows**
           1. Baixe o **Vertice-Setup-$versao.exe** aqui embaixo, nos arquivos da release.
-          2. Dê dois cliques nele. Se aparecer a tela azul "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo** (acontece porque o instalador não tem assinatura digital paga).
+          2. Dê dois cliques nele e escolha onde instalar: pode ser no C:, no D:, em outro SSD/HD ou em qualquer pasta (ex.: `D:\Vertice`). Se não mexer, instala na sua pasta de usuário, sem administrador. Se aparecer a tela azul "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo** (acontece porque o instalador não tem assinatura digital paga).
           3. Abra o Vértice e cole sua chave grátis do Gemini (pegue no Google AI Studio) no assistente de configuração.
 
           **Linux**
