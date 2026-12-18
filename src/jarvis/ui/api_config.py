@@ -710,6 +710,7 @@ class ApiJs:
         self._mute = mute
         self._trava_texto = threading.Lock()  # chat por texto: uma mensagem por vez
         self._microfone = TesteMicrofone(self._nivel_microfone, modulo_pyaudio=modulo_pyaudio)
+        self._whatsapp_tools = None
 
     def _ligar(
         self,
@@ -858,6 +859,39 @@ class ApiJs:
             return {"ok": False, "mensagem": MSG_TEXTO_FALHOU}
         return {"ok": True, "mensagem": ""}
 
+
+    # ------------------------------------------------------------- WhatsApp seguro
+    def _whatsapp(self):
+        """Ferramentas oficiais de WhatsApp (rascunho em memória + confirmação)."""
+        if self._whatsapp_tools is None:
+            from jarvis.tools.extras_tools import ExtrasTools
+            self._whatsapp_tools = ExtrasTools(self._carregar(), abrir=self._abrir_url)
+        return self._whatsapp_tools
+
+    @_seguro(_falha)
+    def whatsapp_preparar(self, numero: object, mensagem: object) -> dict[str, Any]:
+        """Prepara e mostra número/texto exatos. NÃO abre nem envia nada."""
+        if not isinstance(numero, str) or not isinstance(mensagem, str):
+            return {"ok": False, "pronto": False, "mensagem": "Escreva o número e a mensagem."}
+        texto = self._whatsapp().whatsapp_preparar_envio(numero[:40], mensagem[:1000])
+        return {"ok": True, "pronto": texto.startswith("Mensagem pronta"), "mensagem": texto}
+
+    @_seguro(_falha)
+    def whatsapp_confirmar(self, confirmado: object) -> dict[str, Any]:
+        """Só com confirmação explícita abre o WhatsApp Web com texto pronto."""
+        if confirmado is not True:
+            return {"ok": False, "mensagem": "Confira primeiro e toque em Confirmar e abrir."}
+        texto = self._whatsapp().whatsapp_confirmar_envio("sim, pode enviar")
+        return {"ok": texto.startswith("Abri a conversa"), "mensagem": texto}
+
+    @_seguro(_falha)
+    def whatsapp_cancelar(self) -> dict[str, Any]:
+        return {"ok": True, "mensagem": self._whatsapp().whatsapp_cancelar_envio()}
+
+    @_seguro(_falha)
+    def whatsapp_modelo(self, tipo: object, nome: object = "", detalhe: object = "") -> dict[str, Any]:
+        texto = self._whatsapp().whatsapp_modelos_mensagem(str(tipo or "")[:40], str(nome or "")[:40], str(detalhe or "")[:300])
+        return {"ok": True, "mensagem": texto}
 
     # ------------------------------------------------------------- criar vídeo
     @_seguro(_falha)

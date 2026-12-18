@@ -1,4 +1,5 @@
-"""1.0.8 VISUAL PREMIUM (skills de site: hierarquia tipográfica, respiro 8pt, um acento, foco visível, bolhas de conversa, entrada bonita com placeholder).
+"""1.0.9 BONECO VÉRTICE + WHATSAPP SEGURO: mascote original central, detalhes flutuantes, página WhatsApp preparar/conferir/confirmar.
+1.0.8 VISUAL PREMIUM (skills de site: hierarquia tipográfica, respiro 8pt, um acento, foco visível, bolhas de conversa, entrada bonita com placeholder).
 1.0.7 ANTIGO BONITO + iOS: tela inicial estilo Jarvis antigo/Ultron (orbe HUD central, poeira neural, transcrição), PWA iOS em docs/vertice-ios.
 1.0.6 PREMIUM: visual HUD premium (ideias OpenJarvis/OpenUltron/Kobi,
 marca Vértice), página Funções, comandos instantâneos, mutar/câmera em
@@ -276,8 +277,9 @@ class NativeWindow:
         atividade = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         funcoes = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         conexoes = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        whatsapp = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         for chave, pagina in (("conversa", conversa), ("funcoes", funcoes), ("conexoes", conexoes), ("video", video),
-                              ("aparencia", aparencia), ("config", config),
+                              ("aparencia", aparencia), ("config", config), ("whatsapp", whatsapp),
                               ("permissoes", permissoes_aba), ("atividade", atividade)):
             pagina.place(x=14, y=14, relwidth=1, relheight=1, width=-28, height=-28)
             self._paginas[chave] = pagina
@@ -293,6 +295,7 @@ class NativeWindow:
                              ("👁  Ver minha tela", lambda: self._comando("Olha minha tela e me explica o que está nela")),
                              ("📅  Agenda de hoje", lambda: self._comando("O que eu tenho hoje no calendário?")),
                              ("⚡  Otimizar PC", lambda: self._comando("Otimiza meu PC agora")),
+                             ("💬  WhatsApp", lambda: self._mostrar_pagina("whatsapp")),
                              ("⬆  Atualizar agora", self._atualizar_agora)):
             tk.Button(atalhos, text=rotulo, relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
                       activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
@@ -373,6 +376,8 @@ class NativeWindow:
                 acao = self._resumo
             elif titulo.startswith("🎬"):
                 acao = lambda: self._mostrar_pagina("video")
+            elif titulo.startswith("💬"):
+                acao = lambda: self._mostrar_pagina("whatsapp")
             else:
                 acao = (lambda c=cmd: self._comando(c))
             b = tk.Button(grade, text=f"{titulo}\n{desc}", relief="flat", bg=pal["cartao2"],
@@ -431,7 +436,7 @@ class NativeWindow:
             ("🎨  Temas e vozes", "9 cores · 21 visuais · 30 vozes", lambda: self._mostrar_pagina("aparencia")),
             ("📅  Calendário", "Embutido, sem login", lambda: self._comando("O que eu tenho hoje no calendário?")),
             ("✉  E-mail", "Ler e resumir", lambda: self._comando("Resume meus e-mails novos")),
-            ("💬  WhatsApp", "Preparo, você confirma", lambda: self._comando("Quero mandar um WhatsApp")),
+            ("💬  WhatsApp", "Preparo, você confirma", lambda: self._mostrar_pagina("whatsapp")),
             ("🤖  Várias IAs", "Reserva automática se uma cair", lambda: self._mostrar_pagina("config")),
             ("📱  Android / iOS", "Em breve — PC é o principal", lambda: self._comando("Quando sai o Vértice pra celular?")),
             ("⬆  Atualizar", "Dentro do app, 1 clique", self._atualizar_agora),
@@ -447,6 +452,8 @@ class NativeWindow:
         for r in range(3):
             grade_c.rowconfigure(r, weight=1)
 
+        self._montar_whatsapp(whatsapp)
+
         tk.Label(permissoes_aba, text="Permissões", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 0))
         self._perm_frame = tk.Frame(permissoes_aba, bg=pal["cartao"])
@@ -459,6 +466,86 @@ class NativeWindow:
                                   font=("Segoe UI", 10), state="disabled", relief="flat", padx=10, pady=10)
         self._atividade.pack(fill="both", expand=True, padx=14, pady=(4, 14))
         self._mostrar_pagina("conversa")
+
+    def _montar_whatsapp(self, pagina) -> None:
+        """Automação segura: preparar -> conferir -> confirmar -> abrir pronto."""
+        tk, ttk = self._tk, self._tk.ttk
+        pal = self._pal
+        tk.Label(pagina, text="💬  WhatsApp do Vértice", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 22, "bold")).pack(anchor="w", padx=24, pady=(22, 2))
+        tk.Label(pagina, text="Eu preparo tudo, você confere número e texto, e só abre depois da sua confirmação. Nada é enviado sozinho.",
+                 bg=pal["cartao"], fg=pal["cinza"], font=("Segoe UI", 11), wraplength=820, justify="left").pack(anchor="w", padx=24, pady=(0, 14))
+        corpo = tk.Frame(pagina, bg=pal["cartao"]); corpo.pack(fill="both", expand=True, padx=24)
+        esquerda = tk.Frame(corpo, bg=pal["cartao2"], highlightbackground=pal["borda"], highlightthickness=1)
+        esquerda.grid(row=0, column=0, sticky="nsew", padx=(0, 12), ipadx=16, ipady=12)
+        tk.Label(esquerda, text="1 · Para quem?", bg=pal["cartao2"], fg=pal["claro_txt"], font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(8, 4))
+        self._whats_numero = ttk.Entry(esquerda, font=("Segoe UI", 13))
+        self._whats_numero.pack(fill="x", ipady=7)
+        tk.Label(esquerda, text="Número com DDD — o 55 do Brasil entra sozinho se faltar.", bg=pal["cartao2"], fg=pal["cinza"], font=("Segoe UI", 9)).pack(anchor="w", pady=(4, 12))
+        tk.Label(esquerda, text="Modelos rápidos", bg=pal["cartao2"], fg=pal["claro_txt"], font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 6))
+        modelos = tk.Frame(esquerda, bg=pal["cartao2"]); modelos.pack(fill="x")
+        for rotulo, texto in (("👋 Oi", "Oi! Tudo bem?"), ("🙏 Obrigado", "Muito obrigado pela ajuda de hoje! Qualquer coisa, é só chamar."),
+                              ("⏰ Lembrete", "Passando para lembrar do que combinamos. Qualquer dúvida, me chama por aqui."),
+                              ("✅ Confirmado", "Está confirmado! Te espero."), ("💬 Responder", "Recebi sua mensagem! Já te respondo direitinho.")):
+            tk.Button(modelos, text=rotulo, relief="flat", bg=pal["campo"], fg=pal["tinta"],
+                      activebackground=pal["acento_esc"], activeforeground="#FFFFFF", font=("Segoe UI", 10, "bold"),
+                      padx=10, pady=7, highlightbackground=pal["borda"], highlightthickness=1,
+                      command=lambda t=texto: self._whats_usar_modelo(t)).pack(side="left", padx=(0, 6), pady=3)
+        tk.Label(esquerda, text="2 · Mensagem", bg=pal["cartao2"], fg=pal["claro_txt"], font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(14, 4))
+        self._whats_msg = tk.Text(esquerda, height=7, wrap="word", bg=pal["campo"], fg=pal["tinta"],
+                                  insertbackground=pal["acento"], relief="flat", font=("Segoe UI", 12), padx=12, pady=10)
+        self._whats_msg.pack(fill="both", expand=True)
+        direita = tk.Frame(corpo, bg=pal["campo"], highlightbackground=pal["acento"], highlightthickness=2)
+        direita.grid(row=0, column=1, sticky="nsew", ipadx=16, ipady=12)
+        corpo.columnconfigure(0, weight=3, uniform="whats")
+        corpo.columnconfigure(1, weight=2, uniform="whats")
+        corpo.rowconfigure(0, weight=1)
+        tk.Label(direita, text="3 · Confira antes", bg=pal["campo"], fg=pal["claro_txt"], font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(8, 8))
+        self._whats_previa = tk.Label(direita, text="Preencha ao lado e toque em “Preparar e conferir”.\n\n🔒 Rascunho só na memória por 5 minutos.\n👁 Eu não leio suas conversas.\n✋ Quem aperta enviar no WhatsApp é você.",
+                                      bg=pal["cartao2"], fg=pal["tinta"], font=("Segoe UI", 11), justify="left", wraplength=320, padx=16, pady=16)
+        self._whats_previa.pack(fill="both", expand=True)
+        botoes = tk.Frame(pagina, bg=pal["cartao"]); botoes.pack(fill="x", padx=24, pady=16)
+        tk.Button(botoes, text="Preparar e conferir", relief="flat", bg=pal["cartao2"], fg=pal["tinta"],
+                  activebackground=pal["acento_esc"], activeforeground="#FFFFFF", font=("Segoe UI", 11, "bold"),
+                  padx=18, pady=11, highlightbackground=pal["borda"], highlightthickness=1,
+                  command=self._whats_preparar).pack(side="left")
+        self._whats_confirmar_btn = tk.Button(botoes, text="Confirmar e abrir WhatsApp  ➤", relief="flat",
+                  bg=pal["acento_esc"], fg="#FFFFFF", activebackground=pal["acento"], disabledforeground=pal["cinza"],
+                  font=("Segoe UI", 11, "bold"), padx=18, pady=11, state="disabled", command=self._whats_confirmar)
+        self._whats_confirmar_btn.pack(side="left", padx=10)
+        tk.Button(botoes, text="Cancelar rascunho", relief="flat", bg=pal["cartao"], fg=pal["cinza"],
+                  activebackground=pal["cartao2"], font=("Segoe UI", 10, "bold"), padx=14, pady=11,
+                  command=self._whats_cancelar).pack(side="left")
+        tk.Button(botoes, text="Abrir WhatsApp Web", relief="flat", bg=pal["cartao"], fg=pal["claro_txt"],
+                  activebackground=pal["cartao2"], font=("Segoe UI", 10, "bold"), padx=14, pady=11,
+                  command=lambda: self._comando("Abre o WhatsApp Web")).pack(side="right")
+
+    def _whats_usar_modelo(self, texto: str) -> None:
+        self._whats_msg.delete("1.0", "end"); self._whats_msg.insert("1.0", texto)
+        self._whats_confirmar_btn.configure(state="disabled")
+
+    def _whats_preparar(self) -> None:
+        numero = self._whats_numero.get().strip()
+        mensagem = self._whats_msg.get("1.0", "end").strip()
+        def depois(resultado):
+            if isinstance(resultado, dict):
+                self._whats_previa.configure(text=str(resultado.get("mensagem") or "Não consegui preparar."))
+                self._whats_confirmar_btn.configure(state="normal" if resultado.get("pronto") else "disabled")
+        self._chamar_api("whatsapp_preparar", numero, mensagem, ao_voltar=depois)
+
+    def _whats_confirmar(self) -> None:
+        self._whats_confirmar_btn.configure(state="disabled")
+        def depois(resultado):
+            if isinstance(resultado, dict):
+                self._whats_previa.configure(text=str(resultado.get("mensagem") or ""))
+        self._chamar_api("whatsapp_confirmar", True, ao_voltar=depois)
+
+    def _whats_cancelar(self) -> None:
+        self._whats_confirmar_btn.configure(state="disabled")
+        def depois(resultado):
+            if isinstance(resultado, dict):
+                self._whats_previa.configure(text=str(resultado.get("mensagem") or "Cancelado."))
+        self._chamar_api("whatsapp_cancelar", ao_voltar=depois)
 
     def _mostrar_pagina(self, chave: str) -> None:
         self._pagina_atual = chave
@@ -1013,6 +1100,72 @@ class NativeWindow:
                     cv.create_line(x, c + tam*0.24 - h/2, x, c + tam*0.24 + h/2,
                                    fill=pal["claro_txt"], width=3, capstyle="round")
 
+    def _desenhar_boneco_vertice(self, cv, cx: float, cy: float) -> None:
+        """Boneco original do Vértice: perfilzinho vivo no centro do HUD."""
+        import math
+        pal = self._pal
+        ativo = self._estado in ("listening", "speaking", "thinking")
+        bob = math.sin(self._fase / 2.2) * (3 if ativo else 1.5)
+        cy += bob
+        # sombra + perninhas/tênis
+        cv.create_oval(cx-54, cy+82, cx+54, cy+96, fill=pal["campo"], outline="")
+        for dx in (-24, 24):
+            cv.create_line(cx+dx, cy+58, cx+dx, cy+78, fill="#0B2E1B", width=13, capstyle="round")
+            cv.create_oval(cx+dx-17, cy+74, cx+dx+19, cy+90, fill="#FFFFFF", outline=pal["acento"], width=2)
+            cv.create_line(cx+dx-12, cy+84, cx+dx+14, cy+84, fill=LARANJA, width=3, capstyle="round")
+        # bracinhos (um acena, outro acompanha a fala)
+        aceno = math.sin(self._fase / 1.7) * (14 if ativo else 5)
+        cv.create_line(cx-42, cy+28, cx-72, cy+2-aceno, fill=pal["acento_esc"], width=15, capstyle="round")
+        cv.create_line(cx+42, cy+28, cx+70, cy+48-(aceno/2), fill=pal["acento_esc"], width=15, capstyle="round")
+        cv.create_oval(cx-82, cy-12-aceno, cx-62, cy+8-aceno, fill="#F2C29B", outline="")
+        cv.create_oval(cx+60, cy+38-(aceno/2), cx+80, cy+58-(aceno/2), fill="#F2C29B", outline="")
+        # moletom verde com bolso e V brilhante
+        cv.create_oval(cx-50, cy+2, cx+50, cy+76, fill=pal["acento_esc"], outline=pal["acento"], width=3)
+        cv.create_oval(cx-38, cy+10, cx+38, cy+68, fill=pal["acento_claro"], outline="")
+        cv.create_text(cx, cy+38, text="V", fill="#FFFFFF", font=("Segoe UI", 34, "bold"))
+        cv.create_arc(cx-28, cy+42, cx+28, cy+76, start=200, extent=140, outline=pal["acento"], width=3, style="arc")
+        # cachecol laranja original
+        cv.create_oval(cx-38, cy-8, cx+38, cy+16, fill=LARANJA, outline="")
+        cv.create_polygon(cx+22, cy+8, cx+42, cy+12, cx+34, cy+42, cx+18, cy+34, fill=LARANJA, outline="")
+        # fone + cabeça redonda
+        cv.create_arc(cx-58, cy-72, cx+58, cy+28, start=15, extent=150, outline=pal["acento"], width=8, style="arc")
+        cv.create_oval(cx-52, cy-76, cx+52, cy+18, fill="#FFF7EA", outline=pal["acento"], width=3)
+        for dx in (-56, 56):
+            cv.create_oval(cx+dx-13, cy-34, cx+dx+13, cy+2, fill=pal["acento_esc"], outline=pal["claro_txt"], width=2)
+            cv.create_text(cx+dx, cy-16, text="V", fill="#FFFFFF", font=("Segoe UI", 10, "bold"))
+        # antena em V com pontinha luminosa
+        cv.create_line(cx, cy-74, cx-16, cy-96, fill=pal["acento"], width=5, capstyle="round")
+        cv.create_line(cx, cy-74, cx+16, cy-96, fill=pal["acento"], width=5, capstyle="round")
+        brilho = 6 + (2 if ativo and self._fase % 2 else 0)
+        for dx in (-18, 18):
+            cv.create_oval(cx+dx-brilho, cy-104-brilho, cx+dx+brilho, cy-104+brilho, fill=LARANJA, outline="#FFFFFF", width=2)
+        # visor escuro, olhos que piscam/olham, bochechas e boca viva
+        cv.create_oval(cx-40, cy-58, cx+40, cy+2, fill="#06180E", outline=pal["borda"], width=2)
+        pisca = (self._fase % 30) in (0, 1)
+        olhar = math.sin(self._fase / 5) * 3
+        for dx in (-17, 17):
+            if pisca:
+                cv.create_line(cx+dx-7, cy-34, cx+dx+7, cy-34, fill=pal["claro_txt"], width=4, capstyle="round")
+            else:
+                cv.create_oval(cx+dx-8+olhar, cy-44, cx+dx+8+olhar, cy-24, fill="#FFFFFF", outline="")
+                cv.create_oval(cx+dx-4+olhar, cy-40, cx+dx+4+olhar, cy-28, fill="#102016", outline="")
+                cv.create_oval(cx+dx-2+olhar, cy-39, cx+dx+2+olhar, cy-35, fill="#FFFFFF", outline="")
+        for dx in (-30, 30):
+            cv.create_oval(cx+dx-8, cy-20, cx+dx+8, cy-10, fill="#FFB59E", outline="")
+        if self._estado == "speaking":
+            abertura = 5 + abs(math.sin(self._fase / 1.4)) * 7
+            cv.create_oval(cx-10, cy-18, cx+10, cy-18+abertura*2, fill="#7A3B2E", outline="#FFFFFF", width=1)
+        elif self._estado == "thinking":
+            cv.create_oval(cx-5, cy-14, cx+5, cy-4, outline=pal["claro_txt"], width=3)
+        else:
+            cv.create_arc(cx-13, cy-24, cx+13, cy-2, start=205, extent=130, outline="#FFFFFF", width=4, style="arc")
+        # faíscas originais ao redor
+        for i, (dx, dy) in enumerate(((-86,-70),(88,-58),(-92,34),(94,22))):
+            t = 5 + ((self._fase + i) % 3)
+            cor = LARANJA if i % 2 else pal["claro_txt"]
+            cv.create_line(cx+dx-t, cy+dy, cx+dx+t, cy+dy, fill=cor, width=2, capstyle="round")
+            cv.create_line(cx+dx, cy+dy-t, cx+dx, cy+dy+t, fill=cor, width=2, capstyle="round")
+
     def _desenhar_hero(self) -> None:
         """Tela inicial estilo antigo/Ultron: orbe HUD central, poeira neural
         que reage ao estado, anéis, cantos HUD e transcrição do estado."""
@@ -1049,17 +1202,18 @@ class NativeWindow:
             r1, r2 = 114, 121 if i%4==0 else 118
             cv.create_line(cx+r1*math.cos(ang), cy+r1*math.sin(ang), cx+r2*math.cos(ang), cy+r2*math.sin(ang),
                            fill=pal["acento"] if i%4==0 else pal["borda"], width=2)
-        # núcleo V
-        r = 42+pulso
-        for k, cor in enumerate((pal["acento_esc"], pal["acento"], pal["claro_txt"])):
-            rr = r-k*13
-            cv.create_oval(cx-rr, cy-rr, cx+rr, cy+rr, fill=cor, outline="")
-        cv.create_text(cx, cy-4, text="V", fill="#FFFFFF", font=("Segoe UI", 46, "bold"))
+        # boneco do Vértice no centro (perfilzinho vivo) + onda de voz
+        self._desenhar_boneco_vertice(cv, cx, cy-6)
         if ativo:
             for i in range(13):
-                hh = 5+abs(math.sin(self._fase/2+i))*22
+                hh = 5+abs(math.sin(self._fase/2+i))*18
                 x = cx+(i-6)*13
-                cv.create_line(x, cy+62-hh/2, x, cy+62+hh/2, fill=pal["claro_txt"], width=4, capstyle="round")
+                cv.create_line(x, cy+102-hh/2, x, cy+102+hh/2, fill=pal["claro_txt"], width=4, capstyle="round")
+        # detalhes flutuantes originais
+        for dx, dy, rotulo in ((-178,-54,"✦ 249 funções"),(178,-54,"🎙 voz viva"),(-178,58,"💬 WhatsApp seguro"),(178,58,"📅 seu dia")):
+            x, y = cx+dx, cy+dy+math.sin(self._fase/3+dx)*3
+            cv.create_oval(x-62, y-17, x+62, y+17, fill=pal["cartao2"], outline=pal["borda"], width=1)
+            cv.create_text(x, y, text=rotulo, fill=pal["tinta"], font=("Segoe UI", 9, "bold"))
         # cantos HUD + textos espaçados estilo antigo
         for x, y, dx, dy in ((18,16,1,1),(w-18,16,-1,1),(18,h-16,1,-1),(w-18,h-16,-1,-1)):
             cv.create_line(x, y, x+34*dx, y, fill=pal["acento"], width=2)

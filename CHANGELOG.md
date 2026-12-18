@@ -6,6 +6,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.9] - 2026-12-18
+
+- **Boneco do Vértice na tela inicial:** mascote original no centro do HUD (antena em V, fone, visor com olhos que piscam, boca que acompanha a fala, moletom verde com V, cachecol laranja e bracinhos acenando), com detalhes flutuantes e visual premium na janela nativa leve.
+- **WhatsApp com automação segura:** página própria para preparar mensagem/modelo, conferir número e texto exatos e só então confirmar para abrir a conversa no WhatsApp Web com o texto pronto. Nada é enviado sozinho, sem API não oficial e sem ler conversas; quem aperta enviar é a pessoa.
+
+## [1.0.8] - 2026-12-18
+
+- Visual premium com skills de site: hierarquia tipográfica, respiro, bolhas de conversa e entrada de chat bonita.
+
+## [1.0.7] - 2026-12-18
+
+- Tela inicial estilo antigo/Ultron com orbe HUD central e protótipo instalável para iOS.
+
 ## [1.0.6] - 2026-12-18
 
 - **Visual premium de verdade:** HUD escuro verde Vértice, orbe grande, página **Funções** com cartões clicáveis (resumo, ver tela, PC, música, calendário, e-mail, WhatsApp, vídeo, memória, foco, PC leve), comandos instantâneos na conversa e botões de mutar/desmutar e câmera em destaque no menu.
