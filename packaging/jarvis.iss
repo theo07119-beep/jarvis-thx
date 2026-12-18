@@ -79,6 +79,8 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 ; pasta, desinstalar remove so os arquivos que o instalador colocou (registro
 ; do Inno), nunca outros arquivos que estejam na mesma pasta.
 ; %APPDATA%\Vértice e tratado no [Code]
+
+[Code]
 // A pessoa pode instalar em qualquer disco/pasta (C:, D:, outro SSD/HD).
 // So recusamos lugares onde misturar os arquivos do programa faria bagunca
 // ou risco: raiz de um disco, pasta do Windows/sistema e a raiz das pastas
@@ -92,7 +94,7 @@ begin
     (Length(P) <= 3) or  // raiz de disco: C:\, D:\ etc.
     (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{win}'))) = 0) or
     (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{sys}'))) = 0) or
-    (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userprofile}'))) = 0) or
+    (CompareText(P, RemoveBackslashUnlessRoot(GetEnv('USERPROFILE'))) = 0) or
     (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userdocs}'))) = 0) or
     (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userdesktop}'))) = 0) or
     (CompareText(P, RemoveBackslashUnlessRoot(ExpandConstant('{userappdata}'))) = 0) or
