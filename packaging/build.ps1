@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Gera o instalador do Jarvis: dist\Jarvis-Setup-<versao>.exe
+    Gera o instalador do Jarvis: dist\Vertice-Setup-<versao>.exe (+ copia Jarvis-Setup p/ updater antigo)
 
 .DESCRIPTION
     1. cria (ou reaproveita) o ambiente de build .venv-build na raiz do projeto;
@@ -146,12 +146,16 @@ Escrever "Compilando o instalador com $Iscc"
 & $Iscc "/DAppVersion=$Versao" "/DDistDir=$PastaApp" "/O$Dist" $Iss
 Conferir "O Inno Setup"
 
-$Setup = Join-Path $Dist "Jarvis-Setup-$Versao.exe"
+$Setup = Join-Path $Dist "Vertice-Setup-$Versao.exe"
 if (-not (Test-Path $Setup)) { Falhar "o Inno Setup terminou, mas nao achei $Setup." }
+# Copia com nome antigo: quem tem Jarvis instalado procura Jarvis-Setup-*.
+$SetupAntigo = Join-Path $Dist "Jarvis-Setup-$Versao.exe"
+Copy-Item -Force $Setup $SetupAntigo
 
 $Hash = (Get-FileHash -Algorithm SHA256 -Path $Setup).Hash.ToLower()
 $ArquivoHash = "$Setup.sha256.txt"
-"$Hash  Jarvis-Setup-$Versao.exe" | Out-File -FilePath $ArquivoHash -Encoding ascii
+"$Hash  Vertice-Setup-$Versao.exe" | Out-File -FilePath $ArquivoHash -Encoding ascii
+"$Hash  Jarvis-Setup-$Versao.exe" | Out-File -FilePath "$SetupAntigo.sha256.txt" -Encoding ascii
 
 Write-Host ""
 Write-Host "Instalador pronto!" -ForegroundColor Green

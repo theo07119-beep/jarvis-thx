@@ -2,8 +2,9 @@
 
 O repositorio e fixo no codigo (``theo07119-beep/jarvis-thx``): nenhuma outra origem e
 aceita. A verificacao le a release mais recente, compara a versao e so aceita os assets
-da plataforma: ``Jarvis-Setup-<versao>.exe`` no Windows e
-``Jarvis-Linux-<versao>.tar.gz`` no Linux (cada um com seu ``.sha256.txt``).
+da plataforma: ``Vertice-Setup-<versao>.exe`` no Windows e
+``Vertice-Linux-<versao>.tar.gz`` no Linux (os nomes antigos ``Jarvis-*``
+tambem sao aceitos, para releases de transicao) (cada um com seu ``.sha256.txt``).
 Antes de executar qualquer coisa, o SHA-256 do pacote baixado e conferido contra o
 arquivo publicado; se nao bater, o download e apagado e nada roda. No Linux o
 pacote e conferido por dentro tambem (so arquivos ``Jarvis/...``, sem caminho
@@ -86,12 +87,15 @@ class Atualizacao:
     url_instalador: str
     url_sha256: str
     plataforma: str = "win32"  # "win32" ou "linux"
+    nome: str = ""  # nome real do asset (Vertice-* novo ou Jarvis-* antigo)
 
     @property
     def nome_instalador(self) -> str:
+        if self.nome:
+            return self.nome
         if self.plataforma.startswith("linux"):
-            return f"Jarvis-Linux-{self.versao}.tar.gz"
-        return f"Jarvis-Setup-{self.versao}.exe"
+            return f"Vertice-Linux-{self.versao}.tar.gz"
+        return f"Vertice-Setup-{self.versao}.exe"
 
 
 @dataclass(frozen=True)
@@ -180,31 +184,35 @@ def analisar_release(
         from jarvis.os_integration import windows as _sistema
 
         plat = "linux" if _sistema.IS_LINUX else "win32"
-    nome_instalador = (
-        f"Jarvis-Linux-{texto_versao}.tar.gz"
+    # Prefere o nome novo (Vertice-*); aceita o antigo (Jarvis-*) p/ transicao.
+    candidatos = (
+        [f"Vertice-Linux-{texto_versao}.tar.gz", f"Jarvis-Linux-{texto_versao}.tar.gz"]
         if plat.startswith("linux")
-        else f"Jarvis-Setup-{texto_versao}.exe"
+        else [f"Vertice-Setup-{texto_versao}.exe", f"Jarvis-Setup-{texto_versao}.exe"]
     )
-    nome_sha = f"{nome_instalador}.sha256.txt"
     assets = dados.get("assets")
     if not isinstance(assets, list):
         return None
     urls: dict[str, str] = {}
+    aceitos = {n for c in candidatos for n in (c, f"{c}.sha256.txt")}
     for asset in assets:
         if not isinstance(asset, dict):
             continue
         nome = asset.get("name")
         url = asset.get("browser_download_url")
-        if nome in (nome_instalador, nome_sha) and _url_do_asset(url, texto_versao, nome):
+        if nome in aceitos and _url_do_asset(url, texto_versao, nome):
             urls[nome] = url
-    if nome_instalador not in urls or nome_sha not in urls:
-        return None
-    return Atualizacao(
-        versao=texto_versao,
-        url_instalador=urls[nome_instalador],
-        url_sha256=urls[nome_sha],
-        plataforma="linux" if plat.startswith("linux") else "win32",
-    )
+    for nome_instalador in candidatos:
+        nome_sha = f"{nome_instalador}.sha256.txt"
+        if nome_instalador in urls and nome_sha in urls:
+            return Atualizacao(
+                versao=texto_versao,
+                url_instalador=urls[nome_instalador],
+                url_sha256=urls[nome_sha],
+                plataforma="linux" if plat.startswith("linux") else "win32",
+                nome=nome_instalador,
+            )
+    return None
 
 
 def _instalado() -> bool:
