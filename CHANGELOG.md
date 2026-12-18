@@ -10,6 +10,7 @@ em [docs/DIARIO.md](docs/DIARIO.md).
 
 - **Visual premium de verdade:** HUD escuro verde Vértice, orbe grande, página **Funções** com cartões clicáveis (resumo, ver tela, PC, música, calendário, e-mail, WhatsApp, vídeo, memória, foco, PC leve), comandos instantâneos na conversa e botões de mutar/desmutar e câmera em destaque no menu.
 
+- **Conexões:** página nova (Gemini, voz ElevenLabs opcional, temas/vozes, calendário, e-mail, WhatsApp, várias IAs com reserva, atualizar). Windows/Linux são o principal; Android/iOS ficam como próximo passo honesto, sem prometer data.
 - **Atualizar dentro do app:** botão “Atualizar agora” de um clique na janela nativa — checa a release oficial no GitHub, baixa o instalador, confere o SHA-256, instala em silêncio na mesma pasta (qualquer disco) e reabre sozinho.
 
 ## [1.0.5] - 2026-12-18

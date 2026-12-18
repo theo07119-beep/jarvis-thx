@@ -247,12 +247,12 @@ class NativeWindow:
         self._nav_botoes: dict[str, Any] = {}
         self._paginas: dict[str, Any] = {}
         for chave, nome in (("conversa", "💬   Conversa"), ("funcoes", "✦   Funções"), ("video", "🎬   Vídeo"),
-                            ("aparencia", "🎨   Aparência"), ("config", "⚙   Configurações"),
+                            ("aparencia", "🎨   Aparência"), ("conexoes", "🔗   Conexões"), ("config", "⚙   Configurações"),
                             ("permissoes", "🛡   Permissões"), ("atividade", "📋   Atividade")):
             botao = tk.Button(lado, text=nome, anchor="w", relief="flat",
                               bg=pal["campo"], fg=pal["tinta"],
                               activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
-                              font=("Segoe UI", 12, "bold"), padx=18, pady=8,
+                              font=("Segoe UI", 11, "bold"), padx=18, pady=6,
                               command=lambda c=chave: self._mostrar_pagina(c))
             botao.pack(fill="x", padx=16, pady=3)
             self._nav_botoes[chave] = botao
@@ -272,7 +272,8 @@ class NativeWindow:
         permissoes_aba = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         atividade = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
         funcoes = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
-        for chave, pagina in (("conversa", conversa), ("funcoes", funcoes), ("video", video),
+        conexoes = tk.Frame(conteudo, bg=pal["cartao"], highlightbackground=pal["borda"], highlightthickness=1)
+        for chave, pagina in (("conversa", conversa), ("funcoes", funcoes), ("conexoes", conexoes), ("video", video),
                               ("aparencia", aparencia), ("config", config),
                               ("permissoes", permissoes_aba), ("atividade", atividade)):
             pagina.place(x=14, y=14, relwidth=1, relheight=1, width=-28, height=-28)
@@ -386,6 +387,34 @@ class NativeWindow:
         self._config_msg.pack(anchor="w", padx=14, pady=8)
 
         self._montar_aparencia(aparencia)
+
+        tk.Label(conexoes, text="🔗  Conexões", bg=pal["cartao"], fg=pal["tinta"],
+                 font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=18, pady=(18, 2))
+        tk.Label(conexoes, text="Tudo opcional e grátis pra começar. Suas chaves ficam só neste PC.",
+                 bg=pal["cartao"], fg=pal["cinza"], font=("Segoe UI", 10)).pack(anchor="w", padx=18, pady=(0, 10))
+        grade_c = tk.Frame(conexoes, bg=pal["cartao"])
+        grade_c.pack(fill="both", expand=True, padx=14, pady=4)
+        itens_c = [
+            ("🧠  Cérebro Gemini", "Chave grátis do Google", lambda: self._mostrar_pagina("config")),
+            ("🎙  Voz ElevenLabs", "Voz personalizada (opcional)", lambda: self._mostrar_pagina("aparencia")),
+            ("🎨  Temas e vozes", "9 cores · 21 visuais · 30 vozes", lambda: self._mostrar_pagina("aparencia")),
+            ("📅  Calendário", "Embutido, sem login", lambda: self._comando("O que eu tenho hoje no calendário?")),
+            ("✉  E-mail", "Ler e resumir", lambda: self._comando("Resume meus e-mails novos")),
+            ("💬  WhatsApp", "Preparo, você confirma", lambda: self._comando("Quero mandar um WhatsApp")),
+            ("🤖  Várias IAs", "Reserva automática se uma cair", lambda: self._mostrar_pagina("config")),
+            ("📱  Android / iOS", "Em breve — PC é o principal", lambda: self._comando("Quando sai o Vértice pra celular?")),
+            ("⬆  Atualizar", "Dentro do app, 1 clique", self._atualizar_agora),
+        ]
+        for i, (titulo, desc, acao) in enumerate(itens_c):
+            tk.Button(grade_c, text=f"{titulo}\n{desc}", relief="flat", bg=pal["cartao2"],
+                      fg=pal["tinta"], activebackground=pal["acento_esc"], activeforeground="#FFFFFF",
+                      font=("Segoe UI", 11, "bold"), padx=14, pady=16, anchor="w", justify="left",
+                      highlightbackground=pal["borda"], highlightthickness=1, command=acao
+                      ).grid(row=i // 3, column=i % 3, sticky="nsew", padx=6, pady=6)
+        for c in range(3):
+            grade_c.columnconfigure(c, weight=1)
+        for r in range(3):
+            grade_c.rowconfigure(r, weight=1)
 
         tk.Label(permissoes_aba, text="Permissões", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 0))
