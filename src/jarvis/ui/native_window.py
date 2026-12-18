@@ -1,4 +1,4 @@
-"""1.1.0 OFICIAL DO DIA: redesign premium da tela principal — boneco grande, saudação, menu largo legível, paleta suave, sem caixas duras nem botões duplicados.
+"""1.1.10 FINAL DO DIA: guardião sério de partículas, entrada com segurança dos salvos, redesign premium da tela principal — boneco grande, saudação, menu largo legível, paleta suave, sem caixas duras nem botões duplicados.
 1.0.9 BONECO VÉRTICE + WHATSAPP SEGURO: mascote original central, detalhes flutuantes, página WhatsApp preparar/conferir/confirmar.
 1.0.8 VISUAL PREMIUM (skills de site: hierarquia tipográfica, respiro 8pt, um acento, foco visível, bolhas de conversa, entrada bonita com placeholder).
 1.0.7 ANTIGO BONITO + iOS: tela inicial estilo Jarvis antigo/Ultron (orbe HUD central, poeira neural, transcrição), PWA iOS em docs/vertice-ios.
@@ -206,7 +206,8 @@ class NativeWindow:
         self._modo_seguro=tk.BooleanVar(value=True)
         tk.Checkbutton(entrada,text="🛡  Modo segurança ligado  (câmera, tela e WhatsApp pedem confirmação)",variable=self._modo_seguro,bg="#050807",fg="#D7FFE3",selectcolor="#123d24",activebackground="#050807",activeforeground="#FFFFFF",font=("Segoe UI",11,"bold")).pack(pady=6)
         tk.Button(entrada,text="Entrar  ➤",relief="flat",bg="#16A34A",fg="#FFFFFF",activebackground="#15803D",font=("Segoe UI",16,"bold"),padx=70,pady=14,command=lambda:entrada.destroy()).pack(pady=18)
-        tk.Label(entrada,text="249 funções · leve e grátis · Windows e Linux",bg="#050807",fg="#6B7D70",font=("Segoe UI",10)).pack()
+        tk.Label(entrada,text="🔑 chave só no seu PC   ·   ✋ ação importante pede “sim”   ·   👁 tela/câmera só com permissão",bg="#050807",fg="#8FE3AC",font=("Segoe UI",10,"bold")).pack(pady=(0,8))
+        tk.Label(entrada,text="249 funções · leve e grátis · Windows e Linux · versão 1.1.10",bg="#050807",fg="#6B7D70",font=("Segoe UI",10)).pack()
 
     def _montar_barrinha(self) -> None:
         tk, ttk = self._tk, self._tk.ttk
@@ -1211,6 +1212,15 @@ class NativeWindow:
         pulso=1+0.08*math.sin(self._fase/2)
         cv.create_polygon(cx,cy+16,cx+15*pulso,cy+38,cx,cy+62,cx-15*pulso,cy+38,outline=LARANJA,fill="#0A2415",width=2)
         cv.create_text(cx,cy+39,text="V",fill="#FFFFFF",font=("Segoe UI",17,"bold"))
+        # ombreiras angulares + asas de energia (guardião sério, sem fofura)
+        for s in (-1,1):
+            cv.create_polygon(cx+s*24,cy-16,cx+s*72,cy-34,cx+s*86,cy-6,cx+s*58,cy+12,cx+s*36,cy+2,outline=verde,fill="#071A0F",width=2)
+            for k in range(3):
+                cv.create_line(cx+s*(40+k*12),cy-24+k*8,cx+s*(96+k*16),cy-52+k*22,fill=pal["acento_esc"],width=2,capstyle="round")
+                cv.create_oval(cx+s*(96+k*16)-2,cy-52+k*22-2,cx+s*(96+k*16)+2,cy-52+k*22+2,fill=claro,outline="")
+        # escudo de segurança no peito (modo seguro visível)
+        cv.create_polygon(cx+34,cy+30,cx+48,cy+36,cx+48,cy+52,cx+34,cy+64,cx+20,cy+52,cx+20,cy+36,outline=claro,fill="#0A2415",width=2)
+        cv.create_text(cx+34,cy+47,text="✓",fill=claro,font=("Segoe UI",13,"bold"))
         # scanlines holográficas atravessando a figura
         for k in range(5):
             y=cy-66+((self._fase*3+k*34)%160)

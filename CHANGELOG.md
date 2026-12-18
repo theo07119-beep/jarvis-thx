@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.1.10] - 2026-12-18
+
+- Final do dia: guardião sério de partículas (ombreiras, asas de energia, escudo), entrada com segurança dos salvos do Instagram (chave local, confirmação, permissão), inspirado em Jarvis/Ultron/Kobi sem copiar identidade.
+
 ## [1.1.0] - 2026-12-18
 
 - **Oficial do dia — tela principal redesenhada:** boneco do Vértice grande com saudação, menu lateral largo e legível, paleta verde suave premium, fontes e espaçamento caprichados, atalhos enxutos e sem botões duplicados. Mesmas 249 funções, janela nativa leve, atualizar dentro do app e instalação em qualquer disco/pasta.
