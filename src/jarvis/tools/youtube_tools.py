@@ -1,8 +1,8 @@
-"""Ferramentas de YouTube do Jarvis: ideias, titulos, roteiros e links do canal.
+"""Ferramentas de YouTube do Vértice: ideias, titulos, roteiros e links do canal.
 
 As ferramentas de TEXTO pedem ao provedor de texto escolhido
 (``jarvis.provedores``; Gemini por padrao) e devolvem
-o texto pronto; para salvar, o Jarvis encadeia com ``create_text_file`` (veja a persona).
+o texto pronto; para salvar, o Vértice encadeia com ``create_text_file`` (veja a persona).
 As de ABRIR so abrem enderecos no navegador padrao: o Studio e o canal configurado em
 ``Settings.canal_youtube`` (engrenagem > Geral); sem canal configurado, abre a pagina
 "Voce" do YouTube e pede para configurar.

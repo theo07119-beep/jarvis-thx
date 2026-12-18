@@ -2,7 +2,7 @@
 
 Regras de seguranca:
 
-1. O Jarvis so PREPARA o e-mail e abre na tela; quem revisa e clica em Enviar e o senhor.
+1. O Vértice so PREPARA o e-mail e abre na tela; quem revisa e clica em Enviar e o senhor.
    Nada aqui usa SMTP, Outlook por automacao (COM/pywin32) ou qualquer API de envio.
 2. E-mail curto vai por ``mailto:`` (abre o programa de e-mail padrao). E-mail longo vira um
    arquivo .eml com ``X-Unsent: 1`` (o Outlook classico abre como rascunho editavel) em
@@ -35,7 +35,7 @@ EMAIL_MAX_RECIPIENTS = 20
 EMAIL_MAX_SUBJECT = 250
 EMAIL_MAX_BODY = 100_000
 DRAFT_MAX_COPIES = 100
-DRAFTS_FOLDER = ("Jarvis", "Rascunhos")
+DRAFTS_FOLDER = ("Vértice", "Rascunhos")
 
 MSG_PRONTO = "Deixei o e-mail pronto para o senhor revisar e enviar."
 MSG_RASCUNHO = MSG_PRONTO + " O rascunho ficou em {alvo}."

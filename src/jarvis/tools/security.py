@@ -1,6 +1,6 @@
-"""Regras de seguranca compartilhadas pelas ferramentas do Jarvis.
+"""Regras de seguranca compartilhadas pelas ferramentas do Vértice.
 
-- Processos do sistema e o proprio Jarvis nunca sao fechados.
+- Processos do sistema e o proprio Vértice nunca sao fechados.
 - Programas e scripts nunca sao executados por caminho (so apps conhecidos e atalhos do
   Menu Iniciar, pelo nome).
 - Arquivos so sao abertos se a extensao estiver na lista POSITIVA de documentos e midia.
@@ -49,7 +49,7 @@ PROTECTED_PROCESSES: frozenset[str] = frozenset(
         "applicationframehost.exe",
         "lockapp.exe",
         "securityhealthsystray.exe",
-        # o proprio Jarvis (instalado ou pelo codigo) e o terminal dele
+        # o proprio Vértice (instalado ou pelo codigo) e o terminal dele
         "jarvis.exe",
         "jarvis",
         "python",
@@ -228,7 +228,7 @@ SECRET_EXTENSIONS: frozenset[str] = frozenset(
 # Pastas dentro do home que guardam chaves ou sao executadas pelo Windows/apps.
 _HOME_PROTECTED: tuple[str, ...] = (
     "AppData",  # Menu Iniciar, Inicializar, configuracoes e programas do usuario
-    ".config/jarvis",  # dados e chaves do Jarvis no Linux
+    ".config/jarvis",  # dados e chaves do Vértice no Linux
     ".local/share/applications",  # atalhos do menu (executados ao clicar)
     ".config/autostart",  # programas que abrem ao ligar (Linux)
     ".ssh",
@@ -335,7 +335,7 @@ class PathGuard:
     """Traduz caminhos falados em ``Path`` e diz se um caminho e protegido.
 
     Args:
-        project_root: pasta do projeto Jarvis (protegida, pois guarda a chave).
+        project_root: pasta do projeto Vértice (protegida, pois guarda a chave).
         home: pasta do usuario; padrao ``Path.home()`` (injetavel para testes).
         extra_protected: outras pastas protegidas (ex.: ``%APPDATA%\\Jarvis``, com as chaves).
         outros_drives: funcao chamada A CADA ``resolve()`` que diz se a permissao "Outros
@@ -377,7 +377,7 @@ class PathGuard:
 
     @property
     def project_root(self) -> Path:
-        """Pasta do projeto Jarvis."""
+        """Pasta do projeto Vértice."""
         return self._project_root
 
     @property
@@ -462,7 +462,7 @@ class PathGuard:
     def is_user_root(self, path: Path) -> bool:
         """True se ``path`` e uma pasta pessoal inteira ou contem uma (ex.: o home, C:\\Users).
 
-        Essas pastas nao podem ser movidas, renomeadas nem apagadas pelo Jarvis.
+        Essas pastas nao podem ser movidas, renomeadas nem apagadas pelo Vértice.
         """
         alvo = _safe_resolve(Path(path))
         for root in self.user_roots():
@@ -472,7 +472,7 @@ class PathGuard:
         return False
 
     def contains_protected(self, path: Path) -> bool:
-        """True se dentro de ``path`` existe uma pasta protegida (ex.: o projeto do Jarvis)."""
+        """True se dentro de ``path`` existe uma pasta protegida (ex.: o projeto do Vértice)."""
         alvo = _safe_resolve(Path(path))
         return any(_safe_resolve(p).is_relative_to(alvo) for p in self._protected)
 

@@ -1,7 +1,7 @@
-"""Observador do assistente: quem quiser mostrar o estado do Jarvis (ex.: o orb) implementa isto.
+"""Observador do assistente: quem quiser mostrar o estado do Vértice (ex.: o orb) implementa isto.
 
 O ``LiveAssistant`` avisa o observador quando muda de estado, quando o volume muda
-(microfone ou voz do Jarvis), quando um turno de conversa termina, quando uma acao
+(microfone ou voz do Vértice), quando um turno de conversa termina, quando uma acao
 (ferramenta) termina e quanto tempo levou para ele comecar a responder. O padrao e o
 ``NullObserver``, que nao faz nada (modo terminal).
 
@@ -29,10 +29,10 @@ class AssistantObserver(Protocol):
         """O assistente mudou de estado."""
 
     def on_level(self, level: float) -> None:
-        """Volume atual entre 0.0 e 1.0 (microfone ao ouvir, voz do Jarvis ao falar)."""
+        """Volume atual entre 0.0 e 1.0 (microfone ao ouvir, voz do Vértice ao falar)."""
 
     def on_transcript(self, speaker: Speaker, text: str) -> None:
-        """Uma fala terminou (do senhor, do Jarvis ou um aviso do sistema)."""
+        """Uma fala terminou (do senhor, do Vértice ou um aviso do sistema)."""
 
     def on_tool_inicio(self, name: str) -> None:
         """Uma acao comecou a executar (pilula mostra "executando"). Opcional."""

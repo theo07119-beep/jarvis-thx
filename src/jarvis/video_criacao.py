@@ -5,7 +5,7 @@ marca-texto palavra a palavra, música gerada local baixinha sob a voz e
 arquivo leve 720x1280/30fps com faststart. A voz vem do TTS do Gemini com a
 chave do próprio usuário (frase a frase, timing real); sem chave/internet o
 vídeo sai com legenda e música, avisando honestamente que ficou sem narração.
-Usa o FFmpeg embutido no Jarvis (sem instalar nada) + Pillow do pacote.
+Usa o FFmpeg embutido no Vértice (sem instalar nada) + Pillow do pacote.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def montar_roteiro(tema: str, roteiro: str = "", cta: str = "") -> list[Cena]:
     assunto = " ".join(str(tema or "esse assunto").split()) or "esse assunto"
     palavra = " ".join(str(cta or "").split()).upper()
     falas = [
-        ("boneco", f"Jarvis, me explica {assunto} de um jeito simples?"),
+        ("boneco", f"Vértice, me explica {assunto} de um jeito simples?"),
         ("robo", f"Claro, senhor. {assunto.capitalize()} é mais simples do que parece."),
         ("boneco", "Sério? Todo mundo fala que é difícil..."),
         ("robo", "O segredo é começar pelo básico e praticar um pouquinho por dia."),
@@ -301,7 +301,7 @@ def renderizar(
 
     ffmpeg = localizar_binario("ffmpeg")
     if not ffmpeg:
-        return {"ok": False, "mensagem": "Não achei o FFmpeg do Jarvis para renderizar. Atualize o Jarvis e tente de novo."}
+        return {"ok": False, "mensagem": "Não achei o FFmpeg do Vértice para renderizar. Atualize o Vértice e tente de novo."}
     cenas = montar_roteiro(tema, roteiro, cta)
     titulo = " ".join(str(tema or "Vídeo novo").split())[:60] or "Vídeo novo"
     vozes = {
@@ -371,7 +371,7 @@ def renderizar(
     except Exception:  # noqa: BLE001
         capa = Path("")
     roteiro_texto = "\n".join(
-        f"{'Jarvis' if c.falante == 'robo' else 'Você'}: {c.texto}" for c in cenas
+        f"{'Vértice' if c.falante == 'robo' else 'Você'}: {c.texto}" for c in cenas
     )
     destino_mp4.with_suffix(".roteiro.txt").write_text(
         f"Tema: {titulo}\n\n{roteiro_texto}\n", encoding="utf-8"

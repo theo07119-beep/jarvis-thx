@@ -62,7 +62,7 @@ def somar_downloads(releases: object) -> int | None:
             contagem = asset.get("download_count")
             if (
                 isinstance(nome, str)
-                and nome.startswith(("Vertice-Setup-", "Jarvis-Setup-"))
+                and nome.startswith(("Vertice-Setup-", "Vértice-Setup-"))
                 and nome.endswith(".exe")
                 and isinstance(contagem, int)
                 and not isinstance(contagem, bool)

@@ -2,7 +2,7 @@
 
 O endereço secreto da agenda e a senha de app do e-mail são segredos: nunca
 aparecem em resposta nem em log. O conteúdo da agenda e dos e-mails é dado do
-senhor, não ordem para o Jarvis: aqui ele só é lido e resumido, nunca executado.
+senhor, não ordem para o Vértice: aqui ele só é lido e resumido, nunca executado.
 Do e-mail saem só remetente e assunto, nunca o corpo inteiro.
 """
 
@@ -33,14 +33,14 @@ TITULO_MAX = 120
 MSG_SEM_AGENDA = (
     "A agenda ainda não está conectada. No Google Calendar, abra Configurações, "
     "escolha a sua agenda, entre em Integrar agenda e copie o Endereço secreto "
-    "em formato iCal. Depois cole esse endereço na engrenagem do Jarvis, aba "
+    "em formato iCal. Depois cole esse endereço na engrenagem do Vértice, aba "
     "Conexões, no campo da agenda. Não compartilhe esse endereço com ninguém."
 )
 MSG_SEM_EMAIL = (
     "O e-mail ainda não está conectado. Para conectar: ative a verificação em "
     "2 etapas na conta do Google, crie uma senha de app (Conta do Google > "
     "Segurança > Senhas de app) e cole o servidor, o seu e-mail e essa senha "
-    "de app na engrenagem do Jarvis, aba Conexões. Use a senha de app, nunca "
+    "de app na engrenagem do Vértice, aba Conexões. Use a senha de app, nunca "
     "a senha normal da conta."
 )
 _DIAS_SEMANA = (
@@ -286,7 +286,7 @@ class AgendaTools:
         """Cria as ferramentas de agenda e e-mail.
 
         Args:
-            settings: configurações do Jarvis (usa ``email_senha_app``).
+            settings: configurações do Vértice (usa ``email_senha_app``).
             pasta: pasta de dados com o ``integracoes.json``; None usa a do usuário.
             transporte: transporte HTTP do httpx (injetável em testes).
             imap_fabrica: abre a conexão IMAP (servidor, porta); injetável em testes.

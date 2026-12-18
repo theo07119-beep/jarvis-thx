@@ -1,4 +1,4 @@
-"""Calendario proprio do Jarvis: compromissos locais, sem login e sem internet.
+"""Calendario proprio do Vértice: compromissos locais, sem login e sem internet.
 
 O arquivo fica em ``pasta_usuario()/calendario.json`` (a mesma pasta das
 preferencias, da memoria e das financas) e nada sai do computador. Formato:
@@ -21,7 +21,7 @@ Cada evento (serie) e um dicionario com:
 Regras (mesmo padrao de ``memoria.py``/``dados.py``):
 - escrita atomica (temporario na mesma pasta + ``os.replace``);
 - arquivo ausente/corrompido/grande demais vale como calendario vazio e nunca
-  derruba o Jarvis; eventos invalidos dentro do arquivo sao ignorados;
+  derruba o Vértice; eventos invalidos dentro do arquivo sao ignorados;
 - datas sao locais e sem fuso (``datetime`` com fuso e convertido para a hora
   local); repeticao mensal/anual prende o dia no fim do mes (31/01 mensal vira
   28/02 e volta a 31/03; 29/02 anual vira 28/02 nos anos sem bissexto);

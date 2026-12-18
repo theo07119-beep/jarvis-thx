@@ -51,7 +51,7 @@ def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
         linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
         with arquivo.open("a", encoding="utf-8") as saida:
             saida.write(linha)
-    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - log nunca derruba o Vértice
         logger.debug("nao consegui gravar o tradutor.log", exc_info=True)
 
 
@@ -107,7 +107,7 @@ class GerenciadorTradutor:
 
     @property
     def para(self) -> str:
-        """Idioma de destino atual (para o qual o Jarvis traduz)."""
+        """Idioma de destino atual (para o qual o Vértice traduz)."""
         with self._trava:
             return self._para
 

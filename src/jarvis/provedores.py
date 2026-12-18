@@ -1,4 +1,4 @@
-"""Provedores de IA de TEXTO do Jarvis (a voz continua sendo o Gemini Live).
+"""Provedores de IA de TEXTO do Vértice (a voz continua sendo o Gemini Live).
 
 As ferramentas de texto (resumir, traduzir, roteiros, ideias...) podem usar
 varias IAs com a chave do proprio usuario: Gemini, Groq e OpenRouter (gratis),
@@ -18,7 +18,7 @@ Ordem e reserva (fallback), em ``Settings.provedores_texto``:
   para outro provedor pago.
 - Provedor sem chave e pulado sem tocar a rede. O tempo total e limitado
   (``ORCAMENTO_TOTAL_S``, repartido entre as tentativas) para a cadeia nunca
-  travar o Jarvis num PC fraco. Se tudo falhar, devolve ``None``.
+  travar o Vértice num PC fraco. Se tudo falhar, devolve ``None``.
 - ``gerar_texto_detalhado`` devolve tambem QUEM respondeu e um aviso honesto
   ("o Groq falhou (limite de uso); respondi com o Gemini") para quem chama
   poder contar para a pessoa. ``gerar_texto`` e o atalho que devolve so o texto.
@@ -62,7 +62,7 @@ PROVEDORES: dict[str, dict[str, Any]] = {
         "nome": "Google Gemini",
         "tipo": "gratis",
         "modelo_padrao": "",
-        "descricao": "O padrão do Jarvis. Grátis e já usa a sua chave do Google.",
+        "descricao": "O padrão do Vértice. Grátis e já usa a sua chave do Google.",
         "onde_pegar": "Google AI Studio (aistudio.google.com/apikey)",
         "precisa_chave": True,
     },

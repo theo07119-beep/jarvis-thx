@@ -1,4 +1,4 @@
-"""Preferencias do Jarvis guardadas fora da pasta do projeto (nada secreto fica aqui).
+"""Preferencias do Vértice guardadas fora da pasta do projeto (nada secreto fica aqui).
 
 Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``canal_youtube`` (endereco do canal de quem usa; "" = nao configurado),
@@ -6,7 +6,7 @@ Chaves: ``visual``, ``voz``, ``nome``, ``fone`` (bool), ``modo_youtube`` (bool),
 ``palmas`` (bool, padrao desligado: acordar com duas palmas na bandeja),
 ``palmas_sensibilidade`` ("baixa"|"media"|"alta"),
 ``iniciar_com_windows`` (bool, padrao desligado),
-``camera`` (bool, padrao desligado: o Jarvis enxerga pela webcam),
+``camera`` (bool, padrao desligado: o Vértice enxerga pela webcam),
 ``camera_qualidade`` ("leve" padrao | "normal": peso da webcam),
 ``tema_cor`` (um de ``TEMAS_COR``; padrao "azul"), ``perfil_voz`` (id de
 ``jarvis.vozes.PERFIS_VOZ`` ou "" = voz avulsa, sem perfil),
@@ -73,7 +73,7 @@ VISUAIS: tuple[str, ...] = (
 VISUAL_PADRAO = "galaxia"
 
 # Temas de cor da janela (lista fechada; a ferramenta de voz mudar_tema_cor so
-# salva um destes ids e a janela aplica). "azul" e o padrao Jarvis.
+# salva um destes ids e a janela aplica). "azul" e o padrao Vértice.
 TEMAS_COR: tuple[str, ...] = (
     "azul",
     "verde",
@@ -85,7 +85,7 @@ TEMAS_COR: tuple[str, ...] = (
     "oceano",
     "claro",
 )
-TEMA_COR_PADRAO = "azul"
+TEMA_COR_PADRAO = "verde"
 
 ARQUIVO = "preferencias.json"
 ARQUIVO_MAX_BYTES = 256 * 1024  # o normal e menos de 1 KB
@@ -281,7 +281,7 @@ def caminho_preferencias() -> Path:
     if sys.platform == "win32":
         appdata = os.getenv("APPDATA", "").strip()
         base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
-        return _com_migracao(base / "Vértice", base / "Jarvis") / ARQUIVO
+        return _com_migracao(base / "Vértice", base / "Vértice") / ARQUIVO
     xdg = os.getenv("XDG_CONFIG_HOME", "").strip()
     base = Path(xdg) if xdg else Path.home() / ".config"
     return _com_migracao(base / "vertice", base / "jarvis") / ARQUIVO
@@ -314,7 +314,11 @@ def salvar_tema_cor(id_tema: object, caminho: Path | None = None) -> bool:
 
 def tema_cor_inicial(caminho: Path | None = None) -> str:
     """Tema de cor ao abrir a janela: o salvo, se valido; senao ``TEMA_COR_PADRAO``."""
-    salvo = carregar(caminho).get(CHAVE_TEMA_COR)
+    dados = carregar(caminho)
+    salvo = dados.get(CHAVE_TEMA_COR)
+    if salvo == "azul" and not dados.get("vertice_tema_migrado"):
+        atualizar({CHAVE_TEMA_COR: "verde", "vertice_tema_migrado": True}, caminho)
+        return "verde"
     return salvo if tema_cor_valido(salvo) else TEMA_COR_PADRAO
 
 

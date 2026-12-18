@@ -1,5 +1,5 @@
 // Pessoinha: um rostinho de verdade, com olhos que piscam e boca que mexe
-// quando o Jarvis fala (o nivel da voz abre a boca). Desenho original em canvas.
+// quando o Vértice fala (o nivel da voz abre a boca). Desenho original em canvas.
 JarvisVisuais.registrar({
   id: "pessoinha",
   nome: "Pessoinha",

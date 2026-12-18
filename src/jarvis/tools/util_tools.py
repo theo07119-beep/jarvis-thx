@@ -564,7 +564,7 @@ class UtilTools:
             return self._guard.resolve(atalho)
         if self._pasta is not None:
             return Path(self._pasta) / nome_arquivo
-        return Path.home() / pasta_padrao / "Jarvis" / nome_arquivo
+        return Path.home() / pasta_padrao / "Vértice" / nome_arquivo
 
     def salvar_ditado(self, texto: str) -> str:
         """Salva um ditado em Documentos/Vértice/ditados.md (acrescenta, nunca apaga).

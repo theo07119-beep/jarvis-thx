@@ -77,8 +77,8 @@ MSG_FILTRO = (
     "redimensiono, escrevo texto e monto capa com título grande."
 )
 MSG_SEM_FFMPEG = (
-    "Senhor, não achei o FFmpeg que vem embutido no Jarvis para mexer em vídeo. "
-    "Atualize o Jarvis para a versão mais nova e me peça de novo. Enquanto isso, "
+    "Senhor, não achei o FFmpeg que vem embutido no Vértice para mexer em vídeo. "
+    "Atualize o Vértice para a versão mais nova e me peça de novo. Enquanto isso, "
     "posso montar o plano de edição e o storyboard."
 )
 MSG_VIDEO_FALHOU = "Senhor, o FFmpeg não conseguiu terminar esse vídeo. Tente outro arquivo."
@@ -618,7 +618,7 @@ class CriativoTools:
             return self._guard.resolve(atalho)
         if self._pasta is not None:
             return Path(self._pasta) / nome_arquivo
-        return Path.home() / pasta_padrao / "Jarvis" / nome_arquivo
+        return Path.home() / pasta_padrao / "Vértice" / nome_arquivo
 
     def _preparar_saida(self, alvo: Path) -> bool:
         if self._guard is not None and self._guard.is_protected(alvo):
@@ -1761,7 +1761,7 @@ class CriativoTools:
     ) -> str:
         """Edição rápida com FFmpeg: cortar trecho, vertical 9:16, áudio -14 LUFS, capa.
 
-        Usa o FFmpeg embutido no Jarvis — a pessoa não instala nada.
+        Usa o FFmpeg embutido no Vértice — a pessoa não instala nada.
         Pra edição completa (legenda, cor HDR, ducking, auditoria), use
         editar_video_profissional.
 
@@ -2001,7 +2001,7 @@ class CriativoTools:
         roteiro em texto. Use SEMPRE que pedirem para criar/fazer um vídeo do
         zero — nunca devolva só roteiro/storyboard nesse caso. Se você já
         escreveu o roteiro, passe em ``roteiro`` com uma fala por linha no
-        formato "Você: ..." / "Jarvis: ...".
+        formato "Você: ..." / "Vértice: ...".
 
         Args:
             tema: assunto do vídeo, ex.: "placa de vídeo barata".

@@ -4,7 +4,7 @@ Sem ElevenLabs configurado, o audio do Gemini vai direto para o alto-falante.
 Com ElevenLabs, o audio do Gemini fica guardado como reserva e o texto da resposta e
 falado pelo ElevenLabs, frase por frase. Cada frase e pedida ao ElevenLabs assim que
 fica pronta (em paralelo), e o audio toca na ordem certa: sem pausa entre as frases.
-Se o ElevenLabs falhar (sem creditos, chave errada, rede), o Jarvis avisa uma vez
+Se o ElevenLabs falhar (sem creditos, chave errada, rede), o Vértice avisa uma vez
 (texto na tela + o aviso gravado ``avisos/elevenlabs_Charon.wav``, se existir) e volta para a
 voz do Gemini, sem travar.
 """
@@ -72,7 +72,7 @@ class _Sentence:
 
 
 class VoiceOutput:
-    """Roteia a fala do Jarvis para o alto-falante (fila de audio PCM 24 kHz)."""
+    """Roteia a fala do Vértice para o alto-falante (fila de audio PCM 24 kHz)."""
 
     def __init__(
         self,
@@ -183,7 +183,7 @@ class VoiceOutput:
         """Baixa o audio de uma frase para a fila dela (ou a excecao, se falhar).
 
         A fila SEMPRE termina com ``_END`` (tambem quando a tarefa e cancelada por uma
-        interrupcao): sem isso o ``_forward`` ficaria esperando para sempre e o Jarvis mudo.
+        interrupcao): sem isso o ``_forward`` ficaria esperando para sempre e o Vértice mudo.
         """
         try:
             async for chunk in voice.stream(text):
@@ -232,7 +232,7 @@ class VoiceOutput:
                 self._observer.on_transcript("sistema", FALLBACK_NOTICE)
             except Exception:  # noqa: BLE001 - a interface nunca derruba a voz
                 logger.debug("observador falhou no aviso do ElevenLabs", exc_info=True)
-            _print_seguro(f"(Jarvis: {FALLBACK_NOTICE})")
+            _print_seguro(f"(Vértice: {FALLBACK_NOTICE})")
             self._tocar_aviso_gravado()
         if item.turn not in self._spoken_turns:  # nada foi falado ainda: toca a reserva
             for data in self._reserve.pop(item.turn, []):

@@ -1,7 +1,7 @@
 """Ferramentas do Modo Tradutor: ligar/desligar a traducao ao vivo por voz.
 
 O estado vive em ``jarvis.tradutor`` (compartilhado com o botao da janela e a
-sessao de voz). Ligado, o Jarvis para de conversar e so traduz o que ouve,
+sessao de voz). Ligado, o Vértice para de conversar e so traduz o que ouve,
 nos dois sentidos, ate desligar no botao, com Ctrl+T ou pedindo por voz.
 """
 

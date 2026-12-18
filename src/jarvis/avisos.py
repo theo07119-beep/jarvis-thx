@@ -1,4 +1,4 @@
-"""Avisos gravados (offline) que o Jarvis toca quando algo da errado.
+"""Avisos gravados (offline) que o Vértice toca quando algo da errado.
 
 Os avisos sao WAV PCM 16-bit, 24 kHz, mono, gerados UMA vez por
 ``scripts/gerar_avisos_voz.py`` e guardados em ``jarvis/avisos/`` (no programa instalado:
@@ -38,7 +38,7 @@ TEXTO_INTERNET = (
 TEXTO_ELEVENLABS = "Minha voz personalizada está com problemas. Vou continuar com a voz padrão."
 TEXTOS: dict[str, str] = {"internet": TEXTO_INTERNET, "elevenlabs": TEXTO_ELEVENLABS}
 
-TAXA = 24_000  # igual a saida de audio do Jarvis (SPEAKER_RATE)
+TAXA = 24_000  # igual a saida de audio do Vértice (SPEAKER_RATE)
 LARGURA_AMOSTRA = 2
 CANAIS = 1
 MAX_BYTES = 5_000_000  # um aviso de ~6 s tem ~300 KB; acima disso algo esta errado
@@ -119,7 +119,7 @@ def pcm_aviso(tipo: TipoAviso, voz: object, pasta: Path | None = None) -> bytes 
                 if caminho.name != nome_arquivo(tipo, str(voz)):
                     logger.info("aviso %s: usando %s", tipo, caminho.name)
                 return pcm
-    except Exception:  # noqa: BLE001 - aviso nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - aviso nunca derruba o Vértice
         logger.warning("falha ao procurar o aviso %s", tipo, exc_info=True)
         return None
     logger.warning("aviso %s sem audio gravado: so texto na tela", tipo)

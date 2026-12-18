@@ -198,7 +198,7 @@ def confirm_dialog(title: str, message: str, timeout_s: float | None = None) -> 
     """Abre uma janela Sim/Nao no topo da tela: SO o clique humano em "Sim" autoriza.
 
     Com ``timeout_s``, a janela se fecha sozinha depois desse tempo e isso conta como
-    "Nao". Assim um clique atrasado nunca apaga nada depois que o Jarvis ja desistiu.
+    "Nao". Assim um clique atrasado nunca apaga nada depois que o Vértice ja desistiu.
 
     Args:
         title: titulo da janela.
@@ -235,7 +235,7 @@ def _message_box_with_timeout(
     """Chama ``MessageBoxTimeoutW`` (fecha sozinha apos o tempo e devolve 32000).
 
     Se a funcao nao existir nesta versao do Windows, devolve "Nao" (mais seguro do que
-    abrir uma janela sem prazo, que poderia apagar depois que o Jarvis desistiu).
+    abrir uma janela sem prazo, que poderia apagar depois que o Vértice desistiu).
     """
     import ctypes
     from ctypes import wintypes
@@ -283,7 +283,7 @@ _single_instance_handle: int | None = None  # mantido vivo enquanto o programa r
 
 
 def acquire_single_instance(name: str) -> bool:
-    """Garante uma unica janela do Jarvis aberta (mutex nomeado do Windows).
+    """Garante uma unica janela do Vértice aberta (mutex nomeado do Windows).
 
     Args:
         name: nome unico do mutex.
@@ -315,7 +315,7 @@ _evento_mostrar_handle: int | None = None  # mantido vivo enquanto o programa ro
 
 
 def criar_evento_mostrar() -> bool:
-    """Cria o evento nomeado que outra copia do Jarvis usa para pedir "mostra a janela".
+    """Cria o evento nomeado que outra copia do Vértice usa para pedir "mostra a janela".
 
     Returns:
         True se o evento existe (Windows); False fora do Windows ou em falha.
@@ -338,7 +338,7 @@ def criar_evento_mostrar() -> bool:
 
 
 def sinalizar_mostrar() -> bool:
-    """Avisa o Jarvis ja aberto (talvez escondido na bandeja) para mostrar a janela."""
+    """Avisa o Vértice ja aberto (talvez escondido na bandeja) para mostrar a janela."""
     if IS_LINUX:
         from jarvis.os_integration import linux
 
@@ -423,7 +423,7 @@ def drive_type(path: str | Path) -> int:
 def has_recycle_bin(path: str | Path) -> bool:
     """True so para disco interno (DRIVE_FIXED): pendrive, rede e CD nao tem Lixeira.
 
-    Neles o ``send2trash`` apagaria de vez (ou falharia), entao o Jarvis nem tenta.
+    Neles o ``send2trash`` apagaria de vez (ou falharia), entao o Vértice nem tenta.
 
     Args:
         path: arquivo ou pasta que seria mandado para a Lixeira.

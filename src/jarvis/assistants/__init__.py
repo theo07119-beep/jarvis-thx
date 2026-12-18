@@ -1,4 +1,4 @@
-"""Assistentes do Jarvis: voz em tempo real (Gemini Live) e texto (terminal)."""
+"""Assistentes do Vértice: voz em tempo real (Gemini Live) e texto (terminal)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Segredos do Jarvis (chaves de API) no ``.env`` da pasta do usuario.
+"""Segredos do Vértice (chaves de API) no ``.env`` da pasta do usuario.
 
 O arquivo fica em ``%APPDATA%\\Jarvis\\.env`` no Windows (``~/.config/vertice/.env`` nos outros
 sistemas), ao lado do ``preferencias.json``. A janela de configuracao grava SEMPRE aqui; o
@@ -55,7 +55,7 @@ _VALOR_SEGURO = re.compile(r"[A-Za-z0-9_.:\-]{1,256}")
 _LINHA_VARIAVEL = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 _CABECALHO = (
-    "# Chaves do Jarvis salvas pela janela de configuracao.\n"
+    "# Chaves do Vértice salvas pela janela de configuracao.\n"
     "# Nao compartilhe este arquivo nem mostre na tela.\n"
 )
 

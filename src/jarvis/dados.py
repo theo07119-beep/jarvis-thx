@@ -1,4 +1,4 @@
-"""Dados locais do Jarvis (financas, lembretes, integracoes) em JSON na pasta do usuario.
+"""Dados locais do Vértice (financas, lembretes, integracoes) em JSON na pasta do usuario.
 
 Mesma pasta das chaves e preferencias (``%APPDATA%\\Jarvis`` no Windows): nada
 disso sai do computador. Escrita atomica (temporario + ``os.replace``); leitura

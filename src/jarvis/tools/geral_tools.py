@@ -1,4 +1,4 @@
-"""Ferramentas gerais do Jarvis: resumir, traduzir e anotar (uteis para tudo).
+"""Ferramentas gerais do Vértice: resumir, traduzir e anotar (uteis para tudo).
 
 ``resumir_texto`` e ``traduzir`` pedem ao provedor de texto escolhido
 (``jarvis.provedores``; Gemini por padrao) e
@@ -32,7 +32,7 @@ MSG_IDIOMA_VAZIO = "Para qual idioma, senhor? Por exemplo: inglês ou espanhol."
 MSG_NOTA_VAZIA = "Diga a anotação, senhor."
 MSG_IA_FALHOU = "Senhor, não consegui falar com a IA agora. Tente de novo em instantes."
 MSG_GOOGLE_FALHOU = MSG_IA_FALHOU  # nome antigo, mantido por compatibilidade
-MSG_PROTEGIDO = "Senhor, essa pasta é protegida (sistema, chaves ou pasta do Jarvis)."
+MSG_PROTEGIDO = "Senhor, essa pasta é protegida (sistema, chaves ou pasta do Vértice)."
 MSG_CAMINHO_RECUSADO = "Senhor, não consigo salvar nessa pasta."
 MSG_ANOTAR_FALHOU = "Senhor, não consegui salvar a anotação. Tente de novo."
 

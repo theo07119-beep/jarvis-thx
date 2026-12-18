@@ -1,4 +1,4 @@
-"""Ferramentas de financas do Jarvis: gastos, ganhos, meta e dicas simples.
+"""Ferramentas de financas do Vértice: gastos, ganhos, meta e dicas simples.
 
 Tudo fica no ``financas.json`` da pasta de dados do proprio app (nada sai do
 computador). As respostas sao frases curtas, prontas para falar em voz alta, em
@@ -72,7 +72,7 @@ class FinancasTools:
             settings: configuracoes (usadas so para gerar as dicas com IA).
             pasta: pasta de dados; None usa a pasta do usuario (testes usam temporaria).
             gerador: gera texto a partir de um prompt (injetavel em testes).
-                None usa o provedor de texto do Jarvis, se houver.
+                None usa o provedor de texto do Vértice, se houver.
             agora: relogio injetavel em testes; None usa a hora real.
         """
         self._settings = settings

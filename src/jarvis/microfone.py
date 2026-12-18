@@ -25,13 +25,13 @@ LIMITE_S = 300.0  # para sozinho depois de 5 minutos (se a janela esquecer de pa
 GANHO = 1.4  # a barra sobe com voz normal; pcm_level ja satura em 1
 
 MSG_SEM_PYAUDIO = (
-    "Não encontrei o suporte a microfone neste computador. Reinstale o Jarvis e tente de novo."
+    "Não encontrei o suporte a microfone neste computador. Reinstale o Vértice e tente de novo."
 )
 MSG_SEM_MICROFONE = (
     "Não encontrei um microfone. Confira se ele está conectado e se o Windows permite o uso "
     "(Configurações > Privacidade > Microfone)."
 )
-MSG_EM_USO = "O Jarvis já está usando o microfone. O teste só funciona durante a configuração."
+MSG_EM_USO = "O Vértice já está usando o microfone. O teste só funciona durante a configuração."
 
 
 def _pyaudio_padrao() -> Any:

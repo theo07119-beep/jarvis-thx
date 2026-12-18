@@ -207,7 +207,7 @@ def abrir_programa(comando: list[str]) -> bool:
     if not IS_LINUX or not comando or shutil.which(comando[0]) is None:
         return False
     try:
-        subprocess.Popen(  # noqa: S603 - argv montado pelo Jarvis, sem shell
+        subprocess.Popen(  # noqa: S603 - argv montado pelo Vértice, sem shell
             comando,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
@@ -237,7 +237,7 @@ def acquire_single_instance(name: str = "jarvis") -> bool:
     """Uma unica janela: trava ``flock`` no arquivo da pasta de dados.
 
     True se esta e a primeira instancia (ou se a trava nao pode ser criada,
-    para nunca impedir o Jarvis de abrir); False se ja ha outra aberta.
+    para nunca impedir o Vértice de abrir); False se ja ha outra aberta.
     """
     global _trava_arquivo
     if not IS_LINUX:
@@ -255,7 +255,7 @@ def acquire_single_instance(name: str = "jarvis") -> bool:
             return False
         _trava_arquivo = arquivo
         return True
-    except Exception:  # noqa: BLE001 - sem trava o Jarvis abre do mesmo jeito
+    except Exception:  # noqa: BLE001 - sem trava o Vértice abre do mesmo jeito
         logger.warning("trava de instancia unica indisponivel", exc_info=True)
         return True
 
@@ -277,7 +277,7 @@ def criar_evento_mostrar() -> bool:
 
 
 def sinalizar_mostrar() -> bool:
-    """Avisa o Jarvis ja aberto (talvez na bandeja) para mostrar a janela."""
+    """Avisa o Vértice ja aberto (talvez na bandeja) para mostrar a janela."""
     if not IS_LINUX:
         return False
     try:
@@ -286,7 +286,7 @@ def sinalizar_mostrar() -> bool:
         caminho.write_text(str(time.time()), encoding="utf-8")
         return True
     except OSError:
-        logger.warning("nao consegui sinalizar o Jarvis aberto", exc_info=True)
+        logger.warning("nao consegui sinalizar o Vértice aberto", exc_info=True)
         return False
 
 

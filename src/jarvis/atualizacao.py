@@ -1,18 +1,18 @@
-"""Atualizacao automatica do Jarvis instalado, a partir das releases oficiais no GitHub.
+"""Atualizacao automatica do Vértice instalado, a partir das releases oficiais no GitHub.
 
 O repositorio e fixo no codigo (``theo07119-beep/vertice``): nenhuma outra origem e
 aceita. A verificacao le a release mais recente, compara a versao e so aceita os assets
 da plataforma: ``Vertice-Setup-<versao>.exe`` no Windows e
-``Vertice-Linux-<versao>.tar.gz`` no Linux (os nomes antigos ``Jarvis-*``
+``Vertice-Linux-<versao>.tar.gz`` no Linux (os nomes antigos ``Vértice-*``
 tambem sao aceitos, para releases de transicao) (cada um com seu ``.sha256.txt``).
 Antes de executar qualquer coisa, o SHA-256 do pacote baixado e conferido contra o
 arquivo publicado; se nao bater, o download e apagado e nada roda. No Linux o
-pacote e conferido por dentro tambem (so arquivos ``Jarvis/...``, sem caminho
+pacote e conferido por dentro tambem (so arquivos ``Vértice/...``, sem caminho
 absoluto nem ``..``) e um ajudante troca os arquivos depois que o app fecha;
 os dados do usuario (``~/.config/vertice``) nao sao tocados.
 
 Isto e uma funcao interna do app (botao na aba Sobre e aviso ao abrir), nao uma
-ferramenta do Jarvis: nao entra na lista fechada de ferramentas nem nas permissoes.
+ferramenta do Vértice: nao entra na lista fechada de ferramentas nem nas permissoes.
 Rodando pelo codigo-fonte, nada e baixado: a atualizacao automatica e do programa
 instalado (PyInstaller, ``sys.frozen``).
 
@@ -87,7 +87,7 @@ class Atualizacao:
     url_instalador: str
     url_sha256: str
     plataforma: str = "win32"  # "win32" ou "linux"
-    nome: str = ""  # nome real do asset (Vertice-* novo ou Jarvis-* antigo)
+    nome: str = ""  # nome real do asset (Vertice-* novo ou Vértice-* antigo)
 
     @property
     def nome_instalador(self) -> str:
@@ -184,11 +184,11 @@ def analisar_release(
         from jarvis.os_integration import windows as _sistema
 
         plat = "linux" if _sistema.IS_LINUX else "win32"
-    # Prefere o nome novo (Vertice-*); aceita o antigo (Jarvis-*) p/ transicao.
+    # Prefere o nome novo (Vertice-*); aceita o antigo (Vértice-*) p/ transicao.
     candidatos = (
         [f"Vertice-Linux-{texto_versao}.tar.gz", f"Vertice-Linux-{texto_versao}.tar.gz"]
         if plat.startswith("linux")
-        else [f"Vertice-Setup-{texto_versao}.exe", f"Jarvis-Setup-{texto_versao}.exe"]
+        else [f"Vertice-Setup-{texto_versao}.exe", f"Vértice-Setup-{texto_versao}.exe"]
     )
     assets = dados.get("assets")
     if not isinstance(assets, list):
@@ -307,19 +307,19 @@ def _registrar_log(mensagem: str, caminho_log: Path | None = None) -> None:
 
 
 def _pids_para_esperar() -> tuple[int, ...]:
-    """PIDs do Jarvis atual (processo Python e, no PyInstaller, o processo pai)."""
+    """PIDs do Vértice atual (processo Python e, no PyInstaller, o processo pai)."""
     candidatos = (os.getpid(), os.getppid())
     return tuple(dict.fromkeys(pid for pid in candidatos if isinstance(pid, int) and pid > 0))
 
 
 def _conteudo_ajudante(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) -> str:
-    """Script .cmd destacado: espera o Jarvis fechar e so entao roda o instalador.
+    """Script .cmd destacado: espera o Vértice fechar e so entao roda o instalador.
 
     O ajudante e o cmd.exe do Windows rodando um arquivo na pasta temporaria da
     atualizacao: ele nao segura nenhum arquivo da pasta do programa. Os caminhos do
     instalador e dos logs vao por variaveis de ambiente (nada de caminho embutido no
     script, entao espacos e acentos no nome do usuario nao quebram o comando). Se o
-    Jarvis nao fechar no prazo, o instalador roda mesmo assim: o instalador novo nao
+    Vértice nao fechar no prazo, o instalador roda mesmo assim: o instalador novo nao
     usa AppMutex e o Restart Manager (CloseApplications) fecha o app para atualizar.
     """
     lista = " ".join(str(int(pid)) for pid in pids if int(pid) > 0)
@@ -339,10 +339,10 @@ def _conteudo_ajudante(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) ->
         "timeout /t 1 /nobreak >nul\r\n"
         "goto esperar\r\n"
         ":tempo_esgotado\r\n"
-        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Jarvis ainda aberto apos '
+        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Vértice ainda aberto apos '
         f"{limite}s; instalador sera iniciado mesmo assim.\r\n"
         ":instalar\r\n"
-        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Jarvis fechado; '
+        '>>"%JARVIS_LOG_ATUALIZACAO%" echo %DATE% %TIME% Vértice fechado; '
         "iniciando o instalador silencioso.\r\n"
         'start /wait "" "%JARVIS_INSTALADOR_ATUALIZACAO%" /VERYSILENT '
         '/SUPPRESSMSGBOXES /NORESTART /LOG="%JARVIS_LOG_INSTALADOR%"\r\n'
@@ -386,8 +386,8 @@ def _lancar_ajudante(
         # Sem DETACHED_PROCESS: com ele o cmd fica sem console e os filhos de console
         # do script (tasklist/find) abrem uma janela preta visivel. CREATE_NO_WINDOW
         # da ao ajudante um console oculto, herdado pelos filhos, entao nada aparece.
-        # O novo grupo de processos separa o ajudante do Jarvis; sem job objects no
-        # app, fechar o Jarvis nao mata o ajudante junto.
+        # O novo grupo de processos separa o ajudante do Vértice; sem job objects no
+        # app, fechar o Vértice nao mata o ajudante junto.
         opcoes["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
     (popen or subprocess.Popen)(  # noqa: S603 - script nosso, instalador conferido por SHA
         ["cmd.exe", "/d", "/c", str(script)], **opcoes
@@ -396,7 +396,7 @@ def _lancar_ajudante(
 
 
 def _pacote_linux_seguro(caminho: Path) -> bool:
-    """True se o .tar.gz so tem arquivos ``Jarvis/...`` (sem absoluto, ``..`` ou link)."""
+    """True se o .tar.gz so tem arquivos ``Vértice/...`` (sem absoluto, ``..`` ou link)."""
     try:
         with tarfile.open(caminho, "r:gz") as pacote:
             membros = pacote.getmembers()
@@ -410,18 +410,18 @@ def _pacote_linux_seguro(caminho: Path) -> bool:
         if nome.startswith(("/", "\\")) or ".." in Path(nome).parts:
             return False
         raiz = nome.split("/", 1)[0]
-        if raiz not in ("Vertice", "Jarvis"):  # Jarvis: pacote antigo, só p/ transição
+        if raiz not in ("Vertice", "Vértice"):  # Vértice: pacote antigo, só p/ transição
             return False
         raizes.add(raiz)
         if membro.issym() or membro.islnk() or membro.isdev():
             return False
     return len(raizes) == 1 and any(
-        m.name.removeprefix("./") in ("Vertice/Vertice", "Jarvis/Jarvis") for m in membros
+        m.name.removeprefix("./") in ("Vertice/Vertice", "Vértice/Jarvis") for m in membros
     )
 
 
 def _conteudo_ajudante_linux(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR_S) -> str:
-    """Script sh destacado: espera o Jarvis fechar, troca os arquivos e reabre.
+    """Script sh destacado: espera o Vértice fechar, troca os arquivos e reabre.
 
     Caminhos vao por variaveis de ambiente (sem embutir no script). So copia
     por cima da pasta do programa; os dados em ~/.config/vertice nao sao tocados.
@@ -444,7 +444,7 @@ def _conteudo_ajudante_linux(pids: Iterable[int], espera_s: int = _ESPERA_FECHAR
         'tar -xzf "$JARVIS_PACOTE_ATUALIZACAO" -C "$extraido" || exit 1\n'
         'mkdir -p "$JARVIS_PASTA_PROGRAMA"\n'
         'pasta="$extraido/Vertice"; exe=Vertice\n'
-        'if [ ! -d "$pasta" ]; then pasta="$extraido/Jarvis"; exe=Jarvis; fi\n'
+        'if [ ! -d "$pasta" ]; then pasta="$extraido/Jarvis"; exe=Vértice; fi\n'
         'cp -a "$pasta/." "$JARVIS_PASTA_PROGRAMA/" || exit 1\n'
         'chmod +x "$JARVIS_PASTA_PROGRAMA/$exe"\n'
         'rm -rf "$extraido"\n'
@@ -497,9 +497,9 @@ def _executar_instalador(
     *,
     pids: Iterable[int] | None = None,
 ) -> None:
-    """Atualiza sem corrida: ajudante espera o Jarvis fechar e roda o instalador.
+    """Atualiza sem corrida: ajudante espera o Vértice fechar e roda o instalador.
 
-    Antes o instalador silencioso comecava com o Jarvis ainda aberto; com o AppMutex
+    Antes o instalador silencioso comecava com o Vértice ainda aberto; com o AppMutex
     antigo ele desistia sem instalar e nada reabria. Agora quem espera e um ajudante
     destacado fora da pasta do programa, e o instalador novo tambem nao aborta com o
     app aberto (sem AppMutex, com CloseApplications).
@@ -622,7 +622,7 @@ def baixar_e_instalar(
         destino.unlink(missing_ok=True)
         return ResultadoInstalacao(ok=False, mensagem=MSG_ERRO_INSTALAR)
     _registrar_log(
-        "Ajudante lancado: ele espera o Jarvis fechar (ate "
+        "Ajudante lancado: ele espera o Vértice fechar (ate "
         f"{_ESPERA_FECHAR_S}s) e entao roda o instalador silencioso.",
         log,
     )
@@ -631,7 +631,7 @@ def baixar_e_instalar(
         ok=True,
         mensagem=(
             f"Baixei a versão {atualizacao.versao} e conferi o arquivo. "
-            "O Jarvis vai fechar para atualizar e reabre sozinho."
+            "O Vértice vai fechar para atualizar e reabre sozinho."
         ),
         fechar=True,
     )
@@ -641,7 +641,7 @@ def limpar_downloads_antigos() -> None:
     """Apaga pastas temporarias de atualizacoes anteriores (o instalador ja rodou).
 
     Chamado ao abrir o app; qualquer erro e ignorado (pasta em uso fica para a proxima).
-    Pastas recentes ficam: se a pessoa reabrir o Jarvis enquanto o ajudante ainda espera
+    Pastas recentes ficam: se a pessoa reabrir o Vértice enquanto o ajudante ainda espera
     para instalar, a limpeza nao pode apagar o instalador no meio do caminho.
     """
     try:

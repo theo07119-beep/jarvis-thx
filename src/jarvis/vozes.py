@@ -177,7 +177,7 @@ IDS: tuple[str, ...] = tuple(id_voz for id_voz, _ in VOZES)
 DESCRICOES: dict[str, str] = dict(VOZES)
 
 AMOSTRA_MAX_BYTES = 3_000_000  # amostra de ~3 s em WAV e bem menor; acima disso, algo esta errado
-FRASE_AMOSTRA = "Olá, senhor. Eu sou o Jarvis, seu assistente pessoal."
+FRASE_AMOSTRA = "Olá, senhor. Eu sou o Vértice, seu assistente pessoal."
 ESTILO_AMOSTRA = (
     "mordomo britânico educado, calmo e cordial, falando português do Brasil com sotaque brasileiro"
 )
@@ -327,7 +327,7 @@ def gerar_amostra(
 ) -> bytes | None:
     """Gera a amostra com o TTS do Gemini e guarda na pasta do usuario. None se falhar.
 
-    A chave e a do proprio usuario (a mesma do Jarvis); nunca e registrada em log.
+    A chave e a do proprio usuario (a mesma do Vértice); nunca e registrada em log.
     """
     destino = caminho_amostra_usuario(id_voz, pasta_usuario)
     if destino is None or not chave:

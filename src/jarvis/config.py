@@ -1,16 +1,16 @@
-"""Configuracao do Jarvis: variaveis de ambiente, .env do projeto, .env do usuario e preferencias.
+"""Configuracao do Vértice: variaveis de ambiente, .env do projeto, .env do usuario e preferencias.
 
 Ordem de prioridade (a primeira fonte que tiver o valor ganha):
 
 1. variaveis de ambiente do processo;
-2. ``.env`` da pasta do projeto (modo desenvolvedor; nao existe no Jarvis instalado);
+2. ``.env`` da pasta do projeto (modo desenvolvedor; nao existe no Vértice instalado);
 3. ``.env`` da pasta do usuario (``%APPDATA%\\Jarvis\\.env``), onde a janela de configuracao
    salva as chaves.
 
 Para voz, nome e fone de ouvido, se nenhuma das fontes acima definir o valor, vale o que foi
 escolhido na janela (``preferencias.json``) e, por fim, o padrao.
 
-Quando o Jarvis roda congelado (instalador feito com PyInstaller, ``sys.frozen``), nao existe
+Quando o Vértice roda congelado (instalador feito com PyInstaller, ``sys.frozen``), nao existe
 pasta do projeto: o ``.env`` do projeto simplesmente nao e procurado e os logs vao para
 ``%APPDATA%\\Jarvis\\logs``.
 """
@@ -44,7 +44,7 @@ _PLACEHOLDER_KEYS: frozenset[str] = frozenset(
 )
 
 _MISSING_KEY_MESSAGE = (
-    "Não encontrei a chave do Google (GEMINI_API_KEY), senhor. Abra o Jarvis pela janela "
+    "Não encontrei a chave do Google (GEMINI_API_KEY), senhor. Abra o Vértice pela janela "
     "(comando jarvis, sem --modo) para configurar a chave, ou copie o .env.example para .env e "
     "cole a sua chave do Google AI Studio (https://aistudio.google.com/apikey)."
 )
@@ -64,7 +64,7 @@ __all__ = [
 
 # ------------------------------------------------------------------ modo congelado
 def congelado() -> bool:
-    """True quando o Jarvis roda pelo instalador (PyInstaller define ``sys.frozen``)."""
+    """True quando o Vértice roda pelo instalador (PyInstaller define ``sys.frozen``)."""
     return bool(getattr(sys, "frozen", False))
 
 
@@ -238,7 +238,7 @@ def _ordem_provedores(fontes: _Fontes, prefs: Mapping[str, Any]) -> tuple[str, .
 
 @dataclass(frozen=True)
 class Settings:
-    """Configuracoes imutaveis do Jarvis."""
+    """Configuracoes imutaveis do Vértice."""
 
     api_key: str = field(repr=False)  # nunca aparece em log/print; "" = ainda nao configurada
     text_model: str = "gemini-3.5-flash-lite"
@@ -250,7 +250,7 @@ class Settings:
     # JARVIS_VOZ no .env, que continua ganhando da janela).
     perfil_voz: str = ""
     user_name: str = ""  # opcional: "assistente pessoal do <nome>"; vazio = generico
-    # Voz opcional do ElevenLabs: com chave + voz preenchidas, o Jarvis fala com ela.
+    # Voz opcional do ElevenLabs: com chave + voz preenchidas, o Vértice fala com ela.
     elevenlabs_api_key: str = field(default="", repr=False)
     elevenlabs_voice_id: str = ""
     elevenlabs_model: str = "eleven_flash_v2_5"
@@ -272,7 +272,7 @@ class Settings:
     palmas_sensibilidade: str = "media"  # "baixa" | "media" | "alta"
     # Abrir escondido na bandeja quando o Windows liga (chave Run do usuario).
     iniciar_com_windows: bool = False
-    # Camera (webcam): o Jarvis enxerga pela camera durante a sessao de voz.
+    # Camera (webcam): o Vértice enxerga pela camera durante a sessao de voz.
     # Padrao DESLIGADO: a pessoa liga no botao da janela ou na engrenagem.
     camera: bool = False
     # Visual da janela do orb forcado pelo .env (ex.: "reator"); vazio = usa a preferencia salva.

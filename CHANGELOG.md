@@ -6,6 +6,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [0.36.0] - 2026-12-18
+
+- **Base que funcionava, cara nova:** a interface voltou à base estável da era
+  Jarvis (0.32) — a reformulação clara da 0.35 deixava a tela branca no PC.
+  Sobre essa base, só o que muda é a identidade: tudo que estava escrito
+  Jarvis virou Vértice, tema padrão **Verde Vértice** (quem estava no azul
+  antigo migra uma vez), perfis/visuais com a cara do Vértice.
+- **Funções novas mantidas:** voz do dono opcional, confirmação por "sim",
+  instalador com escolha de disco/pasta, atualização pelo próprio app e as
+  249 funções.
+- **Leve sem quebrar:** desenho em 1x e barrinha a 8 fps.
+
 ## [0.35.2] - 2026-12-18
 
 - **Fim da tela branca (causa achada):** janela grande/maximizada com o visual ainda em modo barrinha escondia tudo menos a barrinha no topo, e o fallback era escondido pela mesma regra. Agora há conteúdo inicial estático visível sem depender de canvas/JS, o fallback nasce visível e é isento da regra do mini, uma guarda de tamanho tira o visual do mini se a janela está grande, e falha da ponte nunca volta pro mini com a janela grande.

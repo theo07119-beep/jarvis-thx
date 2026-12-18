@@ -1,6 +1,6 @@
 """Funcoes novas da 0.21.0: rotinas por voz, saude do PC e dia a dia.
 
-Inspirado no que faz sucesso nos videos de Jarvis (rotina de bom dia, modo
+Inspirado no que faz sucesso nos videos de Vértice (rotina de bom dia, modo
 estudo/jogo, saude do PC, musica por voz) — implementacao original do Theo,
 sem copiar codigo, texto ou identidade de nenhum criador.
 
@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 TIMEOUT = httpx.Timeout(12.0, connect=5.0)
-CABECALHOS = {"User-Agent": "Jarvis/1.0 (assistente pessoal)"}
+CABECALHOS = {"User-Agent": "Vértice/1.0 (assistente pessoal)"}
 URL_RSS_TECNOLOGIA = "https://g1.globo.com/rss/g1/tecnologia/"
 URL_SELIC = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json"
 URL_VELOCIDADE = "https://speed.cloudflare.com/__down?bytes=2000000"
@@ -477,13 +477,13 @@ class NovidadesTools:
         """Apaga arquivos temporarios das pastas temp conhecidas e diz quanto liberou.
 
         So mexe nas pastas temporarias do sistema/usuario (no Linux, so a do
-        proprio Jarvis); nunca apaga documentos,
+        proprio Vértice); nunca apaga documentos,
         fotos nem nada fora delas. Arquivo em uso e pulado sem erro.
         """
         pastas = self._pastas_temp
         if pastas is None and sys.platform.startswith("linux"):
             # No Linux /tmp e de todo mundo: so a pasta temporaria do proprio
-            # Jarvis entra (nunca apagar temporario de outros programas).
+            # Vértice entra (nunca apagar temporario de outros programas).
             cache = Path.home() / ".cache" / "jarvis" / "tmp"
             pastas = [cache] if cache.is_dir() else []
         if pastas is None:
@@ -650,7 +650,7 @@ class NovidadesTools:
     def abrir_whatsapp_web(self) -> str:
         """Abre o WhatsApp Web no navegador para a pessoa ver as conversas.
 
-        O login (QR code) e da pessoa e o Jarvis nao le as conversas: para
+        O login (QR code) e da pessoa e o Vértice nao le as conversas: para
         ajudar a responder, ela conta o que chegou e o texto e preparado
         para conferir antes de qualquer envio.
         """

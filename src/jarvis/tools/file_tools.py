@@ -1,9 +1,9 @@
-"""Ferramentas de arquivos e pastas do Jarvis.
+"""Ferramentas de arquivos e pastas do Vértice.
 
 Regras de seguranca (detalhes em docs/SEGURANCA.md, "Regras das ferramentas"):
 
 1. Nada e sobrescrito: mover, copiar ou criar arquivo com um nome que ja existe e recusado.
-2. Pastas protegidas (sistema, Jarvis, chaves, AppData) nao sao lidas, abertas nem alteradas,
+2. Pastas protegidas (sistema, Vértice, chaves, AppData) nao sao lidas, abertas nem alteradas,
    nem como ORIGEM nem como DESTINO. Arquivos com senhas/chaves (.env, .pem...) tambem nao.
 3. ``open_file`` so abre documentos e midia da lista POSITIVA (``OPENABLE_EXTENSIONS``).
 4. Mover/renomear/copiar nunca troca o TIPO do arquivo (a extensao fica a mesma).
@@ -54,7 +54,7 @@ from jarvis.tools.security import (
 
 logger = logging.getLogger(__name__)
 
-CONFIRM_TITLE = "Jarvis - confirmacao manual"
+CONFIRM_TITLE = "Vértice - confirmacao manual"
 TEXT_EXTENSIONS = (".txt", ".md")
 SEARCH_MAX_DEPTH = 3
 SEARCH_MAX_RESULTS = 8
@@ -64,13 +64,13 @@ COPY_MAX_BYTES = 2 * 1024**3  # 2 GB: acima disso a copia passaria do tempo da f
 COPY_MAX_FILES = 20_000
 LOCK_WAIT_S = 10.0
 
-MSG_PROTEGIDO = "Senhor, essa pasta e protegida (sistema, chaves ou pasta do Jarvis)."
+MSG_PROTEGIDO = "Senhor, essa pasta e protegida (sistema, chaves ou pasta do Vértice)."
 MSG_SEGREDO = "Senhor, esse arquivo guarda senhas ou chaves; por seguranca nao mexo nele."
 MSG_ABRIR_TIPO = "Senhor, nao posso abrir esse tipo de arquivo por seguranca."
 MSG_TIPO = "Senhor, nao troco o tipo do arquivo. Mantenha a mesma extensao ({ext})."
 MSG_NOME_PASTA = "Senhor, pasta nao pode ter nome de programa ou atalho."
 MSG_PASTA_PESSOAL = "Senhor, nao movo nem apago pastas pessoais inteiras."
-MSG_CONTEM_PROTEGIDO = "Senhor, essa pasta contem a pasta do Jarvis ou de chaves; nao mexo nela."
+MSG_CONTEM_PROTEGIDO = "Senhor, essa pasta contem a pasta do Vértice ou de chaves; nao mexo nela."
 MSG_CONTEM_SEGREDO = "Senhor, essa pasta tem arquivos de senhas ou chaves; nao copio nem movo."
 MSG_CONTEM_LINK = "Senhor, essa pasta tem atalhos para outras pastas; nao copio nem movo."
 MSG_GRANDE = "Senhor, e grande demais para eu copiar com seguranca (mais de 2 GB ou de 20 mil itens). Use o Explorer."  # noqa: E501
@@ -112,7 +112,7 @@ MSG_LER_BINARIO = "Esse arquivo não parece ser de texto; não consigo ler."
 MSG_LER_VAZIO = "O arquivo {nome} está vazio (não achei texto nele)."
 MSG_LER_CORROMPIDO = "Não consegui ler esse arquivo; ele pode estar corrompido."
 MSG_LER_ZIP_GRANDE = "Esse arquivo é grande demais por dentro para eu ler com segurança."
-MSG_LER_COMPONENTE = "Falta um componente para eu ler esse tipo de arquivo. Reinstale o Jarvis."
+MSG_LER_COMPONENTE = "Falta um componente para eu ler esse tipo de arquivo. Reinstale o Vértice."
 MSG_PDF_IMAGEM = "Esse PDF parece ser uma imagem (escaneado). Eu só consigo ler PDF com texto."
 MSG_PDF_SENHA = "Esse PDF tem senha. Não consigo ler."
 MSG_CORTADO = "Li só o começo ({lido} de {total} {unidade})."
@@ -128,7 +128,7 @@ MSG_CORTADO_PLANILHA = "Li só o começo (as primeiras {linhas} linhas com dados
 # ---- Word (write_word_document)
 WORD_MAX_CHARS = 200_000
 WORD_MAX_COPIES = 100
-WORD_DEFAULT_NAME = "Documento do Jarvis"
+WORD_DEFAULT_NAME = "Documento do Vértice"
 # Extensoes que o nome pedido pode trazer e que viram .docx (o resto ganha .docx no fim).
 _WORD_TROCA_EXTENSAO = frozenset({".doc", ".docm", ".dotx", ".dotm", ".odt", ".rtf", ".txt", ".md"})
 MSG_WORD_VAZIO = "Senhor, diga o texto do documento."
@@ -528,7 +528,7 @@ class FileTools:
         try:
             # Tudo checado COM a trava: nenhuma outra acao troca o item ate o fim.
             if self._guard.is_protected(target):
-                return "Protegido: nao apago nada do sistema nem da pasta do Jarvis."
+                return "Protegido: nao apago nada do sistema nem da pasta do Vértice."
             if not target.exists() and not target.is_symlink():
                 return "Esse arquivo nao existe. Use find_file primeiro."
             if self._guard.is_user_root(target):

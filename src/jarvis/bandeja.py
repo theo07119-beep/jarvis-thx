@@ -1,13 +1,13 @@
-"""Icone do Jarvis na bandeja do sistema (perto do relogio).
+"""Icone do Vértice na bandeja do sistema (perto do relogio).
 
-A bandeja e o sinal de que o Jarvis esta de prontidao: janela escondida, ouvindo
-duas palmas (se a funcao estiver ligada). Menu do icone: "Abrir Jarvis",
+A bandeja e o sinal de que o Vértice esta de prontidao: janela escondida, ouvindo
+duas palmas (se a funcao estiver ligada). Menu do icone: "Abrir Vértice",
 "Acordar com duas palmas" (liga/desliga) e "Sair de verdade".
 
-Usa o ``pystray`` (gratis; Windows e Linux) com o icone do proprio Jarvis
+Usa o ``pystray`` (gratis; Windows e Linux) com o icone do proprio Vértice
 (``ui/jarvis.ico``). A importacao e tardia e protegida: sem pystray/Pillow ou
 sem suporte a bandeja no ambiente (alguns Linux/Wayland), ``iniciar()`` devolve
-False e o resto do Jarvis funciona igual (sem bandeja, fechar a janela fecha
+False e o resto do Vértice funciona igual (sem bandeja, fechar a janela fecha
 o programa, como sempre foi).
 """
 
@@ -24,8 +24,8 @@ from jarvis.palmas import registrar_log
 
 logger = logging.getLogger(__name__)
 
-TITULO = "Jarvis — de prontidão (duas palmas para acordar)"
-TITULO_SEM_PALMAS = "Jarvis"
+TITULO = "Vértice — de prontidão (duas palmas para acordar)"
+TITULO_SEM_PALMAS = "Vértice"
 
 
 def _imagem_icone(caminho: Path | None) -> Any:
@@ -95,7 +95,7 @@ class Bandeja:
                 time.sleep(0.05)
             if not getattr(icone, "visible", True):
                 raise RuntimeError("o icone da bandeja nao apareceu")
-        except Exception as erro:  # noqa: BLE001 - sem bandeja o Jarvis continua normal
+        except Exception as erro:  # noqa: BLE001 - sem bandeja o Vértice continua normal
             self.motivo_falha = f"{type(erro).__name__}: {erro}"
             logger.warning("bandeja indisponivel neste computador", exc_info=True)
             registrar_log(f"bandeja NAO subiu: {self.motivo_falha}")
@@ -139,7 +139,7 @@ class Bandeja:
         import pystray
 
         menu = pystray.Menu(
-            pystray.MenuItem("Abrir Jarvis", lambda *_: self._seguro(self._ao_abrir), default=True),
+            pystray.MenuItem("Abrir Vértice", lambda *_: self._seguro(self._ao_abrir), default=True),
             pystray.MenuItem(
                 "Acordar com duas palmas",
                 lambda *_: self._seguro(
@@ -157,5 +157,5 @@ class Bandeja:
     def _seguro(acao: Callable[[], None]) -> None:
         try:
             acao()
-        except Exception:  # noqa: BLE001 - clique na bandeja nunca derruba o Jarvis
+        except Exception:  # noqa: BLE001 - clique na bandeja nunca derruba o Vértice
             logger.warning("falha numa acao da bandeja", exc_info=True)

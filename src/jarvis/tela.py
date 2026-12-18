@@ -7,7 +7,7 @@ Regras desta frente (pensadas para PC fraco):
 - Um quadro por pedido: reduz para no maximo ``LARGURA_MAX`` px de largura e
   comprime em JPEG qualidade ``QUALIDADE_JPEG``, tudo em memoria. Nunca salva
   em disco (nem arquivo temporario): o quadro vai direto para a sessao Live.
-- Windows: ``PIL.ImageGrab`` (o Pillow ja e dependencia do Jarvis). Linux:
+- Windows: ``PIL.ImageGrab`` (o Pillow ja e dependencia do Vértice). Linux:
   tenta o ``ImageGrab`` (X11) e, se nao der, ferramentas do sistema que
   escrevem a imagem no stdout (``grim -`` no Wayland wlroots, ``import``
   do ImageMagick no X11). Sem nenhuma delas, a resposta e honesta e explica
@@ -157,7 +157,7 @@ def capturar_tela() -> tuple[bytes | None, str]:
         return None, MSG_FALHOU
     try:
         jpeg = reduzir_e_comprimir(imagem)
-    except Exception:  # noqa: BLE001 - capturar nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - capturar nunca derruba o Vértice
         logger.warning("falha ao comprimir o quadro da tela", exc_info=True)
         return None, MSG_FALHOU
     finally:
@@ -244,7 +244,7 @@ class VisaoTela:
             self._avisar(True)
         try:
             jpeg, mensagem = self._capturar()
-        except Exception:  # noqa: BLE001 - captura nunca derruba o Jarvis
+        except Exception:  # noqa: BLE001 - captura nunca derruba o Vértice
             logger.warning("captura de tela levantou erro", exc_info=True)
             jpeg, mensagem = None, MSG_FALHOU
         if not jpeg:
@@ -331,7 +331,7 @@ VISAO_TELA = VisaoTela()
 
 
 def vendo_tela() -> bool:
-    """True se o Jarvis esta vendo a tela neste instante (indicador da UI)."""
+    """True se o Vértice esta vendo a tela neste instante (indicador da UI)."""
     return VISAO_TELA.vendo_tela
 
 

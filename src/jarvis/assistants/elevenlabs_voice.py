@@ -1,4 +1,4 @@
-"""Voz do ElevenLabs para o Jarvis (opcional e paga).
+"""Voz do ElevenLabs para o Vértice (opcional e paga).
 
 O Gemini Live continua sendo o ouvido e o cerebro. Quando ``ELEVENLABS_API_KEY`` e
 ``ELEVENLABS_VOICE_ID`` estao no .env, o texto que o Gemini vai falar e enviado, frase
@@ -46,7 +46,7 @@ class ElevenLabsError(RuntimeError):
 def split_sentences(buffer: str, first_piece: bool = False) -> tuple[list[str], str]:
     """Separa frases completas do texto que ainda esta chegando.
 
-    Frases curtas saem logo, para o Jarvis comecar a falar antes do Gemini terminar.
+    Frases curtas saem logo, para o Vértice comecar a falar antes do Gemini terminar.
     No comeco de cada resposta (``first_piece``), corta ja na primeira virgula, para a
     primeira palavra sair o mais rapido possivel.
 

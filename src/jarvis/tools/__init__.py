@@ -1,8 +1,8 @@
-"""Registro das ferramentas do Jarvis: a LISTA FECHADA de acoes que a IA pode chamar.
+"""Registro das ferramentas do Vértice: a LISTA FECHADA de acoes que a IA pode chamar.
 
 Acao nova = metodo na classe de ferramentas + nome na tupla ``TOOL_NAMES`` dela + uma linha
 no mapa ``EXIGENCIAS`` de ``tools/permissoes.py`` (sem isso ela fica sempre bloqueada).
-Cada acao passa por ``safe_tool``: erro vira uma frase simples, nunca trava o Jarvis.
+Cada acao passa por ``safe_tool``: erro vira uma frase simples, nunca trava o Vértice.
 Antes de rodar, cada acao confere as permissoes ATUAIS (lidas na hora da chamada).
 """
 
@@ -52,7 +52,7 @@ __all__ = ["ToolRegistry", "confirm_timeout_for"]
 # Acoes que esperam o senhor clicar numa janela ganham mais tempo.
 SLOW_TOOLS = frozenset({"delete_to_trash", "criar_video_animado", "editar_video", "editar_video_profissional", "criar_video_slideshow"})
 
-# A janela de confirmacao fecha sozinha esta folga ANTES de o Jarvis desistir de esperar.
+# A janela de confirmacao fecha sozinha esta folga ANTES de o Vértice desistir de esperar.
 # Assim um clique atrasado em "Sim" nunca apaga nada depois que a IA ja ouviu "falhou".
 DIALOG_MARGIN_S = 10.0
 
@@ -84,7 +84,7 @@ def _ler_permissoes(fonte: Callable[[], Mapping[str, Any]]) -> dict[str, Any]:
     """Permissoes atuais; qualquer erro (ou valor estranho) vira tudo desligado."""
     try:
         return permissoes.normalizar(fonte())
-    except Exception:  # noqa: BLE001 - ler permissao nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - ler permissao nunca derruba o Vértice
         logger.warning("nao consegui ler as permissoes; tudo desligado", exc_info=True)
         return permissoes.normalizar(None)
 
@@ -119,7 +119,7 @@ class ToolRegistry:
         """Cria o registro.
 
         Args:
-            settings: configuracoes do Jarvis (pasta do projeto e tempos limite).
+            settings: configuracoes do Vértice (pasta do projeto e tempos limite).
             confirm: confirmacao manual (titulo, mensagem) -> bool; None usa a janela do Windows.
             permissoes_atuais: funcao que devolve as permissoes de AGORA (chamada a cada
                 ferramenta); None le o preferencias.json. Erro = tudo desligado.

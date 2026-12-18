@@ -103,7 +103,7 @@ class AparelhosTools:
         """Cria as ferramentas de aparelhos.
 
         Args:
-            settings: configurações do Jarvis (usa ``camera_indice``); pode ser None.
+            settings: configurações do Vértice (usa ``camera_indice``); pode ser None.
             pasta: pasta de dados com o ``integracoes.json``; None usa a do usuário.
             abrir: abre uma URL no navegador (injetável em testes).
             enviar_udp: envia o pacote Wake-on-LAN (injetável em testes).

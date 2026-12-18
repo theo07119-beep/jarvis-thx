@@ -62,7 +62,7 @@ def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
         linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
         with arquivo.open("a", encoding="utf-8") as saida:
             saida.write(linha)
-    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - log nunca derruba o Vértice
         logger.debug("nao consegui gravar o palmas.log", exc_info=True)
 
 

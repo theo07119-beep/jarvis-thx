@@ -1,4 +1,4 @@
-"""Jarvis por voz em tempo real: Gemini Live (ouvido + cerebro + boca numa conexao so).
+"""Vértice por voz em tempo real: Gemini Live (ouvido + cerebro + boca numa conexao so).
 
 Use fone de ouvido de preferencia. Ctrl+C encerra.
 """
@@ -58,7 +58,7 @@ PLAYBACK_SLICE_BYTES = 2_048  # ~42 ms de audio a 24 kHz: o orb pulsa no ritmo d
 MIC_LEVEL_FACTOR = 1.0  # ao ouvir, o orb reage ao microfone no volume real (ja com AGC)
 INVALID_KEY_MESSAGE = (
     "O Google recusou a chave (GEMINI_API_KEY): ela está errada, foi apagada ou bloqueada. "
-    "Abra o Jarvis pela janela e troque a chave na engrenagem (aba Chave do Google)."
+    "Abra o Vértice pela janela e troque a chave na engrenagem (aba Chave do Google)."
 )
 CONNECT_TIMEOUT_S = 15.0  # conectar ao Google nunca espera mais que isso
 WATCHDOG_STEP_S = 0.25  # de quanto em quanto tempo o vigia confere o silencio do modelo
@@ -106,7 +106,7 @@ TRADUTOR_LIGADO_NOTICE = (
 )
 TRADUTOR_DESLIGADO_NOTICE = (
     "(Aviso do sistema: o Modo Tradutor foi DESLIGADO. Volte a conversar normalmente "
-    "como o Jarvis.)"
+    "como o Vértice.)"
 )
 
 
@@ -201,7 +201,7 @@ class LiveAssistant:
             system_prompt += (
                 f'\n\nEstilo de fala (perfil de voz "{perfil["nome"]}"): '
                 f"{perfil['estilo']} Siga esse estilo ao falar, sem mudar suas "
-                "regras nem deixar de ser o Jarvis."
+                "regras nem deixar de ser o Vértice."
             )
         declarations = [
             types.FunctionDeclaration.from_callable(client=self.client, callable=func)
@@ -253,7 +253,7 @@ class LiveAssistant:
         """Liga o estado do mute (``mutado``). Quem chama e o controlador.
 
         Mutado, o audio do microfone e descartado em vez de enviado; o
-        Jarvis continua falando e a camera nao muda. Desmutar volta a
+        Vértice continua falando e a camera nao muda. Desmutar volta a
         ouvir na hora, na mesma sessao.
         """
         self._fonte_mute = fonte
@@ -324,11 +324,11 @@ class LiveAssistant:
             self._avisou_internet = True
             spent = await self._warn_internet()
             notice = self._disconnect_notice(kind, error).format(wait=wait)
-            _print_safe(f"(Jarvis: {notice})")
+            _print_safe(f"(Vértice: {notice})")
             self._notify_optional("on_transcript", "sistema", notice)
         elif kind != "rede":
             notice = self._disconnect_notice(kind, error).format(wait=wait)
-            _print_safe(f"(Jarvis: {notice})")
+            _print_safe(f"(Vértice: {notice})")
             self._notify_optional("on_transcript", "sistema", notice)
         # Queda de rede repetida: silencio total e retry discreto com backoff.
         await asyncio.sleep(max(0.0, wait - spent))
@@ -346,7 +346,7 @@ class LiveAssistant:
         if not self._internet_notice.pode():
             logger.info("aviso de internet ja tocou ha pouco: so reconecto")
             return 0.0
-        _print_safe(f"(Jarvis: {avisos.TEXTO_INTERNET})")
+        _print_safe(f"(Vértice: {avisos.TEXTO_INTERNET})")
         self._notify_optional("on_transcript", "sistema", avisos.TEXTO_INTERNET)
         pcm = avisos.pcm_aviso("internet", self.settings.voice, self.avisos_dir)
         if pcm is None or self.audio is None:
@@ -415,7 +415,7 @@ class LiveAssistant:
                 logger.info("reconectado apos %d queda(s)", self.failures)
             else:
                 _print_safe(
-                    f"Jarvis ouvindo ({self.settings.live_model}, voz {self.voice_label}). "
+                    f"Vértice ouvindo ({self.settings.live_model}, voz {self.voice_label}). "
                     "Fale! Ctrl+C para sair."
                 )
                 logger.info("sessao iniciada, voz: %s", self.voice_label)
@@ -632,7 +632,7 @@ class LiveAssistant:
 
     # --------------------------------------------------------------------- tarefas
     async def _listen(self, session: Any) -> None:
-        """Le o microfone e envia ao modelo, exceto enquanto o Jarvis fala (anti-eco)."""
+        """Le o microfone e envia ao modelo, exceto enquanto o Vértice fala (anti-eco)."""
         assert self.audio is not None
         await self._mic_call(self.audio.open_mic)
         try:
@@ -918,7 +918,7 @@ class LiveAssistant:
         if user_text.strip():
             _print_safe(f"Você: {user_text.strip()}")
         if jarvis_text.strip():
-            _print_safe(f"Jarvis: {jarvis_text.strip()}")
+            _print_safe(f"Vértice: {jarvis_text.strip()}")
 
     def _log_latency(self) -> None:
         """Registra no log quanto tempo levou da sua fala ate a primeira palavra dele."""

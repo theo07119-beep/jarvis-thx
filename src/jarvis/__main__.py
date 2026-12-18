@@ -1,4 +1,4 @@
-"""Linha de comando do Jarvis.
+"""Linha de comando do Vértice.
 
 `jarvis` abre o orb (janela com voz), `jarvis --modo voz` roda so no terminal,
 `jarvis --modo texto` e o chat por texto e `jarvis --criar-atalho` cria o icone na
@@ -37,7 +37,7 @@ def _tell_user(message: str) -> None:
             show_message("Vértice", message)
         else:
             print(f"Vértice: {message}")
-    except Exception:  # noqa: BLE001 - avisar nunca pode derrubar o Jarvis
+    except Exception:  # noqa: BLE001 - avisar nunca pode derrubar o Vértice
         logger.warning("nao consegui mostrar a mensagem ao usuario", exc_info=True)
 
 
@@ -147,7 +147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _print_safe("\nAté logo, senhor.")
         return 0
     except Exception:  # noqa: BLE001 - ultima rede de seguranca: sem traceback na tela
-        logger.exception("falha inesperada ao rodar o Jarvis")
+        logger.exception("falha inesperada ao rodar o Vértice")
         _tell_user(
             "Senhor, algo inesperado deu errado e precisei parar. "
             f"Os detalhes ficaram em {_log_hint(log_file)}."
@@ -185,7 +185,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
     from jarvis.ui.orb_window import ICON_FILE, OrbWindow
 
     if not acquire_single_instance("Local\\Vertice.Orb"):
-        # Ja tem um Jarvis aberto (talvez escondido na bandeja): pede para ele aparecer.
+        # Ja tem um Vértice aberto (talvez escondido na bandeja): pede para ele aparecer.
         if not sinalizar_mostrar():
             _tell_user(
                 "O Vértice já está aberto, senhor. Procure a janela dele na barra de tarefas "
@@ -224,7 +224,7 @@ def _run_orb(settings: Settings, *, escondido: bool = False) -> None:
             logger.info("sem chave do Google: a janela vai pedir a configuracao")
 
     def vigiar_mostrar() -> None:
-        # Outra copia do Jarvis (atalho clicado de novo) pede para mostrar a janela.
+        # Outra copia do Vértice (atalho clicado de novo) pede para mostrar a janela.
         while esperar_mostrar():
             prontidao.abrir()
 

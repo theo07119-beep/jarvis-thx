@@ -89,7 +89,7 @@ def create_desktop_shortcut(project_root: Path, icon: Path | None = None) -> str
 
 
 def conteudo_desktop_linux(comando: str, icone: str = "") -> str:
-    """Arquivo .desktop do Jarvis (puro, para testes)."""
+    """Arquivo .desktop do Vértice (puro, para testes)."""
     linhas = [
         "[Desktop Entry]",
         "Type=Application",

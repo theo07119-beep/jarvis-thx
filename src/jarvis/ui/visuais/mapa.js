@@ -475,7 +475,7 @@
   window.JarvisVisuais.registrar({
     id: "mapa",
     nome: "Mapa Mental",
-    descricao: "Núcleo com ramos vivos que acendem conforme o que o Jarvis faz.",
+    descricao: "Núcleo com ramos vivos que acendem conforme o que o Vértice faz.",
     paleta: "aurora",
     hud: true,
     criar: criar,

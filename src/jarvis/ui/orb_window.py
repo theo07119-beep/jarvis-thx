@@ -1,4 +1,4 @@
-"""Janela do orb: mostra o Jarvis com um dos visuais animados, reagindo ao estado e a voz.
+"""Janela do orb: mostra o Vértice com um dos visuais animados, reagindo ao estado e a voz.
 
 Usa o ``pywebview`` (no Windows, o WebView2 do Edge, que ja vem no Windows 10/11).
 O ``pywebview`` so e importado quando a janela e criada, para que testes e o modo
@@ -171,7 +171,7 @@ def posicao_barrinha_restaurada(
         if tela_do_ponto is not None:
             return _prender_na_tela(tela_do_ponto, ponto, tamanho)
     return _topo_centralizado(principal, tamanho)
-BACKGROUND = "#F4F1EA"
+BACKGROUND = "#020A05"
 LEVEL_INTERVAL_S = 1 / 15  # volume no maximo 15x/s (PC fraco: evaluate_js e caro)
 COMANDOS_FILA_MAX = 1000  # teto da fila de JS: janela travada nao enche a RAM
 LEVEL_MIN_CHANGE = 0.02
@@ -193,7 +193,7 @@ def montar_config(settings: Settings | None = None) -> dict[str, Any]:
     """Monta o ``window.JARVIS_CONFIG`` que o orb.html le ao abrir.
 
     Args:
-        settings: configuracoes do Jarvis; None usa so a preferencia salva e ``info`` vazio.
+        settings: configuracoes do Vértice; None usa so a preferencia salva e ``info`` vazio.
 
     Returns:
         ``{"visual": id, "primeiraVez": bool, "info": {...}, "config": {...},
@@ -464,7 +464,7 @@ class OrbWindow:
     def mostrar(self) -> None:
         """Mostra a janela de novo, restaurada e na frente (palmas/bandeja).
 
-        Acordar o Jarvis e pedido explicito: mostra a janela inteira (na tela
+        Acordar o Vértice e pedido explicito: mostra a janela inteira (na tela
         da barrinha), nao o cantinho nem o painelzinho.
         """
         if self._modo != "normal":

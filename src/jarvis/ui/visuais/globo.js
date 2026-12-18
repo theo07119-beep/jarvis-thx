@@ -1,4 +1,4 @@
-// Globo: o orb original do Jarvis (esfera de particulas em espiral de Fibonacci),
+// Globo: o orb original do Vértice (esfera de particulas em espiral de Fibonacci),
 // portado para o contrato dos visuais. Mesmo comportamento e mesmas cores do orb antigo.
 JarvisVisuais.registrar({
   id: "globo",

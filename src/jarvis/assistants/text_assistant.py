@@ -1,4 +1,4 @@
-"""Jarvis por texto no terminal: Gemini + ferramentas da lista fechada."""
+"""Vértice por texto no terminal: Gemini + ferramentas da lista fechada."""
 
 from __future__ import annotations
 
@@ -114,8 +114,8 @@ class TextAssistant:
             return GENERIC_MESSAGE
 
     def run(self) -> None:
-        """REPL no terminal: 'Voce:' / 'Jarvis:'; linha vazia e ignorada; 'sair' encerra."""
-        print(f"Jarvis pronto ({self.current_model}). Digite 'sair' para encerrar.")
+        """REPL no terminal: 'Voce:' / 'Vértice:'; linha vazia e ignorada; 'sair' encerra."""
+        print(f"Vértice pronto ({self.current_model}). Digite 'sair' para encerrar.")
         while True:
             try:
                 text = input("Voce: ").strip()
@@ -125,4 +125,4 @@ class TextAssistant:
                 continue
             if text.lower() in EXIT_WORDS:
                 break
-            print("Jarvis:", self.ask(text))
+            print("Vértice:", self.ask(text))

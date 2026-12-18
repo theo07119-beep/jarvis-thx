@@ -1,7 +1,7 @@
 """Funcoes da 0.24.0 (WhatsApp honesto, aparencia, utilidades) + confirmacao 0.31.0.
 
 WhatsApp aqui e so o caminho oficial e manual, pelo WhatsApp Web no proprio
-PC: abre a conversa para a pessoa ver (login/QR e dela; o Jarvis NAO le as
+PC: abre a conversa para a pessoa ver (login/QR e dela; o Vértice NAO le as
 conversas), gera o link ``wa.me`` para copiar, prepara texto com IA para
 colar e oferece modelos locais. Mandar mensagem e em dois passos com
 confirmacao explicita: ``whatsapp_preparar_envio`` mostra numero e texto
@@ -49,7 +49,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 TIMEOUT = httpx.Timeout(12.0, connect=5.0)
-CABECALHOS = {"User-Agent": "Jarvis/1.0 (assistente pessoal)"}
+CABECALHOS = {"User-Agent": "Vértice/1.0 (assistente pessoal)"}
 URL_VIACEP = "https://viacep.com.br/ws/{cep}/json/"
 URL_BRASILAPI = "https://brasilapi.com.br/api"
 URL_COINGECKO = "https://api.coingecko.com/api/v3/simple/price"
@@ -99,7 +99,7 @@ _TEMAS_ALIASES = {
     "branco claro": "claro",
 }
 _TEMAS_FALADOS = {
-    "azul": "azul Jarvis",
+    "azul": "azul Vértice",
     "verde": "verde",
     "roxo": "roxo",
     "vermelho": "vermelho",
@@ -720,7 +720,7 @@ class ExtrasTools:
         """Abre a conversa do WhatsApp Web para ver; com mensagem, pede confirmacao.
 
         Sem mensagem: abre a conversa no navegador para a pessoa ver (o
-        login/QR e dela; o Jarvis nao le as conversas). Com mensagem: NAO
+        login/QR e dela; o Vértice nao le as conversas). Com mensagem: NAO
         abre nem envia -- vira rascunho para conferir e confirmar com
         whatsapp_confirmar_envio, igual a whatsapp_preparar_envio.
 
@@ -771,7 +771,7 @@ class ExtrasTools:
         ja aberta no WhatsApp Web. Com numero: o texto vira rascunho para
         conferir (numero + mensagem exatos) e so abre a conversa depois do
         "sim" da pessoa, via whatsapp_confirmar_envio. O contexto e o trecho
-        que a pessoa ditou/colou -- o Jarvis nao le a conversa sozinho.
+        que a pessoa ditou/colou -- o Vértice nao le a conversa sozinho.
 
         Args:
             contexto: o que a pessoa escreveu ou o que precisa ser respondido.
@@ -833,7 +833,7 @@ class ExtrasTools:
 
     # ------------------------------------------------------------- aparencia
     def mudar_tema_cor(self, cor: str) -> str:
-        """Muda a cor do tema do Jarvis (azul, verde, roxo, vermelho, dourado, rosa ou claro).
+        """Muda a cor do tema do Vértice (azul, verde, roxo, vermelho, dourado, rosa ou claro).
 
         Args:
             cor: a cor desejada, ex.: "roxo", "azul jarvis" ou "claro".
@@ -858,7 +858,7 @@ class ExtrasTools:
         return f"Tema {_TEMAS_FALADOS[tema]} salvo, senhor. A janela já usa a cor nova."
 
     def mudar_visual(self, visual: str) -> str:
-        """Troca o visual do orbe do Jarvis pelo nome (galaxia, globo, reator, aurora...).
+        """Troca o visual do orbe do Vértice pelo nome (galaxia, globo, reator, aurora...).
 
         Args:
             visual: nome do visual desejado.

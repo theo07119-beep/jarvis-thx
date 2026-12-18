@@ -1,8 +1,8 @@
-"""Ferramentas do calendario proprio do Jarvis (local, sem login).
+"""Ferramentas do calendario proprio do Vértice (local, sem login).
 
 Tudo fica no ``calendario.json`` da pasta de dados do proprio app (nada sai do
 computador, nenhuma conta e necessaria). E diferente da agenda de
-``agenda_tools`` (que so LE o link secreto iCal do Google): aqui o Jarvis cria,
+``agenda_tools`` (que so LE o link secreto iCal do Google): aqui o Vértice cria,
 edita e apaga os compromissos dele. As respostas sao frases curtas em pt-BR,
 prontas para falar; erro vira frase simples, nunca excecao.
 
@@ -96,7 +96,7 @@ class CalendarioTools:
         """Cria as ferramentas do calendario.
 
         Args:
-            settings: configuracoes do Jarvis (aceitas por padrao das outras
+            settings: configuracoes do Vértice (aceitas por padrao das outras
                 ferramentas; o calendario local nao precisa delas). Um caminho
                 aqui tambem vale como arquivo do calendario.
             caminho: arquivo ``calendario.json``; None usa a pasta do usuario
@@ -192,7 +192,7 @@ class CalendarioTools:
         repetir_ate: str = "",
         dia_inteiro: bool = False,
     ) -> str:
-        """Cria um compromisso no calendário próprio do Jarvis (fica neste computador).
+        """Cria um compromisso no calendário próprio do Vértice (fica neste computador).
 
         Args:
             titulo: nome do compromisso, ex.: "Dentista".

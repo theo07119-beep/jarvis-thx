@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 TIMEOUT = httpx.Timeout(10.0, connect=5.0)
-CABECALHOS = {"User-Agent": "Jarvis/1.0 (assistente pessoal)"}
+CABECALHOS = {"User-Agent": "Vértice/1.0 (assistente pessoal)"}
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 URL_FORECAST = "https://api.open-meteo.com/v1/forecast"
 URL_RSS_G1 = "https://g1.globo.com/rss/g1/"

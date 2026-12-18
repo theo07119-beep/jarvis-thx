@@ -1,4 +1,4 @@
-"""Configuracao de log em arquivo (o terminal fica livre para a conversa com o Jarvis).
+"""Configuracao de log em arquivo (o terminal fica livre para a conversa com o Vértice).
 
 Em desenvolvimento o log fica em ``logs/jarvis.log`` do projeto; no programa instalado
 (``sys.frozen``), em ``%APPDATA%\\Jarvis\\logs\\jarvis.log``. Todo texto gravado passa por
@@ -77,8 +77,8 @@ def caminho_log_padrao() -> Path:
 def setup_logging(log_file: Path | None = None, level: int = logging.INFO) -> Path | None:
     """Liga o log rotativo em arquivo, criando a pasta se preciso.
 
-    Nao adiciona handler de console: o terminal e a "tela" do Jarvis. Se a pasta nao puder
-    ser criada (disco cheio, sem permissao), o Jarvis segue sem log em vez de nao abrir.
+    Nao adiciona handler de console: o terminal e a "tela" do Vértice. Se a pasta nao puder
+    ser criada (disco cheio, sem permissao), o Vértice segue sem log em vez de nao abrir.
 
     Args:
         log_file: caminho do arquivo de log; None usa ``caminho_log_padrao()``.

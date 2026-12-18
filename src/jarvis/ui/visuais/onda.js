@@ -18,7 +18,7 @@
   JarvisVisuais.registrar({
     id: "onda",
     nome: "Onda Sonora",
-    descricao: "Barras de som que dançam com a sua voz e com a do Jarvis.",
+    descricao: "Barras de som que dançam com a sua voz e com a do Vértice.",
     paleta: "aurora",
     hud: false,
     criar: function () {

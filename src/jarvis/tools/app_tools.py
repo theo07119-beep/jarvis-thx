@@ -7,7 +7,7 @@ Nunca um executavel por caminho, nunca shell, e nunca ferramentas de sistema
 perigosas (``BLOCKED_PROGRAMS``/``BLOCKED_PROGRAMS_LINUX``), mesmo com atalho.
 
 Fechar: nome com pelo menos 3 letras, casado por palavra inteira; fechar a forca so um
-programa por vez; processos do sistema e do proprio Jarvis nunca.
+programa por vez; processos do sistema e do proprio Vértice nunca.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ _ARGS_LINUX: dict[str, tuple[str, ...]] = {
 BROWSERS_LINUX: frozenset[str] = frozenset(
     {"chrome", "chromium", "firefox", "brave", "opera", "msedge"}
 )
-# Programas que o Jarvis nunca abre no Linux (terminal, shell, privilegio...).
+# Programas que o Vértice nunca abre no Linux (terminal, shell, privilegio...).
 BLOCKED_PROGRAMS_LINUX: frozenset[str] = frozenset(
     {
         "bash",
@@ -141,7 +141,7 @@ BLOCKED_PROGRAMS_LINUX: frozenset[str] = frozenset(
     }
 )
 
-# Programas que o Jarvis nunca abre (nem por nome, nem por atalho do Menu Iniciar).
+# Programas que o Vértice nunca abre (nem por nome, nem por atalho do Menu Iniciar).
 BLOCKED_PROGRAMS: frozenset[str] = frozenset(
     {
         "cmd",
@@ -447,7 +447,7 @@ def ler_desktop(caminho: Path) -> DesktopApp | None:
     """Le nome e Exec de um .desktop. None se nao for app visivel/executavel.
 
     O Exec e dividido com shlex (sem shell) e os codigos de campo (%f, %u...)
-    sao removidos. Terminal=true e recusado: o Jarvis nao abre terminal.
+    sao removidos. Terminal=true e recusado: o Vértice nao abre terminal.
     """
     try:
         texto = caminho.read_text(encoding="utf-8", errors="ignore")[:200_000]

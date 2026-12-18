@@ -669,7 +669,7 @@ SEMPRE_BLOQUEADO: tuple[str, ...] = (
     "Arquivos de Programas",
     "ProgramData",
     "Raiz dos discos (como C:\\)",
-    "A pasta do próprio Jarvis e das configurações dele",
+    "A pasta do próprio Vértice e das configurações dele",
     "Terminal, PowerShell, Prompt de Comando, Regedit, executáveis e scripts",
     "Pastas de rede",
 )

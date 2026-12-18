@@ -1,1 +1,1 @@
-"""Interface visual do Jarvis (o orb)."""
+"""Interface visual do Vértice (o orb)."""

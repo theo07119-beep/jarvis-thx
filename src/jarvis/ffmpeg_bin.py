@@ -1,4 +1,4 @@
-"""Localiza o FFmpeg: primeiro o embutido no Jarvis, depois o do sistema.
+"""Localiza o FFmpeg: primeiro o embutido no Vértice, depois o do sistema.
 
 O instalador/pacote traz um build estático livre do FFmpeg (GPLv3, com a
 licença junto em jarvis/bin/FFMPEG-LICENSE.txt), então criar/editar vídeo
@@ -53,7 +53,7 @@ def localizar_binario(nome: str) -> str | None:
 
 
 def ffmpeg_embutido() -> bool:
-    """True se o FFmpeg que será usado é o que veio dentro do Jarvis."""
+    """True se o FFmpeg que será usado é o que veio dentro do Vértice."""
     caminho = localizar_binario("ffmpeg")
     if not caminho:
         return False

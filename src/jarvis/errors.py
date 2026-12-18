@@ -1,4 +1,4 @@
-"""Erros do Jarvis e o embrulho que transforma qualquer falha de ferramenta em frase simples."""
+"""Erros do Vértice e o embrulho que transforma qualquer falha de ferramenta em frase simples."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _CUT_SUFFIX = " ...(cortado)"
 
 
 class JarvisError(Exception):
-    """Erro base do Jarvis."""
+    """Erro base do Vértice."""
 
 
 class ConfigError(JarvisError):

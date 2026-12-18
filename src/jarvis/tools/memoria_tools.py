@@ -1,9 +1,9 @@
-"""Ferramentas de memoria do Jarvis: lembrar, esquecer e o_que_voce_lembra.
+"""Ferramentas de memoria do Vértice: lembrar, esquecer e o_que_voce_lembra.
 
 A memoria guarda fatos simples (nome, cidade, gostos) no ``memoria.json`` da pasta de
 dados do proprio app — a mesma das preferencias, que nenhuma outra ferramenta alcanca.
 Por isso estas acoes nao pedem permissao de arquivos: elas so mexem no arquivo de
-memoria do Jarvis, nunca nos arquivos do usuario. A memoria so muda por estas
+memoria do Vértice, nunca nos arquivos do usuario. A memoria so muda por estas
 ferramentas de voz: nao ha gerenciamento de memoria nas configuracoes (0.18.0).
 """
 
@@ -36,7 +36,7 @@ class MemoriaTools:
         self._caminho = caminho
 
     def lembrar(self, fato: str) -> str:
-        """Guarda um fato simples sobre o senhor na memória (fica mesmo fechando o Jarvis).
+        """Guarda um fato simples sobre o senhor na memória (fica mesmo fechando o Vértice).
 
         Args:
             fato: o fato em uma frase curta, ex.: "O nome dele é Theo" ou "Mora em Goiânia".
@@ -54,5 +54,5 @@ class MemoriaTools:
         return mensagem
 
     def o_que_voce_lembra(self) -> str:
-        """Lista tudo o que está guardado na memória do Jarvis."""
+        """Lista tudo o que está guardado na memória do Vértice."""
         return memoria.listar(self._caminho)

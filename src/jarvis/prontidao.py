@@ -2,9 +2,9 @@
 
 Coordena janela, assistente de voz, escuta de palmas e icone da bandeja:
 
-- com "Acordar com duas palmas" LIGADO, fechar a janela (X) esconde o Jarvis na
+- com "Acordar com duas palmas" LIGADO, fechar a janela (X) esconde o Vértice na
   bandeja: o assistente de voz PARA (nada e enviado ao Google escondido) e so a
-  escuta local de palmas fica ouvindo. Duas palmas (ou "Abrir Jarvis" no menu da
+  escuta local de palmas fica ouvindo. Duas palmas (ou "Abrir Vértice" no menu da
   bandeja) mostram a janela e iniciam a sessao de voz, sem clicar em nada;
 - com a funcao DESLIGADA, fechar a janela fecha o programa, como sempre;
 - "Sair de verdade" na bandeja encerra tudo;
@@ -89,7 +89,7 @@ class IconeBandeja(Protocol):
 
 
 class Prontidao:
-    """Estado de prontidao do Jarvis (bandeja + palmas)."""
+    """Estado de prontidao do Vértice (bandeja + palmas)."""
 
     def __init__(
         self,
@@ -171,7 +171,7 @@ class Prontidao:
                     return
                 self._janela.esconder()
                 self._iniciar_escuta()
-                logger.info("Jarvis escondido na bandeja, de prontidao")
+                logger.info("Vértice escondido na bandeja, de prontidao")
                 return
             if self.palmas_ligado():
                 self._garantir_bandeja()
@@ -243,7 +243,7 @@ class Prontidao:
     def config_mudou(self) -> dict:
         """A engrenagem salvou preferencias: aplica palmas/sensibilidade na hora.
 
-        Vale imediatamente, sem reiniciar o Jarvis (ligar o interruptor ja
+        Vale imediatamente, sem reiniciar o Vértice (ligar o interruptor ja
         sobe a bandeja). Devolve o estado para a tela confirmar ou avisar.
         """
         with self._trava:

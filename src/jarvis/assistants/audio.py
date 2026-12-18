@@ -187,7 +187,7 @@ class AudioIO:
 
         O ganho automatico levanta voz baixa/fone longe antes de o audio ir
         para o Gemini (e para o medidor da janela: o que ele mostra e o que o
-        Jarvis ouve de verdade).
+        Vértice ouve de verdade).
         """
         with self._mic_lock:
             if self._mic is None:

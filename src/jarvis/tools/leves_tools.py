@@ -223,7 +223,7 @@ class LevesTools:
         """Liga/desliga o modo foco (nao perturbe) por alguns minutos.
 
         Com o foco ligado, apitos de lembrete e compromisso ficam em silencio
-        e o Jarvis nao puxa assunto sozinho; timer e pomodoro continuam
+        e o Vértice nao puxa assunto sozinho; timer e pomodoro continuam
         apitando. Acaba sozinho quando o tempo vence.
 
         Args:

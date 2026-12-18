@@ -1,7 +1,7 @@
 """Botao de mutar o microfone: estado compartilhado entre janela e sessao.
 
 Mutado, o audio do microfone NAO vai para a sessao Gemini Live (a tarefa de
-ouvir descarta os quadros em vez de enviar); o Jarvis continua falando e a
+ouvir descarta os quadros em vez de enviar); o Vértice continua falando e a
 camera continua como estiver. Desmutar volta a ouvir na hora, sem reiniciar
 a sessao. O estado comeca aberto a cada abertura do app e sobrevive a
 esconder na bandeja (o objeto vive enquanto o app viver).
@@ -20,8 +20,8 @@ logger = logging.getLogger(__name__)
 LOG_NOME = "mute.log"
 _LOG_MAX_BYTES = 64 * 1024
 
-MSG_MUTADO = "Microfone mutado. O Jarvis não está ouvindo você."
-MSG_DESMUTADO = "Microfone aberto. O Jarvis voltou a ouvir você."
+MSG_MUTADO = "Microfone mutado. O Vértice não está ouvindo você."
+MSG_DESMUTADO = "Microfone aberto. O Vértice voltou a ouvir você."
 
 
 def caminho_log() -> Path:
@@ -41,7 +41,7 @@ def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
         linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
         with arquivo.open("a", encoding="utf-8") as saida:
             saida.write(linha)
-    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - log nunca derruba o Vértice
         logger.debug("nao consegui gravar o mute.log", exc_info=True)
 
 

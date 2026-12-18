@@ -1,7 +1,7 @@
-"""Jarvis: assistente pessoal de voz com Gemini e uma lista fechada de acoes seguras."""
+"""Vértice: assistente pessoal de voz com Gemini e uma lista fechada de acoes seguras."""
 
 from __future__ import annotations
 
-__version__ = "0.35.2"
+__version__ = "0.36.0"
 
 __all__ = ["__version__"]

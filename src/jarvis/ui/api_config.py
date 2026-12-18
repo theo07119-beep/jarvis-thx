@@ -1,4 +1,4 @@
-"""API que a pagina da janela chama (``window.pywebview.api``): configuracao do Jarvis.
+"""API que a pagina da janela chama (``window.pywebview.api``): configuracao do Vértice.
 
 O pywebview expoe ao JavaScript TODO metodo e atributo publico deste objeto. Por isso:
 - so existem os metodos publicos da lista do contrato (nomes exatos);
@@ -160,7 +160,7 @@ MSG_EL_PRESA = (
     "ela continua valendo. Apague as linhas ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID de lá "
     "para usar a voz escolhida aqui."
 )
-MSG_NAO_INICIOU = "Não consegui iniciar o Jarvis. Veja o log."
+MSG_NAO_INICIOU = "Não consegui iniciar o Vértice. Veja o log."
 MSG_PERMISSOES = "Permissões inválidas. Feche e abra a engrenagem de novo."
 MSG_PERMISSOES_OK = "Permissões salvas. Já valem agora."
 MSG_TEMA_COR = "Escolha um tema de cor da lista."
@@ -176,7 +176,7 @@ MSG_TEXTO_OCUPADO = "Um instante: ainda estou enviando a mensagem anterior."
 MSG_TEXTO_FALHOU = "Não consegui enviar a mensagem agora. Confira a conexão e tente de novo."
 
 MSG_CAL_INDISPONIVEL = (
-    "O calendário ainda não está disponível nesta versão do Jarvis. "
+    "O calendário ainda não está disponível nesta versão do Vértice. "
     "Você pode ver a grade, mas os compromissos ainda não são salvos."
 )
 MSG_CAL_DADOS = "Confira o compromisso: título, data e horários precisam estar certinhos."
@@ -289,7 +289,7 @@ def estado_config(settings: Settings, prefs: dict[str, Any] | None = None) -> di
         ),
         "perfil_voz": settings.perfil_voz,
         "perfis_voz": vozes.lista_perfis_para_janela(),
-        # "google" | "elevenlabs": qual voz o Jarvis usa agora (escolha da engrenagem).
+        # "google" | "elevenlabs": qual voz o Vértice usa agora (escolha da engrenagem).
         "fonte_voz": "elevenlabs" if settings.uses_elevenlabs else "google",
         "elevenlabs": {
             "ativo": settings.uses_elevenlabs,
@@ -759,7 +759,7 @@ class ApiJs:
         if janela is None:
             return {
                 "ok": False,
-                "mensagem": "A janela do Jarvis não está aberta agora.",
+                "mensagem": "A janela do Vértice não está aberta agora.",
                 "modo": "",
             }
         acoes = {
@@ -819,7 +819,7 @@ class ApiJs:
     # ------------------------------------------------------------- chat por texto
     @_seguro(_falha)
     def enviar_texto(self, texto: object) -> dict[str, Any]:
-        """Envia uma mensagem digitada na janela para a conversa com o Jarvis.
+        """Envia uma mensagem digitada na janela para a conversa com o Vértice.
 
         Valida 1..2000 caracteres (depois de tirar os espacos das pontas) e
         aceita uma mensagem por vez. Sem chave do Google, devolve a mensagem
@@ -868,9 +868,9 @@ class ApiJs:
             return {"ok": False, "mensagem": "Escreva o tema do vídeo primeiro."}
         if not assunto and not texto_roteiro.strip():
             return {"ok": False, "mensagem": "Escreva o tema do vídeo primeiro."}
-        pasta = Path.home() / "Videos" / "Jarvis"
+        pasta = Path.home() / "Videos" / "Vértice"
         if sys.platform == "win32":
-            pasta = Path.home() / "Videos" / "Jarvis"
+            pasta = Path.home() / "Videos" / "Vértice"
         nome = f"video-animado-{_slug(assunto or 'novo')}-{_dt.now().strftime('%Y-%m-%d-%H%M%S')}.mp4"
         alvo = pasta / nome
         settings = self._carregar()
@@ -903,7 +903,7 @@ class ApiJs:
     @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
     def abrir_pasta_videos(self) -> dict[str, Any]:
         """Abre a pasta Vídeos/Vértice no explorador de arquivos."""
-        pasta = Path.home() / "Videos" / "Jarvis"
+        pasta = Path.home() / "Videos" / "Vértice"
         pasta.mkdir(parents=True, exist_ok=True)
         return {"ok": bool(self._abrir_pasta(pasta)), "mensagem": "", "pasta": str(pasta)}
 
@@ -943,7 +943,7 @@ class ApiJs:
         """Muta/desmuta o microfone na hora (botao da janela ou Ctrl+M).
 
         Devolve ``{ok, mensagem, microfone_mutado}``. Mutado, o audio nao
-        vai para a sessao; o Jarvis continua falando. Sem o gerenciador
+        vai para a sessao; o Vértice continua falando. Sem o gerenciador
         ligado (testes/terminal), responde o estado pedido sem quebrar.
         """
         if not isinstance(mutado, bool):
@@ -1025,7 +1025,7 @@ class ApiJs:
 
         ``canal_youtube`` aceita "@seucanal" ou o link do canal e e guardado ja
         normalizado como URL completa; vazio apaga o canal configurado.
-        ``fonte_voz`` ("google" | "elevenlabs") escolhe qual voz o Jarvis usa sem apagar a
+        ``fonte_voz`` ("google" | "elevenlabs") escolhe qual voz o Vértice usa sem apagar a
         chave do ElevenLabs: com "google", ele fala com a voz do Google escolhida aqui.
         """
         if not isinstance(dados, dict):
@@ -1145,18 +1145,18 @@ class ApiJs:
             # (antes, ligar o interruptor sem clicar em Salvar nao valia nada e a
             # bandeja podia falhar em silencio).
             if not alteracoes[preferencias.CHAVE_PALMAS]:
-                resposta["mensagem"] = "Palmas desligadas. Fechar a janela encerra o Jarvis."
+                resposta["mensagem"] = "Palmas desligadas. Fechar a janela encerra o Vértice."
                 resposta["palmas_pronto"] = False
             elif estado_palmas is not None and estado_palmas.get("bandeja"):
                 resposta["mensagem"] = (
-                    "Pronto! Feche a janela no X e bata duas palmas para acordar o Jarvis."
+                    "Pronto! Feche a janela no X e bata duas palmas para acordar o Vértice."
                 )
                 resposta["palmas_pronto"] = True
             elif estado_palmas is not None:
                 resposta["mensagem"] = (
                     "Liguei a opção, mas a bandeja do sistema não subiu neste computador"
                     + (f" ({estado_palmas.get('motivo')})" if estado_palmas.get("motivo") else "")
-                    + ". Fechar a janela vai encerrar o Jarvis. "
+                    + ". Fechar a janela vai encerrar o Vértice. "
                     "Os detalhes ficaram em logs\\palmas.log."
                 )
                 resposta["palmas_pronto"] = False
@@ -1196,7 +1196,7 @@ class ApiJs:
 
     @_seguro(_falha)
     def atualizar_agora(self) -> dict[str, Any]:
-        """Baixa a versao nova, confere o SHA-256, roda o instalador e fecha o Jarvis.
+        """Baixa a versao nova, confere o SHA-256, roda o instalador e fecha o Vértice.
 
         Verifica de novo aqui (a pagina nao manda versao nem URL): so instala o que o
         repositorio oficial publicar agora. Com ``fechar=True`` o instalador ja esta
@@ -1340,7 +1340,7 @@ class ApiJs:
 
         Apaga a chave e a voz do ElevenLabs do .env do usuario e marca ``fonte_voz=google``.
         Se a chave estiver no .env do projeto (modo desenvolvedor), ela fica la guardada,
-        mas o Jarvis passa a usar a voz do Google; da para religar na engrenagem.
+        mas o Vértice passa a usar a voz do Google; da para religar na engrenagem.
         """
         segredos: dict[str, str | None] = {
             armazenamento.ELEVENLABS_API_KEY: None,
@@ -1376,7 +1376,7 @@ class ApiJs:
     ) -> dict[str, Any]:
         """Liga/desliga o Modo Tradutor (botao da janela ou Ctrl+T).
 
-        Ligado, o Jarvis traduz tudo o que ouve entre os dois idiomas, nos
+        Ligado, o Vértice traduz tudo o que ouve entre os dois idiomas, nos
         dois sentidos, sem conversar. Idiomas vazios usam os salvos.
         """
         if not isinstance(ativo, bool):

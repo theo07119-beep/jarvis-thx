@@ -1,6 +1,6 @@
 """Iniciar com o sistema: chave ``Run`` no Windows, ``.desktop`` de autostart no Linux.
 
-Ligar grava ``HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`` -> ``Jarvis``
+Ligar grava ``HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`` -> ``Vértice``
 com o comando que abre o Vértice escondido na bandeja (``--bandeja``), de
 prontidao para as duas palmas. Desligar apaga o valor. E reversivel a qualquer
 momento pelo interruptor nas configuracoes (ou pelo Gerenciador de Tarefas >
@@ -23,7 +23,7 @@ from typing import Protocol
 logger = logging.getLogger(__name__)
 
 CHAVE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NOME_VALOR = "Jarvis"
+NOME_VALOR = "Vértice"
 
 
 class Registro(Protocol):

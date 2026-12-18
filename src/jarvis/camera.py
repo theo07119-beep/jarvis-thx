@@ -1,4 +1,4 @@
-"""Camera (webcam): o Jarvis enxerga o que a pessoa mostra, estilo Homem de Ferro.
+"""Camera (webcam): o Vértice enxerga o que a pessoa mostra, estilo Homem de Ferro.
 
 Como funciona: com a camera LIGADA pela pessoa (botao na janela ou engrenagem >
 Geral > "Camera"), o modo padrao e o LEVE (0.21.0, pensado para PC fraco):
@@ -8,7 +8,7 @@ rapido por varios quadros, a qualidade sobe um degrau (ate 640 px no Leve; o
 modo Normal, opcional nas configuracoes, chega a 768 px); se demorar, desce e
 a previa espaça os quadros — quadro atrasado e descartado, nunca enfileirado,
 para a imagem nao ficar travando atras da realidade. A janela mostra a
-previa com indicador de camera ativa: a pessoa sempre sabe o que o Jarvis esta
+previa com indicador de camera ativa: a pessoa sempre sabe o que o Vértice esta
 vendo. Havendo mais de uma camera, o indice escolhido diz qual usar.
 
 Privacidade e regra:
@@ -22,7 +22,7 @@ Privacidade e regra:
 Captura no Windows: DirectShow via ``pygrabber`` (+ ``comtypes``), bibliotecas
 gratuitas e leves. No Linux: OpenCV (``opencv-python-headless``, V4L2) atras
 da mesma interface de grafo, entao o resto da captura nao muda. A conversao
-para JPEG usa o Pillow, que ja vem no Jarvis (icone da bandeja).
+para JPEG usa o Pillow, que ja vem no Vértice (icone da bandeja).
 Tudo e importado tarde e protegido: sem essas bibliotecas, so a camera falta.
 """
 
@@ -88,7 +88,7 @@ QUADRO_FRESCO_S = 3.0  # quadro mais velho que isso nao e enviado de novo
 MSG_SEM_CAMERA = "Não encontrei uma câmera neste computador."
 MSG_CAMERA_FALHOU = "Não consegui ligar a câmera. A voz continua normal, senhor."
 MSG_CAMERA_PAROU = "A câmera parou de responder e foi desligada. A voz continua normal."
-MSG_CAMERA_LIGADA = "Pronto! O Jarvis está vendo pela câmera. Pergunte: o que você está vendo?"
+MSG_CAMERA_LIGADA = "Pronto! O Vértice está vendo pela câmera. Pergunte: o que você está vendo?"
 MSG_CAMERA_DESLIGADA = "Câmera desligada. Voltei a ser só voz."
 
 
@@ -113,7 +113,7 @@ def registrar_log(mensagem: str, caminho: Path | None = None) -> None:
         linha = f"{datetime.now():%Y-%m-%d %H:%M:%S} {mensagem}\n"
         with arquivo.open("a", encoding="utf-8") as saida:
             saida.write(linha)
-    except Exception:  # noqa: BLE001 - log nunca derruba o Jarvis
+    except Exception:  # noqa: BLE001 - log nunca derruba o Vértice
         logger.debug("nao consegui gravar o camera.log", exc_info=True)
 
 
@@ -472,7 +472,7 @@ class CapturaCamera:
                 f"degrau {self._nivel}, previa a cada {self._intervalo_s:.2f}s)"
             )
             self._capturar(grafo)
-        except Exception:  # noqa: BLE001 - camera ocupada/quebrada nunca derruba o Jarvis
+        except Exception:  # noqa: BLE001 - camera ocupada/quebrada nunca derruba o Vértice
             logger.warning("falha na captura da camera", exc_info=True)
             registrar_log("falha na captura da camera (ocupada ou com problema)")
             if not self._erro:
@@ -621,7 +621,7 @@ class CapturaCamera:
 
 
 class GerenciadorCamera:
-    """Estado da camera para o resto do Jarvis: desejada (preferencia) x ativa.
+    """Estado da camera para o resto do Vértice: desejada (preferencia) x ativa.
 
     - ``alternar(True/False)`` e o botao da janela/engrenagem: salva a
       preferencia e liga/desliga na hora, com mensagem simples para a tela;

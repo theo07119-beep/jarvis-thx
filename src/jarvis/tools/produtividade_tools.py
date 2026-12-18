@@ -101,7 +101,7 @@ class ProdutividadeTools:
 
     # ---------------------------------------------------------------- notas
     def criar_nota(self, texto: str, titulo: str = "") -> str:
-        """Guarda uma nota rapida no Jarvis, sem precisar de arquivo nem login.
+        """Guarda uma nota rapida no Vértice, sem precisar de arquivo nem login.
 
         Args:
             texto: conteudo da nota.
@@ -313,7 +313,7 @@ class ProdutividadeTools:
 
     # ---------------------------------------------------- habilidades e dia
     def habilidades(self, categoria: str = "") -> str:
-        """Mostra o que o Jarvis sabe fazer, com exemplos de frases para falar.
+        """Mostra o que o Vértice sabe fazer, com exemplos de frases para falar.
 
         Args:
             categoria: categoria opcional (calendario, criacao, computador,
@@ -363,7 +363,7 @@ class ProdutividadeTools:
         return " ".join(partes)
 
     def backup_dados(self) -> str:
-        """Faz uma copia de seguranca dos dados locais do Jarvis (notas, calendario etc.)."""
+        """Faz uma copia de seguranca dos dados locais do Vértice (notas, calendario etc.)."""
         origem = self._pasta or dados.pasta_dados()
         destino = origem / "backup" / datetime.now().strftime("%Y%m%d-%H%M%S")
         try:
@@ -379,7 +379,7 @@ class ProdutividadeTools:
             return "Ainda não há dados para backup, senhor."
         return (
             f"Backup pronto, senhor: {copiados} arquivos copiados para a pasta "
-            "backup dentro dos dados do Jarvis."
+            "backup dentro dos dados do Vértice."
         )
 
     def decidir_por_mim(self, opcoes: str) -> str:
@@ -397,7 +397,7 @@ class ProdutividadeTools:
 
 
     def conversa_proativa(self, ligar: str = "") -> str:
-        """Liga/desliga o Jarvis puxar assunto quando ninguém está falando.
+        """Liga/desliga o Vértice puxar assunto quando ninguém está falando.
 
         Args:
             ligar: "ligar", "desligar" ou vazio para só dizer como está.

@@ -1,8 +1,8 @@
-"""Ferramentas de tempo do Jarvis: timer, cronometro, lembretes e pomodoro.
+"""Ferramentas de tempo do Vértice: timer, cronometro, lembretes e pomodoro.
 
-Timer, cronometro e pomodoro vivem na memoria desta instancia (fechou o Jarvis,
+Timer, cronometro e pomodoro vivem na memoria desta instancia (fechou o Vértice,
 eles somem). Lembretes ficam no ``lembretes.json`` da pasta de dados e sobrevivem
-a fechar e abrir, mas o apito so toca com o Jarvis aberto: um verificador em
+a fechar e abrir, mas o apito so toca com o Vértice aberto: um verificador em
 thread (daemon, iniciado sob demanda) confere os vencimentos de tempos em tempos.
 Nada aqui bloqueia: os avisos usam ``threading.Timer``.
 """
@@ -64,7 +64,7 @@ def _apitar_padrao() -> None:
             for comando in (
                 ["paplay", str(som)] if som.exists() else None,
                 ["canberra-gtk-play", "-i", "complete"],
-                ["notify-send", "Jarvis", "O tempo acabou, senhor!"],
+                ["notify-send", "Vértice", "O tempo acabou, senhor!"],
             ):
                 if comando and shutil.which(comando[0]):
                     for _ in range(3):
@@ -297,8 +297,8 @@ class TempoTools:
     def criar_lembrete(self, texto: str, minutos: float) -> str:
         """Cria um lembrete que apita daqui a alguns minutos.
 
-        O lembrete fica salvo mesmo fechando o Jarvis, mas o apito só toca
-        com o Jarvis aberto.
+        O lembrete fica salvo mesmo fechando o Vértice, mas o apito só toca
+        com o Vértice aberto.
 
         Args:
             texto: o que lembrar, ex.: "tomar água" ou "fazer a lição".
@@ -330,7 +330,7 @@ class TempoTools:
         return (
             f"Lembrete criado, senhor: {limpo}, em {_duracao_falada(numero * 60)} "
             f"(às {vencimento.strftime('%H:%M')}). Ele fica salvo mesmo fechando o "
-            "Jarvis, mas o apito só toca com o Jarvis aberto."
+            "Vértice, mas o apito só toca com o Vértice aberto."
         )
 
     def listar_lembretes(self) -> str:
@@ -351,7 +351,7 @@ class TempoTools:
             quando = (
                 f"em {_duracao_falada(falta)}"
                 if falta > 0
-                else "vencido, aguardando o Jarvis avisar"
+                else "vencido, aguardando o Vértice avisar"
             )
             partes.append(f"{item.get('texto', 'lembrete')} ({quando})")
         if not partes:

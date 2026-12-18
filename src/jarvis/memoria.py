@@ -1,9 +1,9 @@
-"""Memoria do Jarvis: fatos simples que ele guarda entre uma abertura e outra.
+"""Memoria do Vértice: fatos simples que ele guarda entre uma abertura e outra.
 
 O arquivo fica em ``%APPDATA%\\Jarvis\\memoria.json`` no Windows
 (``~/.config/vertice/memoria.json`` nos outros sistemas), ao lado do
 ``preferencias.json``. E texto puro (JSON) e fica so neste computador. A memoria so muda
-conversando com o Jarvis (lembrar/esquecer/o_que_voce_lembra): nao ha secao de memoria
+conversando com o Vértice (lembrar/esquecer/o_que_voce_lembra): nao ha secao de memoria
 nas configuracoes (removida na 0.18.0, a pedido do Theo).
 
 Formato: ``{"fatos": ["O nome dele e Theo", "Mora em Goiania", ...]}`` — uma lista de
@@ -14,7 +14,7 @@ Regras:
 - fato repetido (mesmo texto, ignorando maiusculas) nao entra de novo;
 - escrita atomica (arquivo temporario na mesma pasta + ``os.replace``);
 - nenhuma funcao levanta excecao: erro vira log + mensagem simples para o usuario;
-- arquivo corrompido vale como memoria vazia (nunca derruba o Jarvis).
+- arquivo corrompido vale como memoria vazia (nunca derruba o Vértice).
 """
 
 from __future__ import annotations

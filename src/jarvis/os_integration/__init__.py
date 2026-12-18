@@ -1,4 +1,4 @@
-"""Integracao com o sistema operacional (Windows) usada pelas ferramentas do Jarvis."""
+"""Integracao com o sistema operacional (Windows) usada pelas ferramentas do Vértice."""
 
 from __future__ import annotations
 
