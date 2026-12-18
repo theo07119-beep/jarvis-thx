@@ -1,4 +1,5 @@
-"""1.0.7 ANTIGO BONITO + iOS: tela inicial estilo Jarvis antigo/Ultron (orbe HUD central, poeira neural, transcrição), PWA iOS em docs/vertice-ios.
+"""1.0.8 VISUAL PREMIUM (skills de site: hierarquia tipográfica, respiro 8pt, um acento, foco visível, bolhas de conversa, entrada bonita com placeholder).
+1.0.7 ANTIGO BONITO + iOS: tela inicial estilo Jarvis antigo/Ultron (orbe HUD central, poeira neural, transcrição), PWA iOS em docs/vertice-ios.
 1.0.6 PREMIUM: visual HUD premium (ideias OpenJarvis/OpenUltron/Kobi,
 marca Vértice), página Funções, comandos instantâneos, mutar/câmera em
 destaque e botão Atualizar agora de um clique (checa, baixa, instala na mesma pasta e reabre).
@@ -248,13 +249,13 @@ class NativeWindow:
 
         self._nav_botoes: dict[str, Any] = {}
         self._paginas: dict[str, Any] = {}
-        for chave, nome in (("conversa", "💬"), ("funcoes", "✦"), ("video", "🎬"),
-                            ("aparencia", "🎨"), ("conexoes", "🔗"), ("config", "⚙"),
-                            ("permissoes", "🛡"), ("atividade", "📋")):
-            botao = tk.Button(lado, text=nome, anchor="w", relief="flat",
-                              bg=pal["campo"], fg=pal["tinta"],
+        for chave, nome in (("conversa", "💬\nConversa"), ("funcoes", "✦\nFunções"), ("video", "🎬\nVídeo"),
+                            ("aparencia", "🎨\nVisual"), ("conexoes", "🔗\nConexões"), ("config", "⚙\nAjustes"),
+                            ("permissoes", "🛡\nPermissões"), ("atividade", "📋\nAtividade")):
+            botao = tk.Button(lado, text=nome, relief="flat", justify="center",
+                              bg=pal["campo"], fg=pal["cinza"],
                               activebackground=pal["acento_claro"], activeforeground=pal["tinta"],
-                              font=("Segoe UI", 16, "bold"), padx=6, pady=7,
+                              font=("Segoe UI", 9, "bold"), padx=2, pady=7,
                               command=lambda c=chave: self._mostrar_pagina(c))
             botao.pack(fill="x", padx=10, pady=3)
             self._nav_botoes[chave] = botao
@@ -282,7 +283,7 @@ class NativeWindow:
             self._paginas[chave] = pagina
         self._pagina_atual = "conversa"
 
-        self._hero = tk.Canvas(conversa, height=330, bg=pal["fundo"], highlightthickness=0)
+        self._hero = tk.Canvas(conversa, height=262, bg=pal["fundo"], highlightthickness=0)
         self._hero.pack(fill="x", padx=0, pady=0)
         self._orbe = self._hero
         atalhos = tk.Frame(conversa, bg=pal["cartao"])
@@ -298,17 +299,47 @@ class NativeWindow:
                       font=("Segoe UI", 10, "bold"), padx=12, pady=7,
                       highlightbackground=pal["borda"], highlightthickness=1,
                       command=acao).pack(side="left", padx=(0, 8))
-        self._conversa = tk.Text(conversa, height=10, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
-                                 font=("Segoe UI", 11), state="disabled", relief="flat", padx=10, pady=10)
+        self._conversa = tk.Text(conversa, height=6, wrap="word", bg=pal["fundo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
+                                 font=("Segoe UI", 11), state="disabled", relief="flat", padx=18, pady=14,
+                                 spacing1=4, spacing3=10)
         self._conversa.pack(fill="both", expand=True, padx=14, pady=8)
+        self._conversa.tag_configure("quem", font=("Consolas", 8, "bold"), foreground=pal["acento"],
+                                     spacing1=10, spacing3=2)
+        self._conversa.tag_configure("quem_voce", font=("Consolas", 8, "bold"), foreground=LARANJA,
+                                     spacing1=10, spacing3=2, justify="right")
+        self._conversa.tag_configure("fala", font=("Segoe UI", 12), foreground=pal["tinta"],
+                                     background=pal["cartao2"], lmargin1=14, lmargin2=14,
+                                     rmargin=120, spacing1=8, spacing3=8)
+        self._conversa.tag_configure("fala_voce", font=("Segoe UI", 12), foreground="#FFFFFF",
+                                     background=pal["acento_esc"], lmargin1=120, lmargin2=120,
+                                     rmargin=14, spacing1=8, spacing3=8, justify="right")
         self._escrever_conversa("Oi! Eu sou o Vértice. Fale comigo por voz ou escreva aqui embaixo.")
         linha = tk.Frame(conversa, bg=pal["cartao"])
-        linha.pack(fill="x", padx=14, pady=(0, 8))
-        self._chat = ttk.Entry(linha, font=("Segoe UI", 11))
-        self._chat.pack(side="left", fill="x", expand=True)
+        linha.pack(fill="x", padx=18, pady=(2, 10))
+        caixa = tk.Frame(linha, bg=pal["campo"], highlightbackground=pal["borda"], highlightthickness=1)
+        caixa.pack(side="left", fill="both", expand=True)
+        tk.Label(caixa, text="💬", bg=pal["campo"], fg=pal["acento"],
+                 font=("Segoe UI", 13)).pack(side="left", padx=(14, 2))
+        self._chat = tk.Entry(caixa, font=("Segoe UI", 12), bg=pal["campo"], fg=pal["cinza"],
+                              insertbackground=pal["acento"], relief="flat", bd=0)
+        self._chat.pack(side="left", fill="both", expand=True, padx=(4, 14), ipady=13)
+        self._chat_placeholder = "Pergunte qualquer coisa ao Vértice…"
+        self._chat.insert(0, self._chat_placeholder)
+        def _foco(_e=None):
+            caixa.configure(highlightbackground=pal["acento"], highlightthickness=2)
+            if self._chat.get() == self._chat_placeholder:
+                self._chat.delete(0, "end"); self._chat.configure(fg=pal["tinta"])
+        def _sair(_e=None):
+            caixa.configure(highlightbackground=pal["borda"], highlightthickness=1)
+            if not self._chat.get().strip():
+                self._chat.delete(0, "end"); self._chat.insert(0, self._chat_placeholder)
+                self._chat.configure(fg=pal["cinza"])
+        self._chat.bind("<FocusIn>", _foco); self._chat.bind("<FocusOut>", _sair)
         self._chat.bind("<Return>", lambda _e: self._enviar_chat())
-        ttk.Button(linha, text="Enviar", style="Verde.TButton",
-                   command=self._enviar_chat).pack(side="left", padx=(8, 0))
+        tk.Button(linha, text="Enviar  ➤", relief="flat", bg=pal["acento_esc"], fg="#FFFFFF",
+                  activebackground=pal["acento"], activeforeground="#FFFFFF",
+                  font=("Segoe UI", 11, "bold"), padx=20, pady=12,
+                  command=self._enviar_chat).pack(side="left", padx=(10, 0))
         botoes = tk.Frame(conversa, bg=pal["cartao"])
         botoes.pack(fill="x", padx=14, pady=(0, 14))
         ttk.Button(botoes, text="Resumo do dia", command=self._resumo).pack(side="left")
@@ -424,7 +455,7 @@ class NativeWindow:
 
         tk.Label(atividade, text="Atividade", bg=pal["cartao"], fg=pal["tinta"],
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", padx=14, pady=(14, 4))
-        self._atividade = tk.Text(atividade, height=10, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
+        self._atividade = tk.Text(atividade, height=6, wrap="word", bg=pal["campo"], fg=pal["tinta"], insertbackground=pal["acento"], selectbackground=pal["acento_esc"],
                                   font=("Segoe UI", 10), state="disabled", relief="flat", padx=10, pady=10)
         self._atividade.pack(fill="both", expand=True, padx=14, pady=(4, 14))
         self._mostrar_pagina("conversa")
@@ -480,7 +511,7 @@ class NativeWindow:
             estilo.theme_use("clam")
         except Exception:  # noqa: BLE001
             pass
-        estilo.configure("TButton", font=("Segoe UI", 10, "bold"), padding=(12, 7),
+        estilo.configure("TButton", font=("Segoe UI", 10, "bold"), padding=(16, 9),
                          background=pal["cartao2"], foreground=pal["tinta"],
                          bordercolor=pal["borda"], focusthickness=0)
         estilo.map("TButton", background=[("active", pal["acento_claro"])],
@@ -496,7 +527,7 @@ class NativeWindow:
                              indicatorbackground=pal["cartao2"], indicatorforeground=pal["acento"])
             estilo.map(nome, background=[("active", pal["cartao"])])
         estilo.configure("TEntry", fieldbackground=pal["campo"], foreground=pal["tinta"],
-                         insertcolor=pal["acento"], bordercolor=pal["borda"], padding=7)
+                         insertcolor=pal["acento"], bordercolor=pal["borda"], padding=(12, 9))
         estilo.configure("TCombobox", fieldbackground=pal["campo"], foreground=pal["tinta"],
                          background=pal["cartao2"], bordercolor=pal["borda"], padding=6)
         estilo.configure("Horizontal.TScale", background=pal["cartao"],
@@ -831,7 +862,7 @@ class NativeWindow:
 
     def _enviar_chat(self) -> None:
         texto = self._chat.get().strip()
-        if not texto:
+        if not texto or texto == getattr(self, "_chat_placeholder", ""):
             return
         self._chat.delete(0, "end")
         self._escrever_conversa(f"Você: {texto}")
@@ -987,56 +1018,56 @@ class NativeWindow:
         que reage ao estado, anéis, cantos HUD e transcrição do estado."""
         import math
         cv, pal = self._hero, self._pal
-        w = max(cv.winfo_width(), 640); h = 330
+        w = max(cv.winfo_width(), 640); h = 262
         cv.delete("all")
         # grade de pontos + vinheta simulada
         for x in range(24, w, 36):
             for y in range(18, h, 36):
                 cv.create_oval(x, y, x+2, y+2, fill=pal["borda"], outline="")
-        cx, cy = w/2, 158
+        cx, cy = w/2, 122
         ativo = self._estado in ("listening", "speaking", "thinking")
         pulso = (6 if ativo else 2) * math.sin(self._fase/2.5)
         # halos
-        for r, cor in ((148, pal["campo"]), (132, pal["cartao"]), (116, pal["acento_claro"])):
+        for r, cor in ((112, pal["campo"]), (100, pal["cartao"]), (88, pal["acento_claro"])):
             cv.create_oval(cx-r, cy-r, cx+r, cy+r, fill=cor, outline="")
         # poeira neural (ideia OpenUltron, desenho nosso leve)
         aperto = 0.72 if self._estado == "thinking" else 1.0
         for i in range(150):
             ang = i*2.399 + self._fase*(0.012 if ativo else 0.004)
-            dist = 108*aperto*((i*53 % 100)/100)**0.62
+            dist = 82*aperto*((i*53 % 100)/100)**0.62
             onda = math.sin(self._fase/2 + i)* (7 if self._estado == "speaking" else 2)
             x, y = cx+(dist+onda)*math.cos(ang), cy+(dist+onda)*0.92*math.sin(ang)
             t = 1+(i % 3)
             cv.create_oval(x-t, y-t, x+t, y+t, fill=pal["claro_txt"] if i%5 else LARANJA, outline="")
         # anéis HUD girando (ferramenta/pensando gira mais)
         vel = 14 if self._estado == "thinking" else 5
-        for r, ext, cor, larg, off in ((142,120,pal["acento"],3,0),(128,80,LARANJA,3,180),(112,200,pal["claro_txt"],2,90)):
+        for r, ext, cor, larg, off in ((108,120,pal["acento"],3,0),(97,80,LARANJA,3,180),(86,200,pal["claro_txt"],2,90)):
             ini = (self._fase*vel+off) % 360
             cv.create_arc(cx-r, cy-r, cx+r, cy+r, start=ini, extent=ext, outline=cor, width=larg, style="arc")
         for i in range(48):
             ang = math.radians(i*7.5 + self._fase*1.5)
-            r1, r2 = 150, 158 if i%4==0 else 154
+            r1, r2 = 114, 121 if i%4==0 else 118
             cv.create_line(cx+r1*math.cos(ang), cy+r1*math.sin(ang), cx+r2*math.cos(ang), cy+r2*math.sin(ang),
                            fill=pal["acento"] if i%4==0 else pal["borda"], width=2)
         # núcleo V
-        r = 52+pulso
+        r = 42+pulso
         for k, cor in enumerate((pal["acento_esc"], pal["acento"], pal["claro_txt"])):
             rr = r-k*13
             cv.create_oval(cx-rr, cy-rr, cx+rr, cy+rr, fill=cor, outline="")
-        cv.create_text(cx, cy-4, text="V", fill="#FFFFFF", font=("Segoe UI", 44, "bold"))
+        cv.create_text(cx, cy-4, text="V", fill="#FFFFFF", font=("Segoe UI", 46, "bold"))
         if ativo:
             for i in range(13):
                 hh = 5+abs(math.sin(self._fase/2+i))*22
                 x = cx+(i-6)*13
-                cv.create_line(x, cy+78-hh/2, x, cy+78+hh/2, fill=pal["claro_txt"], width=4, capstyle="round")
+                cv.create_line(x, cy+62-hh/2, x, cy+62+hh/2, fill=pal["claro_txt"], width=4, capstyle="round")
         # cantos HUD + textos espaçados estilo antigo
         for x, y, dx, dy in ((18,16,1,1),(w-18,16,-1,1),(18,h-16,1,-1),(w-18,h-16,-1,-1)):
             cv.create_line(x, y, x+34*dx, y, fill=pal["acento"], width=2)
             cv.create_line(x, y, x, y+24*dy, fill=pal["acento"], width=2)
-        cv.create_text(34, 30, text="V É R T I C E", anchor="w", fill="#FFFFFF", font=("Segoe UI", 13, "bold"))
-        cv.create_text(34, 50, text="249 FUNÇÕES · LEVE · GRÁTIS", anchor="w", fill=pal["cinza"], font=("Consolas", 8, "bold"))
+        cv.create_text(36, 34, text="V É R T I C E", anchor="w", fill="#FFFFFF", font=("Segoe UI", 17, "bold"))
+        cv.create_text(36, 58, text="249 FUNÇÕES · LEVE · GRÁTIS", anchor="w", fill=pal["cinza"], font=("Consolas", 8, "bold"))
         cv.create_text(w-34, 30, text=ESTADOS.get(self._estado, "").upper(), anchor="e", fill=pal["claro_txt"], font=("Consolas", 10, "bold"))
-        cv.create_text(cx, h-24, text="Fale comigo — eu já estou ouvindo", fill=pal["cinza"], font=("Segoe UI", 11))
+        cv.create_text(cx, h-26, text="Fale comigo — eu já estou ouvindo", fill=pal["tinta"], font=("Segoe UI", 12, "bold"))
         import datetime
         agora = datetime.datetime.now()
         cv.create_text(w-34, 50, text=agora.strftime("%d/%m · %H:%M"), anchor="e",
@@ -1332,7 +1363,12 @@ class NativeWindow:
     # ------------------------------------------------------------------ bomba da fila
     def _escrever_conversa(self, texto: str) -> None:
         self._conversa.configure(state="normal")
-        self._conversa.insert("end", texto + "\n\n")
+        if texto.startswith("Você: "):
+            self._conversa.insert("end", "VOCÊ\n", "quem_voce")
+            self._conversa.insert("end", texto[6:] + "\n", "fala_voce")
+        else:
+            self._conversa.insert("end", "VÉRTICE\n", "quem")
+            self._conversa.insert("end", texto + "\n", "fala")
         self._conversa.see("end")
         self._conversa.configure(state="disabled")
         self._barra_fala.configure(text=texto.replace("\n", " ")[:90])
