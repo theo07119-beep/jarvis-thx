@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
 
+## [1.0.2] - 2026-12-18
+
+- **Visual bonitão:** tema escuro verde Vértice, orbe animado leve com
+  pessoinha em canvas nativo, cartões, abas estilizadas e barrinha bonita.
+  Continua sem WebView2, leve, com as 249 funções e escolha de disco/pasta.
+
 ## [1.0.1] - 2026-12-18
 
 - **Janela nativa, sem WebView2:** no Windows o WebView2 não pintava o

@@ -1,5 +1,6 @@
 """Janela NATIVA do Vértice (tkinter) — sem WebView2, sem navegador embutido.
 
+1.0.2: visual bonitão escuro verde, orbe/pessoinha em canvas nativo leve.
 1.0.1: no PC do Theo o WebView2 não pintava conteúdo nenhum (barrinha branca,
 maximizar branco total, voz funcionando). A interface agora é desenhada pelo
 próprio Windows (tkinter/ttk, que já vem no Python oficial): não depende de
@@ -32,13 +33,16 @@ logger = logging.getLogger(__name__)
 MINI_SIZE = (480, 76)
 PAINEL_SIZE = (460, 560)
 WINDOW_SIZE = (980, 680)
-FUNDO = "#F4F1EA"
-CARTAO = "#FFFFFF"
-TINTA = "#1C2420"
-VERDE = "#147A3D"
-VERDE_CLARO = "#E3F2E7"
-LARANJA = "#E86A17"
-CINZA = "#5B6660"
+FUNDO = "#06120B"
+CARTAO = "#0C2115"
+CARTAO2 = "#102C1B"
+TINTA = "#EDF8F0"
+VERDE = "#22C55E"
+VERDE_ESCURO = "#15803D"
+VERDE_CLARO = "#123B24"
+LARANJA = "#FF8A3D"
+CINZA = "#A7C4B0"
+BORDA = "#1F5C36"
 
 ESTADOS = {
     "idle": "Em espera",
@@ -98,12 +102,23 @@ class NativeWindow:
             estilo.theme_use("clam")
         except Exception:  # noqa: BLE001
             pass
-        estilo.configure("TButton", font=("Segoe UI", 10), padding=(10, 6))
-        estilo.configure("Verde.TButton", background=VERDE, foreground="#FFFFFF")
+        estilo.configure("TButton", font=("Segoe UI", 10, "bold"), padding=(12, 7),
+                         background=CARTAO2, foreground=TINTA, bordercolor=BORDA, focusthickness=0)
+        estilo.map("TButton", background=[("active", VERDE_CLARO)], foreground=[("active", "#FFFFFF")])
+        estilo.configure("Verde.TButton", background=VERDE_ESCURO, foreground="#FFFFFF", bordercolor=VERDE)
+        estilo.map("Verde.TButton", background=[("active", VERDE)])
         estilo.configure("TLabel", background=FUNDO, foreground=TINTA, font=("Segoe UI", 10))
         estilo.configure("Cartao.TLabel", background=CARTAO)
-        estilo.configure("TCheckbutton", background=CARTAO, foreground=TINTA)
-        estilo.configure("TRadiobutton", background=CARTAO, foreground=TINTA)
+        estilo.configure("TCheckbutton", background=CARTAO, foreground=TINTA, indicatorbackground=CARTAO2, indicatorforeground=VERDE)
+        estilo.map("TCheckbutton", background=[("active", CARTAO)])
+        estilo.configure("TRadiobutton", background=CARTAO, foreground=TINTA, indicatorbackground=CARTAO2, indicatorforeground=VERDE)
+        estilo.map("TRadiobutton", background=[("active", CARTAO)])
+        estilo.configure("TEntry", fieldbackground="#081A10", foreground=TINTA, insertcolor=VERDE, bordercolor=BORDA, padding=7)
+        estilo.configure("TNotebook", background=FUNDO, bordercolor=BORDA, tabmargins=(2, 6, 2, 0))
+        estilo.configure("TNotebook.Tab", background="#0A1F13", foreground=CINZA, font=("Segoe UI", 10, "bold"), padding=(14, 8), bordercolor=BORDA)
+        estilo.map("TNotebook.Tab", background=[("selected", VERDE_ESCURO)], foreground=[("selected", "#FFFFFF")])
+        estilo.configure("Horizontal.TProgressbar", background=VERDE, troughcolor="#0A1F13", bordercolor=BORDA, thickness=8)
+        self._fase = 0
 
         self._montar_barrinha()
         self._montar_app()
@@ -114,25 +129,26 @@ class NativeWindow:
         root.bind("<Control-b>", lambda _e: self._alternar_barrinha())
         root.bind("<Control-m>", lambda _e: self._alternar_mudo())
         root.after(50, self._bombear)
+        root.after(120, self._animar)
 
     # ------------------------------------------------------------------ montagem
     def _montar_barrinha(self) -> None:
         tk, ttk = self._tk, self._tk.ttk
-        barra = tk.Frame(self._root, bg=CARTAO, highlightbackground="#D8D2C4", highlightthickness=1)
+        barra = tk.Frame(self._root, bg="#081A10", highlightbackground=VERDE, highlightthickness=2)
         self._barra = barra
-        tk.Label(barra, text="V", bg=VERDE, fg="#FFFFFF", font=("Segoe UI", 16, "bold"),
-                 width=3).pack(side="left", fill="y")
-        meio = tk.Frame(barra, bg=CARTAO)
-        meio.pack(side="left", fill="both", expand=True, padx=10, pady=6)
-        self._barra_estado = tk.Label(meio, text="VÉRTICE — Em espera", bg=CARTAO, fg=TINTA,
-                                      font=("Segoe UI", 11, "bold"), anchor="w")
+        self._orbe_barra = tk.Canvas(barra, width=62, height=62, bg="#081A10", highlightthickness=0)
+        self._orbe_barra.pack(side="left", padx=(8, 2), pady=4)
+        meio = tk.Frame(barra, bg="#081A10")
+        meio.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+        self._barra_estado = tk.Label(meio, text="VÉRTICE — Em espera", bg="#081A10", fg="#FFFFFF",
+                                      font=("Segoe UI", 12, "bold"), anchor="w")
         self._barra_estado.pack(fill="x")
-        self._barra_fala = tk.Label(meio, text="Passe o mouse ou clique para abrir", bg=CARTAO,
+        self._barra_fala = tk.Label(meio, text="Passe o mouse ou clique para abrir", bg="#081A10",
                                     fg=CINZA, font=("Segoe UI", 9), anchor="w")
         self._barra_fala.pack(fill="x")
         ttk.Button(barra, text="Abrir", style="Verde.TButton",
-                   command=lambda: self._aplicar_modo("painel")).pack(side="right", padx=8)
-        for widget in (barra, meio, self._barra_estado, self._barra_fala):
+                   command=lambda: self._aplicar_modo("painel")).pack(side="right", padx=10)
+        for widget in (barra, meio, self._barra_estado, self._barra_fala, self._orbe_barra):
             widget.bind("<Enter>", lambda _e: self._hover_abrir())
             widget.bind("<Button-1>", lambda _e: self._aplicar_modo("painel"))
 
@@ -140,14 +156,20 @@ class NativeWindow:
         tk, ttk = self._tk, self._tk.ttk
         app = tk.Frame(self._root, bg=FUNDO)
         self._app = app
-        topo = tk.Frame(app, bg=FUNDO)
-        topo.pack(fill="x", padx=16, pady=(12, 4))
-        tk.Label(topo, text="V", bg=VERDE, fg="#FFFFFF", font=("Segoe UI", 18, "bold"),
-                 width=3).pack(side="left")
-        tk.Label(topo, text=f"  VÉRTICE  ·  versão {__version__}", bg=FUNDO, fg=TINTA,
-                 font=("Segoe UI", 16, "bold")).pack(side="left")
-        ttk.Button(topo, text="Barrinha", command=lambda: self._aplicar_modo("mini")).pack(side="right")
-        self._estado_lbl = tk.Label(app, text="Em espera", bg=VERDE_CLARO, fg=VERDE,
+        topo = tk.Frame(app, bg=CARTAO, highlightbackground=BORDA, highlightthickness=1)
+        topo.pack(fill="x", padx=14, pady=(12, 6))
+        self._orbe = tk.Canvas(topo, width=88, height=88, bg=CARTAO, highlightthickness=0)
+        self._orbe.pack(side="left", padx=6, pady=4)
+        titulos = tk.Frame(topo, bg=CARTAO)
+        titulos.pack(side="left", fill="both", expand=True, pady=14)
+        tk.Label(titulos, text="VÉRTICE", bg=CARTAO, fg="#FFFFFF",
+                 font=("Segoe UI", 24, "bold")).pack(anchor="w")
+        tk.Label(titulos, text=f"versão {__version__}  ·  249 funções  ·  leve e grátis", bg=CARTAO,
+                 fg=VERDE, font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        tk.Label(titulos, text="Seu assistente de IA no computador", bg=CARTAO,
+                 fg=CINZA, font=("Segoe UI", 10)).pack(anchor="w", pady=(2, 0))
+        ttk.Button(topo, text="Barrinha", command=lambda: self._aplicar_modo("mini")).pack(side="right", padx=12)
+        self._estado_lbl = tk.Label(app, text="●  Em espera", bg=VERDE_CLARO, fg="#7CF2A3",
                                     font=("Segoe UI", 11, "bold"), anchor="w", padx=10, pady=6)
         self._estado_lbl.pack(fill="x", padx=16, pady=6)
         self._nivel = ttk.Progressbar(app, maximum=100)
@@ -167,8 +189,8 @@ class NativeWindow:
                           (permissoes_aba, "Permissões"), (atividade, "Atividade")):
             abas.add(aba, text=nome)
 
-        self._conversa = tk.Text(conversa, height=14, wrap="word", bg=CARTAO, fg=TINTA,
-                                 font=("Segoe UI", 11), state="disabled", relief="flat")
+        self._conversa = tk.Text(conversa, height=10, wrap="word", bg="#081A10", fg=TINTA, insertbackground=VERDE, selectbackground=VERDE_ESCURO,
+                                 font=("Segoe UI", 11), state="disabled", relief="flat", padx=8, pady=8)
         self._conversa.pack(fill="both", expand=True, padx=10, pady=10)
         self._escrever_conversa("Oi! Eu sou o Vértice. Fale comigo por voz ou escreva aqui embaixo.")
         linha = tk.Frame(conversa, bg=CARTAO)
@@ -218,8 +240,8 @@ class NativeWindow:
         self._perm_frame.pack(fill="both", expand=True, padx=12, pady=12)
         self._montar_permissoes()
 
-        self._atividade = tk.Text(atividade, height=14, wrap="word", bg=CARTAO, fg=TINTA,
-                                  font=("Segoe UI", 10), state="disabled", relief="flat")
+        self._atividade = tk.Text(atividade, height=10, wrap="word", bg="#081A10", fg=TINTA, insertbackground=VERDE, selectbackground=VERDE_ESCURO,
+                                  font=("Segoe UI", 10), state="disabled", relief="flat", padx=8, pady=8)
         self._atividade.pack(fill="both", expand=True, padx=10, pady=10)
 
     def _texto_chave(self) -> str:
@@ -336,6 +358,59 @@ class NativeWindow:
     def _salvar_permissoes(self) -> None:
         dados = {chave: var.get() for chave, var in self._perm_vars.items()}
         self._chamar_api("salvar_permissoes", dados)
+
+    # ------------------------------------------------------------------ orbe/pessoinha
+    def _desenhar_orbe(self, cv, tam: int) -> None:
+        import math
+        cv.delete("all")
+        c = tam / 2
+        pulso = 3 * math.sin(self._fase / 3)
+        ativo = self._estado in ("listening", "speaking", "thinking")
+        for r, cor, larg in ((c-4, BORDA, 2), (c-12, VERDE_ESCURO, 2), (c-20+pulso, VERDE, 3)):
+            cv.create_oval(c-r, c-r, c+r, c+r, outline=cor, width=larg)
+        ini = (self._fase * 24) % 360
+        cv.create_arc(c-(c-8), c-(c-8), c+(c-8), c+(c-8), start=ini, extent=110,
+                      outline="#7CF2A3", width=4, style="arc")
+        cv.create_arc(c-(c-16), c-(c-16), c+(c-16), c+(c-16), start=ini+180, extent=70,
+                      outline=LARANJA, width=3, style="arc")
+        # pessoinha
+        r = tam * 0.16
+        cv.create_oval(c-r, c-r-6, c+r, c+r-6, fill="#FFE0BD", outline="")
+        cv.create_arc(c-r, c-r-8, c+r, c+r-4, start=0, extent=180, fill="#173B24", outline="")
+        pisca = (self._fase % 28) in (0, 1)
+        for dx in (-r*0.38, r*0.38):
+            if pisca:
+                cv.create_line(c+dx-3, c-4, c+dx+3, c-4, fill="#102016", width=2)
+            else:
+                cv.create_oval(c+dx-3, c-7, c+dx+3, c-1, fill="#102016", outline="")
+        if self._estado == "speaking":
+            cv.create_oval(c-5, c+4, c+5, c+12, fill="#7A3B2E", outline="")
+        else:
+            cv.create_arc(c-7, c, c+7, c+12, start=200, extent=140, outline="#7A3B2E", width=2, style="arc")
+        corpo = tam * 0.20
+        cv.create_oval(c-corpo, c+r-8, c+corpo, c+corpo+r+16, fill=VERDE_ESCURO, outline="")
+        cv.create_text(c, c+r+12, text="V", fill="#FFFFFF", font=("Segoe UI", max(9, tam//9), "bold"))
+        onda = 6 if ativo else 0
+        cv.create_line(c-corpo, c+r+8, c-corpo-10, c+r-2-onda, fill="#FFE0BD", width=5, capstyle="round")
+        cv.create_line(c+corpo, c+r+8, c+corpo+10, c+r-2-(onda if self._fase % 2 else 0),
+                       fill="#FFE0BD", width=5, capstyle="round")
+
+    def _animar(self) -> None:
+        if self._fechando:
+            return
+        self._fase += 1
+        try:
+            if self._modo == "mini":
+                self._desenhar_orbe(self._orbe_barra, 62)
+            else:
+                self._desenhar_orbe(self._orbe, 88)
+        except Exception:  # noqa: BLE001
+            pass
+        espera = 130 if self._estado in ("listening", "speaking", "thinking") else 420
+        try:
+            self._root.after(espera, self._animar)
+        except Exception:  # noqa: BLE001
+            pass
 
     # ------------------------------------------------------------------ modos
     def _hover_abrir(self) -> None:
@@ -531,7 +606,7 @@ class NativeWindow:
             self._abas.select(3 if args and args[0] == "permissoes" else 2)
         elif nome == "estado":
             texto = ESTADOS.get(str(args[0]), str(args[0]))
-            self._estado_lbl.configure(text=texto)
+            self._estado_lbl.configure(text="●  " + texto)
             self._barra_estado.configure(text=f"VÉRTICE — {texto}")
         elif nome == "nivel":
             self._nivel.configure(value=float(args[0]) * 100)
