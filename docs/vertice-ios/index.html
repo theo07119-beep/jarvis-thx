@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030d07"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vértice">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<title>Vértice iOS</title><style>
+*{box-sizing:border-box}body{margin:0;background:#030d07;color:#f2fff5;font-family:-apple-system,Segoe UI,sans-serif;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px)}
+.hud{display:flex;justify-content:space-between;letter-spacing:.25em;font-size:11px;color:#8ff7b0;padding:16px 2px}
+.orbwrap{display:grid;place-items:center;padding:18px 0 6px}.orb{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 45%,#8ff7b0 0 8%,#2ee66b 18%,#0f3d22 48%,#05150c 72%);box-shadow:0 0 70px #16a34a66,inset 0 0 60px #000;display:grid;place-items:center;font-size:92px;font-weight:800}
+.orb:before,.orb:after{content:"";position:absolute;inset:-18px;border:2px solid #2ee66b;border-radius:50%;border-color:#2ee66b transparent #ff8a3d transparent;animation:spin 9s linear infinite}
+.orb:after{inset:-34px;border-color:transparent #1e7a45 transparent #8ff7b0;animation-duration:16s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}.talk .orb{animation:pulse .7s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.045)}}
+h1{text-align:center;letter-spacing:.35em;margin:22px 0 4px}.sub{text-align:center;color:#9fd8b4;margin:0 0 16px}
+#log{background:#081c11;border:1px solid #1e7a45;border-radius:20px;padding:16px;min-height:110px;line-height:1.5;white-space:pre-wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{border:1px solid #1e7a45;background:#0d2b19;color:#f2fff5;border-radius:999px;padding:12px 15px;font-weight:700;font-size:15px}
+.primary{background:#16a34a;color:white}.row{display:flex;gap:8px}input{flex:1;background:#05150c;color:white;border:1px solid #1e7a45;border-radius:999px;padding:14px;font-size:16px;min-width:0}
+video{width:100%;border-radius:20px;margin-top:12px;display:none}.note{color:#9fd8b4;font-size:13px;line-height:1.45}
+</style></head><body>
+<div class="hud"><span>VÉRTICE</span><span id="estado">PRONTO</span></div>
+<div class="orbwrap" id="wrap"><div class="orb">V</div></div>
+<h1>VÉRTICE</h1><p class="sub">Seu assistente no iPhone</p>
+<div id="log">Oi! Eu sou o Vértice. Toque em Falar ou escreva. Posso dizer o dia, sua programação salva aqui e seus jogos.</div>
+<div class="chips">
+<button onclick="perguntar('Que dia é hoje?')">📅 Que dia é hoje?</button>
+<button onclick="perguntar('Tenho alguma programação hoje?')">🗓 Minha programação</button>
+<button onclick="perguntar('Tenho algum jogo pra ver?')">🎮 Jogo pra ver</button>
+<button onclick="camera()">📷 Ver câmera/tela</button>
+</div>
+<div class="row"><button class="primary" onclick="ouvir()">🎙 Falar</button><input id="txt" placeholder="Escreva pro Vértice…" onkeydown="if(event.key==='Enter')enviar()"><button onclick="enviar()">Enviar</button></div>
+<video id="vid" autoplay playsinline muted></video>
+<p class="note">Instalar no iPhone: Safari → Compartilhar → <b>Adicionar à Tela de Início</b>. É um protótipo instalável (PWA), não app da App Store. O iOS não deixa um site ver a tela de outros apps; câmera funciona com sua permissão, e a programação fica salva só neste celular. Para salvar: “programação: dentista às 15h” ou “jogo: Brasil às 20h”.</p>
+<script>
+const log=document.getElementById('log'),estado=document.getElementById('estado'),wrap=document.getElementById('wrap');
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)),set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function falar(t){log.textContent=t;estado.textContent='FALANDO';wrap.classList.add('talk');try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.onend=()=>{estado.textContent='PRONTO';wrap.classList.remove('talk')};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){estado.textContent='PRONTO';wrap.classList.remove('talk')}}
+function responder(q){q=q.toLowerCase();const hoje=new Date();
+ if(q.startsWith('programação:')||q.startsWith('programacao:')){const a=get('prog',[]);a.push(q.split(':').slice(1).join(':').trim());set('prog',a);return 'Salvei na sua programação: '+a[a.length-1]}
+ if(q.startsWith('jogo:')){const a=get('jogos',[]);a.push(q.split(':').slice(1).join(':').trim());set('jogos',a);return 'Salvei o jogo: '+a[a.length-1]}
+ if(q.includes('dia')||q.includes('data')||q.includes('hora'))return 'Hoje é '+hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', agora são '+hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+ if(q.includes('programa')||q.includes('agenda')||q.includes('compromisso')){const a=get('prog',[]);return a.length?'Sua programação salva aqui: '+a.join('; ')+'.':'Você ainda não salvou programação aqui. Me diga: programação: e o compromisso.'}
+ if(q.includes('jogo')){const a=get('jogos',[]);return a.length?'Jogos pra você ver: '+a.join('; ')+'.':'Nenhum jogo salvo ainda. Me diga: jogo: e o nome/horário.'}
+ if(q.includes('oi')||q.includes('olá'))return 'Oi! Que bom falar com você. Pergunte o dia, sua programação ou seus jogos.';
+ return 'Entendi: “'+q+'”. Neste protótipo eu respondo dia, programação e jogos salvos aqui, e falo por voz. O cérebro completo fica no Vértice do PC.'}
+function perguntar(q){falar(responder(q))}
+function enviar(){const i=document.getElementById('txt');if(i.value.trim()){perguntar(i.value.trim());i.value=''}}
+function ouvir(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){falar('Este navegador não liberou reconhecimento de voz aqui. Escreva pra mim, ou abra no Safari atualizado.');return}
+ const r=new R();r.lang='pt-BR';estado.textContent='OUVINDO';r.onresult=e=>perguntar(e.results[0][0].transcript);r.onerror=()=>falar('Não consegui ouvir. Confira a permissão do microfone e tente de novo.');r.start()}
+async function camera(){try{let s;if(navigator.mediaDevices.getDisplayMedia){try{s=await navigator.mediaDevices.getDisplayMedia({video:true})}catch(e){}}
+ if(!s)s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+ const v=document.getElementById('vid');v.srcObject=s;v.style.display='block';falar('Estou vendo pela câmera. No iPhone, site não consegue ver a tela de outros apps — isso é limite do iOS.')}
+ catch(e){falar('Não consegui abrir a câmera. Confira a permissão no Safari.')}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
