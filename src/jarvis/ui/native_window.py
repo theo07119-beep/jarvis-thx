@@ -1140,70 +1140,81 @@ class NativeWindow:
                                    fill=pal["claro_txt"], width=3, capstyle="round")
 
     def _desenhar_boneco_vertice(self, cv, cx: float, cy: float) -> None:
-        """Boneco original do Vértice: perfilzinho vivo no centro do HUD."""
+        """Figura séria do Vértice: holograma de partículas formando um
+        guardião angular (sem fofura: sem bochecha, cachecol ou tênis)."""
         import math
         pal = self._pal
         ativo = self._estado in ("listening", "speaking", "thinking")
-        bob = math.sin(self._fase / 2.2) * (3 if ativo else 1.5)
+        bob = math.sin(self._fase / 3.0) * (2 if ativo else 1)
         cy += bob
-        # sombra + perninhas/tênis
-        cv.create_oval(cx-54, cy+82, cx+54, cy+96, fill=pal["campo"], outline="")
-        for dx in (-24, 24):
-            cv.create_line(cx+dx, cy+58, cx+dx, cy+78, fill="#0B2E1B", width=13, capstyle="round")
-            cv.create_oval(cx+dx-17, cy+74, cx+dx+19, cy+90, fill="#FFFFFF", outline=pal["acento"], width=2)
-            cv.create_line(cx+dx-12, cy+84, cx+dx+14, cy+84, fill=LARANJA, width=3, capstyle="round")
-        # bracinhos (um acena, outro acompanha a fala)
-        aceno = math.sin(self._fase / 1.7) * (14 if ativo else 5)
-        cv.create_line(cx-42, cy+28, cx-72, cy+2-aceno, fill=pal["acento_esc"], width=15, capstyle="round")
-        cv.create_line(cx+42, cy+28, cx+70, cy+48-(aceno/2), fill=pal["acento_esc"], width=15, capstyle="round")
-        cv.create_oval(cx-82, cy-12-aceno, cx-62, cy+8-aceno, fill="#F2C29B", outline="")
-        cv.create_oval(cx+60, cy+38-(aceno/2), cx+80, cy+58-(aceno/2), fill="#F2C29B", outline="")
-        # moletom verde com bolso e V brilhante
-        cv.create_oval(cx-50, cy+2, cx+50, cy+76, fill=pal["acento_esc"], outline=pal["acento"], width=3)
-        cv.create_oval(cx-38, cy+10, cx+38, cy+68, fill=pal["acento_claro"], outline="")
-        cv.create_text(cx, cy+38, text="V", fill="#FFFFFF", font=("Segoe UI", 34, "bold"))
-        cv.create_arc(cx-28, cy+42, cx+28, cy+76, start=200, extent=140, outline=pal["acento"], width=3, style="arc")
-        # cachecol laranja original
-        cv.create_oval(cx-38, cy-8, cx+38, cy+16, fill=LARANJA, outline="")
-        cv.create_polygon(cx+22, cy+8, cx+42, cy+12, cx+34, cy+42, cx+18, cy+34, fill=LARANJA, outline="")
-        # fone + cabeça redonda
-        cv.create_arc(cx-58, cy-72, cx+58, cy+28, start=15, extent=150, outline=pal["acento"], width=8, style="arc")
-        cv.create_oval(cx-52, cy-76, cx+52, cy+18, fill="#FFF7EA", outline=pal["acento"], width=3)
-        for dx in (-56, 56):
-            cv.create_oval(cx+dx-13, cy-34, cx+dx+13, cy+2, fill=pal["acento_esc"], outline=pal["claro_txt"], width=2)
-            cv.create_text(cx+dx, cy-16, text="V", fill="#FFFFFF", font=("Segoe UI", 10, "bold"))
-        # antena em V com pontinha luminosa
-        cv.create_line(cx, cy-74, cx-16, cy-96, fill=pal["acento"], width=5, capstyle="round")
-        cv.create_line(cx, cy-74, cx+16, cy-96, fill=pal["acento"], width=5, capstyle="round")
-        brilho = 6 + (2 if ativo and self._fase % 2 else 0)
-        for dx in (-18, 18):
-            cv.create_oval(cx+dx-brilho, cy-104-brilho, cx+dx+brilho, cy-104+brilho, fill=LARANJA, outline="#FFFFFF", width=2)
-        # visor escuro, olhos que piscam/olham, bochechas e boca viva
-        cv.create_oval(cx-40, cy-58, cx+40, cy+2, fill="#06180E", outline=pal["borda"], width=2)
-        pisca = (self._fase % 30) in (0, 1)
-        olhar = math.sin(self._fase / 5) * 3
-        for dx in (-17, 17):
+        verde, claro = pal["acento"], pal["claro_txt"]
+        # plataforma holográfica + anéis de projeção
+        for rx, ry, cor, larg in ((88,18,pal["borda"],2),(68,13,verde,2),(44,8,claro,1)):
+            cv.create_oval(cx-rx, cy+88-ry, cx+rx, cy+88+ry, outline=cor, width=larg)
+        for i in range(24):
+            a=math.radians(i*15+self._fase*2)
+            x,y=cx+80*math.cos(a),cy+88+15*math.sin(a)
+            cv.create_oval(x-1.5,y-1.5,x+1.5,y+1.5,fill=claro if i%4 else LARANJA,outline="")
+        # contorno angular da figura (cabeça, ombros, torso, braços)
+        seg=[((-30,-78),(30,-78)),((30,-78),(42,-38)),((42,-38),(24,-14)),((24,-14),(-24,-14)),
+             ((-24,-14),(-42,-38)),((-42,-38),(-30,-78)),((-24,-14),(-58,8)),((-58,8),(-70,58)),
+             ((-70,58),(-54,64)),((-54,64),(-38,22)),((24,-14),(58,8)),((58,8),(70,58)),
+             ((70,58),(54,64)),((54,64),(38,22)),((-38,22),(-28,82)),((-28,82),(28,82)),
+             ((28,82),(38,22)),((-58,8),(58,8))]
+        # linhas-guia finas
+        for (x1,y1),(x2,y2) in seg:
+            cv.create_line(cx+x1,cy+y1,cx+x2,cy+y2,fill=pal["acento_esc"],width=1)
+        # partículas formando a figura (determinísticas, tremulam leve)
+        n=0
+        for (x1,y1),(x2,y2) in seg:
+            dist=math.hypot(x2-x1,y2-y1); passos=max(4,int(dist/5))
+            for i in range(passos+1):
+                t=i/passos; n+=1
+                jx=math.sin(n*12.9898+self._fase*0.35)*1.6
+                jy=math.cos(n*7.233+self._fase*0.3)*1.6
+                x,y=cx+x1+(x2-x1)*t+jx,cy+y1+(y2-y1)*t+jy
+                r=1.1+(n%3)*0.55
+                cor=LARANJA if n%23==0 else (claro if n%4==0 else verde)
+                cv.create_oval(x-r,y-r,x+r,y+r,fill=cor,outline="")
+        # preenchimento interno esparso: poeira dentro do torso/cabeça
+        for i in range(90):
+            fx=math.sin(i*39.7)*0.5+math.sin(i*11.3)*0.5
+            fy=(i*37%100)/100
+            y=-72+fy*148
+            larg=34 if y<-14 else 30+18*math.sin((y+14)/96*math.pi)
+            x=fx*larg
+            if abs(x)<7 and 18<y<58: continue
+            r=0.8+(i%2)*0.5
+            cv.create_oval(cx+x-r,cy+y-r,cx+x+r,cy+y+r,fill=pal["acento_esc"] if i%3 else claro,outline="")
+        # crista em V séria + visor angular
+        cv.create_line(cx-24,cy-80,cx,cy-98,cx+24,cy-80,fill=claro,width=3,capstyle="round",joinstyle="round")
+        cv.create_polygon(cx-34,cy-58,cx+34,cy-58,cx+26,cy-24,cx-26,cy-24,outline=verde,fill="#04120A",width=2)
+        # olhos: fendas horizontais firmes (piscam raro)
+        pisca=(self._fase%42) in (0,)
+        for dx in (-16,16):
             if pisca:
-                cv.create_line(cx+dx-7, cy-34, cx+dx+7, cy-34, fill=pal["claro_txt"], width=4, capstyle="round")
+                cv.create_line(cx+dx-9,cy-42,cx+dx+9,cy-42,fill=claro,width=2,capstyle="round")
             else:
-                cv.create_oval(cx+dx-8+olhar, cy-44, cx+dx+8+olhar, cy-24, fill="#FFFFFF", outline="")
-                cv.create_oval(cx+dx-4+olhar, cy-40, cx+dx+4+olhar, cy-28, fill="#102016", outline="")
-                cv.create_oval(cx+dx-2+olhar, cy-39, cx+dx+2+olhar, cy-35, fill="#FFFFFF", outline="")
-        for dx in (-30, 30):
-            cv.create_oval(cx+dx-8, cy-20, cx+dx+8, cy-10, fill="#FFB59E", outline="")
-        if self._estado == "speaking":
-            abertura = 5 + abs(math.sin(self._fase / 1.4)) * 7
-            cv.create_oval(cx-10, cy-18, cx+10, cy-18+abertura*2, fill="#7A3B2E", outline="#FFFFFF", width=1)
-        elif self._estado == "thinking":
-            cv.create_oval(cx-5, cy-14, cx+5, cy-4, outline=pal["claro_txt"], width=3)
+                cv.create_line(cx+dx-10,cy-44,cx+dx+10,cy-44,fill=claro,width=4,capstyle="round")
+                cv.create_oval(cx+dx-2,cy-46,cx+dx+2,cy-42,fill="#FFFFFF",outline="")
+        # boca: linha de voz séria / onda ao falar
+        if self._estado=="speaking":
+            pts=[]
+            for i in range(13):
+                pts+=[cx-18+i*3,cy-30+math.sin(i*1.4+self._fase)*3]
+            cv.create_line(*pts,fill=LARANJA,width=2,smooth=True)
+        elif self._estado=="thinking":
+            cv.create_line(cx-8,cy-30,cx+8,cy-30,fill=claro,width=2,capstyle="round")
         else:
-            cv.create_arc(cx-13, cy-24, cx+13, cy-2, start=205, extent=130, outline="#FFFFFF", width=4, style="arc")
-        # faíscas originais ao redor
-        for i, (dx, dy) in enumerate(((-86,-70),(88,-58),(-92,34),(94,22))):
-            t = 5 + ((self._fase + i) % 3)
-            cor = LARANJA if i % 2 else pal["claro_txt"]
-            cv.create_line(cx+dx-t, cy+dy, cx+dx+t, cy+dy, fill=cor, width=2, capstyle="round")
-            cv.create_line(cx+dx, cy+dy-t, cx+dx, cy+dy+t, fill=cor, width=2, capstyle="round")
+            cv.create_line(cx-12,cy-30,cx+12,cy-30,fill=pal["cinza"],width=2,capstyle="round")
+        # núcleo V no peito (diamante de energia)
+        pulso=1+0.08*math.sin(self._fase/2)
+        cv.create_polygon(cx,cy+16,cx+15*pulso,cy+38,cx,cy+62,cx-15*pulso,cy+38,outline=LARANJA,fill="#0A2415",width=2)
+        cv.create_text(cx,cy+39,text="V",fill="#FFFFFF",font=("Segoe UI",17,"bold"))
+        # scanlines holográficas atravessando a figura
+        for k in range(5):
+            y=cy-66+((self._fase*3+k*34)%160)
+            cv.create_line(cx-58,y,cx+58,y,fill=pal["acento_esc"],width=1)
 
     def _desenhar_hero(self) -> None:
         """1.1.0 (mesma versão, interface refeita comparando com as outras
