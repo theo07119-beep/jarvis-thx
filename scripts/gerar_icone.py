@@ -1,8 +1,8 @@
-"""Gera o icone do Jarvis (src/jarvis/ui/jarvis.ico) em Python puro, sem Pillow.
+"""Gera o icone do Vértice (src/jarvis/ui/vertice.ico) em Python puro, sem Pillow.
 
 O .ico e binario e nao vai para o repositorio; num clone limpo (ou no build da nuvem)
 ele nao existe, e o PyInstaller/Inno Setup precisam dele. Este script desenha um icone
-estilo Jarvis (fundo escuro arredondado, anel brilhante ciano/verde com nucleo) pixel a
+Vértice (fundo verde-escuro, V verde-limão e ponto de luz) pixel a
 pixel, com bordas suaves por funcao de distancia, e grava um ICO multi-tamanho
 (16/32/48/64/128/256, PNGs embutidos).
 
@@ -26,7 +26,7 @@ import zlib
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-ICONE_PADRAO = RAIZ / "src" / "jarvis" / "ui" / "jarvis.ico"
+ICONE_PADRAO = RAIZ / "src" / "jarvis" / "ui" / "vertice.ico"
 TAMANHOS: tuple[int, ...] = (16, 32, 48, 64, 128, 256)
 
 # Cores (R, G, B) em 0..1.
@@ -62,42 +62,23 @@ def _distancia_quadrado_arredondado(x: float, y: float, metade: float, canto: fl
     return fora + dentro - canto
 
 
+def _dist_segmento(px,py,ax,ay,bx,by):
+    dx,dy=bx-ax,by-ay
+    t=max(0.0,min(1.0,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)))
+    return math.hypot(px-(ax+t*dx),py-(ay+t*dy))
+
 def _pixel(x: float, y: float, passo: float) -> tuple[int, int, int, int]:
-    """Cor RGBA de um pixel em coordenadas normalizadas (-1..1); ``passo`` = tamanho do pixel."""
-    # Fundo: quadrado arredondado escuro com degradê vertical.
     distancia_fundo = _distancia_quadrado_arredondado(x, y, 0.94, 0.24)
     alfa = _suave(passo, -passo, distancia_fundo)
     if alfa <= 0.0:
         return (0, 0, 0, 0)
-    cor = _misturar(_FUNDO_TOPO, _FUNDO_BASE, _limitar((y + 1.0) / 2.0))
-
-    raio = math.hypot(x, y)
-    angulo = (math.atan2(y, x) / math.tau) % 1.0  # 0..1 ao redor do centro
-    cor_anel = _misturar(_CIANO, _VERDE, 0.5 + 0.5 * math.sin(angulo * math.tau))
-
-    # Brilho difuso atras do anel (glow), mais forte perto dele.
-    cor = _misturar(cor, cor_anel, 0.35 * math.exp(-((raio - 0.62) ** 2) / 0.02))
-
-    # Anel externo principal.
-    cobertura = _suave(0.055 + passo, 0.055 - passo, abs(raio - 0.62))
-    cor = _misturar(cor, cor_anel, cobertura)
-
-    # Anel interno fino, mais discreto.
-    cobertura = _suave(0.022 + passo, 0.022 - passo, abs(raio - 0.43))
-    cor = _misturar(cor, _CIANO, 0.55 * cobertura)
-
-    # Nucleo brilhante com halo.
-    cor = _misturar(cor, _CIANO, 0.45 * math.exp(-(raio**2) / 0.045))
-    cobertura = _suave(0.16 + passo, 0.16 - passo, raio)
-    cor = _misturar(cor, _NUCLEO, cobertura)
-
-    return (
-        round(_limitar(cor[0]) * 255),
-        round(_limitar(cor[1]) * 255),
-        round(_limitar(cor[2]) * 255),
-        round(alfa * 255),
-    )
-
+    cor = (0.012, 0.075, 0.043)
+    d = min(_dist_segmento(x,y,-0.55,-0.45,0,0.62), _dist_segmento(x,y,0,0.62,0.55,-0.45))
+    cobertura = _suave(0.10+passo, 0.10-passo, d)
+    cor = _misturar(cor, (0.616,1.0,0.341), cobertura)
+    cobertura = _suave(0.11+passo, 0.11-passo, math.hypot(x,y+0.58))
+    cor = _misturar(cor, (0.0,0.902,0.463), cobertura)
+    return (round(_limitar(cor[0])*255), round(_limitar(cor[1])*255), round(_limitar(cor[2])*255), round(alfa*255))
 
 def desenhar(tamanho: int) -> bytes:
     """Pixels RGBA (linha a linha, de cima para baixo) do icone num tamanho."""
@@ -149,7 +130,7 @@ def gerar_ico(tamanhos: tuple[int, ...] = TAMANHOS) -> bytes:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Gera o icone do Jarvis (jarvis.ico).")
+    parser = argparse.ArgumentParser(description="Gera o icone do Vértice (vertice.ico).")
     parser.add_argument(
         "--forcar", action="store_true", help="refaz o icone mesmo se ele ja existir"
     )
@@ -157,7 +138,7 @@ def _parser() -> argparse.ArgumentParser:
         "--saida",
         type=Path,
         default=ICONE_PADRAO,
-        help="onde gravar o .ico (padrao: src/jarvis/ui/jarvis.ico)",
+        help="onde gravar o .ico (padrao: src/jarvis/ui/vertice.ico)",
     )
     return parser
 

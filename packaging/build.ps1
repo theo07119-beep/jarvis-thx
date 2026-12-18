@@ -101,9 +101,9 @@ if ($amostras.Count -eq 0) {
 }
 
 # --- icone ---------------------------------------------------------------------------------
-# O jarvis.ico e binario e nao vai para o repositorio: num clone limpo (ou no build da
+# O vertice.ico e binario e nao vai para o repositorio: num clone limpo (ou no build da
 # nuvem) ele nao existe, e o spec/Inno Setup precisam dele. Gera um se faltar.
-$Icone = Join-Path $Raiz "src\jarvis\ui\jarvis.ico"
+$Icone = Join-Path $Raiz "src\jarvis\ui\vertice.ico"
 if (-not (Test-Path $Icone)) {
     Escrever "Icone nao encontrado; gerando com scripts\gerar_icone.py"
     & $PyVenv (Join-Path $Raiz "scripts\gerar_icone.py")
