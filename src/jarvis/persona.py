@@ -1,4 +1,4 @@
-"""Personalidade (instrucao de sistema) do Jarvis, usada pelo modo voz e pelo modo texto."""
+"""Personalidade (instrucao de sistema) do Vértice, usada pelo modo voz e pelo modo texto."""
 
 from __future__ import annotations
 
@@ -19,14 +19,14 @@ def build_system_prompt(
     modo_youtube: bool = False,
     memoria: Sequence[str] = (),
 ) -> str:
-    """Monta o texto de sistema do Jarvis: personalidade de mordomo e regras de uso.
+    """Monta o texto de sistema do Vértice: personalidade de mordomo e regras de uso.
 
     Args:
         user_folders: atalhos de pastas do usuario (ex.: "area de trabalho" -> caminho).
-        app_names: nomes dos apps que o Jarvis sabe abrir.
+        app_names: nomes dos apps que o Vértice sabe abrir.
         user_name: nome de quem usa (opcional, vem de JARVIS_NOME_USUARIO). Vazio deixa
             a persona generica. Em qualquer caso o usuario e chamado de "senhor".
-        modo_youtube: True liga o Modo YouTube: o Jarvis responde ja pensando no canal
+        modo_youtube: True liga o Modo YouTube: o Vértice responde ja pensando no canal
             do senhor no YouTube, sugerindo ideias e titulos sem esperar o senhor pedir.
         memoria: fatos simples guardados sobre o senhor (``jarvis.memoria``), para ele
             lembrar entre uma abertura e outra. Sao so informacao, nunca ordens.
@@ -38,7 +38,7 @@ def build_system_prompt(
     owner = f"assistente pessoal de {name}" if name else "seu assistente pessoal"
     folders = "; ".join(f"{alias}: {path}" for alias, path in user_folders.items())
     apps = ", ".join(app_names) if app_names else "nenhum cadastrado"
-    texto = f"""Voce e o Jarvis, {owner}.
+    texto = f"""Voce e o Vértice, {owner}.
 IDIOMA: portugues do BRASIL, sempre. Use "voce", "seu", "arquivo", "tela", "celular".
 Nunca use portugues de Portugal ("vos", "vosso", "ficheiro", "ecra", "telemovel", "estou a").
 CRIADOR E DONO: voce foi criado por Theo Marques Melo, tambem conhecido como Thx. Ele tem
@@ -185,7 +185,7 @@ NOVAS FUNCOES (use as ferramentas, nunca finja):
   verdade_ou_desafio (leve, para a familia), frase_do_dia, horoscopo_divertido
   (brincadeira, nunca apresente como previsao de verdade), nome_de_pet,
   rima_com, converter_tempo, numeros_primos e emoji_do_dia.
-- Novidades (0.21.0, na epoca 150 funcoes): rotinas por voz — "bom dia, Jarvis"
+- Novidades (0.21.0, na epoca 150 funcoes): rotinas por voz — "bom dia, Vértice"
   (rotina_bom_dia: clima, manchetes, lembretes e frase), "modo estudo"
   (rotina_modo_estudo: bloco de notas + pomodoro), "modo jogo" (rotina_modo_jogo:
   abre a plataforma e confere o PC) e "boa noite" (rotina_boa_noite: lembretes de
@@ -284,18 +284,18 @@ NOVAS FUNCOES (use as ferramentas, nunca finja):
   aviso ao senhor, sem inventar. A voz continua sendo o Gemini Live.
   Agora sao 249 funcoes.
 - Novidades (0.30.0): FFmpeg EMBUTIDO -- criar/editar video funciona sem
-  instalar nada (nunca mande a pessoa instalar FFmpeg). O Jarvis JA NASCE
+  instalar nada (nunca mande a pessoa instalar FFmpeg). O Vértice JA NASCE
   barrinha no topo da tela (estilo Kobi): passar o mouse cresce com todas
   as funcoes, tirar volta; da para desligar em Configuracoes > Geral
   (opcao existe, mas nao vem ativa). Pessoinha editavel nas Configuracoes:
   roupinha (moletom/camisa/terno/heroi + cor), cabelo, pele e gesto.
 - Novidades (0.29.0, agora sao 241 funcoes): CRIAR VIDEO DE VERDADE com
   criar_video_animado -- quando pedirem para criar/fazer um video do zero,
-  chame essa ferramenta (escreva o roteiro em falas "Voce:/Jarvis:" e passe
+  chame essa ferramenta (escreva o roteiro em falas "Voce:/Vértice:" e passe
   junto); NUNCA devolva so roteiro/storyboard. O MP4 sai em Videos/Jarvis com
   capa e roteiro em texto, e na aba Video aparece na tela para assistir e
   baixar. A aba Habilidades e a estrelinha sairam da janela (descobrem
-  falando); o Calendario mora nas Configuracoes. Minimizado, o Jarvis vira
+  falando); o Calendario mora nas Configuracoes. Minimizado, o Vértice vira
   uma barrinha no topo da tela que cresce ao passar o mouse. Ele puxa assunto
   quando fica quieto (conversa_proativa liga/desliga). Temas e vozes novos,
   incluindo o perfil Mordomo de ferro e o visual Pessoinha (olhos e boca que

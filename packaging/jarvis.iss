@@ -1,4 +1,4 @@
-﻿; Instalador do Jarvis (Inno Setup 6).
+; Instalador do Jarvis (Inno Setup 6).
 ;
 ; Normalmente rodado pelo packaging\build.ps1, que passa a versao lida do pyproject.toml:
 ;   ISCC.exe /DAppVersion=0.12.1 /DDistDir=<raiz>\dist\Jarvis packaging\jarvis.iss
@@ -12,7 +12,7 @@
 #ifndef DistDir
   #define DistDir "..\dist\Jarvis"
 #endif
-#define AppName "Jarvis"
+#define AppName "Vértice"
 #define AppExe "Jarvis.exe"
 
 [Setup]
@@ -31,8 +31,8 @@ DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Jarvis-Setup-{#AppVersion}
-SetupIconFile=..\src\jarvis\ui\jarvis.ico
+OutputBaseFilename=Vertice-Setup-{#AppVersion}
+SetupIconFile=..\src\jarvis\ui\vertice.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 LicenseFile=..\LICENSE
@@ -56,11 +56,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\src\jarvis\ui\jarvis.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\jarvis\ui\vertice.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\jarvis.ico"; Comment: "Jarvis - assistente de voz"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\jarvis.ico"; Comment: "Jarvis - assistente de voz"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\vertice.ico"; Comment: "Vértice - assistente de voz"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\vertice.ico"; Comment: "Vértice - assistente de voz"; Tasks: desktopicon
 
 [Run]
 ; Sem skipifsilent: na atualizacao automatica (instalador silencioso) o Jarvis reabre

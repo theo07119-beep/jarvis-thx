@@ -1,10 +1,17 @@
 # Changelog
 
-Todas as mudanças importantes do Jarvis ficam registradas aqui.
+Todas as mudanças importantes do Vértice ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/). O dia a dia do desenvolvimento está
 em [docs/DIARIO.md](docs/DIARIO.md).
+
+## [0.33.0] - 2026-12-18
+
+- **Novo nome e logo: Vértice.** O assistente criado pelo Theo agora tem identidade própria (logo V com ponto de luz). Vídeos futuros usam Vértice. Configurações, memória e atualização de quem já tinha são preservadas.
+- **Só a voz do dono (opcional, desligado por padrão):** lê 3 frases, guarda só números da voz no PC de quem baixou (nenhum áudio salvo) e compara falas novas. Trava de conveniência, não segurança de banco.
+- **Confirmação por "sim":** ação importante fica pendente e só executa com o "sim"; "não" ou expirou, cancela.
+- **Cérebro na nuvem, leve no PC:** IA via API (Gemini e outras configuráveis com reserva); o que roda local é só a parte leve no computador de quem baixou, sem modelo pesado.
 
 ## [0.32.0] - 2026-12-16
 

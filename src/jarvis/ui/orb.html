@@ -6,7 +6,7 @@
      pywebview (evaluate_js usa eval() e a ponte window.pywebview.api e criada com new Function). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jarvis</title>
+<title>Vértice</title>
 <style>
   /* Paletas: o JavaScript aplica data-paleta no body conforme o visual atual. */
   body, body[data-paleta="petroleo"] {
@@ -1438,7 +1438,7 @@
     registrar(def) {
       try {
         if (!def || typeof def.id !== "string" || typeof def.criar !== "function") {
-          console.error("Jarvis: visual invalido ignorado", def && def.id);
+          console.error("Vértice: visual invalido ignorado", def && def.id);
           return false;
         }
         const i = lista.findIndex((d) => d.id === def.id);
@@ -1446,7 +1446,7 @@
         if (typeof api.aoRegistrar === "function") api.aoRegistrar(def);
         return true;
       } catch (erro) {
-        console.error("Jarvis: falha ao registrar visual", erro);
+        console.error("Vértice: falha ao registrar visual", erro);
         return false;
       }
     },
@@ -1485,7 +1485,7 @@
     </svg>
     <span id="btn-tradutor-texto">Tradutor</span>
   </button>
-  <button id="btn-mute" type="button" aria-pressed="false" aria-label="Mutar o microfone" title="Mutar o microfone (Ctrl+M): o Jarvis para de ouvir você">
+  <button id="btn-mute" type="button" aria-pressed="false" aria-label="Mutar o microfone" title="Mutar o microfone (Ctrl+M): o Vértice para de ouvir você">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="6" y="1.5" width="4" height="8" rx="2"></rect>
       <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0"></path>
@@ -1494,7 +1494,7 @@
     </svg>
     <span id="btn-mute-texto">Microfone</span>
   </button>
-  <button id="btn-camera" type="button" aria-pressed="false" aria-label="Ligar a câmera para o Jarvis enxergar" title="Câmera: o Jarvis enxerga o que você mostra">
+  <button id="btn-camera" type="button" aria-pressed="false" aria-label="Ligar a câmera para o Vértice enxergar" title="Câmera: o Vértice enxerga o que você mostra">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
       <rect x="1.5" y="4.5" width="8.5" height="7" rx="1.2"></rect>
       <path d="M10 7.2 14.5 4.8v6.4L10 8.8"></path>
@@ -1509,13 +1509,13 @@
       <path d="M8 1.2v2.1M8 12.7v2.1M1.2 8h2.1M12.7 8h2.1M3.2 3.2l1.5 1.5M11.3 11.3l1.5 1.5M3.2 12.8l1.5-1.5M11.3 4.7l1.5-1.5"></path>
     </svg>
   </button>
-  <button id="btn-janela-grande" type="button" aria-label="Abrir a janela grande do Jarvis" title="Janela grande">
+  <button id="btn-janela-grande" type="button" aria-label="Abrir a janela grande do Vértice" title="Janela grande">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"></path>
     </svg>
     <span>Janela grande</span>
   </button>
-  <button id="btn-trocar" type="button" aria-label="Trocar visual do Jarvis" title="Trocar visual">
+  <button id="btn-trocar" type="button" aria-label="Trocar visual do Vértice" title="Trocar visual">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
       <rect x="1.5" y="1.5" width="5" height="5" rx="0.8"></rect>
       <rect x="9.5" y="1.5" width="5" height="5" rx="0.8"></rect>
@@ -1527,11 +1527,11 @@
 </header>
 
 <!-- Ilha no topo: passar o mouse (ou clicar/Esc) expande o painel ancorado nela -->
-<button id="mini-pilula" type="button" data-estado="idle" aria-label="Abrir o painel do Jarvis">
+<button id="mini-pilula" type="button" data-estado="idle" aria-label="Abrir o painel do Vértice">
   <span class="mini-orbe" aria-hidden="true"><i class="mini-orbe-anel"></i><i class="mini-orbe-nucleo"></i></span>
   <span class="mini-textos">
     <span class="mini-linha">
-      <span class="mini-marca" aria-hidden="true">JARVIS</span>
+      <span class="mini-marca" aria-hidden="true">VÉRTICE</span>
       <span class="mini-sep" aria-hidden="true">·</span>
       <span id="mini-estado" role="status" aria-live="polite">em espera</span>
     </span>
@@ -1544,7 +1544,7 @@
 </button>
 
 <!-- Abinhas principais: organizam a janela em seções (design nosso, temas existentes) -->
-<nav id="abas-principais" role="tablist" aria-label="Seções principais do Jarvis">
+<nav id="abas-principais" role="tablist" aria-label="Seções principais do Vértice">
   <button id="aba-inicio" type="button" role="tab" aria-controls="painel-inicio" aria-selected="true" tabindex="0" data-aba-principal="inicio"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><circle cx="8" cy="8" r="6.2" stroke-dasharray="2.4 2.2"></circle></svg><span>Início</span></button>
   <button id="aba-video" type="button" role="tab" aria-controls="painel-video" aria-selected="false" tabindex="-1" data-aba-principal="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.6"></rect><path d="M6.6 6v4l3.4-2-3.4-2Z"></path></svg><span>Vídeo</span></button>
 </nav>
@@ -1631,7 +1631,7 @@
     <div class="grande">J.A.R.V.I.S</div>
     <div class="rotulo">Assistente pessoal</div>
   </div>
-  <div id="linha-min" aria-live="polite"><span class="rotulo">Jarvis</span><span class="txt">—</span></div>
+  <div id="linha-min" aria-live="polite"><span class="rotulo">Vértice</span><span class="txt">—</span></div>
 </div>
 
 <!-- Sem HUD (hud: false): status e legenda como no orb original -->
@@ -1657,15 +1657,15 @@
   </div>
 </section>
 
-<!-- Chat por texto: escrever e apertar Enter (ou Enviar) conversa com o Jarvis
+<!-- Chat por texto: escrever e apertar Enter (ou Enviar) conversa com o Vértice
      sem microfone; a resposta aparece em legenda e continua falada. -->
 <div id="chat-texto" role="group" aria-label="Conversar por texto">
-  <label class="sr-only" for="chat-entrada">Escreva uma mensagem para o Jarvis</label>
+  <label class="sr-only" for="chat-entrada">Escreva uma mensagem para o Vértice</label>
   <input id="chat-entrada" type="text" maxlength="2000" autocomplete="off"
-         placeholder="Escreva para o Jarvis… (Enter envia)"
-         aria-label="Escreva uma mensagem para o Jarvis">
+         placeholder="Escreva para o Vértice… (Enter envia)"
+         aria-label="Escreva uma mensagem para o Vértice">
   <button id="chat-enviar" type="button"
-          aria-label="Enviar mensagem de texto para o Jarvis"><span>Enviar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"></path></svg></button>
+          aria-label="Enviar mensagem de texto para o Vértice"><span>Enviar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"></path></svg></button>
   <span id="chat-status" class="sr-only" role="status" aria-live="polite"></span>
 </div>
 
@@ -1714,8 +1714,8 @@
         </div>
       </div>
       <div class="campo">
-        <label for="video-ia-roteiro">Roteiro <span class="fraco">(opcional — uma fala por linha: "Você: ..." / "Jarvis: ...")</span></label>
-        <textarea id="video-ia-roteiro" maxlength="4000" placeholder="Você: Jarvis, me explica isso!&#10;Jarvis: Claro, senhor. É mais simples do que parece."></textarea>
+        <label for="video-ia-roteiro">Roteiro <span class="fraco">(opcional — uma fala por linha: "Você: ..." / "Vértice: ...")</span></label>
+        <textarea id="video-ia-roteiro" maxlength="4000" placeholder="Você: Vértice, me explica isso!&#10;Vértice: Claro, senhor. É mais simples do que parece."></textarea>
       </div>
       <div class="campo">
         <label for="video-ia-cta">Palavra do CTA <span class="fraco">(opcional, ex.: PYTHON)</span></label>
@@ -1759,10 +1759,10 @@
   </div>
 </section>
 
-<!-- Previa da camera: o que o Jarvis esta vendo agora (nada fica gravado) -->
+<!-- Previa da camera: o que o Vértice esta vendo agora (nada fica gravado) -->
 <div id="camera-previa-caixa" hidden>
-  <img id="camera-previa" alt="Prévia da câmera: o que o Jarvis está vendo">
-  <div id="camera-previa-legenda"><span class="ponto-camera" aria-hidden="true"></span><span>O Jarvis está vendo isto. Nada fica gravado nem salvo.</span></div>
+  <img id="camera-previa" alt="Prévia da câmera: o que o Vértice está vendo">
+  <div id="camera-previa-legenda"><span class="ponto-camera" aria-hidden="true"></span><span>O Vértice está vendo isto. Nada fica gravado nem salvo.</span></div>
 </div>
 <div id="camera-aviso" role="status" aria-live="polite" hidden></div>
 
@@ -1788,7 +1788,7 @@
   </button>
 </div>
 
-<!-- Aviso: nova versao do Jarvis disponivel -->
+<!-- Aviso: nova versao do Vértice disponivel -->
 <div id="aviso-atualizacao" role="alert" hidden>
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
     <path d="M8 2v8M4.8 6.8 8 10l3.2-3.2M2.5 13.5h11"></path>
@@ -1807,7 +1807,7 @@
     </div>
     <div class="assist-corpo">
       <section class="passo" data-passo="1" aria-labelledby="assist-t1">
-        <h1 id="assist-t1" tabindex="-1">Olá, eu sou o Jarvis</h1>
+        <h1 id="assist-t1" tabindex="-1">Olá, eu sou o Vértice</h1>
         <p>Sou o seu assistente pessoal de voz. Vamos deixar tudo pronto em poucos minutos: a chave do Google, o microfone e o meu jeito de falar.</p>
       </section>
 
@@ -1839,7 +1839,7 @@
 
       <section class="passo" data-passo="3" aria-labelledby="assist-t3" hidden>
         <h1 id="assist-t3" tabindex="-1">Microfone</h1>
-        <p>Fale alguma coisa, por exemplo “Oi, Jarvis”. A barra tem que se mexer com a sua voz.</p>
+        <p>Fale alguma coisa, por exemplo “Oi, Vértice”. A barra tem que se mexer com a sua voz.</p>
         <div id="assist-medidor" class="medidor" role="meter" aria-label="Volume do microfone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div>
         <p id="assist-mic-res" class="resultado" role="status" aria-live="polite"></p>
         <div class="nota">Use fone de ouvido: assim eu não escuto a minha própria voz pela caixa de som e não me interrompo sozinho.</div>
@@ -1872,7 +1872,7 @@
       <section class="passo" data-passo="6" aria-labelledby="assist-t6" hidden>
         <h1 id="assist-t6" tabindex="-1">Tudo pronto<span id="assist-pronto-nome"></span>!</h1>
         <p>Quando eu começar, é só falar comigo. Experimente dizer:</p>
-        <p class="exemplo">“Jarvis, que horas são?”</p>
+        <p class="exemplo">“Vértice, que horas são?”</p>
         <p class="fraco">Para mudar a voz, a chave, o visual ou as permissões depois, use a engrenagem no canto de cima.</p>
         <p id="assist-fim-res" class="resultado" role="status" aria-live="polite"></p>
       </section>
@@ -1909,7 +1909,7 @@
     </div>
     <div class="config-corpo">
       <section id="cfg-painel-geral" role="tabpanel" aria-labelledby="cfg-aba-geral" tabindex="0">
-        <p class="intro-aba">Seu nome, a <b>voz</b>, o <b>visual</b> e os jeitos de acordar o Jarvis — tudo num lugar só.</p>
+        <p class="intro-aba">Seu nome, a <b>voz</b>, o <b>visual</b> e os jeitos de acordar o Vértice — tudo num lugar só.</p>
         <div class="campo">
           <label for="cfg-nome">Como devo te chamar? <span class="fraco">(opcional)</span></label>
           <input id="cfg-nome" type="text" maxlength="40" autocomplete="off" spellcheck="false">
@@ -1935,19 +1935,19 @@
         <p class="fraco pequeno">Sem fone, eu evito me ouvir pela caixa de som (fico surdo enquanto falo).</p>
         <h2>YouTube</h2>
         <label class="check"><input id="cfg-modo-youtube" type="checkbox" role="switch"> Modo YouTube</label>
-        <p class="fraco pequeno">O Jarvis já responde pensando no seu canal: sugere ideias e títulos e oferece o roteiro de Shorts.</p>
+        <p class="fraco pequeno">O Vértice já responde pensando no seu canal: sugere ideias e títulos e oferece o roteiro de Shorts.</p>
         <div class="campo">
           <label for="cfg-canal-youtube">Seu canal no YouTube <span class="fraco">(opcional)</span></label>
           <input id="cfg-canal-youtube" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="@seucanal">
           <p class="fraco pequeno">Com o canal salvo, peça "abre meu canal" e ele abre direto. Aceita @seucanal ou o link completo.</p>
         </div>
         <h2>Câmera</h2>
-        <label class="check"><input id="cfg-camera" type="checkbox" role="switch"> Câmera ligada — o Jarvis enxerga</label>
-        <p class="fraco pequeno">Com a câmera ligada, o Jarvis vê você, quem estiver com você e o que você mostrar para a webcam. Pergunte "o que você está vendo?" ou "olha isso aqui". A janela mostra uma prévia pequena do que ele está vendo, e dá para ligar e desligar também pelo botão <b>Câmera</b> no topo da janela. Sem câmera no computador, ele avisa e continua só na voz.</p>
+        <label class="check"><input id="cfg-camera" type="checkbox" role="switch"> Câmera ligada — o Vértice enxerga</label>
+        <p class="fraco pequeno">Com a câmera ligada, o Vértice vê você, quem estiver com você e o que você mostrar para a webcam. Pergunte "o que você está vendo?" ou "olha isso aqui". A janela mostra uma prévia pequena do que ele está vendo, e dá para ligar e desligar também pelo botão <b>Câmera</b> no topo da janela. Sem câmera no computador, ele avisa e continua só na voz.</p>
         <p class="fraco pequeno">Privacidade: a câmera só liga quando você quer e começa desligada. As imagens vão só para a conversa com o Gemini, igual à sua voz — nada é gravado nem salvo no computador. Escondido na bandeja ou fechado, a câmera desliga.</p>
         <h2>Acordar com duas palmas</h2>
         <label class="check"><input id="cfg-palmas" type="checkbox" role="switch"> Acordar com duas palmas</label>
-        <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Jarvis na bandeja do sistema, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Jarvis do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
+        <p class="fraco pequeno">Com isso ligado, fechar a janela (X) esconde o Vértice na bandeja do sistema, perto do relógio. Bata duas palmas e ele abre a janela já ouvindo, igual ao Vértice do Homem de Ferro. Para encerrar de verdade, clique com o botão direito no ícone da bandeja e escolha "Sair de verdade".</p>
         <p class="fraco pequeno">Privacidade: a escuta das palmas é 100% neste computador. Nada é gravado, salvo ou enviado — ele só reconhece o padrão das duas palmas, e o assistente de voz fica desligado enquanto a janela está escondida.</p>
         <div class="campo">
           <label for="cfg-palmas-sensibilidade">Sensibilidade das palmas</label>
@@ -1959,12 +1959,12 @@
           <p class="fraco pequeno">Se ele acordar sozinho com barulhos, baixe. Se não acordar com as suas palmas, suba.</p>
         </div>
         <label class="check"><input id="cfg-iniciar-com-windows" type="checkbox" role="switch"> Iniciar com o sistema</label>
-        <p class="fraco pequeno">Quando o computador liga, o Jarvis já fica escondido na bandeja, de prontidão para as duas palmas. Não precisa de administrador e dá para desligar aqui quando quiser.</p>
+        <p class="fraco pequeno">Quando o computador liga, o Vértice já fica escondido na bandeja, de prontidão para as duas palmas. Não precisa de administrador e dá para desligar aqui quando quiser.</p>
         <h2>Conversa</h2>
         <label class="check"><input id="cfg-puxar-assunto" type="checkbox" role="switch" checked> Puxar assunto quando ficar quieto</label>
-        <p class="fraco pequeno">Se ninguém falar por uns minutos, o Jarvis puxa um assunto leve sozinho. Desligue se enjoar — também dá para falar "para de puxar assunto".</p>
+        <p class="fraco pequeno">Se ninguém falar por uns minutos, o Vértice puxa um assunto leve sozinho. Desligue se enjoar — também dá para falar "para de puxar assunto".</p>
         <label class="check"><input id="cfg-barrinha" type="checkbox" role="switch" checked> Ilha no topo (jeito padrão)</label>
-        <p class="fraco pequeno">O Jarvis já nasce como uma pílula lá em cima, onde você deixar ela (ele lembra o monitor e o lugar), mostrando se está ouvindo, pensando, falando ou executando algo. Passar o mouse expande a pílula num painel, tirar o mouse volta pra pílula — a janela grande só abre se você pedir (botão no painel ou desmarcar aqui). Atalho: Ctrl+B.</p>
+        <p class="fraco pequeno">O Vértice já nasce como uma pílula lá em cima, onde você deixar ela (ele lembra o monitor e o lugar), mostrando se está ouvindo, pensando, falando ou executando algo. Passar o mouse expande a pílula num painel, tirar o mouse volta pra pílula — a janela grande só abre se você pedir (botão no painel ou desmarcar aqui). Atalho: Ctrl+B.</p>
         <div class="campo">
           <label for="cfg-barrinha-abrir">Tempo do mouse na pílula pra abrir o painel</label>
           <select id="cfg-barrinha-abrir">
@@ -2005,7 +2005,7 @@
         <fieldset>
           <legend>Tema de cor <span class="fraco">— muda na hora, sem reiniciar</span></legend>
           <div id="cfg-temas" class="cartoes-tema"></div>
-          <p class="fraco pequeno">O tema pinta a janela e o visual. Também dá para pedir por voz: "Jarvis, muda o tema para roxo".</p>
+          <p class="fraco pequeno">O tema pinta a janela e o visual. Também dá para pedir por voz: "Vértice, muda o tema para roxo".</p>
         </fieldset>
       </section>
 
@@ -2195,7 +2195,7 @@
         <div class="criador">
           <span class="rotulo">Criado por</span>
           <strong class="criador-nome">Theo Marques Melo (Thx)</strong>
-          <p class="criador-bio">Tenho 13 anos (faço 14 em 14 de fevereiro), gosto de programar e já fiz cursos de programação. Nas minhas palavras: mente gênio — sou TEA nível 1 e tenho QI 128. Criei o Jarvis para qualquer pessoa usar de graça.</p>
+          <p class="criador-bio">Tenho 13 anos (faço 14 em 14 de fevereiro), gosto de programar e já fiz cursos de programação. Nas minhas palavras: mente gênio — sou TEA nível 1 e tenho QI 128. Criei o Vértice para qualquer pessoa usar de graça.</p>
         </div>
         <dl class="sobre">
           <dt class="rotulo">Versão</dt><dd><span id="cfg-versao" class="dado selecionavel">—</span></dd>
@@ -2209,7 +2209,7 @@
         <p id="cfg-downloads" class="resultado" role="status" aria-live="polite" hidden></p>
         <h2>Atualizações</h2>
         <label class="check"><input id="cfg-atualizacao-automatica" type="checkbox" role="switch"> Procurar atualizações ao abrir</label>
-        <p class="fraco pequeno">Ao abrir, o Jarvis confere se saiu uma versão nova e avisa aqui na janela. Atualizar é um clique: ele baixa do repositório oficial, confere o arquivo (SHA-256) e instala sozinho, sem apagar suas configurações.</p>
+        <p class="fraco pequeno">Ao abrir, o Vértice confere se saiu uma versão nova e avisa aqui na janela. Atualizar é um clique: ele baixa do repositório oficial, confere o arquivo (SHA-256) e instala sozinho, sem apagar suas configurações.</p>
         <div class="acoes">
           <button id="cfg-verificar-atualizacao" class="botao" type="button">Verificar atualizações</button>
         </div>
@@ -2230,7 +2230,7 @@
 <div id="escolha" role="dialog" aria-modal="true" aria-labelledby="escolha-titulo" hidden>
   <div class="cabeca">
     <div>
-      <h1 id="escolha-titulo">Escolha o visual do Jarvis</h1>
+      <h1 id="escolha-titulo">Escolha o visual do Vértice</h1>
       <p class="sub">Clique num cartão para usar. Dá para trocar depois pelo botão no canto.</p>
     </div>
     <span class="espaco"></span>
@@ -2248,7 +2248,7 @@
 
 <script>
 "use strict";
-// Shell da janela do Jarvis: escolhe o visual, suaviza estado/volume, desenha a cena e o HUD.
+// Shell da janela do Vértice: escolhe o visual, suaviza estado/volume, desenha a cena e o HUD.
 // O Python chama window.jarvis.setState/setLevel/addLine/addTool/setLatency.
 (function () {
   // ------------------------------------------------------------------ configuracao
@@ -2303,7 +2303,7 @@
   // O tema vence a paleta do visual: CSS (data-tema) e q.cores dos visuais.
   // Cada tema traz TODOS os campos que os visuais leem (clara/ouvindo/...).
   const TEMAS_COR = [
-    { id: "azul", nome: "Azul Jarvis" },
+    { id: "azul", nome: "Azul Vértice" },
     { id: "verde", nome: "Verde" },
     { id: "roxo", nome: "Roxo" },
     { id: "vermelho", nome: "Vermelho" },
@@ -2462,7 +2462,7 @@
   const conversa = [];          // {quem, texto}
   const atividade = [];         // {hora, nome, ok}
   const latencias = [];         // segundos
-  let ultimaFalaJarvis = "";
+  let ultimaFalaVértice = "";
   let ultimaFerramenta = "";
   let acaoAte = 0;
   let timerLegendaSimples = null;
@@ -2471,7 +2471,7 @@
   const sessao = {
     inicioMs: performance.now(),   // para duracoes
     inicioData: new Date(),        // para "desde HH:MM"
-    falasVoce: 0, falasJarvis: 0,
+    falasVoce: 0, falasVértice: 0,
     acoesOk: 0, acoesFalha: 0,
     ferramentas: new Map(),        // nome legivel -> {total, falhas, ultima}
     latN: 0, latSoma: 0, latMin: Infinity, latMax: -Infinity,
@@ -2521,7 +2521,7 @@
     return String(nome == null ? "" : nome).replace(/_/g, " ").trim() || "—";
   }
   function rotuloQuem(quem) {
-    return quem === "jarvis" ? "Jarvis" : quem === "voce" ? "Você" : "Aviso";
+    return quem === "jarvis" ? "Vértice" : quem === "voce" ? "Você" : "Aviso";
   }
   function hexRgba(hex, a) {
     const n = parseInt(String(hex).slice(1), 16) || 0;
@@ -2622,7 +2622,7 @@
       if (!inst || typeof inst.desenhar !== "function") throw new Error("criar() sem desenhar()");
       return { def, inst };
     } catch (erro) {
-      logarUmaVez("criar:" + def.id, "Jarvis: falha ao criar o visual", def.id, erro);
+      logarUmaVez("criar:" + def.id, "Vértice: falha ao criar o visual", def.id, erro);
       if (def.id !== "globo") return criarInstancia(defGlobo());
       if (def !== RESERVA) return criarInstancia(RESERVA);
       return { def: RESERVA, inst: RESERVA.criar() };
@@ -2660,10 +2660,10 @@
     if (!pv || !pv.api || typeof pv.api.salvar_visual !== "function") return;
     try {
       Promise.resolve(pv.api.salvar_visual(id))
-        .then((ok) => { if (ok === false) console.warn("Jarvis: não consegui salvar o visual", id); })
-        .catch((erro) => console.error("Jarvis: erro ao salvar o visual", erro));
+        .then((ok) => { if (ok === false) console.warn("Vértice: não consegui salvar o visual", id); })
+        .catch((erro) => console.error("Vértice: erro ao salvar o visual", erro));
     } catch (erro) {
-      console.error("Jarvis: erro ao salvar o visual", erro);
+      console.error("Vértice: erro ao salvar o visual", erro);
     }
   }
 
@@ -2690,7 +2690,7 @@
       instAtual.desenhar(ctx, q);
     } catch (erro) {
       ctx.restore();
-      logarUmaVez("desenhar:" + defAtual.id, "Jarvis: erro no visual", defAtual.id, erro);
+      logarUmaVez("desenhar:" + defAtual.id, "Vértice: erro no visual", defAtual.id, erro);
       // Visual com erro cai para o globo (sem salvar a troca); o globo cai para o circulo.
       const proximo = defAtual.id !== "globo" ? defGlobo() : RESERVA;
       aplicarVisual(defAtual === proximo ? RESERVA : proximo);
@@ -2915,7 +2915,7 @@
   }
 
   function renderSessao() {
-    setTexto(el.sesFalas, sessao.falasVoce + sessao.falasJarvis ? sessao.falasVoce + " · " + sessao.falasJarvis : "—");
+    setTexto(el.sesFalas, sessao.falasVoce + sessao.falasVértice ? sessao.falasVoce + " · " + sessao.falasVértice : "—");
     const totalAcoes = sessao.acoesOk + sessao.acoesFalha;
     const ac = el.sesAcoes;
     ac.replaceChildren();
@@ -3024,7 +3024,7 @@
   }
 
   function amostrarNivel() {
-    // So mede a entrada quando ele nao esta falando (ai o nivel e a voz do Jarvis).
+    // So mede a entrada quando ele nao esta falando (ai o nivel e a voz do Vértice).
     const medindo = estado !== "speaking" && estado !== "offline";
     histNivel[histPos] = medindo ? suave.nivel : NaN;
     histPos = (histPos + 1) % HIST_N;
@@ -3188,7 +3188,7 @@
         if (!inst || typeof inst.desenhar !== "function") throw new Error("criar() sem desenhar()");
       } catch (e) {
         erro = true;
-        logarUmaVez("previa-criar:" + def.id, "Jarvis: falha ao criar a prévia", def.id, e);
+        logarUmaVez("previa-criar:" + def.id, "Vértice: falha ao criar a prévia", def.id, e);
       }
       previas.push({
         def, inst, erro, canvas: cv, ctx: cv.getContext("2d"), desvio: i * 0.83,
@@ -3234,7 +3234,7 @@
         p.inst.desenhar(c, pq);
       } catch (e) {
         p.erro = true;
-        logarUmaVez("previa:" + p.def.id, "Jarvis: erro na prévia do visual", p.def.id, e);
+        logarUmaVez("previa:" + p.def.id, "Vértice: erro na prévia do visual", p.def.id, e);
       }
       c.restore();
     }
@@ -3275,7 +3275,7 @@
     trocarVisual(id);
     salvarEscolha(obterDef(id).id);
     if (typeof aoEscolherVisual === "function") {
-      try { aoEscolherVisual(obterDef(id)); } catch (erro) { console.error("Jarvis: erro ao avisar a escolha", erro); }
+      try { aoEscolherVisual(obterDef(id)); } catch (erro) { console.error("Vértice: erro ao avisar a escolha", erro); }
     }
   }
 
@@ -3417,7 +3417,7 @@
     let timer = 0;
     const limiteMs = nome === "atualizar_agora" ? 300000 : LIMITE_API_MS;
     const limite = new Promise((resolver) => {
-      timer = setTimeout(() => resolver({ ok: false, mensagem: "O Jarvis demorou demais para responder. Tente de novo." }), limiteMs);
+      timer = setTimeout(() => resolver({ ok: false, mensagem: "O Vértice demorou demais para responder. Tente de novo." }), limiteMs);
     });
     let chamada;
     try {
@@ -3427,7 +3427,7 @@
     }
     return Promise.race([chamada, limite])
       .catch((erro) => {
-        console.error("Jarvis: erro ao chamar", nome, erro && erro.message ? erro.message : erro);
+        console.error("Vértice: erro ao chamar", nome, erro && erro.message ? erro.message : erro);
         return { ok: false, mensagem: "Erro inesperado. Tente de novo." };
       })
       .finally(() => clearTimeout(timer));
@@ -3505,7 +3505,7 @@
     ],
     sempre_bloqueado: [
       "Arquivos de chave e senha (.env e afins)", "Pasta do Windows", "Arquivos de Programas", "ProgramData",
-      "Raiz dos discos (como C:\\)", "A pasta do próprio Jarvis e das configurações dele",
+      "Raiz dos discos (como C:\\)", "A pasta do próprio Vértice e das configurações dele",
       "Terminal, PowerShell, Prompt de Comando, Regedit, executáveis e scripts", "Pastas de rede",
     ],
   };
@@ -3738,7 +3738,7 @@
       await audio.play();
     } catch (erro) {
       fim();
-      console.warn("Jarvis: não consegui tocar a amostra", id);
+      console.warn("Vértice: não consegui tocar a amostra", id);
     }
   }
 
@@ -4142,7 +4142,7 @@
     if (!deuCerto(r)) { falhar(mensagemDe(r, "Não consegui salvar as permissões.") + " Volte ao passo 5 e tente de novo."); return; }
     mostrarResultado(ax.fimRes, "neutro", "Aplicando… pode levar alguns segundos.");
     r = await api("concluir_configuracao");
-    if (!deuCerto(r)) { falhar(mensagemDe(r, "Não consegui iniciar o Jarvis.")); return; }
+    if (!deuCerto(r)) { falhar(mensagemDe(r, "Não consegui iniciar o Vértice.")); return; }
     Object.assign(cfgEstado, prefs, { configurado: true, tem_chave: true, chave_final: mascara(chave), permissoes: perms });
     testeAssist.limpar();     // a chave nao fica no DOM
     restaurar();
@@ -4309,10 +4309,10 @@
     if (!el) return;
     if (Number.isInteger(cfgEstado.downloads)) {
       // Numero publico e honesto: downloads do instalador no GitHub.
-      // Nao e "pessoas online agora" (isso o Jarvis nao tem como saber).
+      // Nao e "pessoas online agora" (isso o Vértice nao tem como saber).
       el.hidden = false;
       mostrarResultado(el, "ok",
-        "Downloads do Jarvis: " + cfgEstado.downloads.toLocaleString("pt-BR"));
+        "Downloads do Vértice: " + cfgEstado.downloads.toLocaleString("pt-BR"));
     } else {
       el.hidden = true;
       mostrarResultado(el, null, "");
@@ -4332,7 +4332,7 @@
       }
     } finally { downloadsBuscando = false; }
   }
-  // Qual voz o Jarvis usa (Google ou ElevenLabs), sem apagar a chave do ElevenLabs.
+  // Qual voz o Vértice usa (Google ou ElevenLabs), sem apagar a chave do ElevenLabs.
   function definirFonte(fonte) {
     const podeEleven = cfgEstado.elevenlabs.configurado;
     painel.fonte = fonte === "elevenlabs" && podeEleven ? "elevenlabs" : "google";
@@ -4358,7 +4358,7 @@
   }
   // Palmas valem NA HORA, sem precisar do botao Salvar: ligar o interruptor ja
   // salva, sobe a bandeja e confirma na tela (antes, fechar o painel sem salvar
-  // descartava a opcao e o X encerrava o Jarvis sem a pessoa entender).
+  // descartava a opcao e o X encerrava o Vértice sem a pessoa entender).
   async function aplicarPalmasAgora() {
     const ligado = cx.palmas.checked;
     const sensibilidade = cx.palmasSensibilidade.value;
@@ -4403,7 +4403,7 @@
     btnCamera.classList.toggle("ligada", cameraAtiva);
     btnCamera.setAttribute("aria-pressed", String(cameraAtiva));
     btnCamera.setAttribute("aria-label", cameraAtiva
-      ? "Desligar a câmera" : "Ligar a câmera para o Jarvis enxergar");
+      ? "Desligar a câmera" : "Ligar a câmera para o Vértice enxergar");
     cx.camera.checked = cfgEstado.camera === true;
     if (!cameraAtiva) {
       cameraCaixa.hidden = true;
@@ -4426,7 +4426,7 @@
     }
     refletirCamera(cfgEstado.camera_ativa === true);
     mostrarAvisoCamera(mensagemDe(r, ligado
-      ? "Pronto! O Jarvis está vendo pela câmera."
+      ? "Pronto! O Vértice está vendo pela câmera."
       : "Câmera desligada. Voltei a ser só voz."));
     if (!el.config.hidden) {
       mostrarResultado(cx.status, deuCerto(r) ? "ok" : "erro",
@@ -4459,7 +4459,7 @@
   }
 
   // Mute do microfone: botao no topo ou Ctrl+M, vale NA HORA. Mutado, o
-  // audio nao vai para a conversa (o Python descarta os quadros); o Jarvis
+  // audio nao vai para a conversa (o Python descarta os quadros); o Vértice
   // continua falando e a camera nao muda.
   const btnMute = $("btn-mute");
   const btnMuteTexto = $("btn-mute-texto");
@@ -4472,8 +4472,8 @@
     btnMute.setAttribute("aria-label", microfoneMutado
       ? "Desmutar o microfone" : "Mutar o microfone");
     btnMute.title = microfoneMutado
-      ? "Microfone mutado: o Jarvis não está ouvindo você (Ctrl+M para desmutar)"
-      : "Mutar o microfone (Ctrl+M): o Jarvis para de ouvir você";
+      ? "Microfone mutado: o Vértice não está ouvindo você (Ctrl+M para desmutar)"
+      : "Mutar o microfone (Ctrl+M): o Vértice para de ouvir você";
     btnMuteTexto.textContent = microfoneMutado ? "Mutado" : "Microfone";
   }
   async function aplicarMute(mutado) {
@@ -4490,8 +4490,8 @@
     }
     refletirMute(cfgEstado.microfone_mutado === true);
     mostrarAvisoCamera(mensagemDe(r, microfoneMutado
-      ? "Microfone mutado. O Jarvis não está ouvindo você."
-      : "Microfone aberto. O Jarvis voltou a ouvir você."));
+      ? "Microfone mutado. O Vértice não está ouvindo você."
+      : "Microfone aberto. O Vértice voltou a ouvir você."));
   }
   btnMute.addEventListener("click", () => { aplicarMute(!microfoneMutado); });
   document.addEventListener("keydown", (ev) => {
@@ -4699,7 +4699,7 @@
     const pilulaTopo = $("pilula");
     if (pilulaTopo) pilulaTopo.dataset.estado = marca;
     el.miniPilula.setAttribute("aria-label",
-      "Abrir o painel do Jarvis (agora: " + t + ")");
+      "Abrir o painel do Vértice (agora: " + t + ")");
   }
   function mostrarExecutando(nome) {
     executandoNome = nomeFerramenta(nome);
@@ -4719,7 +4719,7 @@
     if (!limpo) return;
     const curta = limpo.length > 58 ? "…" + limpo.slice(-57) : limpo;
     const alvo = $("mini-transcricao");
-    alvo.textContent = (quem === "jarvis" ? "Jarvis: " : "Você: ") + curta;
+    alvo.textContent = (quem === "jarvis" ? "Vértice: " : "Você: ") + curta;
     alvo.dataset.quem = quem === "jarvis" ? "jarvis" : "voce";
     el.miniPilula.title = limpo;
     clearTimeout(transcricaoTimer);
@@ -5113,10 +5113,10 @@
     r = await api("aplicar_configuracao");
     restaurar();
     if (!deuCerto(r)) {
-      mostrarResultado(cx.status, "erro", "Salvei, mas não consegui aplicar agora: " + mensagemDe(r, "erro inesperado.") + " Feche e abra o Jarvis.");
+      mostrarResultado(cx.status, "erro", "Salvei, mas não consegui aplicar agora: " + mensagemDe(r, "erro inesperado.") + " Feche e abra o Vértice.");
       return;
     }
-    mostrarResultado(cx.status, "ok", "Salvo. O Jarvis está reconectando com as configurações novas."
+    mostrarResultado(cx.status, "ok", "Salvo. O Vértice está reconectando com as configurações novas."
       + (avisoExtra ? " " + avisoExtra : ""));
   }
 
@@ -5154,7 +5154,7 @@
   let atualizando = false;
   function mostrarAvisoAtualizacao(versaoNova) {
     if (assistenteAberto()) return;
-    textoAtualizacao.textContent = "Nova versão " + versaoNova + " disponível. Quer atualizar agora? O Jarvis fecha, atualiza sozinho e reabre já na versão nova, sem apagar suas configurações.";
+    textoAtualizacao.textContent = "Nova versão " + versaoNova + " disponível. Quer atualizar agora? O Vértice fecha, atualiza sozinho e reabre já na versão nova, sem apagar suas configurações.";
     faixaAtualizacao.hidden = false;
   }
   function esconderAvisoAtualizacao() {
@@ -5169,7 +5169,7 @@
     }
     if (manual) {
       mostrarResultado(cx.atualizacaoRes, deuCerto(r) ? "ok" : "erro",
-        mensagemDe(r, deuCerto(r) ? "Você já está com a versão mais nova do Jarvis." : "Não consegui verificar agora."));
+        mensagemDe(r, deuCerto(r) ? "Você já está com a versão mais nova do Vértice." : "Não consegui verificar agora."));
     }
     return false;
   }
@@ -5179,13 +5179,13 @@
     btnAtualizacaoDepois.disabled = true;
     cx.verificarAtualizacao.disabled = true;
     const restaurar = ocupar(btnAtualizarAgora, "Baixando atualização…");
-    textoAtualizacao.textContent = "Baixando a atualização e conferindo o arquivo… O Jarvis vai fechar para atualizar e reabre sozinho.";
+    textoAtualizacao.textContent = "Baixando a atualização e conferindo o arquivo… O Vértice vai fechar para atualizar e reabre sozinho.";
     const r = await api("atualizar_agora");
     restaurar();
     atualizando = false;
     if (deuCerto(r) && r.fechar === true) {
       btnAtualizarAgora.disabled = true;
-      textoAtualizacao.textContent = mensagemDe(r, "Atualizando… o Jarvis vai fechar e reabrir sozinho.");
+      textoAtualizacao.textContent = mensagemDe(r, "Atualizando… o Vértice vai fechar e reabrir sozinho.");
       return;
     }
     btnAtualizacaoDepois.disabled = false;
@@ -5247,12 +5247,12 @@
       else if (q2 === "jarvis") mostrarTranscricaoCurta(t, "jarvis");
       conversa.push({ quem: q2, texto: t });
       if (q2 === "voce") sessao.falasVoce++;
-      else if (q2 === "jarvis") sessao.falasJarvis++;
+      else if (q2 === "jarvis") sessao.falasVértice++;
       renderSessao();
       while (conversa.length > 6) conversa.shift();
       renderConversa();
       if (q2 === "jarvis") {
-        ultimaFalaJarvis = t;
+        ultimaFalaVértice = t;
         el.legendaGrande.textContent = t;
         el.legendaGrande.classList.remove("vazia");
       }
@@ -5291,7 +5291,7 @@
         try {
           instAtual.evento({ tipo: "tool", nome: String(nome == null ? "" : nome), ok: sucesso });
         } catch (erro) {
-          logarUmaVez("evento:" + (defAtual && defAtual.id), "Jarvis: erro no evento do visual", erro);
+          logarUmaVez("evento:" + (defAtual && defAtual.id), "Vértice: erro no evento do visual", erro);
         }
       }
     },
@@ -5458,7 +5458,7 @@
     if (!limpo || pedidoEnviando) return false;
     pedidoEnviando = true;
     const restaurar = botao ? ocupar(botao, "Enviando…") : null;
-    if (statusEl) mostrarResultado(statusEl, "neutro", "Enviando para o Jarvis…");
+    if (statusEl) mostrarResultado(statusEl, "neutro", "Enviando para o Vértice…");
     const r = await api("enviar_texto", limpo.slice(0, 2000));
     pedidoEnviando = false;
     if (restaurar) restaurar();

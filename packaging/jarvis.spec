@@ -16,7 +16,7 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 RAIZ = Path(SPECPATH).resolve().parent
 SRC = RAIZ / "src"
 UI = SRC / "jarvis" / "ui"
-ICONE = UI / "jarvis.ico"
+ICONE = UI / "vertice.ico"
 ORB_HTML = UI / "orb.html"
 VISUAIS = UI / "visuais"
 AMOSTRAS = UI / "amostras"
